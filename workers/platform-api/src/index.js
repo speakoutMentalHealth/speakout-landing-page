@@ -1,4 +1,4 @@
-import { talentRoute } from "./talent.js";
+import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
@@ -4521,6 +4521,7 @@ async function route(request, env, path, data) {
     const user = await authenticatedUser(request, env);
     return talentRoute({
       action:path.slice("/v1/talent/".length), data, user, get:doc => getDocument(env,doc),
+      deliveryEnabled:env.SPEAKOUT_TALENT_ENABLED === "true" && env.SPEAKOUT_EXAMS_ENABLED === "true",
       list:(collection,limit,cursor) => listDocuments(env,collection,limit,cursor),
       schoolStaff:schoolId => queryDocumentsByField(env,"users","schoolId",schoolId,100),
       transaction:fn => runTransaction(env,fn), digest:sha256Key, normalizeRegistration:normalizedRegistrationNumber
@@ -5714,7 +5715,8 @@ export default {
       if (path.startsWith("/v1/exams/") && env.SPEAKOUT_EXAMS_ENABLED !== "true") {
         return json({error:"SpeakOut Exams is not available on this deployment."}, 503, headers);
       }
-      if (path.startsWith("/v1/talent/") && (env.SPEAKOUT_TALENT_ENABLED !== "true" || env.SPEAKOUT_EXAMS_ENABLED !== "true")) {
+      if (path.startsWith("/v1/talent/") && !isTalentSetupAction(path.slice("/v1/talent/".length)) &&
+          (env.SPEAKOUT_TALENT_ENABLED !== "true" || env.SPEAKOUT_EXAMS_ENABLED !== "true")) {
         return json({error:"Talent Discovery is not available on this deployment."},503,headers);
       }
       const type = request.headers.get("content-type") || "";

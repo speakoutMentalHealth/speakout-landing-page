@@ -36,11 +36,19 @@ function validCategories(value) {
   }));
 }
 
-export async function talentRoute({action,data,user,get,list,transaction,digest,normalizeRegistration,schoolStaff,now = Date.now}) {
+const setupActions = new Set([
+  "context","edition","location","registered-schools","configure-stage","activate-school",
+  "invigilator-roster","assign-invigilator","device","study-material"
+]);
+export const isTalentSetupAction = action => setupActions.has(action);
+
+export async function talentRoute({action,data,user,get,list,transaction,digest,normalizeRegistration,schoolStaff,
+  deliveryEnabled = true,now = Date.now}) {
   requireThat(data && typeof data === "object" && !Array.isArray(data),"Provide a request object.",400);
   const uid = id(user.uid);
   const role = user.profile.role;
   const central = role === "super_admin";
+  if (!deliveryEnabled) can(central && isTalentSetupAction(action));
   const admin = schoolAdmin(role);
   const school = user.profile.schoolId;
 
@@ -125,7 +133,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     }
     return {role,schoolId:school || "",title:stage.title,status:stage.status,kind:stage.kind,schoolAccess:stage.schoolAccess === true,categories:stage.categories,
       opensAt:stage.opensAt,closesAt:stage.closesAt,appealUntil:stage.appealUntil,weights:stage.weights,minimumComposite:stage.minimumComposite,consentVersion:stage.consentVersion,
-      ...(central ? {schools:stage.schools,materials:stage.materials || []} : {})};
+      ...(central ? {schools:stage.schools,materials:stage.materials || [],deliveryEnabled} : {})};
   }
   if (action === "assignments") {
     const page = await list(root + "/reviewers/" + uid + "/assignments",50,"");

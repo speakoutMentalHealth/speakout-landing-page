@@ -13,3 +13,15 @@ test("exam HTTP paths default to disabled and carry private cache policy", async
   assert.equal(unauthenticated.status,401);
   assert.equal(unauthenticated.headers.get("cache-control"),"private, no-store");
 });
+
+test("disabled delivery still authenticates Talent setup and blocks learner routes",async () => {
+  const send = action => worker.fetch(new Request("https://worker.example.test/v1/talent/" + action,{
+    method:"POST",headers:{"Content-Type":"application/json"},body:"{}"
+  }),{});
+  const setup = await send("registered-schools");
+  assert.equal(setup.status,401);
+  assert.equal(setup.headers.get("cache-control"),"private, no-store");
+  for (const action of ["my-programmes","admit","advance","passport"]) {
+    assert.equal((await send(action)).status,503);
+  }
+});
