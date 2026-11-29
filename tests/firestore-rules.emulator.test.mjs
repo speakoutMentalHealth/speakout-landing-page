@@ -869,3 +869,27 @@ test("News & Events lifecycle: public access follows publish, edit, hide and rem
   const removed = await assertSucceeds(getDoc(article(editor)));
   assert.equal(removed.exists(), false);
 });
+
+test("exam banks, papers, attempts and audits are Worker-only for every Firebase client role", async () => {
+  const root = "examSchools/school-a";
+  const records = [
+    root, root + "/banks/bank-a", root + "/exams/exam-a",
+    root + "/exams/exam-a/private/paper", root + "/exams/exam-a/private/key",
+    root + "/exams/exam-a/attempts/exam-student", root + "/audit/event-a"
+  ];
+  for (const path of records) await seed(path, { marker:"synthetic" });
+  const clients = [testEnv.unauthenticatedContext().firestore()];
+  for (const role of ["student","parent","teacher","school_admin","super_admin"]) {
+    const uid = "exam-" + role;
+    await seed("users/" + uid,profile(uid,role));
+    clients.push(testEnv.authenticatedContext(uid).firestore());
+  }
+  for (const db of clients) {
+    await Promise.all(records.flatMap(path => {
+      const ref = doc(db,path);
+      return [assertFails(getDoc(ref)),assertFails(setDoc(ref,{marker:"changed"})),assertFails(deleteDoc(ref))];
+    }));
+    await assertFails(setDoc(doc(db,root + "/banks/new-bank"),{marker:"insert"}));
+    await assertFails(getDocs(collection(db,root + "/exams/exam-a/private")));
+  }
+});
