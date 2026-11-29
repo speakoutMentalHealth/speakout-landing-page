@@ -1,4 +1,4 @@
-import {checkTalentAttempt} from "./talent-access.js";
+import {checkTalentAttempt, talentExamAccess, participantPath, activeSchool, stagePath} from "./talent-access.js";
 import {DOMAINS} from "./talent-scoring.js";
 import { isApprovedProfile } from "../../../js/profile-approval.js";
 
@@ -272,7 +272,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       ? await rosterClass(get, learner, role === "parent" ? data.studentId : uid) : "";
     const page = await paged(root + "/exams");
     const visible = page.documents.filter(exam => {
-      if (["student", "parent"].includes(role)) return exam.status === "scheduled" &&
+      if (["student", "parent"].includes(role)) return !exam.talent?.schoolAccess && exam.status === "scheduled" &&
         normalize(exam.classLevel) === classLevel;
       return schoolAdmin || central || exam.createdBy === uid;
     });
@@ -285,27 +285,38 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
 
   const examId = id(data.examId);
   const examPath = root + "/exams/" + examId;
+  if (action === "entry") {
+    if (role !== "student") forbid();
+    const profile = await verifyScope(get);
+    const exam = await get(examPath);
+    if (!exam?.talent?.schoolAccess || exam.status !== "scheduled") missing();
+    const classLevel = await rosterClass(get,profile,uid);
+    const {root:programme} = await talentExamAccess({get,exam,examId,schoolId,classLevel,now:now(),enabled:talentEnabled});
+    if ((await get(participantPath(programme,uid)))?.withdrawn) forbid();
+    return {exam:examSummary({...exam,id:examId})};
+  }
   if (action === "create") {
     if (!staff) forbid();
     const bankId = id(data.bankId);
     const title = text(data.title, 120);
     const classLevel = text(data.classLevel, 80);
     const opensAt = integer(data.opensAt, 1, 8.64e15);
-    const closesAt = integer(data.closesAt, opensAt + 60000, Math.min(opensAt + 7 * 86400000, 8.64e15));
+    const programmeDraft = data.programmeDraft === true;
+    const closesAt = integer(data.closesAt, opensAt + 60000, Math.min(opensAt + (programmeDraft ? 92 : 7) * 86400000, 8.64e15));
     const minutes = integer(data.minutes, 1, Math.min(180, Math.floor((closesAt - opensAt) / 60000)));
     return write(async tx => {
       const existing = await tx.get(examPath);
       if (existing) {
         if (existing.createdBy !== uid || existing.title !== title || existing.classLevel !== classLevel ||
             existing.opensAt !== opensAt || existing.closesAt !== closesAt || existing.minutes !== minutes ||
-            existing.bankId !== bankId || existing.questionCount !== data.count) conflict("This exam identifier is already in use.");
+            existing.bankId !== bankId || Boolean(existing.programmeDraft) !== programmeDraft || existing.questionCount !== data.count) conflict("This exam identifier is already in use.");
         return {exam:examSummary({...existing, id:examId})};
       }
       if (opensAt <= now()) fail(400, "Schedule the exam to open in the future.");
       const bank = await tx.get(root + "/banks/" + bankId);
       if (!bank) fail(404, "Question bank not found.");
       const questionCount = integer(data.count, 1, bank.questions.length);
-      const exam = {title, classLevel, opensAt, closesAt, minutes, questionCount, bankId, status:"draft", createdBy:uid, createdAt:now()};
+      const exam = {title, classLevel, opensAt, closesAt, minutes, questionCount, bankId, programmeDraft, status:"draft", createdBy:uid, createdAt:now()};
       tx.set(examPath, exam);
       tx.set(examPath + "/private/paper", {questions:bank.questions});
       audit(tx, "exam_created", {examId, bankId}, exam.createdAt);
@@ -326,6 +337,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
         audit(tx, "exam_cancelled", {examId}, at);
         return {cancelled:true};
       }
+      if (action === "approve" && exam.programmeDraft && !exam.talent?.schoolAccess) conflict("Bind this draft to a school qualifying stage first.");
       if (action === "approve" && (exam.status !== "draft" || exam.createdBy === uid)) {
         conflict("A different school administrator must approve the draft.");
       }
@@ -366,7 +378,16 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
     if (candidate && role !== "student") forbid();
     const studentId = candidate || (action === "result" && role === "student") ? uid : id(data.studentId);
     const attemptPath = examPath + "/attempts/" + studentId;
-    if (exam.talent && ["result","approve-result","release-result"].includes(action)) forbid();
+    if (exam.talent && ["result","approve-result","release-result"].includes(action)) {
+      if (!exam.talent.schoolAccess || !talentEnabled) forbid();
+      const {editionId,stageId} = exam.talent;
+      const programme = stagePath(editionId,stageId);
+      if (action !== "result") {
+        await activeSchool(tx.get,editionId,programme,schoolId);
+        const member = await tx.get(participantPath(programme,studentId));
+        if (!member || member.schoolId !== schoolId || member.withdrawn) forbid();
+      }
+    }
     if (action === "result") {
       if (role === "parent") await linkedStudent(tx.get, studentId);
       else if (role !== "student") forbid();
@@ -374,13 +395,14 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       if (attempt?.status !== "released") fail(404, "No released result is available.");
       return {result:receipt(exam, attempt).result};
     }
+    let classLevel;
     if (candidate) {
-      const classLevel = await rosterClass(tx.get, profile, uid);
-      if (classLevel !== normalize(exam.classLevel)) forbid();
+      classLevel = await rosterClass(tx.get, profile, uid);
+      if (!exam.talent?.schoolAccess && classLevel !== normalize(exam.classLevel)) forbid();
     } else mayManage(exam);
     const attempt = await tx.get(attemptPath);
     const talent = exam.talent && candidate ? await checkTalentAttempt({
-      tx, exam, examId, uid, schoolId, key:data.key, start:action === "start" && !attempt,
+      tx, exam, examId, uid, schoolId, classLevel, key:data.key, start:action === "start" && !attempt,
       now:now(), digest, enabled:talentEnabled
     }) : null;
     const finish = (record, paper, at) => {

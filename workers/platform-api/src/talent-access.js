@@ -44,17 +44,39 @@ export const talentExam = (root, schoolId, category) => root + "/forms/" + schoo
 export const participantPath = (root, uid) => root + "/candidates/" + uid;
 export const admissionPath = (root, uid, slot) => root + "/admissions/" + uid + "~" + slot;
 
-export async function checkTalentAttempt({tx, exam, examId, uid, schoolId, key, start, now, digest, enabled}) {
+export const schoolProgrammeDirectory = schoolId => "talentEditions/_programmeDirectory/schools/" + talentId(schoolId) + "/programmes";
+export const invigilatorPath = (root,uid) => root + "/invigilators/" + talentId(uid);
+
+export function talentStageOpen(stage, now) {
+  return (stage.status === "open" || (stage.schoolAccess === true && stage.status === "scheduled")) &&
+    now >= stage.opensAt && now < stage.closesAt;
+}
+
+export function rosterCategory(stage, classLevel) {
+  const level = String(classLevel ?? "").trim().toLowerCase();
+  return Object.entries(stage.categories ?? {}).find(([,definition]) => definition.classes.includes(level))?.[0] ?? null;
+}
+
+export async function talentExamAccess({get,exam,examId,schoolId,classLevel,now,enabled,requireWindow = true}) {
   if (!enabled) talentError(503,"Talent Discovery is unavailable on this deployment.");
   const {editionId,stageId,category,slot} = exam.talent;
   const root = stagePath(editionId,stageId);
-  const [stage, member, forms] = await Promise.all([
-    tx.get(root), tx.get(participantPath(root,uid)), tx.get(talentExam(root,schoolId,category))
-  ]);
-  await activeSchool(tx.get,editionId,root,schoolId);
-  if (!stage || stage.status !== "open" || member?.schoolId !== schoolId || member.category !== category ||
-      member.consentVersion !== stage.consentVersion || member.withdrawn ||
-      ![1,2].includes(slot) || forms?.["slot" + slot] !== examId) talentError(403,"This supervised attempt is unavailable.");
+  const [stage,forms] = await Promise.all([get(root),get(talentExam(root,schoolId,category))]);
+  await activeSchool(get,editionId,root,schoolId);
+  const eligibleState = stage?.status === "open" || (stage?.schoolAccess === true && stage.status === "scheduled");
+  if (!eligibleState || (requireWindow && !talentStageOpen(stage,now)) || ![1,2].includes(slot) || forms?.["slot" + slot] !== examId ||
+      (stage.schoolAccess && rosterCategory(stage,classLevel) !== category)) {
+    talentError(403,"This supervised attempt is unavailable.");
+  }
+  return {stage,root,forms};
+}
+
+export async function checkTalentAttempt({tx, exam, examId, uid, schoolId, classLevel, key, start, now, digest, enabled}) {
+  const {category,slot} = exam.talent;
+  const {stage,root,forms} = await talentExamAccess({get:tx.get,exam,examId,schoolId,classLevel,now,enabled,requireWindow:start});
+  const member = await tx.get(participantPath(root,uid));
+  if (member?.schoolId !== schoolId || member.category !== category ||
+      member.consentVersion !== stage.consentVersion || member.withdrawn) talentError(403,"This supervised attempt is unavailable.");
   if (!start) return {extraMinutes:0};
   if (now < stage.opensAt || now >= stage.closesAt) talentError(409,"The programme stage is outside its scheduled window.");
   const path = admissionPath(root,uid,slot);
@@ -63,12 +85,13 @@ export async function checkTalentAttempt({tx, exam, examId, uid, schoolId, key, 
       typeof key !== "string" || !/^[a-f0-9-]{36}$/.test(key) || admission.digest !== await digest(path + ":" + key)) {
     talentError(403,"A current admission code from the invigilator is required.");
   }
-  const [device,invigilator,otherAttempt] = await Promise.all([
+  const [device,invigilator,otherAttempt,assignment] = await Promise.all([
     tx.get(root + "/devices/" + admission.deviceId), tx.get("users/" + admission.issuedBy),
     forms.slot1 && forms.slot2 ? tx.get("examSchools/" + schoolId + "/exams/" +
-      forms[slot === 1 ? "slot2" : "slot1"] + "/attempts/" + uid) : null
+      forms[slot === 1 ? "slot2" : "slot1"] + "/attempts/" + uid) : null,
+    stage.schoolAccess ? tx.get(invigilatorPath(root,admission.issuedBy)) : null
   ]);
-  if (device?.active !== true || device.schoolId !== schoolId || device.invigilator !== admission.issuedBy ||
+  if ((stage.schoolAccess && (assignment?.active !== true || assignment.schoolId !== schoolId)) || device?.active !== true || device.schoolId !== schoolId || device.invigilator !== admission.issuedBy ||
       invigilator?.schoolId !== schoolId || !isApprovedProfile(invigilator) ||
       !["teacher","school_admin","school"].includes(invigilator.role)) talentError(403,"The invigilator or device is no longer approved.");
   if (otherAttempt?.status === "in_progress") talentError(409,"Resume or collect your previous attempt before starting another.");

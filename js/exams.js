@@ -95,7 +95,7 @@ function formatTime(ms) {
 
 function makeBankTools() {
   const panel = el("article");
-  panel.append(el("h2","Question banks"), el("p","Import an Academy-style JSON array. Answer indices start at zero. For true/false use 0 for True and 1 for False."));
+  panel.append(el("h2","Question banks"), el("p","Import an Academy-style JSON array. Answer indices start at zero. For true/false use 0 for True and 1 for False. Talent Discovery forms use objective questions with a domain: abstract, numerical, creative, verbal, socialJudgment or leadership."));
   const form = el("form");
   field(form, "Bank name", "title", {maxlength:"120"});
   const json = field(form, "Questions in JSON", "questions", {maxlength:"180000", spellcheck:"false"}, "textarea");
@@ -114,7 +114,7 @@ function makeBankTools() {
   });
   const example = el("details");
   example.append(el("summary","Show import format"), el("pre",JSON.stringify([
-    {question:"Which number is even?",options:["3","4"],answer:1},
+    {question:"Which number is even?",options:["3","4"],answer:1,domain:"numerical"},
     {type:"multiple",question:"Select the even numbers.",options:["2","3","6"],correct:[0,2],points:2},
     {type:"true_false",question:"A triangle has three sides.",answer:0},
     {type:"theory",question:"Explain your method.",points:4}
@@ -158,6 +158,9 @@ function makeExamForm() {
   field(form,"Closes on this device’s time zone","closesAt",{type:"datetime-local"});
   field(form,"Duration in minutes","minutes",{type:"number",min:"1",max:"180"});
   field(form,"Questions per student","count",{type:"number",min:"1",max:"40"});
+  const qualifier = el("label","Talent Discovery school qualifying form");
+  qualifier.append(el("input",null,{type:"checkbox",name:"programmeDraft"}));
+  form.append(qualifier);
   form.append(el("button","Create draft",{type:"submit"}));
   let pending;
   handleForm(form,async values => {
@@ -166,6 +169,7 @@ function makeExamForm() {
     data.closesAt = new Date(data.closesAt).getTime();
     data.minutes = Number(data.minutes);
     data.count = Number(data.count);
+    data.programmeDraft = values.has("programmeDraft");
     const signature = JSON.stringify(data);
     if (pending?.signature !== signature) pending = {signature, examId:crypto.randomUUID()};
     await api("create",{...data,examId:pending.examId});
@@ -594,7 +598,16 @@ async function boot() {
       if (childId) try { await Promise.all([refreshExams(), reportCard(reports,childId)]); }
       catch (error) { message(error.message,true); }
     });
-  } else if (role === "student") await Promise.all([refreshExams(),reportCard(reports)]);
+  } else if (role === "student") {
+    const selected = new URLSearchParams(location.search).get("exam");
+    if (selected) {
+      const {exam} = await api("entry",{examId:selected});
+      const card = el("article");
+      card.append(el("h2",exam.title),el("p","Ask your assigned invigilator for your one-time admission code."));
+      candidateCard(exam,card);
+      examList.replaceChildren(card);
+    } else await Promise.all([refreshExams(),reportCard(reports)]);
+  }
   else await refreshExams();
   workspace.append(examList);
   message("Exam workspace ready.");
