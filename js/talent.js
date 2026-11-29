@@ -12,6 +12,7 @@ const status = byId("status");
 let scope = {};
 let role;
 const preservedDrafts = new WeakMap();
+let helpId = 0;
 
 function node(tag, content, attributes = {}) {
   const element = document.createElement(tag);
@@ -28,16 +29,21 @@ function api(action, data = {}) {
 }
 function section(label) {
   const panel = node("article");
-  panel.append(node("h2",label));
+  if (label) panel.append(node("h2",label));
   workspace.append(panel);
   return panel;
 }
 function input(form, label, name, options = {}) {
   const wrapper = node("label",label);
-  const {tag = "input", items, ...attrs} = options;
+  const {tag = "input", items, help, ...attrs} = options;
   const field = node(tag,null,{name,...attrs});
   if (items) items.forEach(([value,label]) => field.append(node("option",label,{value})));
   wrapper.append(field);
+  if (help) {
+    const id = "field-help-" + ++helpId;
+    field.setAttribute("aria-describedby",id);
+    wrapper.append(node("small",help,{id,class:"talent-help"}));
+  }
   form.append(wrapper);
   return field;
 }
@@ -55,8 +61,15 @@ function submit(form,fn) {
     event.preventDefault();
     const control = form.querySelector('[type="submit"]');
     control.disabled = true;
+    const local = form.querySelector(".talent-form-feedback");
+    if (local) local.textContent = "";
     try { await fn(Object.fromEntries(new FormData(form))); }
-    catch (error) { message(error.message,true); }
+    catch (error) {
+      if (local) {
+        local.textContent = error.message;
+        local.focus();
+      } else message(error.message,true);
+    }
     finally { control.disabled = false; }
   };
 }
@@ -299,46 +312,134 @@ function addMonths(value, months) {
   return at.toISOString().slice(0,16);
 }
 
-function stageSetup(panel) {
-  const disclosure = node("details");
-  disclosure.append(node("summary","Set up a three-month school qualifier"));
+function feedback(form) {
+  const notice = node("p","",{class:"talent-form-feedback",role:"status",tabindex:"-1"});
+  form.append(notice);
+  return notice;
+}
+
+function setupPanel(parent,id,label,open = false) {
+  const details = node("details",null,{id,class:"talent-step",...(open ? {open:""} : {})});
+  details.append(node("summary",label));
+  parent.append(details);
+  return details;
+}
+
+function watInput(epoch) {
+  return Number.isFinite(epoch) ? new Date(epoch + 3600000).toISOString().slice(0,16) : "";
+}
+
+function editionSetup(panel,edition) {
+  const disclosure = setupPanel(panel,"talent-edition",edition ? "Edition details" : "1. Create edition",!edition);
   const form = node("form");
-  input(form,"Programme title","title",{required:"",maxlength:"120"});
-  const start = input(form,"Opens in WAT","opens",{type:"datetime-local",required:""});
-  const end = input(form,"Closes in WAT","closes",{type:"datetime-local",required:""});
-  start.addEventListener("change",() => { if (start.value) end.value = addMonths(start.value,3); });
-  input(form,"Appeals close in WAT","appeals",{type:"datetime-local",required:""});
-  input(form,"Approved consent version","consentVersion",{required:"",maxlength:"64"});
-  input(form,"Published rules or approval reference","rulesRef",{required:"",maxlength:"160"});
-  input(form,"Minimum published qualifying score (%)","minimumComposite",{type:"number",min:"0",max:"100",required:""});
+  input(form,"Edition title","title",{required:"",maxlength:"120",value:edition?.title || "",
+    ...(edition ? {readonly:""} : {}),placeholder:"SpeakOut Talent Discovery 2027"});
+  input(form,"Edition reference","approvalRef",{required:"",minlength:"5",maxlength:"120",value:edition?.approvalRef || "",
+    placeholder:"draft-setup",help:"Use an internal reference for a draft. Enter the formal approval reference before activating the edition."});
+  if (edition) input(form,"Mark edition active","active",{type:"checkbox",...(edition.active ? {checked:""} : {}),
+    help:"Only mark the edition active after programme approval."});
+  form.append(node("button",edition ? "Save edition settings" : "Save draft edition",{type:"submit"}));
+  feedback(form);
+  disclosure.append(form);
+  submit(form,async values => {
+    await api("edition",{title:values.title.trim(),approvalRef:values.approvalRef.trim(),active:values.active === "on"});
+    await loadStage(edition ? "Edition settings saved." : "Edition saved. You can now set the qualifier dates.");
+  });
+}
+
+function stageSetup(panel,stage,fresh) {
+  const disclosure = setupPanel(panel,"talent-dates","Set up a three-month school qualifier",fresh);
+  const form = node("form");
+  input(form,"Programme title","title",{required:"",maxlength:"120",value:fresh ? "" : stage.title,
+    placeholder:"School competition"});
+  const start = input(form,"Opens in WAT","opens",{type:"datetime-local",required:"",value:watInput(stage.opensAt)});
+  const end = input(form,"Closes in WAT","closes",{type:"datetime-local",required:"",value:watInput(stage.closesAt),
+    help:"Defaults to three calendar months after the opening date."});
+  const appeals = input(form,"Appeals close in WAT","appeals",{type:"datetime-local",required:"",value:watInput(stage.appealUntil),
+    help:"Choose a deadline after the exam closes, up to 30 days later."});
+  const fromWallTime = value => new Date(value + ":00Z").getTime();
+  const addDays = (value,days) => new Date(fromWallTime(value) + days*86400000).toISOString().slice(0,16);
+  start.addEventListener("change",() => {
+    if (!start.value) return;
+    end.value = addMonths(start.value,3);
+    setAppeals();
+  });
+  function setAppeals() {
+    if (!end.value) return;
+    appeals.min = new Date(fromWallTime(end.value)+60000).toISOString().slice(0,16);
+    appeals.max = addDays(end.value,30);
+    if (!appeals.value || appeals.value < appeals.min || appeals.value > appeals.max) appeals.value = addDays(end.value,14);
+  }
+  end.addEventListener("change",setAppeals);
+  if (end.value) setAppeals();
+  const consent = input(form,"Approved consent version","consentVersion",{required:"",maxlength:"64",
+    value:stage.consentVersion || "",placeholder:"consent-v1",
+    help:"Enter the version of your consent notice, for example draft-consent-v1 during draft setup."});
+  const rules = input(form,"Published rules or approval reference","rulesRef",{required:"",minlength:"5",maxlength:"160",
+    value:stage.rulesRef || "",placeholder:"rules-v1",help:"Use the reference or link to the rules document. Enter the qualifying percentage below."});
+  input(form,"Minimum published qualifying score (%)","minimumComposite",{type:"number",min:"0",max:"100",
+    required:"",value:stage.minimumComposite ?? ""});
   const defaults = [
     ["junior","Junior classes","Primary 4, Primary 5, Primary 6","child"],
     ["intermediate","Intermediate classes","JSS 1, JSS 2, JSS 3","early-teen"],
     ["senior","Senior classes","SS 1, SS 2, SS 3","older-teen"]
   ];
   for (const [key,label,value] of defaults) {
-    input(form,label + " (comma-separated roster labels; leave blank to omit)",key,{value,maxlength:"480"});
+    input(form,label + " (comma-separated roster labels; leave blank to omit)",key,{
+      value:fresh ? value : stage.categories?.[key]?.classes?.join(", ") || "",maxlength:"480"});
   }
   form.append(node("button","Save school qualifier",{type:"submit"}));
+  feedback(form);
   disclosure.append(form);
-  panel.append(disclosure);
+  const invalid = (field,text) => {
+    field.setCustomValidity(text);
+    field.reportValidity();
+    field.focus();
+    return false;
+  };
+  for (const field of [start,end,appeals,consent,rules]) {
+    field.addEventListener("input",() => {
+      field.setCustomValidity("");
+      if (field === start || field === end) {
+        end.setCustomValidity("");
+        appeals.setCustomValidity("");
+      }
+    });
+  }
   submit(form,async values => {
+    const wat = value => Date.parse(value + ":00+01:00");
+    const opensAt = wat(values.opens);
+    const closesAt = wat(values.closes);
+    const appealUntil = wat(values.appeals);
+    if (opensAt <= Date.now()) return invalid(start,"Choose a future opening date and time in WAT.");
+    if (closesAt <= opensAt) return invalid(end,"The closing time must be after the opening time.");
+    if (closesAt - opensAt > 92*86400000) return invalid(end,"Choose a closing date within 92 days of opening.");
+    if (appealUntil <= closesAt || appealUntil - closesAt > 30*86400000) {
+      return invalid(appeals,"Choose an appeals deadline after the exam closes and within 30 days.");
+    }
+    if (/^(yes|no)$/i.test(values.consentVersion.trim())) return invalid(consent,"Enter a notice version such as consent-v1.");
+    if (/^\d+%?$/.test(values.rulesRef.trim())) return invalid(rules,"Enter a rules document reference or link.");
     const categories = Object.fromEntries(defaults.flatMap(([key,,,band]) => {
       const classes = values[key].split(",").map(s => s.trim()).filter(Boolean);
-      return classes.length ? [[key,{classes,ageBands:[band]}]] : [];
+      const ageBands = stage.categories?.[key]?.ageBands ?? [band];
+      return classes.length ? [[key,{classes,ageBands}]] : [];
     }));
-    const wat = value => new Date(value + ":00+01:00").getTime();
-    await api("configure-stage",{title:values.title,kind:"qualifier",schoolAccess:true,
-      opensAt:wat(values.opens),closesAt:wat(values.closes),appealUntil:wat(values.appeals),
-      minimumComposite:Number(values.minimumComposite),categories,
-      consentVersion:values.consentVersion,rulesRef:values.rulesRef,challengeVersion:"qualifier-v1",
-      teamBrief:"School qualifying round",mixedBrief:"School qualifying round"});
-    await loadStage();
+    for (const [key,category] of Object.entries(stage.categories || {})) {
+      if (!defaults.some(([known]) => known === key)) categories[key] = category;
+    }
+    await api("configure-stage",{title:values.title.trim(),kind:"qualifier",schoolAccess:true,
+      opensAt,closesAt,appealUntil,minimumComposite:Number(values.minimumComposite),categories,
+      ...(stage.weights ? {weights:stage.weights} : {}),
+      consentVersion:values.consentVersion.trim(),rulesRef:values.rulesRef.trim(),
+      challengeVersion:stage.challengeVersion || "qualifier-v1",
+      teamBrief:stage.teamBrief || "School qualifying round",mixedBrief:stage.mixedBrief || "School qualifying round"});
+    await loadStage("Qualifier saved. Select the schools that will take part.");
   });
 }
 
-function schoolSelection(stage) {
-  const panel = section("School access and invigilators");
+function schoolSelection(panel) {
+  panel.id = "talent-schools";
+  panel.append(node("h2","3. Schools and invigilators"));
   const form = node("form");
   const school = input(form,"Approved registered school","schoolId",{tag:"select",required:"",items:[["","Select a school"]]});
   const load = node("button","Load registered schools",{type:"button",class:"secondary"});
@@ -362,10 +463,11 @@ function schoolSelection(stage) {
   input(form,"Approved state identifier","state",{required:""});
   input(form,"Approved LGA identifier","lga",{required:""});
   form.append(node("button","Grant school access",{type:"submit"}));
+  const schoolFeedback = feedback(form);
   panel.append(form);
   submit(form,async values => {
     await api("activate-school",{schoolId:values.schoolId,active:true,locations:[values.zone,values.state,values.lga].map(s => s.trim())});
-    message("School access granted. Verified students can find the programme when scheduled.");
+    schoolFeedback.textContent = "School access granted. Verified students can find the programme when scheduled.";
   });
   button(panel,"Revoke selected school access",async () => {
     if (!school.value) throw new Error("Select a school first.");
@@ -374,6 +476,7 @@ function schoolSelection(stage) {
     message("School access revoked.");
   });
   const directory = node("div");
+  panel.append(node("h3","Assign invigilators"));
   button(panel,"Manage selected school’s invigilators",async () => {
     if (!school.value) throw new Error("Select a school first.");
     const schoolId = school.value;
@@ -406,20 +509,33 @@ function schoolSelection(stage) {
   input(direct,"Approved staff account ID","invigilator",{required:"",maxlength:"100"});
   input(direct,"Assignment status","action",{tag:"select",items:[["grant","Assign"],["revoke","Revoke"]]});
   direct.append(node("button","Save invigilator assignment",{type:"submit"}));
+  const directFeedback = feedback(direct);
   panel.append(direct);
   submit(direct,async values => {
     if (!school.value) throw new Error("Select a school first.");
     const result = await api("assign-invigilator",{schoolId:school.value,invigilator:values.invigilator.trim(),active:values.action === "grant"});
     directory.replaceChildren();
-    message(result.active ? "Invigilator assigned." : "Invigilator revoked.");
+    directFeedback.textContent = result.active ? "Invigilator assigned." : "Invigilator revoked.";
   });
-  structuredAction(panel,"Register an assigned invigilator’s device","device",{
-    schoolId:stage.schools?.[0] || "",invigilator:"",deviceId:"",active:true
+  const device = node("form");
+  device.append(node("h3","Register a supervised device"));
+  input(device,"Assigned invigilator account ID","invigilator",{required:"",maxlength:"100"});
+  input(device,"Device identifier","deviceId",{required:"",maxlength:"100"});
+  input(device,"Allow this device","active",{type:"checkbox",checked:""});
+  device.append(node("button","Save device",{type:"submit"}));
+  const deviceFeedback = feedback(device);
+  panel.append(device);
+  submit(device,async values => {
+    if (!school.value) throw new Error("Select a school first.");
+    await api("device",{schoolId:school.value,invigilator:values.invigilator.trim(),
+      deviceId:values.deviceId.trim(),active:values.active === "on"});
+    deviceFeedback.textContent = "Device settings saved.";
   });
 }
 
-function materialSettings(stage) {
-  const panel = section("Study materials");
+function materialSettings(stage,panel) {
+  panel.id = "talent-materials";
+  panel.append(node("h2","4. Preparation and exam forms"),node("h3","Study materials"));
   const list = node("ul");
   function paint(items) {
     list.replaceChildren();
@@ -439,12 +555,13 @@ function materialSettings(stage) {
   input(form,"Material title","title",{required:"",maxlength:"120"});
   input(form,"Website page or PDF path","href",{required:"",maxlength:"200",placeholder:"/learning-resource-catalog.html"});
   form.append(node("button","Publish study material",{type:"submit"}));
+  const materialFeedback = feedback(form);
   panel.append(form);
   submit(form,async values => {
     const result = await api("study-material",{...values,materialId:crypto.randomUUID()});
     paint(result.materials);
     form.reset();
-    message("Study material added.");
+    materialFeedback.textContent = "Study material added.";
   });
 }
 
@@ -470,52 +587,131 @@ function programmeHome(data) {
 }
 
 function administration(stage) {
-  const admins = section("National programme administration");
-  const schoolId = stage?.schools?.[0] || "";
-  if (!stage || stage.status === "draft") stageSetup(admins);
-  structuredAction(admins,"Edition activation","edition",{title:"",active:false,approvalRef:""});
-  structuredAction(admins,"Geographic activation","location",{locationId:"",level:"zone",parent:"",label:"",active:false,sourceRef:""});
-  structuredAction(admins,"Configure stage","configure-stage",{
+  const admins = section("Programme setup");
+  const fresh = stage.status === "unconfigured";
+  const schoolId = stage.schools?.[0] || "";
+  const progress = node("ol",null,{class:"talent-progress","aria-label":"Programme setup progress"});
+  const steps = [
+    ["Edition",!!stage.edition],
+    ["Qualifier",!fresh],
+    ["Schools and invigilators",!!stage.schools?.length],
+    ["Preparation and exam forms",false],
+    ["Review",false]
+  ];
+  const completed = !stage.edition ? 0 : fresh ? 1 : stage.schools?.length ? 3 : 2;
+  steps.forEach(([label,saved],index) => {
+    const item = node("li",label + (saved ? " · Saved" : ""));
+    if (index === completed) item.setAttribute("aria-current","step");
+    progress.append(item);
+  });
+  admins.append(progress);
+  editionSetup(admins,stage.edition);
+  if (!stage.edition) {
+    admins.append(node("p","Save the edition to unlock the qualifier settings."));
+    return;
+  }
+  if (fresh || (stage.status === "draft" && stage.schoolAccess && !stage.schools?.length)) {
+    stageSetup(admins,stage,fresh);
+  }
+  const geography = setupPanel(admins,"talent-geography","Approved geographic pathways");
+  const region = node("form");
+  const regionLevel = input(region,"Geographic level","level",{tag:"select",items:[["zone","Zone"],["state","State"],["lga","LGA"]]});
+  input(region,"Location identifier","locationId",{required:"",maxlength:"100"});
+  input(region,"Location name","label",{required:"",maxlength:"100"});
+  const parent = input(region,"Parent identifier","parent",{maxlength:"100",help:"For a state, enter the zone identifier. For an LGA, enter the state identifier."});
+  parent.parentElement.hidden = true;
+  regionLevel.addEventListener("change",() => {
+    const needsParent = regionLevel.value !== "zone";
+    parent.parentElement.hidden = !needsParent;
+    parent.required = needsParent;
+  });
+  input(region,"Geographic source reference","sourceRef",{required:"",minlength:"5",maxlength:"160"});
+  input(region,"Mark this location active","active",{type:"checkbox"});
+  region.append(node("button","Save geographic pathway",{type:"submit"}));
+  const regionFeedback = feedback(region);
+  geography.append(region);
+  submit(region,async values => {
+    await api("location",{...values,locationId:values.locationId.trim(),parent:values.parent.trim(),active:values.active === "on"});
+    regionFeedback.textContent = "Geographic pathway saved.";
+  });
+  const advanced = setupPanel(admins,"talent-advanced","Advanced settings");
+  structuredAction(advanced,"Configure stage","configure-stage",{
     title:"",kind:"championship",opensAt:0,closesAt:0,appealUntil:0,minimumComposite:0,weights:{cbt:50,team:30,collaboration:20},
     categories:{junior:{classes:["Primary 4","Primary 5","Primary 6"],ageBands:["child"]}},
     consentVersion:"",rulesRef:"",challengeVersion:"",teamBrief:"",mixedBrief:""
   });
-  admins.append(node("p","Enter scheduling timestamps as UTC epoch milliseconds."));
-  if (stage?.schoolAccess) {
-    schoolSelection(stage);
-    materialSettings(stage);
-  } else structuredAction(admins,"Set school activation","activate-school",{schoolId,active:false,locations:["zone-id","state-id","lga-id"]});
-  if (stage?.deliveryEnabled === false) {
-    admins.append(node("p","Programme setup is open. Scheduling, CBT delivery and results release are paused."));
+  advanced.append(node("p","Advanced stage timestamps use UTC epoch milliseconds."));
+
+  if (fresh) return;
+  if (stage.schoolAccess) {
+    schoolSelection(section());
+    materialSettings(stage,section());
+  } else structuredAction(advanced,"Set school activation","activate-school",{schoolId,active:false,locations:["zone-id","state-id","lga-id"]});
+  const review = section("5. Review");
+  review.id = "talent-review";
+  const formatted = new Intl.DateTimeFormat("en-NG",{timeZone:"Africa/Lagos",dateStyle:"medium",timeStyle:"short"});
+  review.append(node("p",stage.title + " · " + stage.status),node("p",
+    formatted.format(stage.opensAt) + " to " + formatted.format(stage.closesAt) + " WAT"),
+    node("p","Schools linked: " + (stage.schools?.length || 0)));
+  if (stage.status === "draft" && !stage.schools?.length) {
+    review.append(node("p","Confirm the consent and rules references before linking a school. Linking a school locks the qualifier settings."));
+  }
+  if (stage.deliveryEnabled === false) {
+    review.append(node("p","Programme setup is open. Scheduling, CBT delivery and results release are paused."));
     return;
   }
-  structuredAction(admins,"Advance stage","advance",{to:stage ? ({draft:"scheduled",scheduled:"open",open:"closed",closed:"reviewed",reviewed:"released"}[stage.status] || "") : ""});
-  structuredAction(admins,"Bind equivalent CBT forms","bind-forms",{schoolId,category:"junior",slot1:"",slot2:"",equivalenceReviewed:false,equivalenceRef:""});
-  structuredAction(admins,"Assign mixed-school group","group",{groupId:"",supervisor:"",members:["",""]});
-  structuredAction(admins,"Assign independent reviewers","assign",{kind:"team",target:schoolId,observers:["",""],moderator:""});
-  structuredAction(admins,"Seal school results","seal-school",{schoolId,incompleteReviewed:false});
-  structuredAction(admins,"Resolve appeal","resolve-appeal",{candidateId:"",noConflict:false,outcome:"dismissed",decision:""});
-  structuredAction(admins,"Correct a sustained collaboration appeal","correct-collaboration",{candidateId:"",noConflict:false,
+  structuredAction(review,"Advance stage","advance",{to:({draft:"scheduled",scheduled:"open",open:"closed",closed:"reviewed",reviewed:"released"}[stage.status] || "")});
+  const forms = document.getElementById("talent-materials") || advanced;
+  const bind = node("form");
+  bind.append(node("h3","Bind equivalent CBT forms"));
+  input(bind,"School identifier","schoolId",{required:"",value:schoolId,maxlength:"100"});
+  input(bind,"Category","category",{tag:"select",required:"",items:Object.keys(stage.categories || {}).map(key => [key,key])});
+  input(bind,"First approved form identifier","slot1",{required:"",maxlength:"100"});
+  input(bind,"Second approved form identifier","slot2",{required:"",maxlength:"100"});
+  input(bind,"Equivalence review reference","equivalenceRef",{required:"",minlength:"5",maxlength:"160"});
+  input(bind,"The two forms passed equivalence review","reviewed",{type:"checkbox",required:""});
+  bind.append(node("button","Save exam form assignment",{type:"submit"}));
+  const bindFeedback = feedback(bind);
+  forms.append(bind);
+  submit(bind,async values => {
+    const {reviewed,...payload} = values;
+    await api("bind-forms",{...payload,equivalenceReviewed:reviewed === "on"});
+    bindFeedback.textContent = "Exam form assignment saved.";
+  });
+  structuredAction(advanced,"Assign mixed-school group","group",{groupId:"",supervisor:"",members:["",""]});
+  structuredAction(advanced,"Assign independent reviewers","assign",{kind:"team",target:schoolId,observers:["",""],moderator:""});
+  structuredAction(advanced,"Seal school results","seal-school",{schoolId,incompleteReviewed:false});
+  structuredAction(advanced,"Resolve appeal","resolve-appeal",{candidateId:"",noConflict:false,outcome:"dismissed",decision:""});
+  structuredAction(advanced,"Correct a sustained collaboration appeal","correct-collaboration",{candidateId:"",noConflict:false,
     scores:{listening:0,contribution:0,inclusion:0,sharedResponsibility:0,constructiveDisagreement:0,adaptability:0},reason:""});
-  structuredAction(admins,"Review talent development nomination","review-referral",{candidateId:"",decision:"follow-up",reason:""});
+  structuredAction(advanced,"Review talent development nomination","review-referral",{candidateId:"",decision:"follow-up",reason:""});
+
 }
 
-async function loadStage() {
+async function loadStage(success = "") {
   workspace.replaceChildren();
   workspace.hidden = false;
   let stage;
   try { stage = await api("context"); }
   catch (error) {
-    if (role === "super_admin" && error.status === 404) {
-      administration({status:"draft",deliveryEnabled:false});
-      message("Configure this edition and stage.");
-      return;
-    }
     message(error.message,true);
     return;
   }
-  message(stage.title + " · " + stage.status);
-  if (role === "super_admin") administration(stage);
+  message(success || (stage.status === "unconfigured"
+    ? (stage.edition ? "Set the qualifier dates to continue." : "Create the edition to start setup.")
+    : stage.title + " · " + stage.status));
+  if (role === "super_admin") {
+    administration(stage);
+    if (success) {
+      const next = byId(stage.status === "unconfigured" ? "talent-dates" : "talent-schools");
+      if (next) {
+        const heading = next.querySelector("summary,h2");
+        heading.tabIndex = -1;
+        heading.focus();
+      }
+    }
+    return;
+  }
   if (["school","school_admin"].includes(role) && !stage.schoolAccess) schoolWorkspace(stage);
   if (stage.schoolAccess && (role === "student" || ["teacher","school","school_admin"].includes(role))) {
     const home = await api("programme-home");
@@ -554,7 +750,9 @@ requireRoles(Object.keys(dashboards),async (_user,profile) => {
   role = profile.role;
   byId("dashboard").href = dashboards[role] || "portal.html";
   context.hidden = false;
-  message("Enter the edition and stage identifiers supplied by your programme coordinator.");
+  message(role === "super_admin"
+    ? "Choose identifiers for a new programme or enter the identifiers of an existing one."
+    : "Enter the edition and stage identifiers supplied by your programme coordinator.");
   if (!["student","school","school_admin","teacher"].includes(role)) return;
   const directory = byId("programmes");
   let cursor = "";
