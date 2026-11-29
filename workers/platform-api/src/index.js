@@ -1,3 +1,4 @@
+import { talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
@@ -4516,6 +4517,14 @@ async function route(request, env, path, data) {
     return { record: projection };
   }
 
+  if (path.startsWith("/v1/talent/")) {
+    const user = await authenticatedUser(request, env);
+    return talentRoute({
+      action:path.slice("/v1/talent/".length), data, user, get:doc => getDocument(env,doc),
+      list:(collection,limit,cursor) => listDocuments(env,collection,limit,cursor),
+      transaction:fn => runTransaction(env,fn), digest:sha256Key, normalizeRegistration:normalizedRegistrationNumber
+    });
+  }
   if (path.startsWith("/v1/exams/")) {
     const action = path.slice("/v1/exams/".length);
     if (!["context", "children", "report-card", "save-notice-settings", "banks", "import-bank", "list", "create", "approve", "rotate-key", "cancel",
@@ -4528,7 +4537,8 @@ async function route(request, env, path, data) {
       action, data, user, get:doc => getDocument(env, doc),
       list:(collection, limit, cursor) => listDocuments(env, collection, limit, cursor),
       parentLinks:parentId => queryDocumentsByField(env, "parentStudentLinks", "parentId", parentId, 100),
-      transaction:fn => runTransaction(env, fn), digest:sha256Key, academyAnswerIndex:answerIndex, normalizeRegistration:normalizedRegistrationNumber
+      transaction:fn => runTransaction(env, fn), digest:sha256Key, academyAnswerIndex:answerIndex, normalizeRegistration:normalizedRegistrationNumber,
+      talentEnabled:env.SPEAKOUT_TALENT_ENABLED === "true"
     });
   }
 
@@ -5693,7 +5703,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/v1/exams/") || ["/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || ["/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);
@@ -5702,6 +5712,9 @@ export default {
     try {
       if (path.startsWith("/v1/exams/") && env.SPEAKOUT_EXAMS_ENABLED !== "true") {
         return json({error:"SpeakOut Exams is not available on this deployment."}, 503, headers);
+      }
+      if (path.startsWith("/v1/talent/") && (env.SPEAKOUT_TALENT_ENABLED !== "true" || env.SPEAKOUT_EXAMS_ENABLED !== "true")) {
+        return json({error:"Talent Discovery is not available on this deployment."},503,headers);
       }
       const type = request.headers.get("content-type") || "";
       let data = {};
@@ -5729,7 +5742,7 @@ export default {
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
       }
-      if (path.startsWith("/v1/exams/")) {
+      if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/")) {
         if (error.firestoreStatus || !error.status || error.status >= 500) {
           return json({error:"The exam service is temporarily unavailable. Please try again."}, 503, headers);
         }

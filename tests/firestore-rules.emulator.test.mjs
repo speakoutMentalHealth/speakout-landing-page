@@ -893,3 +893,23 @@ test("exam banks, papers, attempts and audits are Worker-only for every Firebase
     await assertFails(getDocs(collection(db,root + "/exams/exam-a/private")));
   }
 });
+
+test("talent programme activations and private child records are server-only",async () => {
+  const root = "talentEditions/sample/stages/round";
+  const paths = ["talentEditions/sample",root,root+"/candidates/student",root+"/results/student",
+    root+"/admissions/student~1",root+"/assessments/collaboration~student/observations/reviewer",
+    root+"/publication/official",root+"/audit/event"];
+  for (const path of paths) await seed(path,{synthetic:true});
+  for (const role of ["student","parent","teacher","school_admin","super_admin"]) {
+    const uid = "talent-" + role;
+    await seed("users/"+uid,profile(uid,role));
+    const db = testEnv.authenticatedContext(uid).firestore();
+    for (const path of paths) {
+      const ref = doc(db,path);
+      await assertFails(getDoc(ref));
+      await assertFails(setDoc(ref,{synthetic:false}));
+    }
+    await assertFails(getDocs(collection(db,root+"/results")));
+    await assertFails(setDoc(doc(db,root+"/candidates/other"),{synthetic:false}));
+  }
+});

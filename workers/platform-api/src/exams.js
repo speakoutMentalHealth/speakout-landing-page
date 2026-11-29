@@ -1,3 +1,5 @@
+import {checkTalentAttempt} from "./talent-access.js";
+import {DOMAINS} from "./talent-scoring.js";
 import { isApprovedProfile } from "../../../js/profile-approval.js";
 
 const SCHOOL_ADMINS = ["school", "school_admin"];
@@ -35,6 +37,10 @@ function question(source, academyAnswerIndex) {
   const type = row.type ?? "single";
   if (!["single", "multiple", "true_false", "theory"].includes(type)) fail(400, "Unsupported question type.");
   const result = {type, question:text(row.question ?? row.text, 600), points:integer(row.points ?? 1, 1, 100)};
+  if (row.domain !== undefined) {
+    if (!DOMAINS.includes(row.domain)) fail(400, "Unsupported question domain.");
+    result.domain = row.domain;
+  }
   if (type === "theory") return result;
   const rawOptions = type === "true_false" ? ["True", "False"] : row.options;
   if (!Array.isArray(rawOptions) || rawOptions.length < 2 || rawOptions.length > 6) fail(400, "Provide two to six options.");
@@ -82,6 +88,7 @@ function grade(exam, attempt) {
   let objective = 0;
   let maximum = 0;
   let theoryPending = false;
+  const domainScores = {};
   attempt.order.forEach((index, position) => {
     const q = exam.questions[index];
     maximum += q.points;
@@ -91,9 +98,15 @@ function grade(exam, attempt) {
     }
     const response = attempt.answers[position];
     const choices = Array.isArray(response) ? response : [response];
-    if (choices.length === q.correct.length && choices.every((choice, i) => choice === q.correct[i])) objective += q.points;
+    const points = choices.length === q.correct.length && choices.every((choice, i) => choice === q.correct[i]) ? q.points : 0;
+    objective += points;
+    if (q.domain) {
+      const domain = domainScores[q.domain] ??= {points:0,maximum:0};
+      domain.points += points;
+      domain.maximum += q.points;
+    }
   });
-  return {objective, maximum, status:theoryPending ? "submitted" : "graded", total:theoryPending ? null : objective};
+  return {objective, maximum, domainScores, status:theoryPending ? "submitted" : "graded", total:theoryPending ? null : objective};
 }
 
 function examSummary(exam) {
@@ -132,7 +145,7 @@ function staffAttempt(attempt) {
 
 const examKeyDigest = (digest, schoolId, examId, key) => digest("exams:" + schoolId + ":" + examId + ":" + key);
 
-export async function examsRoute({action, data, user, get, list, transaction, parentLinks, digest, academyAnswerIndex, normalizeRegistration, now = Date.now}) {
+export async function examsRoute({action, data, user, get, list, transaction, parentLinks, digest, academyAnswerIndex, normalizeRegistration, talentEnabled = false, now = Date.now}) {
   map(data);
   const uid = id(user.uid);
   const role = roleOf(user.profile);
@@ -241,7 +254,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       if (existing) {
         if (existing.createdBy !== uid || existing.title !== title ||
             JSON.stringify(existing.questions.map(item => ({
-          type:item.type, question:item.question, points:item.points,
+          type:item.type, question:item.question, points:item.points, ...(item.domain ? {domain:item.domain} : {}),
           ...(item.type === "theory" ? {} : {options:item.options, correct:item.correct})
         }))) !== JSON.stringify(questions)) conflict("This bank identifier is already in use.");
         return {bank:{id:bankId, title, count:questions.length}};
@@ -321,9 +334,9 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       const key = crypto.randomUUID();
       const keyDigest = await examKeyDigest(digest, schoolId, examId, key);
       tx.patch(examPath, {status:"scheduled", ...(action === "approve" ? {approvedBy:uid, approvedAt:at} : {})});
-      tx.set(examPath + "/private/key", {digest:keyDigest});
+      if (!exam.talent) tx.set(examPath + "/private/key", {digest:keyDigest});
       audit(tx, action === "approve" ? "exam_approved" : "exam_key_rotated", {examId}, at);
-      return {key};
+      return exam.talent ? {supervised:true} : {key};
     });
   }
 
@@ -353,6 +366,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
     if (candidate && role !== "student") forbid();
     const studentId = candidate || (action === "result" && role === "student") ? uid : id(data.studentId);
     const attemptPath = examPath + "/attempts/" + studentId;
+    if (exam.talent && ["result","approve-result","release-result"].includes(action)) forbid();
     if (action === "result") {
       if (role === "parent") await linkedStudent(tx.get, studentId);
       else if (role !== "student") forbid();
@@ -365,6 +379,10 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       if (classLevel !== normalize(exam.classLevel)) forbid();
     } else mayManage(exam);
     const attempt = await tx.get(attemptPath);
+    const talent = exam.talent && candidate ? await checkTalentAttempt({
+      tx, exam, examId, uid, schoolId, key:data.key, start:action === "start" && !attempt,
+      now:now(), digest, enabled:talentEnabled
+    }) : null;
     const finish = (record, paper, at) => {
       const completed = {...record, ...grade(paper, record), submittedAt:at};
       tx.set(attemptPath, completed);
@@ -376,12 +394,15 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       const at = now();
       if (!paper) fail(503, "The exam paper is unavailable.");
       if (at < exam.opensAt || at >= exam.closesAt) conflict("The exam is outside its scheduled window.");
-      if (typeof data.key !== "string" || !/^[a-f0-9-]{36}$/.test(data.key) ||
-          key?.digest !== await examKeyDigest(digest, schoolId, examId, data.key)) forbid();
+      if (!talent && (typeof data.key !== "string" || !/^[a-f0-9-]{36}$/.test(data.key) ||
+          key?.digest !== await examKeyDigest(digest, schoolId, examId, data.key))) forbid();
+      const end = at + (exam.minutes + (talent?.extraMinutes || 0)) * 60000;
+      if (talent && end > exam.closesAt) conflict("There is insufficient time for this supervised sitting. Contact the invigilator.");
       const record = {
-        studentId, status:"in_progress", startedAt:at, deadline:Math.min(at + exam.minutes * 60000, exam.closesAt),
+        studentId, status:"in_progress", startedAt:at, deadline:Math.min(end, exam.closesAt),
         order:shuffled(paper.questions.length).slice(0, exam.questionCount), answers:{}, revision:0, savedAt:at
       };
+      talent?.consume?.();
       tx.set(attemptPath, record);
       audit(tx, "exam_started", {examId, studentId}, at);
       return candidateView(paper, record, at);

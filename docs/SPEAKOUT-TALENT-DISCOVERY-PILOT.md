@@ -1,0 +1,20 @@
+# National Talent Discovery pilot
+
+The [master specification](https://docs.google.com/document/d/13iwU1B31OmlNBKNdOc8REu6rQKoQ5qh8vz5GKDroieo/edit) remains the programme's approval record. This pilot is stacked on the unmerged SpeakOut Exams implementation.
+
+## Run the supervised pilot
+
+1. Deploy the Firestore rules and both Worker features to isolated staging. Enable both `SPEAKOUT_EXAMS_ENABLED` and `SPEAKOUT_TALENT_ENABLED` only there. Confirm the production feature switches are off.
+2. Use the central dashboard to create an edition and stage. Register reviewed geographic identifiers and references, then approve the edition, geographic chain, and individual school. Set the age bands, roster classes, published rules, consent version, challenge briefs, minimum competitive score and closing dates before linking schools. The pilot defaults to 50% CBT, 30% team task and 20% observed individual collaboration. Weights are frozen when schools are linked.
+3. School staff nominate two candidates per category, up to six. Staff attest to verified age bands, permission, assent and accommodation minutes. Set up two distinct, equivalent objective Exams drafts per school and category, label every question with a supported domain and have a separate school administrator approve both forms. Bind the forms before the stage opens.
+4. Register approved device IDs and invigilators. On the supervised device, the candidate enters a five-minute one-time admission code in Exams. Codes are bound to candidate and attempt slot. A failed response or reconnect resumes the existing attempt. Admission rejects sittings with insufficient time for an approved accommodation. Physical device identity and supervision require an invigilator check.
+5. Assign same-category, same-age-band mixed-school groups before opening and document the group's supervisor. Assign two observers and a different moderator outside the schools represented in the task. Record opportunities, accommodations and concrete observed actions in the approved rubric. Missing observations remain missing. Assessors see their own drafts. Moderators see both finalized observations after the stage closes.
+6. Collect expired CBT attempts in Exams. Close the stage, moderate observations, seal each school's results and move to private review. Confirm every open appeal is resolved before release. Sustained collaboration appeals require correction by a separate reviewer and preserve the original scores. Preserve and escalate unresolved CBT-form or withdrawal corrections before any affected release.
+7. Check that the Discovery Passport shows the independent CBT and domain evidence separately from the championship score. Institutional comparison uses equal-weight category means and ranks within matching category coverage. Equal scores share a rank. Keep recognition private and honor the candidate's recognition preference. Reflections remain in the browser tab and are never submitted. The optional talent-development nomination is human-reviewed and does not infer IQ or rely on team scores.
+
+## Before broader release
+
+- Import and validate the full national geography inventory and progression rules. This pilot stores reviewed zones, states and LGAs manually and limits each stage to 12 schools. Automated advancement, community-centre onboarding and national quota management need a separate rollout.
+- Have educational specialists validate item equivalence, domain blueprints, accessibility, qualifying thresholds, delegation-size fairness and rubric calibration. Use synthetic accounts for staging and run concurrent seating and submission load tests.
+- Document staff training, approved-device operational checks, supervisor appointments, incident reporting, score corrections outside collaboration appeals, and data retention and deletion. Mentor and fellowship case management, paid awards and consented public recognition remain outside the pilot.
+- Secure staging and production release approval, and record the exact checked revisions. No production records are needed to pass the pilot test suite.

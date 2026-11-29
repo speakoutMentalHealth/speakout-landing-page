@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>SpeakOut Talent Discovery</title>
+  <link rel="stylesheet" href="css/pages/exams.css">
+  <script type="module" src="js/account-controls.js"></script>
+  <script type="module" src="js/talent.js"></script>
+</head>
+<body>
+  <header>
+    <img src="images/logo.png" width="36" height="36" alt="">
+    <strong>SpeakOut Talent Discovery</strong>
+    <a id="dashboard" href="portal.html">Dashboard</a>
+  </header>
+  <main>
+    <h1>Talent Discovery</h1>
+    <p>Find opportunities to develop demonstrated skills through supervised learning challenges.</p>
+    <p id="status" role="status" aria-live="polite">Checking your SpeakOut account…</p>
+    <form id="context" hidden>
+      <label>Edition identifier <input name="editionId" maxlength="100" required></label>
+      <label>Stage identifier <input name="stageId" maxlength="100" required></label>
+      <button type="submit">Open programme workspace</button>
+    </form>
+    <section id="workspace" hidden aria-label="Programme workspace"></section>
+  </main>
+</body>
+</html>

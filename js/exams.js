@@ -290,7 +290,12 @@ async function staffExam(exam) {
   detail.append(el("p",exam.status + " · " + exam.classLevel + " · " + formatTime(exam.opensAt) + " – " + formatTime(exam.closesAt)));
   const keyBox = el("div");
   const revealKey = async name => {
-    const {key} = await api(name,{examId:exam.id});
+    const {key,supervised} = await api(name,{examId:exam.id});
+    if (supervised) {
+      keyBox.replaceChildren(el("p","Invigilators issue candidate admission codes from Talent Discovery."));
+      await refreshExams();
+      return;
+    }
     keyBox.replaceChildren(el("p","Share this access key with eligible candidates through a school-approved channel."),
       el("code",key));
     await refreshExams();
