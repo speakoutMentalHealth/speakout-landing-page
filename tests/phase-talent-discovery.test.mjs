@@ -23,7 +23,7 @@ const config = {
   }
 };
 
-async function fixture(overrides = {}) {
+async function fixture(overrides = {}, routeOptions = {}) {
   const store = memoryStore();
   let clock = base;
   const {set,get} = store;
@@ -42,7 +42,7 @@ async function fixture(overrides = {}) {
     });
   }
   const params = async uid => ({...store,user:{uid,profile:await get("users/" + uid)},digest,normalizeRegistration,now:() => clock});
-  const run = async (uid,action,data = {}) => talentRoute({...await params(uid),action,data:{...scope,...data},
+  const run = async (uid,action,data = {}) => talentRoute({...await params(uid),action,data:{...scope,...data},...routeOptions,
     schoolStaff:async schoolId => ({documents:(await store.list("users")).documents.filter(row => row.schoolId === schoolId)})});
   const exam = async (uid,action,data = {}) => examsRoute({
     ...await params(uid),action,data,academyAnswerIndex:row => row.answer,talentEnabled:true
@@ -287,4 +287,19 @@ test("school qualification grants verified learners automatic access to a three-
   await assert.rejects(f.run("learner","programme-home"),{status:403});
   f.advance(closes);
   await f.run("central","advance",{to:"closed"});
+});
+
+test("production setup can be prepared only by Super Admin while delivery is disabled",async () => {
+  const f = await fixture({kind:"qualifier",schoolAccess:true},{deliveryEnabled:false});
+  await f.candidate("learner","a","Primary 5");
+  const status = await f.run("central","context");
+  assert.equal(status.deliveryEnabled,false);
+  assert.equal(status.status,"draft");
+  assert.equal((await f.run("central","registered-schools")).schools.length,3);
+  await f.run("central","study-material",{materialId:"resource",title:"Learning catalogue",href:"/learning-resource-catalog.html"});
+  await f.run("central","assign-invigilator",{schoolId:"a",invigilator:"teacher",active:true});
+  await assert.rejects(f.run("central","advance",{to:"scheduled"}),{status:403});
+  await assert.rejects(f.run("admin","context"),{status:403});
+  await assert.rejects(f.run("learner","programme-home"),{status:403});
+  await assert.rejects(f.run("teacher","admit"),{status:403});
 });

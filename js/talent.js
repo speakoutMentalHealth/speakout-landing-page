@@ -485,6 +485,10 @@ function administration(stage) {
     schoolSelection(stage);
     materialSettings(stage);
   } else structuredAction(admins,"Set school activation","activate-school",{schoolId,active:false,locations:["zone-id","state-id","lga-id"]});
+  if (stage?.deliveryEnabled === false) {
+    admins.append(node("p","Programme setup is open. Scheduling, CBT delivery and results release are paused."));
+    return;
+  }
   structuredAction(admins,"Advance stage","advance",{to:stage ? ({draft:"scheduled",scheduled:"open",open:"closed",closed:"reviewed",reviewed:"released"}[stage.status] || "") : ""});
   structuredAction(admins,"Bind equivalent CBT forms","bind-forms",{schoolId,category:"junior",slot1:"",slot2:"",equivalenceReviewed:false,equivalenceRef:""});
   structuredAction(admins,"Assign mixed-school group","group",{groupId:"",supervisor:"",members:["",""]});
@@ -503,7 +507,7 @@ async function loadStage() {
   try { stage = await api("context"); }
   catch (error) {
     if (role === "super_admin" && error.status === 404) {
-      administration();
+      administration({status:"draft",deliveryEnabled:false});
       message("Configure this edition and stage.");
       return;
     }
