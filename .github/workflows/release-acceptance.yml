@@ -130,7 +130,7 @@ concurrency:
 jobs:
   browser-acceptance:
     name: Final commit staging release gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
