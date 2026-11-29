@@ -199,7 +199,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         geo[0].level === "zone" && geo[1].level === "state" && geo[2].level === "lga" &&
         geo[1].parent === locations[0] && geo[2].parent === locations[1],"The verified geographic pathway must be active.");
       const schools = [...new Set([...stage.schools,schoolId])];
-      requireThat(schools.length <= 12,"This pilot stage supports up to 12 schools.");
+      // Participation is governed by geographic and school approval, not a fixed school quota.
       tx.set(where(root,schoolId),{active:data.active,locations});
       if (stage.schoolAccess) {
         const directory = schoolProgrammeDirectory(schoolId) + "/" + editionId + "~" + stageId;
