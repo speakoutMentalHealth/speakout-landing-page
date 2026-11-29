@@ -1,0 +1,45 @@
+name: SpeakOut Exams acceptance
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/exams-acceptance.yml"
+      - "exams.html"
+      - "talent.html"
+      - "js/talent.js"
+      - "tests/talent-browser.cjs"
+      - "tests/phase-talent-discovery.test.mjs"
+      - "js/exams.js"
+      - "css/pages/exams.css"
+      - "workers/platform-api/src/**"
+      - "firebase/firestore.rules"
+      - "tests/exams-*"
+      - "tests/phase-exams.test.mjs"
+      - "tests/firestore-rules.emulator.test.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: npm ci
+      - run: npm ci --prefix workers/platform-api
+      - run: npm install --prefix functions --no-package-lock --no-audit --no-fund
+      - run: npm install --no-save --no-package-lock firebase-tools@14 playwright@1.56.1
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: node --test tests/phase-exams.test.mjs tests/exams-http.test.mjs tests/phase-talent-discovery.test.mjs
+      - run: npx firebase emulators:exec --project demo-speakout-rules --only firestore "node --test --test-concurrency=1 tests/firestore-rules.emulator.test.mjs tests/exams-transactions.emulator.test.mjs"
+      - run: node tests/exams-browser.cjs
+      - run: node tests/talent-browser.cjs

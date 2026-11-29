@@ -41,7 +41,7 @@ permissions:
   contents: read
 jobs:
   gateway:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +57,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-headless-chromium-1.56.1
+          key: ${{ runner.os }}-ubuntu24.04-playwright-headless-chromium-1.56.1
       - name: Install Playwright headless Chromium
         run: npx playwright install chromium --only-shell
       - name: Start portal

@@ -869,3 +869,47 @@ test("News & Events lifecycle: public access follows publish, edit, hide and rem
   const removed = await assertSucceeds(getDoc(article(editor)));
   assert.equal(removed.exists(), false);
 });
+
+test("exam banks, papers, attempts and audits are Worker-only for every Firebase client role", async () => {
+  const root = "examSchools/school-a";
+  const records = [
+    root, root + "/banks/bank-a", root + "/exams/exam-a",
+    root + "/exams/exam-a/private/paper", root + "/exams/exam-a/private/key",
+    root + "/exams/exam-a/attempts/exam-student", root + "/audit/event-a"
+  ];
+  for (const path of records) await seed(path, { marker:"synthetic" });
+  const clients = [testEnv.unauthenticatedContext().firestore()];
+  for (const role of ["student","parent","teacher","school_admin","super_admin"]) {
+    const uid = "exam-" + role;
+    await seed("users/" + uid,profile(uid,role));
+    clients.push(testEnv.authenticatedContext(uid).firestore());
+  }
+  for (const db of clients) {
+    await Promise.all(records.flatMap(path => {
+      const ref = doc(db,path);
+      return [assertFails(getDoc(ref)),assertFails(setDoc(ref,{marker:"changed"})),assertFails(deleteDoc(ref))];
+    }));
+    await assertFails(setDoc(doc(db,root + "/banks/new-bank"),{marker:"insert"}));
+    await assertFails(getDocs(collection(db,root + "/exams/exam-a/private")));
+  }
+});
+
+test("talent programme activations and private child records are server-only",async () => {
+  const root = "talentEditions/sample/stages/round";
+  const paths = ["talentEditions/sample",root,root+"/candidates/student",root+"/results/student",
+    root+"/admissions/student~1",root+"/assessments/collaboration~student/observations/reviewer",
+    root+"/publication/official",root+"/audit/event"];
+  for (const path of paths) await seed(path,{synthetic:true});
+  for (const role of ["student","parent","teacher","school_admin","super_admin"]) {
+    const uid = "talent-" + role;
+    await seed("users/"+uid,profile(uid,role));
+    const db = testEnv.authenticatedContext(uid).firestore();
+    for (const path of paths) {
+      const ref = doc(db,path);
+      await assertFails(getDoc(ref));
+      await assertFails(setDoc(ref,{synthetic:false}));
+    }
+    await assertFails(getDocs(collection(db,root+"/results")));
+    await assertFails(setDoc(doc(db,root+"/candidates/other"),{synthetic:false}));
+  }
+});

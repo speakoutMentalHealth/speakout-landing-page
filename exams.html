@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>SpeakOut Exams</title>
+  <link rel="stylesheet" href="css/pages/exams.css">
+  <script type="module" src="js/exams.js"></script>
+  <script type="module" src="js/account-controls.js"></script>
+</head>
+<body>
+  <header>
+    <img src="images/logo.png" width="36" height="36" alt="">
+    <strong>SpeakOut Exams</strong>
+    <a id="dashboard" href="portal.html">Dashboard</a>
+  </header>
+  <main>
+    <h1>Examinations</h1>
+    <p id="status" role="status" aria-live="polite">Checking your SpeakOut account…</p>
+    <form id="central-school" hidden>
+      <label>School identifier <input name="schoolId" required maxlength="128" autocomplete="off"></label>
+      <button>Open school</button>
+    </form>
+    <section id="workspace" hidden aria-label="Exam workspace"></section>
+    <section id="detail" hidden aria-label="Selected exam"></section>
+  </main>
+</body>
+</html>
