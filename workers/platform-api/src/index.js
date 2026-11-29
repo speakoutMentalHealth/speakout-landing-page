@@ -4522,12 +4522,13 @@ async function route(request, env, path, data) {
     return talentRoute({
       action:path.slice("/v1/talent/".length), data, user, get:doc => getDocument(env,doc),
       list:(collection,limit,cursor) => listDocuments(env,collection,limit,cursor),
+      schoolStaff:schoolId => queryDocumentsByField(env,"users","schoolId",schoolId,100),
       transaction:fn => runTransaction(env,fn), digest:sha256Key, normalizeRegistration:normalizedRegistrationNumber
     });
   }
   if (path.startsWith("/v1/exams/")) {
     const action = path.slice("/v1/exams/".length);
-    if (!["context", "children", "report-card", "save-notice-settings", "banks", "import-bank", "list", "create", "approve", "rotate-key", "cancel",
+    if (!["context", "children", "entry", "report-card", "save-notice-settings", "banks", "import-bank", "list", "create", "approve", "rotate-key", "cancel",
       "monitor", "start", "resume", "save", "submit", "collect", "theory", "grade", "approve-result",
       "release-result", "result"].includes(action)) {
       throw Object.assign(new Error("Exam endpoint not found."), {status:404});

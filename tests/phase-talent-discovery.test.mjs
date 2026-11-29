@@ -23,7 +23,7 @@ const config = {
   }
 };
 
-async function fixture() {
+async function fixture(overrides = {}) {
   const store = memoryStore();
   let clock = base;
   const {set,get} = store;
@@ -42,7 +42,8 @@ async function fixture() {
     });
   }
   const params = async uid => ({...store,user:{uid,profile:await get("users/" + uid)},digest,normalizeRegistration,now:() => clock});
-  const run = async (uid,action,data = {}) => talentRoute({...await params(uid),action,data:{...scope,...data}});
+  const run = async (uid,action,data = {}) => talentRoute({...await params(uid),action,data:{...scope,...data},
+    schoolStaff:async schoolId => ({documents:(await store.list("users")).documents.filter(row => row.schoolId === schoolId)})});
   const exam = async (uid,action,data = {}) => examsRoute({
     ...await params(uid),action,data,academyAnswerIndex:row => row.answer,talentEnabled:true
   });
@@ -50,7 +51,7 @@ async function fixture() {
   for (const [level,locationId,parent] of [["zone","zone",""],["state","state","zone"],["lga","lga","state"]]) {
     await run("central","location",{level,locationId,parent,label:level,active:true,sourceRef:"verified-fixture"});
   }
-  await run("central","configure-stage",config);
+  await run("central","configure-stage",{...config,...overrides});
   for (const schoolId of ["a","b"]) await run("central","activate-school",{schoolId,active:true,locations:["zone","state","lga"]});
   return {...store,run,exam,candidate,advance:ms => {clock=ms;}};
 }
@@ -218,4 +219,72 @@ test("reviewed scores publish scoped awards only after the appeal window and pre
   assert.equal((await f.run("admin-b","school-view",{schoolId:"a"})).cohortRanks.junior.schoolId,"b");
   assert.ok((await f.run("a1","passport")).result.awards.includes("Category champion"));
   assert.equal((await f.run("a2","passport")).result.rank,1);
+});
+
+test("school qualification grants verified learners automatic access to a three-month programme",async () => {
+  const closes = opensAt + 92*86400000;
+  const f = await fixture({kind:"qualifier",schoolAccess:true,closesAt:closes,appealUntil:closes+86400000,
+    categories:{junior:{classes:["Primary 4","Primary 5"],ageBands:["child"]}}});
+  await f.candidate("learner","a","Primary 4");
+  await f.candidate("other","z","Primary 4");
+  await f.candidate("outside","a","JSS 1");
+  await f.set("schools/pending",{status:"pending"});
+  assert.equal((await f.run("central","registered-schools")).schools.some(school => school.id === "pending"),false);
+  await assert.rejects(f.run("admin","registered-schools"),{status:403});
+  await assert.rejects(f.run("central","activate-school",{schoolId:"pending",active:true,locations:["zone","state","lga"]}),{status:409});
+  await assert.rejects(f.run("central","study-material",{materialId:"bad",title:"External",href:"//example.test/a.html"}),{status:400});
+  await f.run("central","study-material",{materialId:"library",title:"Reading catalogue",href:"/learning-resource-catalog.html"});
+
+  for (const examId of ["a1form","a2form"]) {
+    await f.exam("teacher","import-bank",{bankId:examId,title:"Practice form",questions:[
+      {domain:"abstract",question:"Synthetic item " + examId,options:["one","two"],answer:1}
+    ]});
+    await f.exam("teacher","create",{examId,bankId:examId,title:examId,classLevel:"Primary 5",minutes:20,count:1,
+      opensAt,closesAt:closes,programmeDraft:true});
+    await assert.rejects(f.exam("admin","approve",{examId}),{status:409});
+  }
+  await f.run("central","bind-forms",{schoolId:"a",category:"junior",slot1:"a1form",slot2:"a2form",
+    equivalenceReviewed:true,equivalenceRef:"reviewed synthetic forms"});
+  for (const examId of ["a1form","a2form"]) await f.exam("admin","approve",{examId});
+  await assert.rejects(f.run("admin","device",{invigilator:"teacher",deviceId:"seat",active:true}),{status:403});
+  await assert.rejects(f.run("admin","assign-invigilator",{invigilator:"teacher",active:true}),{status:403});
+  await assert.rejects(f.run("central","assign-invigilator",{schoolId:"a",invigilator:"observer",active:true}),{status:403});
+  await f.run("central","assign-invigilator",{schoolId:"a",invigilator:"teacher",active:true});
+  assert.equal((await f.run("central","invigilator-roster",{schoolId:"a"})).invigilators.find(row => row.id==="teacher").active,true);
+  await f.run("admin","device",{invigilator:"teacher",deviceId:"seat",active:true});
+
+  await f.run("central","advance",{to:"scheduled"});
+  assert.equal((await f.run("learner","my-programmes")).programmes.length,1);
+  assert.equal((await f.run("other","my-programmes")).programmes.length,0);
+  const before = await f.run("learner","programme-home");
+  assert.equal(before.forms.length,0);
+  assert.deepEqual(before.materials.map(row => row.id),["starter-guide","library"]);
+  assert.equal(await f.get(root + "/candidates/learner"),null);
+  f.advance(opensAt + 60*86400000);
+  assert.equal((await f.run("learner","programme-home")).forms.length,2);
+  assert.equal((await f.exam("learner","entry",{examId:"a1form"})).exam.id,"a1form");
+  await assert.rejects(f.exam("outside","entry",{examId:"a1form"}),{status:403});
+  await assert.rejects(f.exam("other","entry",{examId:"a1form"}),{status:404});
+
+  const admission = {candidateId:"learner",deviceId:"seat",slot:1,physicallySupervised:true,
+    guardianOrAdultPermission:true,participantAssent:true,ageBand:"child",consentVersion:"notice-v1"};
+  await assert.rejects(f.run("teacher","admit",{...admission,participantAssent:false}),{status:403});
+  const {key} = await f.run("teacher","admit",admission);
+  await f.run("central","assign-invigilator",{schoolId:"a",invigilator:"teacher",active:false});
+  await assert.rejects(f.exam("learner","start",{examId:"a1form",key}),{status:403});
+  await f.run("central","assign-invigilator",{schoolId:"a",invigilator:"teacher",active:true});
+  const attempt = await f.exam("learner","start",{examId:"a1form",key});
+  assert.equal(attempt.status,"in_progress");
+  await f.exam("learner","submit",{examId:"a1form",revision:0,answers:{0:1}});
+  assert.equal((await f.get("examSchools/a/exams/a1form/attempts/learner")).total,1);
+  await assert.rejects(f.exam("admin","approve-result",{examId:"a1form",studentId:"learner"}),{status:409});
+  f.advance(closes);
+  await f.exam("admin","approve-result",{examId:"a1form",studentId:"learner"});
+  await f.exam("admin","release-result",{examId:"a1form",studentId:"learner"});
+  assert.equal((await f.exam("learner","result",{examId:"a1form"})).result.score,1);
+  await f.run("central","activate-school",{schoolId:"a",active:false});
+  assert.equal((await f.run("learner","my-programmes")).programmes.length,0);
+  await assert.rejects(f.run("learner","programme-home"),{status:403});
+  f.advance(closes);
+  await f.run("central","advance",{to:"closed"});
 });

@@ -62,10 +62,13 @@ export function memoryStore() {
   const transaction = work => {
     const result = queue.then(async () => {
       const updates = [];
-      const value = await work({get,set:(path,row) => updates.push([path,row]),patch:(path,row) => {
+      const value = await work({get,delete:path => updates.push([path,null]),set:(path,row) => updates.push([path,row]),patch:(path,row) => {
         updates.push([path,{...data.get(path),...row}]);
       }});
-      for (const [path,row] of updates) await set(path,row);
+      for (const [path,row] of updates) {
+        if (row === null) data.delete(path);
+        else await set(path,row);
+      }
       return value;
     });
     queue = result.catch(() => {});

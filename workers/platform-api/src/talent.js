@@ -1,5 +1,5 @@
 import {isApprovedProfile} from "../../../js/profile-approval.js";
-import {activeSchool, admissionPath, participantPath, stagePath, talentExam, talentId as id, verifiedCandidate} from "./talent-access.js";
+import {activeSchool, admissionPath, participantPath, stagePath, talentExam, talentId as id, verifiedCandidate, schoolProgrammeDirectory, invigilatorPath, rosterCategory, talentStageOpen} from "./talent-access.js";
 import {ANCHORS,CATEGORIES,COLLABORATION,DOMAINS,TEAM,candidateScores,institutionalScore,moderation,ranks,scoringWeights,talentError as fail,validateRubric} from "./talent-scoring.js";
 
 const text = (value, limit, minimum = 1) => {
@@ -36,15 +36,13 @@ function validCategories(value) {
   }));
 }
 
-export async function talentRoute({action,data,user,get,list,transaction,digest,normalizeRegistration,now = Date.now}) {
+export async function talentRoute({action,data,user,get,list,transaction,digest,normalizeRegistration,schoolStaff,now = Date.now}) {
   requireThat(data && typeof data === "object" && !Array.isArray(data),"Provide a request object.",400);
   const uid = id(user.uid);
   const role = user.profile.role;
   const central = role === "super_admin";
   const admin = schoolAdmin(role);
   const school = user.profile.schoolId;
-  const editionId = id(data.editionId);
-  const editionPath = "talentEditions/" + editionId;
 
   const change = work => transaction(async tx => {
     const actor = await tx.get("users/" + uid);
@@ -53,6 +51,36 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
   });
   const audit = (tx,root,event,metadata = {}) => tx.set(root + "/audit/" + crypto.randomUUID(),
     {event,actor:uid,at:now(),...metadata});
+
+  const pageCursor = typeof data.cursor === "string" && data.cursor.length <= 2000 ? data.cursor : "";
+  if (action === "registered-schools") {
+    can(central);
+    const page = await list("schools",50,pageCursor);
+    return {schools:page.documents.filter(row => ["approved","active"].includes(row.status))
+      .map(row => ({id:row.id,name:row.schoolName || row.name || row.id,state:row.state || ""})),nextCursor:page.nextCursor || ""};
+  }
+  if (action === "my-programmes") {
+    can(school && (role === "student" || eligibleStaff(user.profile)));
+    if (role === "student") await verifiedCandidate(get,uid,school,digest,normalizeRegistration);
+    const page = await list(schoolProgrammeDirectory(school),5,pageCursor);
+    const programmes = await Promise.all(page.documents.map(async record => {
+      const {editionId,stageId} = record;
+      const root = stagePath(editionId,stageId);
+      try {
+        const stage = await get(root);
+        if (!stage?.schoolAccess || now() >= stage.closesAt || !["scheduled","open"].includes(stage.status)) return null;
+        await activeSchool(get,editionId,root,school);
+        return {editionId,stageId,title:stage.title,opensAt:stage.opensAt,closesAt:stage.closesAt};
+      } catch (error) {
+        if (error.status === 403) return null;
+        throw error;
+      }
+    }));
+    return {programmes:programmes.filter(Boolean),nextCursor:page.nextCursor || ""};
+  }
+  const editionId = id(data.editionId);
+  requireThat(editionId !== "_programmeDirectory","Reserved edition identifier.",400);
+  const editionPath = "talentEditions/" + editionId;
 
   if (action === "edition" || action === "location") {
     can(central);
@@ -95,9 +123,9 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         await activeSchool(get,editionId,root,id(school));
       }
     }
-    return {role,schoolId:school || "",title:stage.title,status:stage.status,kind:stage.kind,categories:stage.categories,
+    return {role,schoolId:school || "",title:stage.title,status:stage.status,kind:stage.kind,schoolAccess:stage.schoolAccess === true,categories:stage.categories,
       opensAt:stage.opensAt,closesAt:stage.closesAt,appealUntil:stage.appealUntil,weights:stage.weights,minimumComposite:stage.minimumComposite,consentVersion:stage.consentVersion,
-      ...(central ? {schools:stage.schools} : {})};
+      ...(central ? {schools:stage.schools,materials:stage.materials || []} : {})};
   }
   if (action === "assignments") {
     const page = await list(root + "/reviewers/" + uid + "/assignments",50,"");
@@ -111,11 +139,19 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       requireThat(!old || (old.status === "draft" && !old.schools.length),"Scoring and eligibility are frozen once schools are linked.");
       requireThat(["qualifier","championship"].includes(data.kind),"Choose a qualifying or championship stage.",400);
       const opensAt = integer(data.opensAt,now()+1,8.64e15);
-      const closesAt = integer(data.closesAt,opensAt+60000,Math.min(opensAt+30*86400000,8.64e15));
+      const schoolAccess = data.schoolAccess === true;
+      requireThat(!schoolAccess || data.kind === "qualifier","Automatic school access is available for qualifying stages.",400);
+      const categories = validCategories(data.categories);
+      if (schoolAccess) {
+        const classes = Object.values(categories).flatMap(category => category.classes);
+        requireThat(new Set(classes).size === classes.length,"Map each roster class to just one category.",400);
+      }
+      const closesAt = integer(data.closesAt,opensAt+60000,Math.min(opensAt+(schoolAccess ? 92 : 30)*86400000,8.64e15));
       const appealUntil = integer(data.appealUntil,closesAt+60000,Math.min(closesAt+30*86400000,8.64e15));
       const stage = {title:text(data.title,120),kind:data.kind,status:"draft",opensAt,closesAt,appealUntil,
         weights:scoringWeights(data.weights),minimumComposite:integer(data.minimumComposite,0,100),
-        categories:validCategories(data.categories),schools:old?.schools ?? [],
+        categories,schoolAccess,schools:old?.schools ?? [],
+        ...(schoolAccess ? {materials:old?.materials || [{id:"starter-guide",title:"Talent Discovery preparation guide",href:"/talent-study.html"}]} : {}),
         consentVersion:text(data.consentVersion,64),rulesRef:text(data.rulesRef,160,5),
         challengeVersion:text(data.challengeVersion,64),rubricVersion:"observation-1",
         teamBrief:text(data.teamBrief,3000),mixedBrief:text(data.mixedBrief,3000)};
@@ -130,7 +166,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     requireThat(stage,"Stage not found.",404);
     const at = now();
     const preparing = ["draft","scheduled"].includes(stage.status) && at < stage.opensAt;
-    const working = stage.status === "open" && at >= stage.opensAt && at < stage.closesAt;
+    const working = talentStageOpen(stage,at);
     const assessing = stage.status === "closed" || stage.status === "reviewed";
     const schoolId = central ? (data.schoolId ? id(data.schoolId) : "") : (school ? id(school) : "");
     const recordSchool = target => tx.get(where(root,target));
@@ -143,7 +179,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       can(central);
       requireThat(schoolId && typeof data.active === "boolean","Choose a school and activation state.",400);
       const existing = await recordSchool(schoolId);
-      requireThat(preparing || (existing && !data.active),"School scope is frozen after opening.");
+      requireThat(preparing || (stage.schoolAccess && working) || (existing && !data.active),"School scope is frozen after opening.");
       const locations = data.active ? (Array.isArray(data.locations) ? data.locations.map(id) : []) : existing?.locations;
       requireThat(locations?.length === 3,"Select the zone, state and LGA.",400);
       const [institution,...geo] = await Promise.all([tx.get("schools/" + schoolId),...locations.map(key => tx.get(editionPath + "/locations/" + key))]);
@@ -153,13 +189,77 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       const schools = [...new Set([...stage.schools,schoolId])];
       requireThat(schools.length <= 12,"This pilot stage supports up to 12 schools.");
       tx.set(where(root,schoolId),{active:data.active,locations});
+      if (stage.schoolAccess) {
+        const directory = schoolProgrammeDirectory(schoolId) + "/" + editionId + "~" + stageId;
+        if (data.active) tx.set(directory,{editionId,stageId});
+        else tx.delete(directory);
+      }
       if (!existing) tx.patch(root,{schools});
       audit(tx,root,"school_activation",{schoolId,active:data.active});
       return {ok:true};
     }
+    if (action === "programme-home") {
+      can(stage.schoolAccess && schoolId && (eligibleStaff(actor) || role === "student"));
+      await ownSchool();
+      requireThat(["scheduled","open"].includes(stage.status) && at < stage.closesAt,"Programme materials are currently unavailable.");
+      let forms = [];
+      let category = null;
+      if (role === "student") {
+        const learner = await verifiedCandidate(tx.get,uid,schoolId,digest,normalizeRegistration);
+        category = rosterCategory(stage,learner.classLevel);
+        requireThat(category,"No category is configured for your verified school class.",403);
+        const member = await getMember(uid);
+        can(!member?.withdrawn);
+        const assignments = await tx.get(talentExam(root,schoolId,category));
+        if (working && assignments) {
+          const ids = [assignments.slot1,assignments.slot2].filter(Boolean);
+          const papers = await Promise.all(ids.map(examId => tx.get(schoolExam(schoolId,examId))));
+          forms = ids.filter((_,i) => papers[i]?.status === "scheduled" && at >= papers[i].opensAt && at < papers[i].closesAt);
+        }
+      }
+      return {category,forms,materials:stage.materials || [],canSit:working};
+    }
+    if (action === "study-material") {
+      can(central && stage.schoolAccess);
+      const materialId = id(data.materialId);
+      const existing = (stage.materials || []).filter(row => row.id !== materialId);
+      if (data.remove !== true) {
+        const href = text(data.href,200);
+        requireThat(/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:html|pdf)$/.test(href) &&
+          !/^\/(?:admin-|auth|portal|firebase|workers\/)/.test(href),"Use a first-party reading page or PDF path.",400);
+        requireThat(existing.length < 20,"The programme can list up to 20 study materials.",400);
+        existing.push({id:materialId,title:text(data.title,120),href});
+      }
+      tx.patch(root,{materials:existing});
+      audit(tx,root,"study_material_updated",{materialId});
+      return {materials:existing};
+    }
+    if (action === "invigilator-roster") {
+      can(central && stage.schoolAccess);
+      await ownSchool();
+      const page = await schoolStaff(schoolId);
+      const staff = page.documents.filter(profile => eligibleStaff(profile) && profile.schoolId === schoolId).slice(0,25);
+      const invigilators = await Promise.all(staff.map(async profile => ({
+        id:profile.id,name:profile.fullName || [profile.firstName,profile.lastName].filter(Boolean).join(" ") || profile.id,
+        active:(await tx.get(invigilatorPath(root,profile.id)))?.active === true
+      })));
+      return {invigilators,truncated:page.truncated || page.documents.filter(eligibleStaff).length > 25};
+    }
+    if (action === "assign-invigilator") {
+      can(central && stage.schoolAccess);
+      await ownSchool();
+      const invigilator = id(data.invigilator);
+      const profile = await tx.get("users/" + invigilator);
+      can(eligibleStaff(profile) && profile.schoolId === schoolId);
+      requireThat(typeof data.active === "boolean","Choose whether to grant invigilator access.",400);
+      tx.set(invigilatorPath(root,invigilator),{active:data.active,schoolId,updatedAt:at});
+      audit(tx,root,"invigilator_assignment",{schoolId,invigilator,active:data.active});
+      return {active:data.active};
+    }
     if (action === "advance") {
       can(central);
-      const next = {draft:"scheduled",scheduled:"open",open:"closed",closed:"reviewed",reviewed:"released"}[stage.status];
+      const next = stage.schoolAccess && stage.status === "scheduled" && at >= stage.closesAt ? "closed" :
+        {draft:"scheduled",scheduled:"open",open:"closed",closed:"reviewed",reviewed:"released"}[stage.status];
       requireThat(next && data.to === next,"Request the next stage explicitly.");
       if (next === "scheduled" || next === "open") {
         requireThat((await tx.get(editionPath))?.active && stage.schools.length,"Activate the edition and a school.");
@@ -224,7 +324,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     }
     if (action === "delegation") {
       can(admin);
-      requireThat(preparing,"Delegations close before the stage opens.");
+      requireThat(preparing && !stage.schoolAccess,"Championship delegations close before the stage opens.");
       await ownSchool();
       requireThat(Array.isArray(data.members) && [2,4,6].includes(data.members.length),"Nominate two, four or six eligible students.",400);
       const previous = await tx.get(root + "/delegations/" + schoolId);
@@ -273,7 +373,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     }
     if (action === "bind-forms") {
       can(central);
-      requireThat(preparing && data.equivalenceReviewed === true,"Bind two reviewed equivalent forms before opening.");
+      requireThat((preparing || (stage.schoolAccess && working)) && data.equivalenceReviewed === true,"Bind two reviewed equivalent forms before opening.");
       await ownSchool();
       const category = categoryId(data.category);
       requireThat(stage.categories[category],"Category unavailable.");
@@ -287,7 +387,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       ]);
       requireThat(!existing && first?.status === "draft" && second?.status === "draft" && !first.talent && !second.talent &&
         first.bankId !== second.bankId && first.minutes === second.minutes && first.questionCount === second.questionCount &&
-        [first,second].every(exam => exam.opensAt >= stage.opensAt && exam.closesAt <= stage.closesAt &&
+        [first,second].every(exam => exam.opensAt >= stage.opensAt && (!stage.schoolAccess || exam.opensAt > at) && exam.closesAt <= stage.closesAt &&
           stage.categories[category].classes.includes(exam.classLevel.toLowerCase())),"Use two unbound drafts inside the stage window with matching duration and question count.");
       requireThat([paperOne,paperTwo].every(paper => paper?.questions?.length &&
         paper.questions.every(q => q.type !== "theory" && DOMAINS.includes(q.domain))) &&
@@ -299,7 +399,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         JSON.stringify(blueprint(paperOne)) === JSON.stringify(blueprint(paperTwo)),
         "Use full forms with matching maximum scores per cognitive domain.");
       tx.set(talentExam(root,schoolId,category),{slot1:one,slot2:two,equivalenceRef:text(data.equivalenceRef,160,5)});
-      paths.forEach((path,index) => tx.patch(path,{talent:{editionId,stageId,category,slot:index+1}}));
+      paths.forEach((path,index) => tx.patch(path,{talent:{editionId,stageId,category,slot:index+1,schoolAccess:stage.schoolAccess === true}}));
       audit(tx,root,"forms_bound",{schoolId,category});
       return {ok:true};
     }
@@ -311,6 +411,10 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       const invigilator = id(data.invigilator);
       const profile = await tx.get("users/" + invigilator);
       can(eligibleStaff(profile) && profile.schoolId === schoolId);
+      if (stage.schoolAccess && data.active) {
+        const appointment = await tx.get(invigilatorPath(root,invigilator));
+        can(appointment?.active === true && appointment.schoolId === schoolId);
+      }
       const path = root + "/devices/" + deviceId;
       const existing = await tx.get(path);
       can(!existing || existing.schoolId === schoolId);
@@ -325,7 +429,21 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       const target = id(data.candidateId);
       const slot = integer(data.slot,1,2);
       const deviceId = id(data.deviceId);
-      const [member,device] = await Promise.all([getMember(target),tx.get(root + "/devices/" + deviceId)]);
+      const [existing,device] = await Promise.all([getMember(target),tx.get(root + "/devices/" + deviceId)]);
+      let member = existing;
+      if (stage.schoolAccess) {
+        const appointment = await tx.get(invigilatorPath(root,uid));
+        can(appointment?.active === true && appointment.schoolId === schoolId);
+        const learner = await verifiedCandidate(tx.get,target,schoolId,digest,normalizeRegistration);
+        const category = rosterCategory(stage,learner.classLevel);
+        can(category && (!existing || (existing.schoolId === schoolId && !existing.withdrawn)));
+        if (!existing) {
+          can(data.guardianOrAdultPermission === true && data.participantAssent === true && data.consentVersion === stage.consentVersion);
+          requireThat(stage.categories[category].ageBands.includes(data.ageBand),"Verify the candidate’s approved age band.",400);
+          member = {uid:target,schoolId,category,ageBand:data.ageBand,consentVersion:stage.consentVersion,
+            extraMinutes:integer(data.extraMinutes ?? 0,0,60),recognition:false,withdrawn:false};
+        } else can(existing.category === category && existing.consentVersion === stage.consentVersion);
+      }
       can(member?.schoolId === schoolId && !member.withdrawn && device?.schoolId === schoolId &&
         device?.invigilator === uid && device.active === true && data.physicallySupervised === true);
       const forms = await tx.get(talentExam(root,schoolId,member.category));
@@ -336,6 +454,10 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         "This attempt is unavailable. Resume an existing session in Exams.");
       const key = crypto.randomUUID();
       const path = admissionPath(root,target,slot);
+      if (!existing && stage.schoolAccess) {
+        tx.set(participantPath(root,target),member);
+        audit(tx,root,"school_candidate_consent",{schoolId,candidateId:target,consentVersion:stage.consentVersion});
+      }
       tx.set(path,{issuedBy:uid,deviceId,examId,digest:await digest(path + ":" + key),expiresAt:Math.min(at+5*60000,exam.closesAt),usedAt:null});
       audit(tx,root,"admission_issued",{schoolId,candidateId:target,slot});
       return {key,examId};
