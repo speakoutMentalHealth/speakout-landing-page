@@ -304,6 +304,37 @@ test("production setup can be prepared only by Super Admin while delivery is dis
   await assert.rejects(f.run("teacher","admit"),{status:403});
 });
 
+test("Keffi qualifier grants more than twelve schools without opening delivery or granting access to unselected learners",async () => {
+  const f = await fixture({kind:"qualifier",schoolAccess:true});
+  const locations = ["north-central","nasarawa","keffi"];
+  for (const [index,level] of ["zone","state","lga"].entries()) {
+    await f.run("central","location",{level,locationId:locations[index],parent:locations[index-1],
+      label:["North Central","Nasarawa","Keffi"][index],active:true,sourceRef:"synthetic Keffi rehearsal"});
+  }
+  const schools = Array.from({length:13},(_,index) => "keffi-" + (index+1));
+  await Promise.all(schools.map(schoolId => f.set("schools/" + schoolId,{status:"approved"})));
+  const grant = schoolId => f.run("central","activate-school",{schoolId,active:true,locations});
+  await Promise.all(schools.map(grant));
+  const selected = schools.at(-1);
+  await grant(selected);
+  await f.candidate("keffi-learner",selected,"Primary 5");
+  await f.candidate("unselected-learner","z","Primary 5");
+  const context = await f.run("central","context");
+  assert.deepEqual(context.schools,[...new Set(context.schools)]);
+  assert.ok(schools.every(schoolId => context.schools.includes(schoolId)));
+  assert.equal(context.status,"draft");
+  assert.deepEqual((await f.run("keffi-learner","my-programmes")).programmes,[]);
+
+  await f.run("central","advance",{to:"scheduled"});
+  assert.equal((await f.run("keffi-learner","my-programmes")).programmes.length,1);
+  assert.deepEqual((await f.run("unselected-learner","my-programmes")).programmes,[]);
+  assert.equal((await f.run("keffi-learner","programme-home")).canSit,false);
+  await assert.rejects(f.run("unselected-learner","programme-home"),{status:403});
+  await f.run("central","activate-school",{schoolId:selected,active:false});
+  assert.deepEqual((await f.run("keffi-learner","my-programmes")).programmes,[]);
+  await assert.rejects(f.run("keffi-learner","programme-home"),{status:403});
+});
+
 test("only Super Admin context reveals an unconfigured stage and its edition state",async () => {
   const f = await fixture({}, {deliveryEnabled:false});
   const first = await f.run("central","context",{editionId:"not-created",stageId:"school-qualifier"});

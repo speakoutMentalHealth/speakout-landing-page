@@ -198,15 +198,13 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       if (data.active) requireThat(["approved","active"].includes(institution?.status) && geo.every(row => row?.active === true) &&
         geo[0].level === "zone" && geo[1].level === "state" && geo[2].level === "lga" &&
         geo[1].parent === locations[0] && geo[2].parent === locations[1],"The verified geographic pathway must be active.");
-      const schools = [...new Set([...stage.schools,schoolId])];
-      requireThat(schools.length <= 12,"This pilot stage supports up to 12 schools.");
       tx.set(where(root,schoolId),{active:data.active,locations});
       if (stage.schoolAccess) {
         const directory = schoolProgrammeDirectory(schoolId) + "/" + editionId + "~" + stageId;
         if (data.active) tx.set(directory,{editionId,stageId});
         else tx.delete(directory);
       }
-      if (!existing) tx.patch(root,{schools});
+      if (!existing) tx.patch(root,{schools:[...new Set([...stage.schools,schoolId])]});
       audit(tx,root,"school_activation",{schoolId,active:data.active});
       return {ok:true};
     }

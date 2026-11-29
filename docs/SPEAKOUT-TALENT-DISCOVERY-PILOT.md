@@ -1,6 +1,12 @@
 # National Talent Discovery pilot
 
-The [master specification](https://docs.google.com/document/d/13iwU1B31OmlNBKNdOc8REu6rQKoQ5qh8vz5GKDroieo/edit) remains the programme's approval record. This pilot is stacked on the unmerged SpeakOut Exams implementation.
+The [master specification](https://docs.google.com/document/d/13iwU1B31OmlNBKNdOc8REu6rQKoQ5qh8vz5GKDroieo/edit) remains the programme's approval record. Talent Discovery uses the existing SpeakOut Exams implementation.
+
+## First pilot in Keffi
+
+Use the North Central → Nasarawa → Keffi geographic pathway. Enter the verified geographic source and the actual programme approval reference before marking the pathway and edition active. Register or select only approved pilot schools. Confirm each participating school's roster classes, invigilators, approved devices, consent version, preparation materials and equivalent exam forms before scheduling.
+
+Run the rehearsal in isolated staging with synthetic school and student accounts. Check that a selected school gains access at scheduling, an unselected school remains excluded, materials can be read before the sitting opens, and revoked access disappears. Then rehearse supervised consent and admission, reconnection, submission and private results using the sequence below. Record the tested revision, date, result and owner for each open issue before approving a live school sitting.
 
 ## Run the supervised pilot
 
@@ -22,7 +28,7 @@ The [master specification](https://docs.google.com/document/d/13iwU1B31OmlNBKNdO
 
 ## Before broader release
 
-- Import and validate the full national geography inventory and progression rules. This pilot stores reviewed zones, states and LGAs manually and limits each stage to 12 schools. Automated advancement, community-centre onboarding and national quota management need a separate rollout.
+- Import and validate the full national geography inventory and progression rules. School grants have no fixed numerical cap. Measure school intake, seating, submissions and results publication at planned national volumes before expansion. Stage-wide reconciliation and rankings currently aggregate into a single Firestore publication and need separate scale validation. Automated advancement, community-centre onboarding and national quota management need a separate rollout.
 - Have educational specialists validate item equivalence, domain blueprints, accessibility, qualifying thresholds, delegation-size fairness and rubric calibration. Use synthetic accounts for staging and run concurrent seating and submission load tests.
 - Document staff training, approved-device operational checks, supervisor appointments, incident reporting, score corrections outside collaboration appeals, and data retention and deletion. Mentor and fellowship case management, paid awards and consented public recognition remain outside the pilot.
 - Secure staging and production release approval, and record the exact checked revisions. No production records are needed to pass the pilot test suite.
