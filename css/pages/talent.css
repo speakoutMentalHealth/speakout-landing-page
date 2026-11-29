@@ -1,0 +1,65 @@
+.talent-page header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .55rem;
+}
+.talent-page header strong { line-height: 1.2; }
+.talent-page header a { padding: .55rem .2rem; }
+.talent-page article, .talent-page form, .talent-page fieldset {
+  min-inline-size: 0;
+}
+.talent-page form, .talent-page fieldset {
+  grid-template-columns: minmax(0, 1fr);
+}
+.talent-page label { min-inline-size: 0; }
+.talent-page input[type="datetime-local"] {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  text-align: start;
+}
+.talent-page input[type="datetime-local"]::-webkit-date-and-time-value {
+  text-align: start;
+  min-height: 1.4em;
+}
+.talent-help {
+  display: block;
+  margin-top: .25rem;
+  color: #405770;
+  line-height: 1.45;
+}
+.talent-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  list-style-position: inside;
+  padding: 0;
+}
+.talent-progress li {
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  padding: .3rem .6rem;
+}
+.talent-progress [aria-current="step"] {
+  font-weight: 700;
+  color: var(--blue);
+  background: #edf5ff;
+  border-color: var(--blue);
+}
+.talent-step {
+  margin-top: .8rem;
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  padding: .75rem;
+}
+.talent-step summary { font-weight: 650; cursor: pointer; }
+.talent-step[open] > :not(summary) { margin-block-start: .85rem; }
+.talent-form-feedback { margin: 0; font-weight: 650; color: var(--navy); }
+.talent-form-feedback:empty { display: none; }
+@media (max-width: 460px) {
+  .talent-page header strong { font-size: .94rem; }
+  .talent-page header a { font-size: .88rem; }
+  .talent-page header img { width: 32px; height: 32px; }
+  .talent-progress { font-size: .88rem; }
+}

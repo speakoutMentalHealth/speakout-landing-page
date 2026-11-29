@@ -303,3 +303,13 @@ test("production setup can be prepared only by Super Admin while delivery is dis
   await assert.rejects(f.run("learner","programme-home"),{status:403});
   await assert.rejects(f.run("teacher","admit"),{status:403});
 });
+
+test("only Super Admin context reveals an unconfigured stage and its edition state",async () => {
+  const f = await fixture({}, {deliveryEnabled:false});
+  const first = await f.run("central","context",{editionId:"not-created",stageId:"school-qualifier"});
+  assert.deepEqual(first,{role:"super_admin",status:"unconfigured",edition:null,deliveryEnabled:false});
+  const next = await f.run("central","context",{stageId:"new-school-qualifier"});
+  assert.equal(next.status,"unconfigured");
+  assert.equal(next.edition.title,"Synthetic edition");
+  await assert.rejects(f.run("admin","context",{stageId:"new-school-qualifier"}),{status:403});
+});
