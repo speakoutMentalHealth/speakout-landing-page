@@ -123,6 +123,9 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
   const stageId = id(data.stageId);
   if (action === "context") {
     const stage = await get(root);
+    const record = central ? await get(editionPath) : null;
+    const edition = record ? {title:record.title,active:record.active,approvalRef:record.approvalRef} : null;
+    if (!stage && central) return {role,status:"unconfigured",edition,deliveryEnabled};
     requireThat(stage,"Stage not found.",404);
     if (!central) {
       const assigned = await list(root + "/reviewers/" + uid + "/assignments",1,"");
@@ -133,7 +136,8 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     }
     return {role,schoolId:school || "",title:stage.title,status:stage.status,kind:stage.kind,schoolAccess:stage.schoolAccess === true,categories:stage.categories,
       opensAt:stage.opensAt,closesAt:stage.closesAt,appealUntil:stage.appealUntil,weights:stage.weights,minimumComposite:stage.minimumComposite,consentVersion:stage.consentVersion,
-      ...(central ? {schools:stage.schools,materials:stage.materials || [],deliveryEnabled} : {})};
+      ...(central ? {edition,schools:stage.schools,materials:stage.materials || [],deliveryEnabled,
+        rulesRef:stage.rulesRef,challengeVersion:stage.challengeVersion,teamBrief:stage.teamBrief,mixedBrief:stage.mixedBrief} : {})};
   }
   if (action === "assignments") {
     const page = await list(root + "/reviewers/" + uid + "/assignments",50,"");
