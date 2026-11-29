@@ -12,6 +12,9 @@ async function run() {
     const calls = [];
     let viewer = "student";
     let schoolMode = false;
+    let newWorkspace = false;
+    let edition = null;
+    let savedStage = null;
     await page.route("**/*",route => route.abort());
     await page.route(origin + "/**",async route => {
       const {pathname} = new URL(route.request().url());
@@ -20,12 +23,34 @@ async function run() {
       `});
       if (pathname === "/js/account-controls.js") return route.fulfill({contentType:"text/javascript",body:""});
       if (pathname === "/js/platform-api.js") return route.fulfill({contentType:"text/javascript",body:`
-        export const platformRequest = async (url,payload) => (await fetch(url,{method:"POST",body:JSON.stringify(payload)})).json();
+        export const platformRequest = async (url,payload) => {
+          const response = await fetch(url,{method:"POST",body:JSON.stringify(payload)});
+          const data = await response.json();
+          if (!response.ok) throw Object.assign(new Error(data.error),{status:response.status});
+          return data;
+        };
       `});
       if (pathname.startsWith("/v1/talent/")) {
-        calls.push({pathname,payload:route.request().postDataJSON()});
+        const payload = route.request().postDataJSON();
+        calls.push({pathname,payload});
+        const action = pathname.slice("/v1/talent".length);
+        if (newWorkspace && action === "/context") {
+          return route.fulfill({json:{status:savedStage ? "draft" : "unconfigured",edition,deliveryEnabled:false,
+            ...savedStage,schools:[],materials:[]}});
+        }
+        if (newWorkspace && action === "/edition") {
+          edition = {title:payload.title,active:payload.active,approvalRef:payload.approvalRef};
+          return route.fulfill({json:{ok:true}});
+        }
+        if (newWorkspace && action === "/configure-stage") {
+          savedStage = payload;
+          return route.fulfill({json:{ok:true}});
+        }
         const fixtures = {
-          "/context":{title:"School qualifier",status:"draft",schoolAccess:true,materials:[]},
+          "/context":{title:"School qualifier",status:"draft",schoolAccess:true,materials:[],schools:[],
+            edition:{title:"Sample edition",active:false,approvalRef:"draft-setup"},
+            opensAt:Date.UTC(2030,0,1,8),closesAt:Date.UTC(2030,3,1,8),appealUntil:Date.UTC(2030,3,15,8),
+            categories:{junior:{classes:["primary 4"],ageBands:["child"]}}},
           "/my-programmes":{programmes:[{title:"School qualifier",editionId:"synthetic",stageId:"qualifier"}]},
           "/programme-home":{canSit:true,category:"junior",forms:["candidate-form"],
             materials:[{id:"starter-guide",title:"Preparation guide",href:"/talent-study.html"}]},
@@ -33,7 +58,6 @@ async function run() {
           "/invigilator-roster":{invigilators:[{id:"teacher-a",name:"Sample invigilator",active:false}]},
           "/assign-invigilator":{active:true}
         };
-        const action = pathname.slice("/v1/talent".length);
         if (schoolMode) return route.fulfill({json:fixtures[action] || {ok:true}});
         const json = pathname.endsWith("/context") ? {title:"Synthetic round",status:"reviewed"} :
           pathname.endsWith("/passport") ? {category:"junior",extraMinutes:5,forms:["one","two"],goal:"Practice diagrams",
@@ -84,6 +108,38 @@ async function run() {
     await page.getByRole("button",{name:"Revoke invigilator",exact:true}).waitFor();
     assert.equal(calls.at(-1).payload.invigilator,"teacher-a");
     console.log("PASS automatic school programme discovery, study links, three-month defaults and admin school/invigilator selection.");
+
+    newWorkspace = true;
+    await page.reload();
+    await page.getByLabel("Edition identifier").fill("new-edition");
+    await page.getByLabel("Stage identifier").fill("new-stage");
+    await page.getByRole("button",{name:"Open programme workspace"}).click();
+    await page.getByRole("button",{name:"Save draft edition"}).waitFor();
+    assert.equal(await page.getByLabel("Programme title",{exact:true}).count(),0);
+    await page.getByLabel("Edition title").fill("New synthetic edition");
+    await page.getByLabel("Edition reference").fill("draft-setup");
+    await page.getByRole("button",{name:"Save draft edition"}).click();
+    await page.getByLabel("Programme title",{exact:true}).fill("New school qualifier");
+    await page.getByLabel("Opens in WAT").fill("2030-01-31T09:00");
+    assert.equal(await page.getByLabel("Closes in WAT").inputValue(),"2030-04-30T09:00");
+    assert.equal(await page.getByLabel("Appeals close in WAT").inputValue(),"2030-05-14T09:00");
+    assert.ok(await page.locator("#talent-dates input[type=datetime-local]").evaluateAll(inputs => inputs.every(input => {
+      const boundary = input.closest("details").getBoundingClientRect();
+      return input.getBoundingClientRect().right <= boundary.right;
+    })));
+    const consent = page.getByLabel("Approved consent version");
+    await consent.fill("Yes");
+    await page.getByLabel("Published rules or approval reference").fill("draft-rules-v1");
+    await page.getByLabel("Minimum published qualifying score (%)").fill("70");
+    await page.getByRole("button",{name:"Save school qualifier"}).click();
+    assert.match(await consent.evaluate(input => input.validationMessage),/notice version/);
+    assert.equal(savedStage,null);
+    await consent.fill("draft-consent-v1");
+    await page.getByRole("button",{name:"Save school qualifier"}).click();
+    await page.getByRole("heading",{name:"3. Schools and invigilators"}).waitFor();
+    assert.equal(savedStage.closesAt,Date.parse("2030-04-30T09:00:00+01:00"));
+    assert.equal(edition.active,false);
+    console.log("PASS guided draft edition creation, date layout, inline validation and next-step focus.");
 
   } finally { await browser.close(); }
 }
