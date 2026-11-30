@@ -264,19 +264,38 @@ async function assessors() {
 }
 
 function passport(panel,data,candidateId) {
-  panel.replaceChildren(node("h2","Private Discovery Passport"),node("p","Category " + data.category + " · Approved extra minutes " + data.extraMinutes));
+  panel.classList.add("talent-passport");
+  const heading = node("div",null,{class:"talent-passport-heading"});
+  heading.append(node("p","Private achievement portfolio",{class:"talent-card-kicker"}),node("h2","Private Discovery Passport"),node("p","Category " + data.category + " · Approved extra minutes " + data.extraMinutes));
+  panel.replaceChildren(heading);
   if (data.forms.length) panel.append(node("a","Open SpeakOut Exams",{href:"exams.html"}));
   if (data.teamBrief) panel.append(node("h3","Build Together"),node("p",data.teamBrief));
   if (data.group) panel.append(node("h3","Beyond Your School · " + data.group.id),node("p",data.group.brief));
   const result = data.result;
   if (result) {
-    panel.append(node("p","Independent CBT " + (result.cognitive == null ? "Pending" : result.cognitive.toFixed(2) + "%") +
-      " · Championship score " + (result.composite == null ? "Incomplete" : result.composite.toFixed(2) + "%")));
-    const domains = node("ul");
-    Object.entries(result.domains).forEach(([domain,mark]) => domains.append(node("li",domain + " " + mark.points + "/" + mark.maximum)));
+    const scores = node("div",null,{class:"talent-score-grid"});
+    for (const [label,value] of [["Independent CBT",result.cognitive],["Championship score",result.composite]]) {
+      const card = node("div",null,{class:"talent-score-card"});
+      card.append(node("span",label),node("strong",value == null ? (label === "Independent CBT" ? "Pending" : "Incomplete") : value.toFixed(2)+"%"));
+      scores.append(card);
+    }
+    panel.append(scores,node("h3","Demonstrated skills"));
+    const domains = node("ul",null,{class:"talent-domain-list"});
+    Object.entries(result.domains).forEach(([domain,mark]) => {
+      const item = node("li");
+      item.append(node("strong",domain),node("span",mark.points+"/"+mark.maximum));
+      if (Number.isFinite(mark.points) && Number.isFinite(mark.maximum) && mark.maximum > 0 && mark.points >= 0 && mark.points <= mark.maximum) {
+        item.append(node("progress",null,{value:mark.points,max:mark.maximum,"aria-label":domain+" score"}));
+      }
+      domains.append(item);
+    });
     panel.append(domains);
-    if (result.rank != null) panel.append(node("p","Category rank " + result.rank));
-    if (result.awards.length) panel.append(node("p",result.awards.join(" · ")));
+    if (result.rank != null) panel.append(node("p","Category rank " + result.rank,{class:"talent-category"}));
+    if (result.awards.length) {
+      const awards = node("ul",null,{class:"talent-awards"});
+      result.awards.forEach(award => awards.append(node("li",award)));
+      panel.append(node("h3","Achievements"),awards);
+    }
     if (data.appeal) panel.append(node("p","Appeal " + data.appeal.status + " " + data.appeal.decision));
     else structuredAction(panel,"Submit a private appeal","appeal",{candidateId,reason:""});
     if (data.referral) panel.append(node("p","Talent development referral " + data.referral.status));
