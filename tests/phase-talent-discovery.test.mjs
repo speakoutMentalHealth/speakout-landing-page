@@ -313,3 +313,19 @@ test("only Super Admin context reveals an unconfigured stage and its edition sta
   assert.equal(next.edition.title,"Synthetic edition");
   await assert.rejects(f.run("admin","context",{stageId:"new-school-qualifier"}),{status:403});
 });
+
+
+test("qualifier admits more than twelve approved schools without bypassing geographic authorization", async () => {
+  const f = await fixture({kind:"qualifier",schoolAccess:true});
+  for (let i=0;i<30;i++) {
+    const schoolId="scale-"+i;
+    await f.set("schools/"+schoolId,{status:"approved"});
+    await f.run("central","activate-school",{schoolId,active:true,locations:["zone","state","lga"]});
+  }
+  assert.equal((await f.get(root)).schools.length,32);
+  await f.set("schools/unapproved",{status:"pending"});
+  await assert.rejects(f.run("central","activate-school",{schoolId:"unapproved",active:true,locations:["zone","state","lga"]}),{status:409});
+  await f.run("central","location",{level:"lga",locationId:"lga",parent:"state",label:"lga",sourceRef:"fixture records",active:false});
+  await f.set("schools/outside",{status:"approved"});
+  await assert.rejects(f.run("central","activate-school",{schoolId:"outside",active:true,locations:["zone","state","lga"]}),{status:409});
+});

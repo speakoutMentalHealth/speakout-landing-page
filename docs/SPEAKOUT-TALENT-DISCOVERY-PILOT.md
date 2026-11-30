@@ -22,7 +22,7 @@ The [master specification](https://docs.google.com/document/d/13iwU1B31OmlNBKNdO
 
 ## Before broader release
 
-- Import and validate the full national geography inventory and progression rules. This pilot stores reviewed zones, states and LGAs manually and limits each stage to 12 schools. Automated advancement, community-centre onboarding and national quota management need a separate rollout.
+- Import and validate the full national geography inventory and progression rules. The first pilot is Keffi LGA, Nasarawa State. Other locations remain inactive until approved following pilot review. The fixed 12-school quota has been removed; stage-wide school arrays and transactions still require pagination and load validation before national rollout. Automated advancement, community-centre onboarding and national quota management need a separate rollout.
 - Have educational specialists validate item equivalence, domain blueprints, accessibility, qualifying thresholds, delegation-size fairness and rubric calibration. Use synthetic accounts for staging and run concurrent seating and submission load tests.
 - Document staff training, approved-device operational checks, supervisor appointments, incident reporting, score corrections outside collaboration appeals, and data retention and deletion. Mentor and fellowship case management, paid awards and consented public recognition remain outside the pilot.
 - Secure staging and production release approval, and record the exact checked revisions. No production records are needed to pass the pilot test suite.
