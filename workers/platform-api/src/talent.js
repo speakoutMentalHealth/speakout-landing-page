@@ -1,6 +1,6 @@
 import {isApprovedProfile} from "../../../js/profile-approval.js";
 import {activeSchool, admissionPath, participantPath, stagePath, talentExam, talentId as id, verifiedCandidate, schoolProgrammeDirectory, invigilatorPath, rosterCategory, talentStageOpen} from "./talent-access.js";
-import {ANCHORS,CATEGORIES,COLLABORATION,DOMAINS,TEAM,candidateScores,institutionalScore,moderation,ranks,scoringWeights,talentError as fail,validateRubric} from "./talent-scoring.js";
+import {ANCHORS,CATEGORIES,COLLABORATION,DOMAINS,TEAM,candidateScores,institutionalScore,moderation,qualificationShortlist,ranks,scoringWeights,talentError as fail,validateRubric} from "./talent-scoring.js";
 
 const text = (value, limit, minimum = 1) => {
   if (typeof value !== "string" || value.length > limit || value.trim().length < minimum) fail(400,"Enter valid text.");
@@ -363,6 +363,19 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       for (const member of members) tx.set(participantPath(root,member.uid),member);
       audit(tx,root,"delegation_confirmed",{schoolId,count:members.length});
       return {members:ids};
+    }
+    if (action === "qualification-shortlist") {
+      can(admin || central);
+      requireThat(stage.kind === "qualifier" && stage.status === "released","Qualification follows official release.");
+      await ownSchool();
+      const summary = await tx.get(tallyPath(schoolId));
+      requireThat(summary?.sealed && !summary.hold && summary.pendingAppeals === 0 &&
+        (summary.pendingCorrections ?? 0) === 0,"Complete the school review first.");
+      const candidates = await Promise.all(summary.candidates.map(async row => {
+        const member = await getMember(row.uid);
+        return {...row,withdrawn:!member || member.withdrawn || member.schoolId !== schoolId};
+      }));
+      return {schoolId,categories:qualificationShortlist(candidates,Object.keys(stage.categories),stage.minimumComposite)};
     }
     if (action === "school-view") {
       can(admin || central);
