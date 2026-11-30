@@ -63,3 +63,39 @@
   .talent-page header img { width: 32px; height: 32px; }
   .talent-progress { font-size: .88rem; }
 }
+
+/* Academic identity: existing SpeakOut logo, deep navy, blue and warm gold. */
+.talent-page { --navy:#102747; --blue:#17559a; --ink:#23364d; --border:#d4dfeb; background:#f3f6fa; min-height:100vh; }
+.talent-page header { padding:1rem max(1rem,calc((100% - 72rem)/2)); background:#102747; border-bottom:3px solid #e8a34b; }
+.talent-page header img { background:white; border-radius:50%; padding:2px; }
+.talent-page header strong { letter-spacing:.015em; }
+.talent-page header a { border:1px solid #8296ae; border-radius:.55rem; padding:.55rem .8rem; text-decoration:none; }
+.talent-page main { max-width:74rem; padding:clamp(1rem,3vw,2.5rem) 1rem 4rem; }
+.talent-hero { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(125deg,#102747,#184e83); color:#fff; border-radius:1.15rem; padding:clamp(1.4rem,5vw,3.5rem); box-shadow:0 12px 30px #10274718; }
+.talent-hero::after { content:""; position:absolute; z-index:-1; inset:0; background:repeating-linear-gradient(125deg,transparent 0 42px,#ffffff08 42px 43px); pointer-events:none; }
+.talent-hero h1 { color:white; font-size:clamp(1.85rem,4.8vw,3.2rem); line-height:1.12; max-width:22ch; margin:.5rem 0 .8rem; letter-spacing:-.035em; }
+.talent-hero p { max-width:65ch; margin:.5rem 0; color:#e4edf8; }
+.talent-hero .talent-eyebrow { color:#ffd18b; font-size:.78rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+.talent-page #status { margin:1rem 0; padding:.8rem 1rem; background:white; border:1px solid var(--border); border-radius:.7rem; }
+.talent-page article,.talent-page #context,.talent-page .talent-step { background:#fff; border:1px solid var(--border); border-radius:1rem; padding:clamp(1rem,2.8vw,1.6rem); box-shadow:0 4px 16px #10274708; }
+.talent-page h2 { color:var(--navy); font-size:clamp(1.25rem,2.5vw,1.6rem); letter-spacing:-.02em; }
+.talent-page label { font-weight:600; }
+.talent-page input:not([type="radio"],[type="checkbox"]),.talent-page select,.talent-page textarea { border-radius:.65rem; padding:.7rem .8rem; font-weight:400; }
+.talent-page button { border-radius:.65rem; padding:.7rem 1.1rem; }
+.talent-page button:not(:disabled):hover { filter:brightness(.92); }
+.talent-page .talent-progress li { border-radius:2rem; padding:.45rem .85rem; background:white; }
+.talent-page .talent-progress [aria-current="step"] { background:#e7effb; }
+.talent-page details summary { color:var(--navy); min-height:44px; padding:.5rem 0; cursor:pointer; }
+@media(max-width:460px){.talent-page header { gap:.5rem; }.talent-page header a { padding:.5rem; }.talent-page main { padding-inline:.75rem; }.talent-page .talent-hero { border-radius:.85rem; }.talent-page .actions button { flex:1 1 auto; }}
+@media print {.talent-hero { background:white; color:black; box-shadow:none; }.talent-hero h1,.talent-hero p,.talent-hero .talent-eyebrow { color:black; }}
+
+.talent-resource-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.9rem; list-style:none; padding:0; }
+.talent-resource-grid li { min-width:0; }
+.talent-resource-grid a { display:flex; flex-direction:column; gap:.55rem; height:100%; min-height:9rem; padding:1.2rem; border:1px solid var(--border); border-top:3px solid #e8a34b; border-radius:.8rem; background:#f8fafd; text-decoration:none; color:var(--navy); overflow-wrap:anywhere; }
+.talent-resource-grid a:hover { border-color:var(--blue); background:#edf4fc; }
+.talent-card-kicker { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#52677d; }
+.talent-card-action { margin-top:auto; font-size:.9rem; color:var(--blue); font-weight:650; }
+.talent-category { display:inline-block; padding:.35rem .8rem; border-radius:2rem; background:#e7effb; color:var(--navy); font-weight:650; }
+.talent-empty { padding:1rem; background:#f3f6fa; border-radius:.65rem; }
+.talent-page #programmes:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; padding:1rem; background:white; border:1px solid var(--border); border-radius:1rem; margin-block:1rem; }
+.talent-page #programmes h2 { flex-basis:100%; margin:0; }
