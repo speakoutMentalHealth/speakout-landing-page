@@ -3,7 +3,7 @@ import test from "node:test";
 import {examsRoute} from "../workers/platform-api/src/exams.js";
 import {talentRoute} from "../workers/platform-api/src/talent.js";
 import {base,digest,memoryStore} from "./exams-fixture.mjs";
-import {COLLABORATION,DEFAULT_WEIGHTS,TEAM,candidateScores,institutionalScore,moderation,ranks} from "../workers/platform-api/src/talent-scoring.js";
+import {COLLABORATION,DEFAULT_WEIGHTS,TEAM,candidateScores,institutionalScore,moderation,qualificationShortlist,ranks} from "../workers/platform-api/src/talent-scoring.js";
 
 const editionId = "synthetic";
 const stageId = "championship";
@@ -328,4 +328,20 @@ test("qualifier admits more than twelve approved schools without bypassing geogr
   await f.run("central","location",{level:"lga",locationId:"lga",parent:"state",label:"lga",sourceRef:"fixture records",active:false});
   await f.set("schools/outside",{status:"approved"});
   await assert.rejects(f.run("central","activate-school",{schoolId:"outside",active:true,locations:["zone","state","lga"]}),{status:409});
+});
+
+test("qualification shortlist respects threshold, valid attempts, withdrawal and boundary ties", () => {
+  const row = (uid,composite,extra={}) => ({uid,category:"junior",composite,validAttempts:1,...extra});
+  const candidates = [row("a",95),row("b",90),row("c",90),row("d",80),row("e",100,{withdrawn:true}),row("f",99,{validAttempts:0}),row("g",60)];
+  const result = qualificationShortlist(candidates,["junior","senior"],70);
+  assert.deepEqual(result.junior.selected.map(x=>x.candidateId),["a"]);
+  assert.deepEqual(result.junior.boundaryReview.map(x=>x.candidateId).sort(),["b","c"]);
+  assert.equal(result.junior.eligibleCount,4);
+  assert.deepEqual(result.senior.selected,[]);
+  assert.deepEqual(qualificationShortlist([row("a",95),row("b",90),row("c",80)],["junior"],70).junior.selected.map(x=>x.candidateId),["a","b"]);
+});
+test("qualification shortlist rejects pre-release and unauthorized school requests", async () => {
+  const f = await fixture({kind:"qualifier",schoolAccess:true});
+  await assert.rejects(f.run("admin","qualification-shortlist"),{status:409});
+  await assert.rejects(f.run("teacher","qualification-shortlist"),{status:403});
 });

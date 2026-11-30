@@ -93,3 +93,19 @@ export function ranks(rows, key) {
     return {...row, [key]:row[key]/100, rank};
   });
 }
+
+/** School-scoped qualification shortlist; never break a boundary tie arbitrarily. */
+export function qualificationShortlist(candidates, categories, minimum) {
+  return Object.fromEntries(categories.map(category => {
+    const eligible = ranks(candidates.filter(row => row.category === category &&
+      !row.withdrawn && row.validAttempts > 0 && Number.isFinite(row.composite) &&
+      row.composite >= minimum && row.composite <= 100).map(row => ({candidateId:row.uid,score:row.composite})), "score");
+    const boundary = eligible[1]?.score;
+    const tied = boundary !== undefined && eligible[2]?.score === boundary;
+    return [category,{
+      selected:eligible.slice(0,2).filter(row => !tied || row.score > boundary),
+      boundaryReview:tied ? eligible.filter(row => row.score === boundary) : [],
+      eligibleCount:eligible.length
+    }];
+  }));
+}
