@@ -28,7 +28,7 @@ function api(action, data = {}) {
   return platformRequest("/v1/talent/" + action,{...scope,...data});
 }
 function section(label) {
-  const panel = node("article");
+  const panel = node("article",null,{class:"talent-panel"});
   if (label) panel.append(node("h2",label));
   workspace.append(panel);
   return panel;
@@ -566,24 +566,35 @@ function materialSettings(stage,panel) {
 }
 
 function programmeHome(data) {
-  const panel = section("Prepare for your exam");
-  if (data.category) panel.append(node("p","Your category · " + data.category));
-  const list = node("ul");
+  const panel = section("Learning centre");
+  panel.classList.add("talent-learning");
+  if (data.category) panel.append(node("p","Your category · " + data.category,{class:"talent-category"}));
+  panel.append(node("p","Build your confidence with the approved preparation resources."));
+  const list = node("ul",null,{class:"talent-resource-grid"});
   for (const item of data.materials) {
     const entry = node("li");
-    entry.append(node("a",item.title,{href:item.href}));
+    const link = node("a",null,{href:item.href});
+    link.append(node("span","Study resource",{class:"talent-card-kicker"}),node("strong",item.title),node("span","Open resource →",{class:"talent-card-action"}));
+    entry.append(link);
     list.append(entry);
   }
   panel.append(list);
+  if (!data.materials.length) panel.append(node("p","No study resources have been added yet."));
+  const exams = section("Discovery Challenge");
+  exams.classList.add("talent-learning");
+  exams.append(node("p","Supervised assessments · Follow your school invigilator’s instructions."));
   if (data.forms.length) {
-    const heading = section("Available supervised exams");
+    const forms = node("ul",null,{class:"talent-resource-grid"});
     data.forms.forEach((id,index) => {
-      const row = node("p");
-      row.append(node("a","Open exam form " + (index+1),{href:"exams.html?exam=" + encodeURIComponent(id)}));
-      heading.append(row);
+      const row = node("li");
+      const link = node("a",null,{href:"exams.html?exam=" + encodeURIComponent(id)});
+      link.append(node("span","Assessment "+(index+1),{class:"talent-card-kicker"}),node("strong","Open exam form " + (index+1)),node("span","Continue to Exams →",{class:"talent-card-action"}));
+      row.append(link);
+      forms.append(row);
     });
-  } else if (data.category) panel.append(node("p",data.canSit ?
-    "Your school is still preparing your exam forms." : "Study materials are available now. Exams open on the programme start date."));
+    exams.append(forms);
+  } else if (data.category) exams.append(node("p",data.canSit ?
+    "Your school is still preparing your exam forms." : "Study materials are available now. Exams open on the programme start date.",{class:"talent-empty"}));
 }
 
 function administration(stage) {
