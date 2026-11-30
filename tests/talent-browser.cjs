@@ -72,7 +72,13 @@ async function run() {
     await page.getByLabel("Edition identifier").fill("synthetic");
     await page.getByLabel("Stage identifier").fill("round");
     await page.getByRole("button",{name:"Open programme workspace"}).click();
-    await page.getByText("Independent CBT 86.00% · Championship score 74.00%").waitFor();
+    const independent = page.locator(".talent-score-card").filter({hasText:"Independent CBT"});
+    const championship = page.locator(".talent-score-card").filter({hasText:"Championship score"});
+    await independent.getByText("86.00%",{exact:true}).waitFor();
+    await championship.getByText("74.00%",{exact:true}).waitFor();
+    const domain = page.getByRole("progressbar",{name:"abstract score"});
+    assert.equal(await domain.getAttribute("value"),"9");
+    assert.equal(await domain.getAttribute("max"),"10");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByText("Optional ungraded reflection",{exact:true}).click();
     await page.getByLabel("Personal reflection on this device").fill("Synthetic reflection. No scores.");
