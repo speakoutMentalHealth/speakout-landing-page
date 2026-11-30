@@ -113,3 +113,11 @@
 .talent-page .choice { padding:.65rem .8rem; border:1px solid var(--border); border-radius:.65rem; margin:.35rem 0; }
 .talent-page .choice:focus-within { border-color:var(--blue); }
 .talent-page .timer { border-radius:.65rem; z-index:2; }
+
+.talent-operations > .talent-card-kicker { margin:0; color:#52677d; }
+.talent-operations > h2 { margin-top:.4rem; }
+.talent-operations .talent-score-card strong { font-size:clamp(1.15rem,3vw,1.6rem); overflow-wrap:anywhere; }
+.talent-admission-result:empty { display:none; }
+.talent-admission-result { margin-top:1rem; padding:1rem; border:1px solid #d8ae72; border-radius:.8rem; background:#fff7e9; overflow-wrap:anywhere; }
+.talent-admission-result code { display:block; padding:.8rem; background:white; border:1px solid var(--border); border-radius:.5rem; font-size:1.2rem; font-weight:700; user-select:all; }
+.talent-operations input[type="checkbox"] { inline-size:1.2rem; block-size:1.2rem; vertical-align:middle; accent-color:var(--blue); }

@@ -96,6 +96,9 @@ function structuredAction(parent, title, action, example, summary) {
 
 function schoolWorkspace(stage) {
   const panel = section("School delegation");
+  panel.classList.add("talent-operations");
+  panel.prepend(node("p","Institutional management",{class:"talent-card-kicker"}));
+  panel.append(node("p","Manage your verified delegation, permissions and school results."));
   const form = node("form");
   const fields = node("div");
   const size = input(form,"Delegation size","size",{tag:"select",items:[["2","2 students"],["4","4 students"],["6","6 students"]]});
@@ -149,6 +152,9 @@ function schoolWorkspace(stage) {
 
 function invigilation(stage) {
   const panel = section("Supervised CBT admission");
+  panel.classList.add("talent-operations");
+  panel.prepend(node("p","Invigilator control centre",{class:"talent-card-kicker"}));
+  panel.append(node("p","Verify the candidate, approved device and consent before issuing an admission code."));
   const form = node("form");
   input(form,"Candidate account ID","candidateId",{required:"",maxlength:"100"});
   input(form,"Attempt","slot",{tag:"select",items:[["1","Attempt one"],["2","Attempt two"]]});
@@ -164,7 +170,7 @@ function invigilation(stage) {
     input(form,"Approved extra minutes","extraMinutes",{type:"number",min:"0",max:"60",value:"0"});
   }
   form.append(node("button","Issue five-minute admission code",{type:"submit"}));
-  const output = node("div",null,{role:"status"});
+  const output = node("div",null,{role:"status",class:"talent-admission-result"});
   panel.append(form,output);
   submit(form,async values => {
     const result = await api("admit",{
@@ -172,7 +178,7 @@ function invigilation(stage) {
       ...(stage.schoolAccess ? {ageBand:values.ageBand,guardianOrAdultPermission:values.guardian === "on",
         participantAssent:values.assent === "on",extraMinutes:Number(values.extraMinutes),consentVersion:stage.consentVersion} : {})
     });
-    output.replaceChildren(node("p","Exam " + result.examId),node("code",result.key));
+    output.replaceChildren(node("p","Admission code issued · valid for five minutes"),node("p","Exam " + result.examId),node("code",result.key),node("p","Share only with the supervised candidate. Do not reuse the code."));
   });
 }
 
@@ -618,6 +624,15 @@ function programmeHome(data) {
 
 function administration(stage) {
   const admins = section("Programme setup");
+  admins.classList.add("talent-operations");
+  admins.prepend(node("p","National administration centre",{class:"talent-card-kicker"}));
+  const overview = node("div",null,{class:"talent-score-grid"});
+  for (const [label,value] of [["Programme status",stage.status],["Schools linked",stage.schools?.length ?? 0],["Delivery",stage.deliveryEnabled === false ? "Paused" : stage.deliveryEnabled === true ? "Enabled" : "Not reported"]]) {
+    const card = node("div",null,{class:"talent-score-card"});
+    card.append(node("span",label),node("strong",String(value)));
+    overview.append(card);
+  }
+  admins.append(overview);
   const fresh = stage.status === "unconfigured";
   const schoolId = stage.schools?.[0] || "";
   const progress = node("ol",null,{class:"talent-progress","aria-label":"Programme setup progress"});
