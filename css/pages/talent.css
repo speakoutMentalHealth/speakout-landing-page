@@ -88,3 +88,14 @@
 .talent-page details summary { color:var(--navy); min-height:44px; padding:.5rem 0; cursor:pointer; }
 @media(max-width:460px){.talent-page header { gap:.5rem; }.talent-page header a { padding:.5rem; }.talent-page main { padding-inline:.75rem; }.talent-page .talent-hero { border-radius:.85rem; }.talent-page .actions button { flex:1 1 auto; }}
 @media print {.talent-hero { background:white; color:black; box-shadow:none; }.talent-hero h1,.talent-hero p,.talent-hero .talent-eyebrow { color:black; }}
+
+.talent-resource-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.9rem; list-style:none; padding:0; }
+.talent-resource-grid li { min-width:0; }
+.talent-resource-grid a { display:flex; flex-direction:column; gap:.55rem; height:100%; min-height:9rem; padding:1.2rem; border:1px solid var(--border); border-top:3px solid #e8a34b; border-radius:.8rem; background:#f8fafd; text-decoration:none; color:var(--navy); overflow-wrap:anywhere; }
+.talent-resource-grid a:hover { border-color:var(--blue); background:#edf4fc; }
+.talent-card-kicker { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#52677d; }
+.talent-card-action { margin-top:auto; font-size:.9rem; color:var(--blue); font-weight:650; }
+.talent-category { display:inline-block; padding:.35rem .8rem; border-radius:2rem; background:#e7effb; color:var(--navy); font-weight:650; }
+.talent-empty { padding:1rem; background:#f3f6fa; border-radius:.65rem; }
+.talent-page #programmes:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; padding:1rem; background:white; border:1px solid var(--border); border-radius:1rem; margin-block:1rem; }
+.talent-page #programmes h2 { flex-basis:100%; margin:0; }
