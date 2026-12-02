@@ -29,6 +29,16 @@ export function validateFoundationSchool(candidateSchool, competitionSchool) {
   return true;
 }
 
+export function validateFoundationCategories(categories) {
+  const definition = categories?.foundation;
+  const primary = /^(?:primary|basic|pry)\s*[1-6]$/i;
+  if (Object.keys(categories ?? {}).length !== 1 || !definition?.classes?.length ||
+      !definition.classes.every(level => primary.test(level)) ||
+      definition.ageBands.length !== 1 || definition.ageBands[0] !== "child") {
+    talentError(400,"Foundation requires primary roster classes and the child age band.");
+  }
+}
+
 /** Explicit v2 stage policy. Unknown roster labels fail closed pending review. */
 export function validateNationalCategories(categories) {
   const entries = Object.entries(categories || {});

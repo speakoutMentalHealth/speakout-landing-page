@@ -2,7 +2,7 @@ import {isApprovedProfile} from "../../../js/profile-approval.js";
 import {activeSchool, admissionPath, participantPath, stagePath, talentExam, talentId as id, verifiedCandidate, schoolProgrammeDirectory, invigilatorPath, rosterCategory, talentStageOpen} from "./talent-access.js";
 import {ANCHORS,CATEGORIES,COLLABORATION,DOMAINS,TEAM,candidateScores,institutionalScore,moderation,ranks,scoringWeights,talentError as fail,validateRubric} from "./talent-scoring.js";
 
-import {validateCompetitionScope, validateFoundationSchool, validateNationalCategories} from "./talent-scope.js";
+import {validateCompetitionScope, validateFoundationSchool, validateNationalCategories, validateFoundationCategories} from "./talent-scope.js";
 
 const text = (value, limit, minimum = 1) => {
   if (typeof value !== "string" || value.length > limit || value.trim().length < minimum) fail(400,"Enter valid text.");
@@ -133,12 +133,14 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       const assigned = await list(root + "/reviewers/" + uid + "/assignments",1,"");
       if (!assigned.documents.length) {
         can(school);
+        if (stage.foundationSchool != null) validateFoundationSchool(school,stage.foundationSchool);
         await activeSchool(get,editionId,root,id(school));
       }
     }
     return {role,schoolId:school || "",title:stage.title,status:stage.status,kind:stage.kind,schoolAccess:stage.schoolAccess === true,categories:stage.categories,
       opensAt:stage.opensAt,closesAt:stage.closesAt,appealUntil:stage.appealUntil,weights:stage.weights,minimumComposite:stage.minimumComposite,consentVersion:stage.consentVersion,
       ...(central ? {edition,schools:stage.schools,materials:stage.materials || [],deliveryEnabled,
+        nationalPolicy:stage.nationalPolicy === true,foundationSchool:stage.foundationSchool ?? null,
         rulesRef:stage.rulesRef,challengeVersion:stage.challengeVersion,teamBrief:stage.teamBrief,mixedBrief:stage.mixedBrief} : {})};
   }
   if (action === "assignments") {
@@ -158,13 +160,15 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       const categories = validCategories(data.categories);
       const foundationSchool = data.foundationSchool == null ? (old?.foundationSchool ?? null) : id(data.foundationSchool);
       if (old?.foundationSchool != null) validateFoundationSchool(foundationSchool,old.foundationSchool);
-      const nationalPolicy = data.nationalPolicy === true || old?.nationalPolicy === true;
+      const nationalPolicy = old?.nationalPolicy === true || data.nationalPolicy === true || (!old && foundationSchool === null);
       if (nationalPolicy) {
         requireThat(foundationSchool === null,"National stages cannot be Foundation stages.",400);
         validateNationalCategories(categories);
       }
       if (foundationSchool !== null) {
         validateCompetitionScope("foundation","school");
+        // Preserve legacy category keys on existing Foundation records until reviewed.
+        if (!old?.foundationSchool || Object.hasOwn(old.categories ?? {}, "foundation")) validateFoundationCategories(categories);
         requireThat(schoolAccess && data.kind === "qualifier","Foundation requires a school-only qualifying stage.",400);
         requireThat(["approved","active"].includes((await tx.get("schools/" + foundationSchool))?.status),"Choose an approved foundation school.",400);
       }
@@ -198,7 +202,10 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     const assessing = stage.status === "closed" || stage.status === "reviewed";
     const schoolId = central ? (data.schoolId ? id(data.schoolId) : "") : (school ? id(school) : "");
     const recordSchool = target => tx.get(where(root,target));
-    const ownSchool = () => activeSchool(tx.get,editionId,root,schoolId);
+    const ownSchool = () => {
+      if (stage.foundationSchool != null) validateFoundationSchool(schoolId,stage.foundationSchool);
+      return activeSchool(tx.get,editionId,root,schoolId);
+    };
     const reportPath = target => root + "/results/" + target;
     const tallyPath = target => root + "/schoolReviews/" + target;
     const getMember = target => tx.get(participantPath(root,target));
@@ -308,9 +315,9 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
           requireThat(at >= stage.appealUntil && summaries.every(row => row.pendingAppeals === 0 && (row.pendingCorrections ?? 0) === 0),"Complete the appeal window and resolve all appeals.");
           const institution = summaries.flatMap(row => row.institution.overall == null ? [] :
             [{schoolId:row.schoolId, cohort:row.institution.cohort, overall:row.institution.overall}]);
-          const cohorts = Object.fromEntries([...new Set(institution.map(item => item.cohort))].map(cohort =>
+          const cohorts = stage.foundationSchool != null ? {} : Object.fromEntries([...new Set(institution.map(item => item.cohort))].map(cohort =>
             [cohort,ranks(institution.filter(item => item.cohort === cohort),"overall")]));
-          const institutionalCategories = Object.fromEntries(Object.keys(stage.categories).map(category => [category,
+          const institutionalCategories = stage.foundationSchool != null ? {} : Object.fromEntries(Object.keys(stage.categories).map(category => [category,
             ranks(summaries.flatMap(row => Number.isFinite(row.institution.categories[category]) ?
               [{schoolId:row.schoolId,score:row.institution.categories[category]}] : []),"score")]));
           const categoryRanks = Object.fromEntries(Object.keys(stage.categories).map(category => [category,
@@ -325,7 +332,10 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
           }
           for (const [category, categoryRows] of Object.entries(categoryRanks)) {
             for (const row of categoryRows) {
-              if (row.rank <= 2) award(row.candidateId,row.rank === 1 ? "Category champion" : "Category runner-up");
+              if (row.rank <= 2) {
+                const prefix = stage.foundationSchool != null ? "School Foundation" : "Category";
+                award(row.candidateId,prefix + (row.rank === 1 ? " champion" : " runner-up"));
+              }
             }
             const peers = candidates.filter(row => row.category === category);
             const assessed = [

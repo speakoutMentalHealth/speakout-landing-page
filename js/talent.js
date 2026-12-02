@@ -405,7 +405,9 @@ function stageSetup(panel,stage,fresh) {
   input(form,"Minimum published qualifying score (%)","minimumComposite",{type:"number",min:"0",max:"100",
     required:"",value:stage.minimumComposite ?? ""});
   const national = fresh || stage.nationalPolicy === true;
-  const defaults = national ? [
+  const defaults = stage.foundationSchool && stage.categories?.foundation ? [
+    ["foundation","Foundation primary classes","","child"]
+  ] : national ? [
     ["junior","Junior secondary classes","JSS 1, JSS 2, JSS 3, SS 1, SS 2, SS 3","early-teen"],
     ["senior","Senior tertiary classes","100 Level, 200 Level, 300 Level, 400 Level, ND 1, ND 2, HND 1, HND 2","adult"]
   ] : [
@@ -691,7 +693,7 @@ function administration(stage) {
     categories:{junior:{classes:["JSS 1","JSS 2","JSS 3","SS 1","SS 2","SS 3"],ageBands:["early-teen","older-teen"]},senior:{classes:["100 Level","200 Level","300 Level","400 Level","ND 1","ND 2","HND 1","HND 2"],ageBands:["older-teen","adult"]}},
     consentVersion:"",rulesRef:"",challengeVersion:"",teamBrief:"",mixedBrief:""
   });
-  advanced.append(node("p","National championship setup uses the secondary and tertiary policy. Foundation stages must instead use a school-only qualifier with foundationSchool set to the approved school ID. Advanced timestamps use UTC epoch milliseconds."));
+  advanced.append(node("p","National championship setup uses the secondary and tertiary policy. Foundation setup requires kind qualifier, schoolAccess true, nationalPolicy false, foundationSchool set to the approved school ID, and a single foundation category with primary roster classes and the child age band. Advanced timestamps use UTC epoch milliseconds."));
 
   if (fresh) return;
   if (stage.schoolAccess) {

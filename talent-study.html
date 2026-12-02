@@ -49,6 +49,37 @@
       </ul>
       <p><a href="learning-resource-catalog.html">Explore the SpeakOut learning resource catalogue</a></p>
     </article>
+    <article id="practice">
+      <h2>Mini mock exam</h2>
+      <p>Answer three original practice questions and review your score. This practice stays on this page and does not count as an official attempt.</p>
+      <p id="practice-no-script">Enable JavaScript for scoring. The worked practice examples above are available without it.</p>
+      <form id="practice-quiz" hidden>
+        <fieldset data-name="numbers" data-answer="b">
+          <legend>1. A club has 40 members. One quarter volunteer for an event. How many volunteer?</legend>
+          <p><label><input type="radio" name="numbers" value="a" required> 8</label></p>
+          <p><label><input type="radio" name="numbers" value="b"> 10</label></p>
+          <p><label><input type="radio" name="numbers" value="c"> 16</label></p>
+          <p class="practice-feedback" hidden><strong></strong> Divide 40 into four equal parts. Each part has 10 members.</p>
+        </fieldset>
+        <fieldset data-name="reading" data-answer="a">
+          <legend>2. Every debate finalist submitted a recording. Ada submitted one. What follows?</legend>
+          <p><label><input type="radio" name="reading" value="a" required> Ada might be a finalist.</label></p>
+          <p><label><input type="radio" name="reading" value="b"> Ada must be a finalist.</label></p>
+          <p><label><input type="radio" name="reading" value="c"> Ada cannot be a finalist.</label></p>
+          <p class="practice-feedback" hidden><strong></strong> Submission was required for finalists, and other people could also have submitted.</p>
+        </fieldset>
+        <fieldset data-name="planning" data-answer="c">
+          <legend>3. Your group has one hour to finish a shared project. Which first step helps it plan?</legend>
+          <p><label><input type="radio" name="planning" value="a" required> Ask everyone to work on the same task independently.</label></p>
+          <p><label><input type="radio" name="planning" value="b"> Use the first half hour to choose a group name.</label></p>
+          <p><label><input type="radio" name="planning" value="c"> Agree on the required output, divide tasks and set a check-in time.</label></p>
+          <p class="practice-feedback" hidden><strong></strong> A shared goal, clear ownership and a check-in help the group use its limited time.</p>
+        </fieldset>
+        <p><button type="submit">Check answers</button> <button type="reset">Start again</button></p>
+        <p id="practice-result" role="status" tabindex="-1"></p>
+      </form>
+    </article>
+    <script type="module" src="js/talent-practice.js"></script>
     <article id="adult-preparation">
       <h2>Independent adult preparation</h2>
       <p>These original practice exercises are open to everyone. They are not official examination questions or psychological assessments. Independent adult examination registration is not yet available.</p>
