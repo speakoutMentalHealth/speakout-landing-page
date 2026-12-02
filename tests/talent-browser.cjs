@@ -121,6 +121,11 @@ async function run() {
     await page.getByText("There are no matching verified opportunities at the moment.").waitFor();
     assert.equal(await apply.count(),0);
     console.log("PASS admin opportunity publishing and mobile student category filtering.");
+    const studyPlan = page.locator('[data-plan="study"]');
+    await studyPlan.locator(":scope > summary").click();
+    assert.equal(await studyPlan.getByRole("link",{name:"Open MindCheck"}).getAttribute("href"),"https://mindcheck.speakoutmentalhealth.org/");
+    await studyPlan.getByRole("link",{name:"Find learning resources"}).waitFor();
+    await studyPlan.getByLabel("Follow-up date").waitFor();
     const moneyPlan = page.locator('[data-plan="money"]');
     await moneyPlan.locator(":scope > summary").click();
     await moneyPlan.getByText("Who to contact",{exact:true}).waitFor();
