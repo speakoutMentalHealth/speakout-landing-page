@@ -2,6 +2,8 @@ import {isApprovedProfile} from "../../../js/profile-approval.js";
 import {activeSchool, admissionPath, participantPath, stagePath, talentExam, talentId as id, verifiedCandidate, schoolProgrammeDirectory, invigilatorPath, rosterCategory, talentStageOpen} from "./talent-access.js";
 import {ANCHORS,CATEGORIES,COLLABORATION,DOMAINS,TEAM,candidateScores,institutionalScore,moderation,ranks,scoringWeights,talentError as fail,validateRubric} from "./talent-scoring.js";
 
+import {validateCompetitionScope, validateFoundationSchool} from "./talent-scope.js";
+
 const text = (value, limit, minimum = 1) => {
   if (typeof value !== "string" || value.length > limit || value.trim().length < minimum) fail(400,"Enter valid text.");
   return value.trim();
@@ -154,6 +156,12 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       const schoolAccess = data.schoolAccess === true;
       requireThat(!schoolAccess || data.kind === "qualifier","Automatic school access is available for qualifying stages.",400);
       const categories = validCategories(data.categories);
+      const foundationSchool = data.foundationSchool == null ? null : id(data.foundationSchool);
+      if (foundationSchool !== null) {
+        validateCompetitionScope("foundation","school");
+        requireThat(schoolAccess && data.kind === "qualifier","Foundation requires a school-only qualifying stage.",400);
+        requireThat(["approved","active"].includes((await tx.get("schools/" + foundationSchool))?.status),"Choose an approved foundation school.",400);
+      }
       if (schoolAccess) {
         const classes = Object.values(categories).flatMap(category => category.classes);
         requireThat(new Set(classes).size === classes.length,"Map each roster class to just one category.",400);
@@ -163,6 +171,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       const stage = {title:text(data.title,120),kind:data.kind,status:"draft",opensAt,closesAt,appealUntil,
         weights:scoringWeights(data.weights),minimumComposite:integer(data.minimumComposite,0,100),
         categories,schoolAccess,schools:old?.schools ?? [],
+        ...(foundationSchool !== null ? {foundationSchool} : {}),
         ...(schoolAccess ? {materials:old?.materials || [{id:"starter-guide",title:"Talent Discovery preparation guide",href:"/talent-study.html"}]} : {}),
         consentVersion:text(data.consentVersion,64),rulesRef:text(data.rulesRef,160,5),
         challengeVersion:text(data.challengeVersion,64),rubricVersion:"observation-1",
@@ -190,6 +199,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     if (action === "activate-school") {
       can(central);
       requireThat(schoolId && typeof data.active === "boolean","Choose a school and activation state.",400);
+      if (stage.foundationSchool != null) validateFoundationSchool(schoolId,stage.foundationSchool);
       const existing = await recordSchool(schoolId);
       requireThat(preparing || (stage.schoolAccess && working) || (existing && !data.active),"School scope is frozen after opening.");
       const locations = data.active ? (Array.isArray(data.locations) ? data.locations.map(id) : []) : existing?.locations;
@@ -281,6 +291,10 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       if (next === "reviewed" || next === "released") {
         const schools = await Promise.all(stage.schools.map(id => recordSchool(id)));
         const participating = stage.schools.filter((_,i) => schools[i]?.active);
+        if (stage.foundationSchool != null) {
+          requireThat(participating.length === 1,"Foundation results require exactly one participating school.");
+          validateFoundationSchool(participating[0],stage.foundationSchool);
+        }
         const summaries = await Promise.all(participating.map(id => tx.get(tallyPath(id))));
         requireThat(summaries.length && summaries.every(row => row?.sealed && !row.hold),"Every active school needs a sealed review.");
         if (next === "released") {
