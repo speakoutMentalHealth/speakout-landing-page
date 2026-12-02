@@ -68,6 +68,24 @@ async function run() {
       try { return await route.fulfill({path,body:await readFile(path)}); }
       catch { return route.fulfill({status:404,body:""}); }
     });
+    await page.goto(origin + "/pages/student-advantage.html");
+    await page.getByRole("link",{name:"Try the mini mock exam"}).click();
+    await page.getByRole("heading",{name:"Mini mock exam"}).waitFor();
+    await page.getByRole("radio",{name:"10",exact:true}).check();
+    await page.getByRole("radio",{name:"Ada must be a finalist."}).check();
+    await page.getByRole("radio",{name:"Agree on the required output, divide tasks and set a check-in time."}).check();
+    await page.getByRole("button",{name:"Check answers"}).click();
+    const score = page.locator("#practice-result");
+    assert.equal(await score.textContent(),"Score: 2 out of 3.");
+    assert.ok(await score.evaluate(element => document.activeElement === element));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole("button",{name:"Start again"}).click();
+    assert.equal(await page.locator("#practice-quiz input:checked").count(),0);
+    assert.equal(await score.textContent(),"");
+    assert.equal(await page.locator(".practice-feedback:visible").count(),0);
+    assert.equal(calls.length,0);
+    console.log("PASS mobile Student Advantage to mini mock, keyboard focus, scoring and reset.");
+
     await page.goto(origin + "/talent.html");
     await page.getByLabel("Edition identifier").fill("synthetic");
     await page.getByLabel("Stage identifier").fill("round");

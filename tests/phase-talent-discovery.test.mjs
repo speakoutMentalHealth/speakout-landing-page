@@ -383,3 +383,46 @@ test("Foundation draft cannot lose or change its school scope", async () => {
   await assert.rejects(f.run("central","configure-stage",{...settings,kind:"championship",schoolAccess:false}),{status:400});
   await assert.rejects(f.run("central","activate-school",{stageId,schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
 });
+
+test("national delegations use only their school's top two released qualifiers and block cutoff ties", async () => {
+  const f = await fixture();
+  const qualifierId = "national-qualifier";
+  const championshipId = "national-final";
+  const source = "talentEditions/" + editionId + "/stages/" + qualifierId;
+  const categories = {junior:{classes:["JSS 2"],ageBands:["early-teen"]}};
+  await f.run("central","configure-stage",{...config,stageId:qualifierId,
+    kind:"qualifier",schoolAccess:true,categories});
+  const activate = stageId => f.run("central","activate-school",{stageId,schoolId:"a",active:true,locations:["zone","state","lga"]});
+  await activate(qualifierId);
+  await f.run("central","configure-stage",{...config,stageId:championshipId,
+    qualifierStageId:qualifierId,opensAt:appealUntil+60000,closesAt:appealUntil+180000,
+    appealUntil:appealUntil+240000,categories});
+  await activate(championshipId);
+  const target = {stageId:championshipId};
+  await assert.rejects(f.run("admin","qualification",target),{status:409});
+  const reviewPath = source + "/schoolReviews/a";
+  const roster = ["first","second","third"];
+  const candidates = roster.map((uid,index) => ({uid,category:"junior",composite:90-index*5}));
+  for (const uid of roster) {
+    await f.candidate(uid,"a","JSS 2");
+    await f.set(source + "/candidates/" + uid,{uid,schoolId:"a",category:"junior",withdrawn:false});
+  }
+  await f.set(source,{...await f.get(source),status:"released"});
+  const review = {schoolId:"a",sealed:true,candidates,pendingAppeals:0,pendingCorrections:0};
+  await f.set(reviewPath,{...review,candidates:candidates.map(row => ({...row,
+    composite:row.uid === "third" ? 85 : row.composite}))});
+  assert.deepEqual(await f.run("admin","qualification",target),
+    {categories:{junior:{status:"tied",candidates:[]}}});
+  const delegate = (...uids) => f.run("admin","delegation",
+    {...target,members:uids.map(uid => nomination(uid,"junior","early-teen"))});
+  await assert.rejects(delegate("first","second"),{status:403});
+  await f.set(reviewPath,review);
+  assert.deepEqual(await f.run("admin","qualification",target),
+    {categories:{junior:{status:"qualified",candidates:["first","second"]}}});
+  await assert.rejects(f.run("admin-b","qualification",target),{status:403});
+  await assert.rejects(delegate("first","third"),{status:403});
+  await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:true});
+  await assert.rejects(delegate("first","second"),{status:403});
+  await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:false});
+  assert.deepEqual(await delegate("first","second"),{members:["first","second"]});
+});
