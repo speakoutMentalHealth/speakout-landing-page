@@ -1,3 +1,4 @@
+import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
@@ -4435,6 +4436,15 @@ async function volunteerPauseAI(env,user,data) {
 // Public-only, short-lived per-isolate cache; never store private student data.
 const publicCourseCatalogCache = new Map();
 async function route(request, env, path, data) {
+  if (path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/")) {
+    const publicListing = path === "/v1/public/student-opportunities";
+    const user = publicListing ? null : await authenticatedUser(request, env);
+    return studentOpportunityRoute({
+      action: publicListing ? "public" : path.slice("/v1/admin/student-opportunities/".length),
+      data, user, list: (collection, limit, cursor) => listDocuments(env, collection, limit, cursor),
+      transaction: fn => runTransaction(env, fn)
+    });
+  }
   if(path === "/v1/auth/sign-in") return recordTrafficSignIn(request,env);
   if (path === "/v1/catalog/courses") {
     // This endpoint is public and already permits a 120-second browser cache.
@@ -5737,7 +5747,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);

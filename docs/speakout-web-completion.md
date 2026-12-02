@@ -7,7 +7,8 @@ Track the combined implementation on PR #483 and issues #482, #484, #485 and #48
 - [ ] Verify signup and subsequent affiliation through real staging accounts, including school approval, rejected requests, identity continuity and cross-school denial. 
 - [x] Enforce new Foundation school isolation and national Junior and Senior class eligibility. Gate new national delegations on released qualifying results. Verify CBT and mock-exam browser flows.
 - [ ] Review legacy stage mappings before migration. Configure and verify Keffi, wider geographic progression, durable results and national-scale ranking. Complete independent adult authorization, CBT and ranking.
-- [ ] Complete verified opportunity publication and saves, Academy microcourse coverage, announcements, mentorship, fellowship, certificates, ambassador referrals and funded benefits.
+- [x] Add admin draft, verification, publication and withdrawal for Student Advantage opportunities. Show verified listings with official source, application link, eligibility and deadline. Exclude expired opportunities.
+- [ ] Verify Opportunity Hub with approved staff and a real provider listing on staging. Add saved opportunities and reporting. Complete Academy microcourse coverage, announcements, mentorship, fellowship, certificates, ambassador referrals and funded benefits.
 - [ ] Verify all relevant MindCheck, TV, Kiddies TV, Academy, forum, volunteer, navigation, accessibility and performance journeys. Preserve clinical scoring.
 - [x] Document shared mobile integration baseline. Keep native development deferred.
 - [ ] Run combined release acceptance after approval for shared staging. Approve the exact verified web and Worker commit before production.

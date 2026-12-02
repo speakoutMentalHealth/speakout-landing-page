@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Opportunities | SpeakOut Admin</title>
+<link rel="stylesheet" href="css/pages/exams.css">
+<link rel="stylesheet" href="css/pages/talent.css">
+</head>
+<body class="talent-page">
+<header>
+<img src="logo.png" width="36" height="36" alt="">
+<strong>SpeakOut Admin</strong>
+<a href="admin.html">Admin console</a>
+</header>
+<main>
+<h1>Student opportunities</h1>
+<p>Review the official provider’s listing, eligibility and application deadline before publishing.</p>
+<p id="editor-status" role="status">Checking admin access…</p>
+<section id="opportunity-editor" hidden>
+<h2 id="editor-title">New opportunity</h2>
+<form id="opportunity-editor-form">
+<label>Title <input name="title" maxlength="120" required></label>
+<label>Organisation <input name="organisation" maxlength="120" required></label>
+<label>Category <select name="category" required>
+<option value="">Choose a category</option><option value="scholarship">Scholarship</option><option value="internship">Internship</option><option value="employment">Employment</option><option value="fellowship">Fellowship</option><option value="grant">Grant</option><option value="exchange">Exchange programme</option><option value="education">Education</option>
+</select></label>
+<label>Eligibility <textarea name="eligibility" maxlength="1600" rows="4" required></textarea></label>
+<label>Official source URL <input name="sourceUrl" type="url" maxlength="600" required></label>
+<label>Official application URL <input name="applicationUrl" type="url" maxlength="600" required></label>
+<label>Last day to apply (WAT) <input name="deadline" type="date" required></label>
+<div class="actions"><button type="submit">Save draft</button><button type="button" id="new-opportunity">New opportunity</button></div>
+</form>
+<h2>Existing listings</h2>
+<div id="admin-opportunity-list"></div>
+<button type="button" id="admin-opportunity-more" hidden>Show more listings</button>
+</section>
+</main>
+<script type="module" src="js/admin-student-opportunities.js"></script>
+</body>
+</html>
