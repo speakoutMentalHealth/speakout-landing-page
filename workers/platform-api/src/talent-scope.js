@@ -28,3 +28,20 @@ export function validateFoundationSchool(candidateSchool, competitionSchool) {
   }
   return true;
 }
+
+/** Explicit v2 stage policy. Unknown roster labels fail closed pending review. */
+export function validateNationalCategories(categories) {
+  const entries = Object.entries(categories || {});
+  if (!entries.length) talentError(400,"National categories are required.");
+  const secondary = /^(?:jss|sss|ss|js)\s*[1-3]$/i;
+  const tertiary = /^(?:(?:nd|hnd|nce)\s*[1-3]|(?:[1-6]00)\s*(?:level)?|level\s*[1-6]00)$/i;
+  for (const [category, definition] of entries) {
+    validateNationalAdvancement(category);
+    const pattern = category === "junior" ? secondary : tertiary;
+    if (!Array.isArray(definition?.classes) || !definition.classes.length ||
+        !definition.classes.every(level => typeof level === "string" && pattern.test(level.trim()))) {
+      talentError(400,"National roster classes must match their approved educational pathway.");
+    }
+  }
+  return true;
+}
