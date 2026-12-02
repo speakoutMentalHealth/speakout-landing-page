@@ -156,7 +156,8 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       const schoolAccess = data.schoolAccess === true;
       requireThat(!schoolAccess || data.kind === "qualifier","Automatic school access is available for qualifying stages.",400);
       const categories = validCategories(data.categories);
-      const foundationSchool = data.foundationSchool == null ? null : id(data.foundationSchool);
+      const foundationSchool = data.foundationSchool == null ? (old?.foundationSchool ?? null) : id(data.foundationSchool);
+      if (old?.foundationSchool != null) validateFoundationSchool(foundationSchool,old.foundationSchool);
       const nationalPolicy = data.nationalPolicy === true || old?.nationalPolicy === true;
       if (nationalPolicy) {
         requireThat(foundationSchool === null,"National stages cannot be Foundation stages.",400);
