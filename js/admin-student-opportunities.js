@@ -8,6 +8,10 @@ const status = document.querySelector("#editor-status");
 const list = document.querySelector("#admin-opportunity-list");
 const more = document.querySelector("#admin-opportunity-more");
 const editor = document.querySelector("#opportunity-editor");
+const filter = document.querySelector("#opportunity-admin-filter");
+const listStatus = document.querySelector("#admin-list-status");
+let listings = [];
+let loading = false;
 let editing = null;
 let cursor = "";
 let busy = false;
@@ -19,19 +23,21 @@ function edit(row = null) {
     if (field.name) field.value = row[field.name] || "";
   }
   title.textContent = row ? "Edit opportunity draft" : "New opportunity";
-  if (row) form.elements.title.focus();
+  if (row) form.elements.namedItem("title").focus();
 }
 
 function control(label, action) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = label;
+  button.className = "sa-button sa-outline";
   button.addEventListener("click", action);
   return button;
 }
 
 function card(row) {
   const article = document.createElement("article");
+  article.className = "sa-listing";
   const heading = document.createElement("h3");
   heading.textContent = row.title;
   const details = document.createElement("p");
@@ -43,7 +49,7 @@ function card(row) {
   application.href = row.applicationUrl;
   application.textContent = "Review application link";
   const actions = document.createElement("div");
-  actions.className = "actions";
+  actions.className = "sa-actions";
   if (row.status !== "published") actions.append(control("Edit draft", () => edit(row)));
   if (row.status === "draft") {
     const verification = document.createElement("label");
@@ -52,6 +58,7 @@ function card(row) {
     verification.append(check, " I checked the official source, eligibility, application link and deadline.");
     const publish = control("Publish verified listing", () =>
       mutate("publish", { id: row.id, revision: row.revision, confirmVerification: check.checked }, "Listing published."));
+    publish.className = "sa-button sa-primary";
     publish.disabled = true;
     check.addEventListener("change", () => { publish.disabled = !check.checked; });
     actions.append(verification, publish);
@@ -61,29 +68,42 @@ function card(row) {
       mutate("withdraw", { id: row.id, revision: row.revision }, "Listing withdrawn.");
     }
   }));
-  article.append(heading, details, source, " · ", application, actions);
+  const eligibility = document.createElement("p");
+  eligibility.textContent = "Eligibility: " + row.eligibility;
+  article.append(heading, details, eligibility, source, " · ", application, actions);
   return article;
 }
 
+function renderListings() {
+  const rows = listings.filter(row => !filter.value || row.status === filter.value);
+  list.replaceChildren(...rows.map(card));
+  listStatus.textContent = rows.length ? rows.length + (rows.length === 1 ? " listing shown." : " listings shown.") :
+    cursor ? "No matching listings loaded. Show more to continue." : "No listings match this status.";
+}
+
 async function load(reset = false) {
+  if (loading) return;
+  loading = true;
   if (reset) {
     cursor = "";
+    listings = [];
     list.replaceChildren();
   }
   more.disabled = true;
   try {
     const page = await request("list", { cursor });
-    list.append(...page.listings.map(card));
+    listings.push(...page.listings);
     cursor = page.nextCursor;
     more.hidden = !cursor;
     more.textContent = "Show more listings";
-    if (!list.children.length) status.textContent = "No listings yet. Create a draft to get started.";
+    renderListings();
   } catch (error) {
     status.textContent = error.message;
     more.textContent = "Retry loading listings";
     more.hidden = false;
   } finally {
     more.disabled = false;
+    loading = false;
   }
 }
 
@@ -95,6 +115,7 @@ async function mutate(action, data, success) {
   try {
     await request(action, data);
     edit();
+    filter.value = { save:"draft", publish:"published", withdraw:"withdrawn" }[action];
     await load(true);
     if (more.textContent !== "Retry loading listings") status.textContent = success;
   } catch (error) {
@@ -115,6 +136,7 @@ form.addEventListener("submit", event => {
 });
 document.querySelector("#new-opportunity").addEventListener("click", () => edit());
 more.addEventListener("click", () => load());
+filter.addEventListener("change", renderListings);
 requireRoles(["admin", "super_admin"], async () => {
   editor.hidden = false;
   status.textContent = "";

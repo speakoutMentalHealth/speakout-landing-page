@@ -107,6 +107,16 @@ async function run() {
     const apply = page.getByRole("link",{name:"Apply with provider"});
     await apply.waitFor();
     assert.equal(await apply.getAttribute("href"),"https://example.org/apply");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const opportunitySearch = page.getByRole("searchbox",{name:"Search listings"});
+    await opportunitySearch.fill("does not match");
+    await page.getByText("There are no matching verified opportunities at the moment.").waitFor();
+    await page.getByRole("button",{name:"Clear filters"}).click();
+    await apply.waitFor();
+    assert.equal(await opportunitySearch.inputValue(),"");
+    await page.setViewportSize({width:1440,height:900});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({width:390,height:844});
     await page.getByLabel("Opportunity type").selectOption("internship");
     await page.getByText("There are no matching verified opportunities at the moment.").waitFor();
     assert.equal(await apply.count(),0);

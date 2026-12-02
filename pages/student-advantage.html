@@ -1,12 +1,98 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Advantage | SpeakOut</title><meta name="description" content="Practical learning, student opportunities and voluntary wellbeing support."><link rel="icon" href="../images/logo.png"><style>
-*{box-sizing:border-box}body{margin:0;font:1rem/1.65 system-ui,sans-serif;background:#f3f6fa;color:#142d43}main,header,footer{max-width:1100px;margin:auto;padding:1.25rem}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}a{color:#174c83;text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid #1768b5;outline-offset:4px}.hero{background:#102e50;color:white;padding:clamp(1.5rem,5vw,4rem);border-radius:24px}.hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;margin:.5em 0}.hero a{color:#102e50;background:#ffb65c;display:inline-block;padding:.8rem 1.2rem;border-radius:10px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem}.tile,details{background:white;border:1px solid #d7e0eb;border-radius:16px;padding:1.25rem}.tile h3{margin-top:0}section{margin-bottom:2rem}summary{cursor:pointer;font-weight:700}details{margin-bottom:.7rem}nav{display:flex;flex-wrap:wrap;gap:1rem}nav a{padding:.5rem 0}.skip{position:absolute;left:-9999px}.skip:focus{position:static}small{font-size:.9rem}h2{line-height:1.25}
-</style></head><body><a class="skip" href="#main">Skip to content</a><header><a href="../index.html"><strong>SpeakOut</strong> / Student Advantage</a><a href="../student-dashboard.html">My student dashboard</a></header><main id="main"><section class="hero"><small>STUDENT ADVANTAGE</small><h1>Discover yourself.<br>Build your future.</h1><p>Practical knowledge, career direction and support for your student journey.</p><a href="#opportunities">Explore opportunities</a></section><nav aria-label="Student sections"><a href="#opportunities">Opportunities</a><a href="#learn">Learning</a><a href="#support">Everyday support</a><a href="#competition">National competition</a></nav><section id="opportunities"><h2>Opportunity Hub</h2><p>Explore scholarships, internships and other opportunities verified by SpeakOut.</p>
-<label for="opportunity-category">Opportunity type</label>
-<select id="opportunity-category">
-<option value="">All opportunities</option><option value="scholarship">Scholarships</option><option value="internship">Internships</option><option value="employment">Employment</option><option value="fellowship">Fellowships</option><option value="grant">Grants</option><option value="exchange">Exchange programmes</option><option value="education">Education</option>
-</select>
-<p id="opportunity-status" role="status">Loading verified opportunities…</p>
-<div class="grid" id="opportunity-list"></div>
-<button id="opportunity-more" type="button" hidden>Show more opportunities</button>
-<noscript><p>Enable JavaScript to view current listings.</p></noscript><div class="grid"><article class="tile"><h3>Prepare for scholarships</h3><p>Keep your academic records, application deadlines and eligibility requirements organized. Never pay an unverified agent.</p></article><article class="tile"><h3>Prepare for employment</h3><p>Build a concise CV, gather references with permission and verify employers before sharing documents.</p></article></div></section><section id="learn"><h2>Build practical skills</h2><div class="grid"><article class="tile"><h3>SpeakHub Academy</h3><p>Explore existing learning programmes and available courses.</p><a href="academy.html">Explore Academy</a></article><article class="tile"><h3>SpeakOut TV</h3><p>Explore educational stories and videos when you have data available.</p><a href="../tv.html">Explore TV</a></article></div></section><section id="competition"><h2>National Talent Discovery</h2><p>Develop reasoning, creativity, leadership and problem-solving skills. Preparation is open to students and adults; official exam access requires programme authorization.</p><div class="grid"><article class="tile"><h3>Prepare for the competition</h3><p>Read practice examples and explanations at your own pace.</p><a href="../talent-study.html">Open preparation guide</a> · <a href="../talent-study.html#practice">Try the mini mock exam</a></article><article class="tile"><h3>School and national competitions</h3><p>Primary pupils participate within their own school for learning and recognition. The Junior Championship is for secondary students; the Senior Championship is for college, polytechnic and university students. Only Junior and Senior are intended for national progression. Existing authorized school candidates can check their workspace; published eligibility and availability apply.</p><a href="../talent.html">Competition workspace</a> · <a href="../exams.html">Examinations</a></article><article class="tile"><h3>SpeakOut Open Challenge</h3><p>Adults can use the preparation resources now. This separate adult programme is not a third national championship category. Independent adult registration and examination eligibility are planned, not yet available.</p><a href="../talent-study.html#adult-preparation">Start preparing</a></article></div></section><section id="support"><h2>Student Survival Centre</h2><details><summary>Financial pressure</summary><p>List essential expenses, identify what can wait and ask your school about verified bursaries or payment arrangements. Avoid loans with unclear fees.</p></details><details><summary>Academic stress</summary><p>Break assignments into small tasks, use short study sessions and ask a lecturer or trusted classmate for help early.</p></details><details><summary>Career uncertainty</summary><p>Choose one skill to practise this week and explore roles that match your interests. Ask a trusted mentor about realistic next steps.</p></details><details><summary>Emotional wellbeing</summary><p>Talk with someone you trust or a qualified professional. If you are in immediate danger, seek urgent local help. MindCheck is optional. Using it is never required for exams, learning or rewards.</p><a href="https://mindcheck.speakoutmentalhealth.org/">Explore MindCheck privately</a> · <a href="resources.html">Support resources</a></details></section><section><h2>Student benefits</h2><p>Sponsored rewards are not yet available. No points, payments or data rewards are promised.</p><a href="contact.html">Contact SpeakOut</a></section></main><footer><small>SpeakOut Mental Health Outreach · Participation is voluntary.</small></footer><script type="module" src="../js/account-controls.js"></script><script type="module" src="../js/student-opportunity-hub.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find verified opportunities, build skills and get support with SpeakOut Student Advantage.">
+  <meta name="theme-color" content="#142744">
+  <title>Student Advantage | SpeakOut</title>
+  <link rel="icon" href="../images/logo.png">
+  <link rel="stylesheet" href="../css/pages/student-advantage.css">
+</head>
+<body>
+  <a class="sa-skip" href="#main">Skip to content</a>
+  <header class="sa-header">
+    <div class="sa-wrap sa-top">
+      <a class="sa-brand" href="../index.html"><img src="../images/logo.png" width="42" height="42" alt=""><span>SpeakOut<small>Student Advantage</small></span></a>
+      <a class="sa-button sa-outline" href="../student-dashboard.html">My dashboard <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="main" class="sa-wrap">
+    <section class="sa-hero" aria-labelledby="welcome">
+      <div class="sa-hero-content">
+        <p class="sa-kicker">Student Advantage</p>
+        <h1 id="welcome">Find your<br>next opportunity.</h1>
+        <p>Explore verified opportunities, build practical skills and get support for student life.</p>
+        <div class="sa-actions">
+          <a class="sa-button sa-primary" href="#opportunities">Browse opportunities <span aria-hidden="true">↓</span></a>
+          <a class="sa-button sa-quiet" href="#learn">Explore learning <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="sa-hero-photo"><img src="../images/student-resources.webp" width="1536" height="1024" alt="A student working at a desk with a laptop and notebook" fetchpriority="high"></div>
+    </section>
+
+    <nav class="sa-section-nav" aria-label="Student sections">
+      <a href="#opportunities">Opportunities</a><a href="#learn">Learning</a><a href="#competition">Competitions</a><a href="#support">Student support</a>
+    </nav>
+
+    <section id="opportunities" class="sa-section" aria-labelledby="opportunities-title">
+      <div class="sa-section-heading"><h2 id="opportunities-title">Opportunity Hub</h2><p>Scholarships, internships and more, checked against official provider information by SpeakOut.</p></div>
+      <div class="sa-directory">
+        <div class="sa-filters">
+          <label for="opportunity-search">Search listings<input id="opportunity-search" type="search" placeholder="Title, provider or eligibility" autocomplete="off"></label>
+          <label for="opportunity-category">Opportunity type<select id="opportunity-category">
+            <option value="">All opportunities</option><option value="scholarship">Scholarships</option><option value="internship">Internships</option><option value="employment">Employment</option><option value="fellowship">Fellowships</option><option value="grant">Grants</option><option value="exchange">Exchange programmes</option><option value="education">Education</option>
+          </select></label>
+          <label for="opportunity-sort">Sort loaded listings<select id="opportunity-sort"><option value="deadline">Closing soonest</option><option value="recent">Recently verified</option></select></label>
+        </div>
+        <p class="sa-status" id="opportunity-status" role="status">Loading verified opportunities…</p>
+        <div id="opportunity-list" class="sa-list"></div>
+        <div id="opportunity-alternatives" class="sa-actions" hidden>
+          <a class="sa-button sa-outline" href="academy.html">Browse Academy courses</a>
+          <a class="sa-button sa-outline" href="../talent-study.html#practice">Try a practice exam</a>
+        </div>
+        <div class="sa-actions sa-directory-actions">
+          <button id="opportunity-clear" class="sa-button sa-outline" type="button" hidden>Clear filters</button>
+          <button id="opportunity-more" class="sa-button sa-outline" type="button" hidden>Show more opportunities</button>
+        </div>
+        <noscript><p>Enable JavaScript to view current listings.</p></noscript>
+      </div>
+    </section>
+
+    <section id="learn" class="sa-section" aria-labelledby="learn-title">
+      <div class="sa-section-heading"><h2 id="learn-title">Build practical skills</h2></div>
+      <div class="sa-learning">
+        <article class="sa-panel sa-academy">
+          <div><h3>SpeakHub Academy</h3><p>Find courses and resources to build skills for school, work and everyday life.</p><a class="sa-text-link" href="academy.html">Explore Academy <span aria-hidden="true">↗</span></a></div>
+          <img src="../images/speakhub.webp" width="1536" height="1024" alt="" loading="lazy">
+        </article>
+        <article class="sa-panel sa-tv"><h3>SpeakOut TV</h3><p>Watch educational stories, interviews and videos.</p><a class="sa-text-link" href="../tv.html">Explore SpeakOut TV <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </section>
+
+    <section id="competition" class="sa-section" aria-labelledby="competition-title">
+      <div class="sa-section-heading"><h2 id="competition-title">National Talent Discovery</h2><p>Practise reasoning and problem-solving. Check your programme workspace for official exam eligibility.</p></div>
+      <div class="sa-competition">
+        <article class="sa-panel sa-practice"><h3>Competition preparation</h3><p>Work through examples, check your reasoning and try a short scored practice exam.</p><div class="sa-actions"><a class="sa-button sa-primary" href="../talent-study.html#practice">Try the mini mock exam</a><a class="sa-button sa-quiet" href="../talent-study.html">Read the guide</a></div></article>
+        <article class="sa-panel"><h3>School competitions</h3><p>Foundation pupils compete within their school. Eligible secondary and tertiary students can progress nationally through Junior and Senior competitions.</p><a class="sa-text-link" href="../talent.html">Competition workspace <span aria-hidden="true">↗</span></a><a class="sa-text-link" href="../exams.html">SpeakOut Exams <span aria-hidden="true">↗</span></a></article>
+        <article class="sa-panel"><h3>Adult Open Challenge</h3><p>Adults can use the study resources now. Registration for the independent Adult Open Challenge is pending.</p><a class="sa-text-link" href="../talent-study.html#adult-preparation">Adult preparation <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </section>
+
+    <section id="support" class="sa-section" aria-labelledby="support-title">
+      <div class="sa-section-heading"><h2 id="support-title">Student Survival Centre</h2></div>
+      <div class="sa-support">
+        <div class="sa-accordion">
+          <details><summary>Financial pressure</summary><p>List essential expenses and ask your school about verified bursaries or payment arrangements. Avoid loans with unclear fees.</p></details>
+          <details><summary>Academic stress</summary><p>Break assignments into small tasks, use short study sessions and ask a lecturer or trusted classmate for help early.</p></details>
+          <details><summary>Career uncertainty</summary><p>Pick one skill to practise this week, look for roles that match your interests and ask a trusted mentor about realistic next steps.</p></details>
+        </div>
+        <article class="sa-panel sa-wellbeing"><h3>Emotional wellbeing</h3><p>Talk with someone you trust or a qualified professional. MindCheck is optional and private.</p><a class="sa-text-link" href="https://mindcheck.speakoutmentalhealth.org/">Explore MindCheck privately <span aria-hidden="true">↗</span></a><a class="sa-text-link" href="resources.html">Find support resources <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </section>
+  </main>
+  <footer class="sa-footer"><div class="sa-wrap sa-top"><small>SpeakOut Mental Health Outreach</small><a class="sa-text-link" href="contact.html">Contact SpeakOut <span aria-hidden="true">↗</span></a></div></footer>
+  <script type="module" src="../js/account-controls.js"></script>
+  <script type="module" src="../js/student-opportunity-hub.js"></script>
+</body>
+</html>
