@@ -3820,6 +3820,9 @@ async function onboardSchoolUser(request, env, data) {
     : "";
 
   return runTransaction(env, async tx => {
+    if (await tx.get(`users/${identity.uid}`)) {
+      throw Object.assign(new Error("A SpeakOut profile already exists for this account."), { status: 409 });
+    }
     let rosterStudent = null;
     if (studentLockId) {
       const lock = await tx.get(`schoolStudentRegistrations/${studentLockId}`);
@@ -4474,6 +4477,9 @@ async function route(request, env, path, data) {
   }
   if (path === "/v1/onboarding/student-affiliation") {
     const identity = await verifiedIdentity(request, env);
+    if (typeof data?.schoolCode !== "string" || typeof data.registrationNumber !== "string") {
+      throw Object.assign(new Error("Enter the school code and your student registration number."), { status: 400 });
+    }
     const school = await schoolByCode(env, data.schoolCode);
     return requestStudentAffiliation({
       uid: identity.uid, school, registrationNumber: normalizedRegistrationNumber(data.registrationNumber),
@@ -4562,7 +4568,7 @@ async function route(request, env, path, data) {
   if (path.startsWith("/v1/programme-reports/")) {
     return programmeReportsRoute({path, data, user, env, getDocument, queryDocumentsByField, runTransaction});
   }
-  if (["/v1/onboarding/student-affiliation", "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access"].includes(path)) {
+  if (["/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access"].includes(path)) {
     const origin=request.headers.get('origin');
     if(!['https://speakoutmentalhealth.org','https://www.speakoutmentalhealth.org','https://speakout-portal-staging.web.app'].includes(origin))throw Object.assign(Error('Portal origin required.'),{status:403});
     return pilotRoute({path,data,user,env,get:p=>getDocument(env,p),transaction:fn=>runTransaction(env,fn)});
@@ -5714,7 +5720,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || ["/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || ["/v1/onboarding/student-affiliation", "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);

@@ -25,3 +25,13 @@ test("disabled delivery still authenticates Talent setup and blocks learner rout
     assert.equal((await send(action)).status,503);
   }
 });
+
+test("student affiliation requires Firebase authentication and disables response caching", async () => {
+  const response = await worker.fetch(new Request("https://worker.example.test/v1/onboarding/student-affiliation", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({schoolCode:"KEFFI-01",registrationNumber:"MAT2026"})
+  }), {});
+  assert.equal(response.status,401);
+  assert.equal(response.headers.get("cache-control"),"private, no-store");
+});
