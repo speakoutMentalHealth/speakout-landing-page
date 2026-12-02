@@ -350,3 +350,15 @@ test("explicit foundation stage rejects activation of any other school", async (
   await assert.rejects(f.run("central","activate-school",{stageId,schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
   assert.deepEqual((await f.get("talentEditions/" + editionId + "/stages/" + stageId)).schools,["a"]);
 });
+
+test("national policy configuration rejects primary classes and cannot be downgraded", async () => {
+  const f = await fixture();
+  const stageId = "national-policy";
+  const valid = {...config,stageId,nationalPolicy:true,categories:{
+    junior:{classes:["JSS 2"],ageBands:["early-teen"]},
+    senior:{classes:["100 Level"],ageBands:["adult"]}
+  }};
+  await assert.rejects(f.run("central","configure-stage",{...valid,categories:{junior:{classes:["Primary 5"],ageBands:["child"]}}}),{status:400});
+  await f.run("central","configure-stage",valid);
+  await assert.rejects(f.run("central","configure-stage",{...valid,nationalPolicy:false,categories:{junior:{classes:["Primary 5"],ageBands:["child"]}}}),{status:400});
+});
