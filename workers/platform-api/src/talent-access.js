@@ -65,7 +65,7 @@ export async function talentExamAccess({get,exam,examId,schoolId,classLevel,now,
   await activeSchool(get,editionId,root,schoolId);
   const eligibleState = stage?.status === "open" || (stage?.schoolAccess === true && stage.status === "scheduled");
   if (!eligibleState || (requireWindow && !talentStageOpen(stage,now)) || ![1,2].includes(slot) || forms?.["slot" + slot] !== examId ||
-      (stage.schoolAccess && rosterCategory(stage,classLevel) !== category)) {
+      ((stage.schoolAccess || stage.nationalPolicy === true) && rosterCategory(stage,classLevel) !== category)) {
     talentError(403,"This supervised attempt is unavailable.");
   }
   return {stage,root,forms};
