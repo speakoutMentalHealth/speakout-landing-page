@@ -337,3 +337,17 @@ test("explicit foundation stages reject cross-school activation and championship
   await assert.rejects(f.run("central","activate-school",{schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
   assert.deepEqual((await f.get(root)).schools,["a"]);
 });
+
+test("explicit foundation stage rejects activation of any other school", async () => {
+  const f = await fixture();
+  const stage = await f.get(root);
+  // Seed a separate empty draft to exercise the actual configuration route.
+  await f.set(root,{...stage,status:"draft",schools:[]});
+  await assert.rejects(f.run("central","configure-stage",{...config,foundationSchool:"a"}),{status:400});
+  await f.run("central","configure-stage",{...config,kind:"qualifier",schoolAccess:true,foundationSchool:"a",
+    categories:{junior:{classes:["Primary 5"],ageBands:["child"]}}});
+  assert.equal((await f.get(root)).foundationSchool,"a");
+  await f.run("central","activate-school",{schoolId:"a",active:true,locations:["zone","state","lga"]});
+  await assert.rejects(f.run("central","activate-school",{schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
+  assert.deepEqual((await f.get(root)).schools,["a"]);
+});
