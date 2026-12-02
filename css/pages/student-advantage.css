@@ -124,3 +124,25 @@ h3 { letter-spacing: -.035em; line-height: 1.17; font-size: 1.4rem; }
 }
 .sa-filters.sa-admin-filter { grid-template-columns: 1fr; max-width: 22rem; }
 .sa-admin-panel .sa-listing .sa-category { text-transform: capitalize; }
+
+.sa-plan-grid { display: grid; gap: .8rem; }
+.sa-support-plan { border: 1px solid var(--line); border-radius: .9rem; background: var(--white); overflow: clip; }
+.sa-support-plan > summary { padding: .9rem 1.15rem; font-size: 1.12rem; }
+.sa-support-plan > summary span { display: block; padding-left: 1.15rem; font-size: .9rem; color: var(--muted); }
+.sa-support-plan[open] > summary { background: var(--green); }
+.sa-plan-body { padding: 1rem 1.15rem; display: grid; gap: .9rem; }
+.sa-plan-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; }
+.sa-plan-steps > div { background: var(--paper); border-radius: .65rem; padding: .85rem; }
+.sa-plan-steps h3 { font-size: 1.12rem; margin-bottom: .35rem; }
+.sa-plan-messages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.sa-plan-messages details { border: 1px solid var(--line); border-radius: .65rem; padding: .7rem .85rem; }
+.sa-plan-messages summary { font-weight: 750; }
+.sa-message { margin: .55rem 0; overflow-wrap: anywhere; }
+.sa-plan-followup { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem 1rem; border-top: 1px solid var(--line); padding-top: .85rem; }
+.sa-plan-followup label { display: grid; font-size: .9rem; font-weight: 750; gap: .3rem; }
+.sa-plan-followup input { min-height: 44px; border: 1px solid #a7b0bc; border-radius: .55rem; padding: .45rem .65rem; background: white; color: var(--ink); }
+.sa-plan-followup p { flex-basis: 100%; font-size: .85rem; color: var(--muted); }
+.sa-plan-status:empty { display: none; }
+@media (max-width: 690px) {
+  .sa-plan-steps, .sa-plan-messages { grid-template-columns: 1fr; }
+}
