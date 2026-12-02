@@ -362,3 +362,16 @@ test("national policy configuration rejects primary classes and cannot be downgr
   await f.run("central","configure-stage",valid);
   await assert.rejects(f.run("central","configure-stage",{...valid,nationalPolicy:false,categories:{junior:{classes:["Primary 5"],ageBands:["child"]}}}),{status:400});
 });
+
+test("Foundation draft cannot lose or change its school scope", async () => {
+  const f = await fixture();
+  const stageId = "foundation-lock";
+  const settings = {...config,stageId,kind:"qualifier",schoolAccess:true,
+    categories:{junior:{classes:["Primary 5"],ageBands:["child"]}}};
+  await f.run("central","configure-stage",{...settings,foundationSchool:"a"});
+  await f.run("central","configure-stage",settings);
+  await assert.rejects(f.run("central","configure-stage",{...settings,foundationSchool:"b"}),{status:403});
+  await assert.rejects(f.run("central","configure-stage",{...settings,nationalPolicy:true}),{status:400});
+  await assert.rejects(f.run("central","configure-stage",{...settings,kind:"championship",schoolAccess:false}),{status:400});
+  await assert.rejects(f.run("central","activate-school",{stageId,schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
+});
