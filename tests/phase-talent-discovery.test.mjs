@@ -52,7 +52,7 @@ async function fixture(overrides = {}, routeOptions = {}) {
     await run("central","location",{level,locationId,parent,label:level,active:true,sourceRef:"verified-fixture"});
   }
   await run("central","configure-stage",{...config,...overrides});
-  for (const schoolId of ["a","b"]) await run("central","activate-school",{schoolId,active:true,locations:["zone","state","lga"]});
+  for (const schoolId of (overrides.foundationSchool ? [overrides.foundationSchool] : ["a","b"])) await run("central","activate-school",{schoolId,active:true,locations:["zone","state","lga"]});
   return {...store,run,exam,candidate,advance:ms => {clock=ms;}};
 }
 
@@ -328,4 +328,12 @@ test("qualifier admits more than twelve approved schools without bypassing geogr
   await f.run("central","location",{level:"lga",locationId:"lga",parent:"state",label:"lga",sourceRef:"fixture records",active:false});
   await f.set("schools/outside",{status:"approved"});
   await assert.rejects(f.run("central","activate-school",{schoolId:"outside",active:true,locations:["zone","state","lga"]}),{status:409});
+});
+
+
+test("explicit foundation stages reject cross-school activation and championship configuration", async () => {
+  await assert.rejects(fixture({foundationSchool:"a"}),{status:400});
+  const f = await fixture({foundationSchool:"a",kind:"qualifier",schoolAccess:true});
+  await assert.rejects(f.run("central","activate-school",{schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
+  assert.deepEqual((await f.get(root)).schools,["a"]);
 });
