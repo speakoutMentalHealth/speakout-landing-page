@@ -404,7 +404,11 @@ function stageSetup(panel,stage,fresh) {
     value:stage.rulesRef || "",placeholder:"rules-v1",help:"Use the reference or link to the rules document. Enter the qualifying percentage below."});
   input(form,"Minimum published qualifying score (%)","minimumComposite",{type:"number",min:"0",max:"100",
     required:"",value:stage.minimumComposite ?? ""});
-  const defaults = [
+  const national = fresh || stage.nationalPolicy === true;
+  const defaults = national ? [
+    ["junior","Junior secondary classes","JSS 1, JSS 2, JSS 3, SS 1, SS 2, SS 3","early-teen"],
+    ["senior","Senior tertiary classes","100 Level, 200 Level, 300 Level, 400 Level, ND 1, ND 2, HND 1, HND 2","adult"]
+  ] : [
     ["junior","Junior classes","Primary 4, Primary 5, Primary 6","child"],
     ["intermediate","Intermediate classes","JSS 1, JSS 2, JSS 3","early-teen"],
     ["senior","Senior classes","SS 1, SS 2, SS 3","older-teen"]
@@ -446,13 +450,15 @@ function stageSetup(panel,stage,fresh) {
     if (/^\d+%?$/.test(values.rulesRef.trim())) return invalid(rules,"Enter a rules document reference or link.");
     const categories = Object.fromEntries(defaults.flatMap(([key,,,band]) => {
       const classes = values[key].split(",").map(s => s.trim()).filter(Boolean);
-      const ageBands = stage.categories?.[key]?.ageBands ?? [band];
+      const ageBands = stage.categories?.[key]?.ageBands ?? (national ? (key === "junior" ? ["early-teen","older-teen"] : ["older-teen","adult"]) : [band]);
       return classes.length ? [[key,{classes,ageBands}]] : [];
     }));
     for (const [key,category] of Object.entries(stage.categories || {})) {
       if (!defaults.some(([known]) => known === key)) categories[key] = category;
     }
     await api("configure-stage",{title:values.title.trim(),kind:"qualifier",schoolAccess:true,
+      ...(national ? {nationalPolicy:true} : {}),
+      ...(stage.foundationSchool ? {foundationSchool:stage.foundationSchool} : {}),
       opensAt,closesAt,appealUntil,minimumComposite:Number(values.minimumComposite),categories,
       ...(stage.weights ? {weights:stage.weights} : {}),
       consentVersion:values.consentVersion.trim(),rulesRef:values.rulesRef.trim(),
