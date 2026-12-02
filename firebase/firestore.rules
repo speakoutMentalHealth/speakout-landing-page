@@ -63,6 +63,10 @@ service cloud.firestore {
 
     function validNewUser(userId) {
       return request.resource.data.keys().hasAll(["uid", "email", "role", "status", "approved"]) &&
+        !request.resource.data.keys().hasAny([
+          "pendingAffiliationSchoolId", "pendingAffiliationSchoolName", "pendingAffiliationRegistration",
+          "schoolAffiliationDecision", "schoolAffiliationReviewedAt", "schoolAffiliationReviewedBy"
+        ]) &&
         request.resource.data.uid == userId &&
         request.auth.uid == userId &&
         request.resource.data.status == "pending" &&

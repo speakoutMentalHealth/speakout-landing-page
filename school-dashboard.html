@@ -397,6 +397,12 @@ section{padding:36px 0}
 </div>
 </header>
 <main id="main-content">
+<section class="panel" id="affiliationReviews" aria-labelledby="affiliationReviewsTitle" hidden>
+<h2 id="affiliationReviewsTitle">School affiliation requests</h2>
+<p id="affiliationReviewStatus" role="status"></p>
+<ul id="affiliationReviewList"></ul>
+<button class="btn" id="reloadAffiliationReviews" type="button">Refresh requests</button>
+</section>
 <section class="hero">
 <div class="container">
 <span class="kicker">
@@ -696,7 +702,7 @@ import {
   query,
   where
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
-import { roleApi } from "./js/platform-api.js";
+import { roleApi, onboardingApi } from "./js/platform-api.js";
 
 
 let currentProfile = null;
@@ -1501,6 +1507,52 @@ async function loadCertificates(){
 }
 
 
+async function loadAffiliationReviews() {
+  const list = document.getElementById("affiliationReviewList");
+  const status = document.getElementById("affiliationReviewStatus");
+  const refresh = document.getElementById("reloadAffiliationReviews");
+  refresh.disabled = true;
+  list.replaceChildren();
+  status.textContent = "Loading requests…";
+  try {
+    const {requests} = await onboardingApi.listStudentAffiliations();
+    status.textContent = requests.length ? "Check the learner’s identity and roster before approving." : "No pending requests.";
+    for (const request of requests) {
+      const item = document.createElement("li");
+      const label = document.createElement("p");
+      label.textContent = [request.name || "Student", request.registrationNumber].join(" · ");
+      item.append(label);
+      for (const [decision, title] of [["approved", "Approve"], ["rejected", "Reject"]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn";
+        button.textContent = title;
+        button.setAttribute("aria-label", title + " affiliation for " + label.textContent);
+        button.addEventListener("click", async () => {
+          const controls = [...item.querySelectorAll("button")];
+          controls.forEach(control => { control.disabled = true; });
+          try {
+            await onboardingApi.reviewStudentAffiliation(request.userId, decision);
+            item.remove();
+            status.textContent = decision === "approved" ? "Student affiliation approved." : "Student affiliation rejected.";
+          } catch (error) {
+            status.textContent = error.message || "Could not review this request. Try again.";
+            controls.forEach(control => { control.disabled = false; });
+          }
+        });
+        item.append(button);
+      }
+      list.append(item);
+    }
+  } catch (error) {
+    status.textContent = error.message || "Could not load affiliation requests.";
+  } finally {
+    refresh.disabled = false;
+  }
+}
+
+document.getElementById("reloadAffiliationReviews").addEventListener("click", loadAffiliationReviews);
+
 async function loadSchoolDashboard(profile){
 
   currentProfile = profile;
@@ -1611,6 +1663,11 @@ async function loadSchoolDashboard(profile){
     currentSchool.whatsapp ||
     "—"
   );
+
+  if (profile.schoolId && ["school", "school_admin"].includes(profile.role)) {
+    document.getElementById("affiliationReviews").hidden = false;
+    await loadAffiliationReviews();
+  }
 
   await loadSchoolUsers();
 

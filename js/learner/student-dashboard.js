@@ -337,10 +337,14 @@ function renderProfile(user,p){
     p;
 
   const hasSchool = Boolean(p.schoolId || p.schoolCode);
-  affiliationForm.hidden = hasSchool;
+  affiliationForm.hidden = hasSchool || Boolean(p.pendingAffiliationSchoolId);
   affiliationStatus.textContent = hasSchool
     ? `School on file: ${p.schoolName || p.schoolCode || "registered institution"}.`
-    : "You are using SpeakOut as an independent student.";
+    : p.pendingAffiliationSchoolId
+      ? `Verification pending with ${p.pendingAffiliationSchoolName || "your school"}.`
+      : p.schoolAffiliationDecision === "rejected"
+        ? "Your school declined the last request. Your general student access is still active."
+        : "You are using SpeakOut as an independent student.";
 
 
   renderRoleNav(

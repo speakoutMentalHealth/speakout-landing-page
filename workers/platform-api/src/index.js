@@ -1,4 +1,4 @@
-import { requestStudentAffiliation } from "./student-affiliation.js";
+import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
@@ -4475,6 +4475,23 @@ async function route(request, env, path, data) {
   if (path === "/v1/public/schools/register") {
     return registerSchoolApplication(env, data);
   }
+  if (path === "/v1/onboarding/student-affiliation/list" || path === "/v1/onboarding/student-affiliation/review") {
+    const reviewer = await authenticatedUser(request, env);
+    requireRole(reviewer, ["school", "school_admin"]);
+    const schoolId = safeId(reviewer.profile.schoolId, "school identifier");
+    if (path.endsWith("/review")) {
+      const targetId = safeId(data.userId, "student identifier");
+      return runTransaction(env, tx => reviewStudentAffiliation({
+        tx, reviewerId: reviewer.uid, targetId, decision: data.decision, digest: sha256Key
+      }));
+    }
+    const page = await queryDocumentsByField(env, "users", "pendingAffiliationSchoolId", schoolId, 100);
+    return { requests: page.documents.filter(row => row.role === "student" && isApprovedProfile(row) &&
+      !row.schoolId && !row.schoolCode).map(row => ({
+      userId: row.id, name: clean(row.fullName) || [row.firstName, row.lastName].filter(Boolean).join(" "),
+      registrationNumber: row.pendingAffiliationRegistration
+    })) };
+  }
   if (path === "/v1/onboarding/student-affiliation") {
     const identity = await verifiedIdentity(request, env);
     if (typeof data?.schoolCode !== "string" || typeof data.registrationNumber !== "string") {
@@ -5720,7 +5737,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || ["/v1/onboarding/student-affiliation", "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);

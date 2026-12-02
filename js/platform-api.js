@@ -220,6 +220,9 @@ export const onboardingApi = {
     platformRequest("/v1/onboarding/school-user", payload),
   requestStudentAffiliation: (schoolCode, registrationNumber) =>
     platformRequest("/v1/onboarding/student-affiliation", { schoolCode, registrationNumber }),
+  listStudentAffiliations: () => platformRequest("/v1/onboarding/student-affiliation/list"),
+  reviewStudentAffiliation: (userId, decision) =>
+    platformRequest("/v1/onboarding/student-affiliation/review", { userId, decision }),
   activateSchoolAdmin: payload =>
     platformRequest("/v1/onboarding/school-admin", payload)
 };
