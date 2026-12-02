@@ -49,6 +49,62 @@
       </ul>
       <p><a href="learning-resource-catalog.html">Explore the SpeakOut learning resource catalogue</a></p>
     </article>
+    <article id="practice">
+      <h2>Mini mock exam</h2>
+      <p>Answer three original practice questions and review your score. This practice stays on this page and does not count as an official attempt.</p>
+      <p id="practice-no-script">Enable JavaScript for scoring. The worked practice examples above are available without it.</p>
+      <form id="practice-quiz" hidden>
+        <fieldset data-name="numbers" data-answer="b">
+          <legend>1. A club has 40 members. One quarter volunteer for an event. How many volunteer?</legend>
+          <p><label><input type="radio" name="numbers" value="a" required> 8</label></p>
+          <p><label><input type="radio" name="numbers" value="b"> 10</label></p>
+          <p><label><input type="radio" name="numbers" value="c"> 16</label></p>
+          <p class="practice-feedback" hidden><strong></strong> Divide 40 into four equal parts. Each part has 10 members.</p>
+        </fieldset>
+        <fieldset data-name="reading" data-answer="a">
+          <legend>2. Every debate finalist submitted a recording. Ada submitted one. What follows?</legend>
+          <p><label><input type="radio" name="reading" value="a" required> Ada might be a finalist.</label></p>
+          <p><label><input type="radio" name="reading" value="b"> Ada must be a finalist.</label></p>
+          <p><label><input type="radio" name="reading" value="c"> Ada cannot be a finalist.</label></p>
+          <p class="practice-feedback" hidden><strong></strong> Submission was required for finalists, and other people could also have submitted.</p>
+        </fieldset>
+        <fieldset data-name="planning" data-answer="c">
+          <legend>3. Your group has one hour to finish a shared project. Which first step helps it plan?</legend>
+          <p><label><input type="radio" name="planning" value="a" required> Ask everyone to work on the same task independently.</label></p>
+          <p><label><input type="radio" name="planning" value="b"> Use the first half hour to choose a group name.</label></p>
+          <p><label><input type="radio" name="planning" value="c"> Agree on the required output, divide tasks and set a check-in time.</label></p>
+          <p class="practice-feedback" hidden><strong></strong> A shared goal, clear ownership and a check-in help the group use its limited time.</p>
+        </fieldset>
+        <p><button type="submit">Check answers</button> <button type="reset">Start again</button></p>
+        <p id="practice-result" role="status" tabindex="-1"></p>
+      </form>
+    </article>
+    <script type="module" src="js/talent-practice.js"></script>
+    <article id="adult-preparation">
+      <h2>Independent adult preparation</h2>
+      <p>These original practice exercises are open to everyone. They are not official examination questions or psychological assessments. Independent adult examination registration is not yet available.</p>
+      <h3>Numerical reasoning</h3>
+      <p>A training group has a budget of ₦24,000. Materials cost ₦9,000 and transport costs ₦6,000. What percentage of the original budget remains?</p>
+      <details><summary>Answer and explanation</summary><p>₦9,000 remains. Divide 9,000 by 24,000 and multiply by 100: 37.5%.</p></details>
+      <h3>Abstract reasoning</h3>
+      <p>Continue the sequence 2, 6, 12, 20, 30 using the rule n × (n + 1).</p>
+      <details><summary>Answer and explanation</summary><p>42, because 6 × 7 = 42.</p></details>
+      <h3>Verbal reasoning</h3>
+      <p>All approved applications were reviewed. Some reviewed applications were rejected. Can you conclude that any approved application was rejected?</p>
+      <details><summary>Answer and explanation</summary><p>No. The rejected applications may be outside the approved group. The premises do not establish an overlap.</p></details>
+      <h3>Creative problem-solving</h3>
+      <p>A community learning group has intermittent electricity and limited internet. Propose two ways to deliver a weekly lesson and compare their cost, accessibility and reliability.</p>
+      <details><summary>Example approach</summary><p>Compare printed summaries with downloadable text lessons. Consider distribution costs, device access, reading accessibility and how learners can ask questions. More than one solution may be reasonable.</p></details>
+      <h3>Social judgement</h3>
+      <p>A teammate shares an unverified scholarship announcement. How can you protect the group without embarrassing the teammate?</p>
+      <details><summary>Example approach</summary><p>Thank them, check the official provider and deadline, and explain any uncertainty before forwarding the announcement.</p></details>
+      <h3>Leadership</h3>
+      <p>Two volunteers disagree about how to allocate a limited budget. Describe a fair decision process.</p>
+      <details><summary>Example approach</summary><p>Agree on the objective, hear both proposals, compare evidence against shared criteria, record the decision and review the outcome.</p></details>
+      <h3>Suggested study routine</h3>
+      <p>Practise one domain each day for six days, then review mistakes on day seven. Explain your reasoning before opening the answers. Repeat with your own examples.</p>
+      <p><a href="pages/student-advantage.html">Return to Student Advantage</a></p>
+    </article>
   </main>
 </body>
 </html>

@@ -1,6 +1,6 @@
 export const COLLABORATION = ["listening","contribution","inclusion","sharedResponsibility","constructiveDisagreement","adaptability"];
 export const TEAM = ["problemDefinition","evidence","solution","sharedExecution"];
-export const CATEGORIES = ["junior","intermediate","senior","tertiary","open-youth"];
+export const CATEGORIES = ["junior","intermediate","senior","tertiary","open-youth","foundation"];
 export const DEFAULT_WEIGHTS = Object.freeze({cbt:50, team:30, collaboration:20});
 export const ANCHORS = [
   "Observed contrary behaviour despite an appropriate opportunity and support",

@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { studentOpportunityRoute } from "../workers/platform-api/src/student-opportunities.js";
+import { memoryStore } from "./exams-fixture.mjs";
+
+const draft = {
+  title: "Synthetic scholarship", organisation: "Example provider", category: "scholarship",
+  eligibility: "Example criteria for a test fixture", deadline: "2030-06-30",
+  sourceUrl: "https://example.org/source", applicationUrl: "https://example.org/apply"
+};
+
+async function fixture() {
+  const store = memoryStore();
+  await store.set("users/publisher", { role: "admin", status: "approved" });
+  let clock = Date.parse("2030-06-29T00:00:00Z");
+  const admin = { uid: "publisher", profile: { role: "admin" } };
+  const run = (action, data = {}, user = action === "public" ? null : admin) =>
+    studentOpportunityRoute({ ...store, action, data, user, now: () => clock });
+  return { ...store, run, advance: time => { clock = Date.parse(time); } };
+}
+
+test("only verified published opportunities appear and are hidden at the WAT deadline", async () => {
+  const f = await fixture();
+  const { id, revision } = await f.run("save", draft);
+  assert.deepEqual((await f.run("public")).listings, []);
+  await assert.rejects(f.run("publish", { id, revision }), { status: 409 });
+  const published = await f.run("publish", { id, revision, confirmVerification: true });
+  assert.equal(published.status, "published");
+  const [row] = (await f.run("public")).listings;
+  assert.equal(row.id, id);
+  assert.equal(row.applicationUrl, draft.applicationUrl);
+  assert.equal(row.eligibility, draft.eligibility);
+  assert.ok(row.verifiedAt);
+  assert.ok(!Object.hasOwn(row, "verifiedBy"));
+  assert.deepEqual((await f.run("public", { category: "internship" })).listings, []);
+  f.advance("2030-06-30T22:59:59Z");
+  assert.equal((await f.run("public")).listings.length, 1);
+  f.advance("2030-06-30T23:00:00Z");
+  assert.deepEqual((await f.run("public")).listings, []);
+});
+
+test("invalid sources and dates, unauthorised actors and stale writes are rejected", async () => {
+  const f = await fixture();
+  await assert.rejects(f.run("save", { ...draft, applicationUrl: "javascript:alert(1)" }), { status: 400 });
+  await assert.rejects(f.run("save", { ...draft, deadline: "2030-02-30" }), { status: 400 });
+  await assert.rejects(f.run("list", {}, { uid: "teacher", profile: { role: "teacher" } }), { status: 403 });
+  const { id, revision } = await f.run("save", draft);
+  await assert.rejects(f.run("publish", { id, revision: 0, confirmVerification: true }), { status: 409 });
+  await f.set("users/publisher", { role: "admin", status: "suspended" });
+  await assert.rejects(f.run("publish", { id, revision, confirmVerification: true }), { status: 403 });
+});
+
+test("withdrawal removes the listing and preserves its publication history", async () => {
+  const f = await fixture();
+  const saved = await f.run("save", draft);
+  const live = await f.run("publish", { ...saved, confirmVerification: true });
+  const withdrawn = await f.run("withdraw", live);
+  assert.equal(withdrawn.status, "withdrawn");
+  assert.deepEqual((await f.run("public")).listings, []);
+  assert.equal((await f.get("studentOpportunities/" + live.id + "/history/2")).action, "publish");
+  assert.equal((await f.get("studentOpportunities/" + live.id + "/history/3")).action, "withdraw");
+});

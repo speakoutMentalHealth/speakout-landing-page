@@ -15,6 +15,7 @@ async function run() {
     let newWorkspace = false;
     let edition = null;
     let savedStage = null;
+    let opportunity = null;
     await page.route("**/*",route => route.abort());
     await page.route(origin + "/**",async route => {
       const {pathname} = new URL(route.request().url());
@@ -29,7 +30,24 @@ async function run() {
           if (!response.ok) throw Object.assign(new Error(data.error),{status:response.status});
           return data;
         };
+        export const publicPlatformRequest = platformRequest;
       `});
+      if (pathname.startsWith("/v1/admin/student-opportunities/")) {
+        const payload = route.request().postDataJSON();
+        const action = pathname.split("/").at(-1);
+        if (action === "list") return route.fulfill({json:{listings:opportunity ? [opportunity] : [],nextCursor:""}});
+        if (action === "save") opportunity = {...payload,id:"sample-opportunity",revision:1,status:"draft"};
+        if (action === "publish") {
+          assert.equal(payload.confirmVerification,true);
+          opportunity = {...opportunity,status:"published",verifiedAt:Date.UTC(2030,0,1),revision:2};
+        }
+        return route.fulfill({json:{ok:true}});
+      }
+      if (pathname === "/v1/public/student-opportunities") {
+        const {category} = route.request().postDataJSON();
+        const listings = opportunity?.status === "published" && (!category || category === opportunity.category) ? [opportunity] : [];
+        return route.fulfill({json:{listings,nextCursor:""}});
+      }
       if (pathname.startsWith("/v1/talent/")) {
         const payload = route.request().postDataJSON();
         calls.push({pathname,payload});
@@ -68,6 +86,48 @@ async function run() {
       try { return await route.fulfill({path,body:await readFile(path)}); }
       catch { return route.fulfill({status:404,body:""}); }
     });
+    viewer = "admin";
+    await page.goto(origin + "/admin-student-opportunities.html");
+    await page.getByLabel("Title", {exact:true}).fill("Synthetic scholarship");
+    await page.getByLabel("Organisation").fill("Example provider");
+    await page.getByLabel("Category").selectOption("scholarship");
+    await page.getByLabel("Eligibility").fill("Example criteria");
+    await page.getByLabel("Official source URL").fill("https://example.org/source");
+    await page.getByLabel("Official application URL").fill("https://example.org/apply");
+    await page.getByLabel("Last day to apply (WAT)").fill("2030-06-30");
+    await page.getByRole("button",{name:"Save draft"}).click();
+    const publish = page.getByRole("button",{name:"Publish verified listing"});
+    await publish.waitFor();
+    assert.equal(await publish.isDisabled(),true);
+    await page.getByRole("checkbox",{name:/I checked the official source/}).check();
+    await publish.click();
+    await page.getByText("Listing published.",{exact:true}).waitFor();
+    viewer = "student";
+    await page.goto(origin + "/pages/student-advantage.html");
+    const apply = page.getByRole("link",{name:"Apply with provider"});
+    await apply.waitFor();
+    assert.equal(await apply.getAttribute("href"),"https://example.org/apply");
+    await page.getByLabel("Opportunity type").selectOption("internship");
+    await page.getByText("There are no matching verified opportunities at the moment.").waitFor();
+    assert.equal(await apply.count(),0);
+    console.log("PASS admin opportunity publishing and mobile student category filtering.");
+    await page.getByRole("link",{name:"Try the mini mock exam"}).click();
+    await page.getByRole("heading",{name:"Mini mock exam"}).waitFor();
+    await page.getByRole("radio",{name:"10",exact:true}).check();
+    await page.getByRole("radio",{name:"Ada must be a finalist."}).check();
+    await page.getByRole("radio",{name:"Agree on the required output, divide tasks and set a check-in time."}).check();
+    await page.getByRole("button",{name:"Check answers"}).click();
+    const score = page.locator("#practice-result");
+    assert.equal(await score.textContent(),"Score: 2 out of 3.");
+    assert.ok(await score.evaluate(element => document.activeElement === element));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole("button",{name:"Start again"}).click();
+    assert.equal(await page.locator("#practice-quiz input:checked").count(),0);
+    assert.equal(await score.textContent(),"");
+    assert.equal(await page.locator(".practice-feedback:visible").count(),0);
+    assert.equal(calls.length,0);
+    console.log("PASS mobile Student Advantage to mini mock, keyboard focus, scoring and reset.");
+
     await page.goto(origin + "/talent.html");
     await page.getByLabel("Edition identifier").fill("synthetic");
     await page.getByLabel("Stage identifier").fill("round");

@@ -51,8 +51,10 @@ async function fixture(overrides = {}, routeOptions = {}) {
   for (const [level,locationId,parent] of [["zone","zone",""],["state","state","zone"],["lga","lga","state"]]) {
     await run("central","location",{level,locationId,parent,label:level,active:true,sourceRef:"verified-fixture"});
   }
+  // These fixtures exercise historical stages under their original class mappings.
+  if (!overrides.foundationSchool && !overrides.nationalPolicy) await set(root,{status:"draft",schools:[]});
   await run("central","configure-stage",{...config,...overrides});
-  for (const schoolId of ["a","b"]) await run("central","activate-school",{schoolId,active:true,locations:["zone","state","lga"]});
+  for (const schoolId of (overrides.foundationSchool ? [overrides.foundationSchool] : ["a","b"])) await run("central","activate-school",{schoolId,active:true,locations:["zone","state","lga"]});
   return {...store,run,exam,candidate,advance:ms => {clock=ms;}};
 }
 
@@ -328,4 +330,99 @@ test("qualifier admits more than twelve approved schools without bypassing geogr
   await f.run("central","location",{level:"lga",locationId:"lga",parent:"state",label:"lga",sourceRef:"fixture records",active:false});
   await f.set("schools/outside",{status:"approved"});
   await assert.rejects(f.run("central","activate-school",{schoolId:"outside",active:true,locations:["zone","state","lga"]}),{status:409});
+});
+
+
+test("explicit foundation stages reject cross-school activation and championship configuration", async () => {
+  await assert.rejects(fixture({foundationSchool:"a"}),{status:400});
+  const f = await fixture({foundationSchool:"a",kind:"qualifier",schoolAccess:true,
+    categories:{foundation:{classes:["Primary 5"],ageBands:["child"]}}});
+  await assert.rejects(f.run("central","activate-school",{schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
+  assert.deepEqual((await f.get(root)).schools,["a"]);
+});
+
+test("explicit foundation stage rejects activation of any other school", async () => {
+  const f = await fixture();
+  // Use a genuinely new stage rather than resetting a stage with existing school records.
+  const stageId = "foundation-new";
+  await assert.rejects(f.run("central","configure-stage",{...config,stageId,foundationSchool:"a"}),{status:400});
+  await f.run("central","configure-stage",{...config,stageId,kind:"qualifier",schoolAccess:true,foundationSchool:"a",
+    categories:{foundation:{classes:["Primary 5"],ageBands:["child"]}}});
+  assert.equal((await f.get("talentEditions/" + editionId + "/stages/" + stageId)).foundationSchool,"a");
+  await f.run("central","activate-school",{stageId,schoolId:"a",active:true,locations:["zone","state","lga"]});
+  await assert.rejects(f.run("central","activate-school",{stageId,schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
+  assert.deepEqual((await f.get("talentEditions/" + editionId + "/stages/" + stageId)).schools,["a"]);
+});
+
+test("national policy configuration rejects primary classes and cannot be downgraded", async () => {
+  const f = await fixture();
+  const stageId = "national-policy";
+  const valid = {...config,stageId,nationalPolicy:true,categories:{
+    junior:{classes:["JSS 2"],ageBands:["early-teen"]},
+    senior:{classes:["100 Level"],ageBands:["adult"]}
+  }};
+  await assert.rejects(f.run("central","configure-stage",{...valid,nationalPolicy:false,
+    categories:{junior:{classes:["Primary 5"],ageBands:["child"]}}}),{status:400});
+  await f.run("central","configure-stage",{...valid,nationalPolicy:false});
+  assert.equal((await f.run("central","context",{stageId})).nationalPolicy,true);
+  await assert.rejects(f.run("central","configure-stage",{...valid,nationalPolicy:false,categories:{junior:{classes:["Primary 5"],ageBands:["child"]}}}),{status:400});
+});
+
+test("Foundation draft cannot lose or change its school scope", async () => {
+  const f = await fixture();
+  const stageId = "foundation-lock";
+  const settings = {...config,stageId,kind:"qualifier",schoolAccess:true,
+    categories:{foundation:{classes:["Primary 5"],ageBands:["child"]}}};
+  await assert.rejects(f.run("central","configure-stage",{...settings,foundationSchool:"a",
+    categories:{foundation:{classes:["JSS 1"],ageBands:["child"]}}}),{status:400});
+  await f.run("central","configure-stage",{...settings,foundationSchool:"a"});
+  await f.run("central","configure-stage",settings);
+  assert.equal((await f.run("central","context",{stageId})).foundationSchool,"a");
+  await assert.rejects(f.run("central","configure-stage",{...settings,foundationSchool:"b"}),{status:403});
+  await assert.rejects(f.run("central","configure-stage",{...settings,nationalPolicy:true}),{status:400});
+  await assert.rejects(f.run("central","configure-stage",{...settings,kind:"championship",schoolAccess:false}),{status:400});
+  await assert.rejects(f.run("central","activate-school",{stageId,schoolId:"b",active:true,locations:["zone","state","lga"]}),{status:403});
+});
+
+test("national delegations use only their school's top two released qualifiers and block cutoff ties", async () => {
+  const f = await fixture();
+  const qualifierId = "national-qualifier";
+  const championshipId = "national-final";
+  const source = "talentEditions/" + editionId + "/stages/" + qualifierId;
+  const categories = {junior:{classes:["JSS 2"],ageBands:["early-teen"]}};
+  await f.run("central","configure-stage",{...config,stageId:qualifierId,
+    kind:"qualifier",schoolAccess:true,categories});
+  const activate = stageId => f.run("central","activate-school",{stageId,schoolId:"a",active:true,locations:["zone","state","lga"]});
+  await activate(qualifierId);
+  await f.run("central","configure-stage",{...config,stageId:championshipId,
+    qualifierStageId:qualifierId,opensAt:appealUntil+60000,closesAt:appealUntil+180000,
+    appealUntil:appealUntil+240000,categories});
+  await activate(championshipId);
+  const target = {stageId:championshipId};
+  await assert.rejects(f.run("admin","qualification",target),{status:409});
+  const reviewPath = source + "/schoolReviews/a";
+  const roster = ["first","second","third"];
+  const candidates = roster.map((uid,index) => ({uid,category:"junior",composite:90-index*5}));
+  for (const uid of roster) {
+    await f.candidate(uid,"a","JSS 2");
+    await f.set(source + "/candidates/" + uid,{uid,schoolId:"a",category:"junior",withdrawn:false});
+  }
+  await f.set(source,{...await f.get(source),status:"released"});
+  const review = {schoolId:"a",sealed:true,candidates,pendingAppeals:0,pendingCorrections:0};
+  await f.set(reviewPath,{...review,candidates:candidates.map(row => ({...row,
+    composite:row.uid === "third" ? 85 : row.composite}))});
+  assert.deepEqual(await f.run("admin","qualification",target),
+    {categories:{junior:{status:"tied",candidates:[]}}});
+  const delegate = (...uids) => f.run("admin","delegation",
+    {...target,members:uids.map(uid => nomination(uid,"junior","early-teen"))});
+  await assert.rejects(delegate("first","second"),{status:403});
+  await f.set(reviewPath,review);
+  assert.deepEqual(await f.run("admin","qualification",target),
+    {categories:{junior:{status:"qualified",candidates:["first","second"]}}});
+  await assert.rejects(f.run("admin-b","qualification",target),{status:403});
+  await assert.rejects(delegate("first","third"),{status:403});
+  await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:true});
+  await assert.rejects(delegate("first","second"),{status:403});
+  await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:false});
+  assert.deepEqual(await delegate("first","second"),{members:["first","second"]});
 });

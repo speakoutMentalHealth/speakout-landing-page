@@ -1,5 +1,6 @@
 import {isApprovedProfile} from "../../../js/profile-approval.js";
 import {talentError} from "./talent-scoring.js";
+import {validateFoundationSchool} from "./talent-scope.js";
 
 export const talentId = value => {
   if (typeof value !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(value) || /^__.*__$/.test(value)) talentError(400,"Invalid programme identifier.");
@@ -62,10 +63,11 @@ export async function talentExamAccess({get,exam,examId,schoolId,classLevel,now,
   const {editionId,stageId,category,slot} = exam.talent;
   const root = stagePath(editionId,stageId);
   const [stage,forms] = await Promise.all([get(root),get(talentExam(root,schoolId,category))]);
+  if (stage?.foundationSchool != null) validateFoundationSchool(schoolId,stage.foundationSchool);
   await activeSchool(get,editionId,root,schoolId);
   const eligibleState = stage?.status === "open" || (stage?.schoolAccess === true && stage.status === "scheduled");
   if (!eligibleState || (requireWindow && !talentStageOpen(stage,now)) || ![1,2].includes(slot) || forms?.["slot" + slot] !== examId ||
-      (stage.schoolAccess && rosterCategory(stage,classLevel) !== category)) {
+      ((stage.schoolAccess || stage.nationalPolicy === true) && rosterCategory(stage,classLevel) !== category)) {
     talentError(403,"This supervised attempt is unavailable.");
   }
   return {stage,root,forms};

@@ -99,6 +99,17 @@ function schoolWorkspace(stage) {
   panel.classList.add("talent-operations");
   panel.prepend(node("p","Institutional management",{class:"talent-card-kicker"}));
   panel.append(node("p","Manage your verified delegation, permissions and school results."));
+  if (stage.nationalPolicy && stage.kind === "championship") {
+    const qualified = node("ul",null,{"aria-live":"polite"});
+    button(panel,"View school qualifiers",async () => {
+      const {categories} = await api("qualification");
+      qualified.replaceChildren(...Object.entries(categories).map(([category,{status,candidates}]) =>
+        node("li",category + " · " + (status === "qualified" ? candidates.join(", ") :
+          status === "tied" ? "Tie at the qualification cutoff. Refer this to programme administration." :
+          "Fewer than two candidates met the qualifying score."))));
+    });
+    panel.append(qualified);
+  }
   const form = node("form");
   const fields = node("div");
   const size = input(form,"Delegation size","size",{tag:"select",items:[["2","2 students"],["4","4 students"],["6","6 students"]]});
@@ -404,7 +415,13 @@ function stageSetup(panel,stage,fresh) {
     value:stage.rulesRef || "",placeholder:"rules-v1",help:"Use the reference or link to the rules document. Enter the qualifying percentage below."});
   input(form,"Minimum published qualifying score (%)","minimumComposite",{type:"number",min:"0",max:"100",
     required:"",value:stage.minimumComposite ?? ""});
-  const defaults = [
+  const national = fresh || stage.nationalPolicy === true;
+  const defaults = stage.foundationSchool && stage.categories?.foundation ? [
+    ["foundation","Foundation primary classes","","child"]
+  ] : national ? [
+    ["junior","Junior secondary classes","JSS 1, JSS 2, JSS 3, SS 1, SS 2, SS 3","early-teen"],
+    ["senior","Senior tertiary classes","100 Level, 200 Level, 300 Level, 400 Level, ND 1, ND 2, HND 1, HND 2","adult"]
+  ] : [
     ["junior","Junior classes","Primary 4, Primary 5, Primary 6","child"],
     ["intermediate","Intermediate classes","JSS 1, JSS 2, JSS 3","early-teen"],
     ["senior","Senior classes","SS 1, SS 2, SS 3","older-teen"]
@@ -446,13 +463,15 @@ function stageSetup(panel,stage,fresh) {
     if (/^\d+%?$/.test(values.rulesRef.trim())) return invalid(rules,"Enter a rules document reference or link.");
     const categories = Object.fromEntries(defaults.flatMap(([key,,,band]) => {
       const classes = values[key].split(",").map(s => s.trim()).filter(Boolean);
-      const ageBands = stage.categories?.[key]?.ageBands ?? [band];
+      const ageBands = stage.categories?.[key]?.ageBands ?? (national ? (key === "junior" ? ["early-teen","older-teen"] : ["older-teen","adult"]) : [band]);
       return classes.length ? [[key,{classes,ageBands}]] : [];
     }));
     for (const [key,category] of Object.entries(stage.categories || {})) {
       if (!defaults.some(([known]) => known === key)) categories[key] = category;
     }
     await api("configure-stage",{title:values.title.trim(),kind:"qualifier",schoolAccess:true,
+      ...(national ? {nationalPolicy:true} : {}),
+      ...(stage.foundationSchool ? {foundationSchool:stage.foundationSchool} : {}),
       opensAt,closesAt,appealUntil,minimumComposite:Number(values.minimumComposite),categories,
       ...(stage.weights ? {weights:stage.weights} : {}),
       consentVersion:values.consentVersion.trim(),rulesRef:values.rulesRef.trim(),
@@ -681,11 +700,11 @@ function administration(stage) {
   });
   const advanced = setupPanel(admins,"talent-advanced","Advanced settings");
   structuredAction(advanced,"Configure stage","configure-stage",{
-    title:"",kind:"championship",opensAt:0,closesAt:0,appealUntil:0,minimumComposite:0,weights:{cbt:50,team:30,collaboration:20},
-    categories:{junior:{classes:["Primary 4","Primary 5","Primary 6"],ageBands:["child"]}},
+    title:"",kind:"championship",nationalPolicy:true,qualifierStageId:"",opensAt:0,closesAt:0,appealUntil:0,minimumComposite:0,weights:{cbt:50,team:30,collaboration:20},
+    categories:{junior:{classes:["JSS 1","JSS 2","JSS 3","SS 1","SS 2","SS 3"],ageBands:["early-teen","older-teen"]},senior:{classes:["100 Level","200 Level","300 Level","400 Level","ND 1","ND 2","HND 1","HND 2"],ageBands:["older-teen","adult"]}},
     consentVersion:"",rulesRef:"",challengeVersion:"",teamBrief:"",mixedBrief:""
   });
-  advanced.append(node("p","Advanced stage timestamps use UTC epoch milliseconds."));
+  advanced.append(node("p","For a national championship, enter the qualifying stage ID from this edition. Foundation setup requires kind qualifier, schoolAccess true, nationalPolicy false, foundationSchool set to the approved school ID, and a single foundation category with primary roster classes and the child age band. Advanced timestamps use UTC epoch milliseconds."));
 
   if (fresh) return;
   if (stage.schoolAccess) {
