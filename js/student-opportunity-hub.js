@@ -1,62 +1,104 @@
 import { publicPlatformRequest } from "./platform-api.js";
 
-const filter = document.querySelector("#opportunity-category");
+const category = document.querySelector("#opportunity-category");
+const search = document.querySelector("#opportunity-search");
+const sort = document.querySelector("#opportunity-sort");
 const status = document.querySelector("#opportunity-status");
 const list = document.querySelector("#opportunity-list");
 const more = document.querySelector("#opportunity-more");
+const clear = document.querySelector("#opportunity-clear");
+const alternatives = document.querySelector("#opportunity-alternatives");
+const date = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: "UTC" });
+const verifiedDate = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: "Africa/Lagos" });
+const categoryNames = {
+  scholarship: "Scholarship", internship: "Internship", employment: "Employment",
+  fellowship: "Fellowship", grant: "Grant", exchange: "Exchange programme", education: "Education"
+};
+const loaded = new Map();
 let cursor = "";
 let requestVersion = 0;
+let loading = false;
+let failed = false;
+
+function node(tag, text = "", className = "") {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
 
 function card(opportunity) {
-  const article = document.createElement("article");
-  article.className = "tile";
-  const heading = document.createElement("h3");
-  heading.textContent = opportunity.title;
-  const details = document.createElement("p");
-  const deadline = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: "UTC" })
-    .format(new Date(opportunity.deadline + "T00:00:00Z"));
-  details.textContent = opportunity.organisation + " · Apply by " + deadline + " (WAT)";
-  const eligibility = document.createElement("p");
-  eligibility.textContent = "Eligibility: " + opportunity.eligibility;
-  const verified = document.createElement("p");
-  verified.textContent = "Verified by SpeakOut on " + new Intl.DateTimeFormat("en-NG", {
-    dateStyle: "medium", timeZone: "Africa/Lagos"
-  }).format(opportunity.verifiedAt);
-  const application = document.createElement("a");
+  const article = node("article", "", "sa-listing");
+  const header = node("header");
+  const deadline = node("time", "Apply by " + date.format(new Date(opportunity.deadline + "T00:00:00Z")) + " (WAT)", "sa-deadline");
+  deadline.dateTime = opportunity.deadline;
+  header.append(node("span", categoryNames[opportunity.category] || "Opportunity", "sa-category"), deadline);
+  const eligibility = node("p");
+  eligibility.append(node("strong", "Eligibility "), opportunity.eligibility);
+  const actions = node("div", "", "sa-actions");
+  const application = node("a", "Apply with provider", "sa-button sa-primary");
   application.href = opportunity.applicationUrl;
-  application.textContent = "Apply with provider";
-  const source = document.createElement("a");
+  const source = node("a", "Official source", "sa-button sa-outline");
   source.href = opportunity.sourceUrl;
-  source.textContent = "Official source";
-  article.append(heading, details, eligibility, verified, application, " · ", source);
+  actions.append(application, source);
+  article.append(header, node("h3", opportunity.title), node("p", opportunity.organisation), eligibility,
+    node("p", "Verified by SpeakOut on " + verifiedDate.format(opportunity.verifiedAt)), actions);
   return article;
 }
 
-async function load({ reset = false } = {}) {
-  const version = ++requestVersion;
-  if (reset) {
-    list.replaceChildren();
-    cursor = "";
-  }
-  more.hidden = true;
-  status.textContent = "Loading verified opportunities…";
-  try {
-    const page = await publicPlatformRequest("/v1/public/student-opportunities", { cursor, category: filter.value });
-    if (version !== requestVersion) return;
-    list.append(...page.listings.map(card));
-    cursor = page.nextCursor;
-    status.textContent = list.children.length ? "" : cursor ?
-      "No matching opportunities on this page." : "There are no matching verified opportunities at the moment.";
-    more.textContent = "Show more opportunities";
-    more.hidden = !cursor;
-  } catch {
-    if (version !== requestVersion) return;
-    status.textContent = "Could not load opportunities. Try again.";
-    more.textContent = "Retry";
-    more.hidden = false;
-  }
+function render() {
+  const term = search.value.trim().toLocaleLowerCase("en");
+  const rows = [...loaded.values()]
+    .filter(row => [row.title, row.organisation, row.eligibility].some(value => value.toLocaleLowerCase("en").includes(term)))
+    .sort((a, b) => sort.value === "recent" ? b.verifiedAt - a.verifiedAt : a.deadline.localeCompare(b.deadline));
+  list.replaceChildren(...rows.map(card));
+  list.setAttribute("aria-busy", String(loading));
+  alternatives.hidden = loading || failed || Boolean(rows.length || cursor || term || category.value);
+  clear.hidden = !term && !category.value && sort.value === "deadline";
+  more.hidden = loading || (!cursor && !failed);
+  more.textContent = failed ? "Retry" : "Show more opportunities";
+  if (loading) status.textContent = "Loading verified opportunities…";
+  else if (failed) status.textContent = "Could not load opportunities. Try again.";
+  else if (rows.length) status.textContent = rows.length + (rows.length === 1 ? " opportunity shown." : " opportunities shown.");
+  else if (cursor) status.textContent = "No matches in the loaded listings. Show more to continue.";
+  else if (term || category.value) status.textContent = "There are no matching verified opportunities at the moment.";
+  else status.textContent = "There are no open listings right now. Explore Academy or practise for Talent Discovery while you wait.";
 }
 
-filter.addEventListener("change", () => load({ reset: true }));
+async function load(reset = false) {
+  if (loading && !reset) return;
+  const version = ++requestVersion;
+  if (reset) {
+    loaded.clear();
+    cursor = "";
+  }
+  loading = true;
+  failed = false;
+  render();
+  try {
+    const page = await publicPlatformRequest("/v1/public/student-opportunities", { cursor, category: category.value });
+    if (version !== requestVersion) return;
+    for (const row of page.listings) loaded.set(row.id, row);
+    cursor = page.nextCursor;
+  } catch {
+    if (version !== requestVersion) return;
+    failed = true;
+  }
+  loading = false;
+  render();
+}
+
+category.addEventListener("change", () => load(true));
+search.addEventListener("input", render);
+sort.addEventListener("change", render);
+clear.addEventListener("click", () => {
+  const hadCategory = Boolean(category.value);
+  category.value = "";
+  search.value = "";
+  sort.value = "deadline";
+  search.focus();
+  if (hadCategory) load(true);
+  else render();
+});
 more.addEventListener("click", () => load());
 load();
