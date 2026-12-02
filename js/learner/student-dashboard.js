@@ -16,7 +16,7 @@ import {
   query,
   where
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
-import { learningApi } from "../platform-api.js";
+import { learningApi, onboardingApi } from "../platform-api.js";
 import { escapeHtml, formatDisplayDate as formatDate, normalize, prettyLabel as pretty, setFieldValue as setVal, statusPill as pill } from "./ui-utils.js";
 
 
@@ -304,6 +304,30 @@ async function ensureStudentId(user,p){
 
 }
 
+const affiliationForm = document.getElementById("schoolAffiliationForm");
+const affiliationStatus = document.getElementById("schoolAffiliationStatus");
+
+affiliationForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const submit = affiliationForm.querySelector("button[type=submit]");
+  if (submit.disabled) return;
+  const fields = new FormData(affiliationForm);
+  submit.disabled = true;
+  affiliationStatus.textContent = "Sending your verification request…";
+  try {
+    const result = await onboardingApi.requestStudentAffiliation(
+      fields.get("schoolCode"), fields.get("registrationNumber")
+    );
+    affiliationForm.reset();
+    affiliationForm.hidden = true;
+    affiliationStatus.textContent = `Request sent to ${result.schoolName || "your school"}. Your school must verify your details before granting institutional access.`;
+  } catch (error) {
+    affiliationStatus.textContent = error.message || "Could not send your request. Try again.";
+  } finally {
+    submit.disabled = false;
+  }
+});
+
 function renderProfile(user,p){
 
   currentUser =
@@ -311,6 +335,12 @@ function renderProfile(user,p){
 
   profile =
     p;
+
+  const hasSchool = Boolean(p.schoolId || p.schoolCode);
+  affiliationForm.hidden = hasSchool;
+  affiliationStatus.textContent = hasSchool
+    ? `School on file: ${p.schoolName || p.schoolCode || "registered institution"}.`
+    : "You are using SpeakOut as an independent student.";
 
 
   renderRoleNav(

@@ -218,6 +218,8 @@ export const onboardingApi = {
     publicPlatformRequest("/v1/public/schools/register", payload),
   joinSchool: payload =>
     platformRequest("/v1/onboarding/school-user", payload),
+  requestStudentAffiliation: (schoolCode, registrationNumber) =>
+    platformRequest("/v1/onboarding/student-affiliation", { schoolCode, registrationNumber }),
   activateSchoolAdmin: payload =>
     platformRequest("/v1/onboarding/school-admin", payload)
 };

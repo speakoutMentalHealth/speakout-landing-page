@@ -1,3 +1,4 @@
+import { requestStudentAffiliation } from "./student-affiliation.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
@@ -4471,6 +4472,14 @@ async function route(request, env, path, data) {
   if (path === "/v1/public/schools/register") {
     return registerSchoolApplication(env, data);
   }
+  if (path === "/v1/onboarding/student-affiliation") {
+    const identity = await verifiedIdentity(request, env);
+    const school = await schoolByCode(env, data.schoolCode);
+    return requestStudentAffiliation({
+      uid: identity.uid, school, registrationNumber: normalizedRegistrationNumber(data.registrationNumber),
+      transaction: fn => runTransaction(env, fn), digest: sha256Key
+    });
+  }
   if (path === "/v1/onboarding/school-user") {
     return onboardSchoolUser(request, env, data);
   }
@@ -4553,7 +4562,7 @@ async function route(request, env, path, data) {
   if (path.startsWith("/v1/programme-reports/")) {
     return programmeReportsRoute({path, data, user, env, getDocument, queryDocumentsByField, runTransaction});
   }
-  if (["/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access"].includes(path)) {
+  if (["/v1/onboarding/student-affiliation", "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access"].includes(path)) {
     const origin=request.headers.get('origin');
     if(!['https://speakoutmentalhealth.org','https://www.speakoutmentalhealth.org','https://speakout-portal-staging.web.app'].includes(origin))throw Object.assign(Error('Portal origin required.'),{status:403});
     return pilotRoute({path,data,user,env,get:p=>getDocument(env,p),transaction:fn=>runTransaction(env,fn)});

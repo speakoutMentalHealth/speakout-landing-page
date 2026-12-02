@@ -35,7 +35,7 @@
 <h1 id="welcomeTitle">
       Welcome to your dashboard
     </h1>
-<p><a href="exams.html">Open SpeakOut Exams</a> · <a href="talent.html">Talent Discovery</a></p>
+<p><a href="pages/student-advantage.html">Student Advantage</a> · <a href="exams.html">Open SpeakOut Exams</a> · <a href="talent.html">Talent Discovery</a></p>
 <p>
       Manage your profile, continue SpeakHub learning, review external learning,
       check certificates, manage parent requests and access student resources.
@@ -123,6 +123,20 @@
           </button>
 </form>
 </div>
+<section class="panel" aria-labelledby="school-affiliation-title">
+<h2 id="school-affiliation-title">School affiliation</h2>
+<p id="schoolAffiliationStatus" role="status" aria-live="polite"></p>
+<form id="schoolAffiliationForm" hidden>
+<p>Enter your school code and matric number to request verification. You keep your existing SpeakOut account. While your school reviews the request, signed-in learning access is paused. Public Student Advantage resources remain available.</p>
+<div class="profile-grid">
+<label for="affiliationSchoolCode">School code
+<input id="affiliationSchoolCode" name="schoolCode" maxlength="40" required autocomplete="off"/></label>
+<label for="affiliationRegistration">Registration or matric number
+<input id="affiliationRegistration" name="registrationNumber" maxlength="80" required autocomplete="off"/></label>
+</div>
+<button class="btn primary" type="submit">Request school verification</button>
+</form>
+</section>
 <div class="panel">
 <span class="label">
           Quick Actions
