@@ -80,19 +80,102 @@
     </section>
 
     <section id="support" class="sa-section" aria-labelledby="support-title">
-      <div class="sa-section-heading"><h2 id="support-title">Student Survival Centre</h2></div>
-      <div class="sa-support">
-        <div class="sa-accordion">
-          <details><summary>Financial pressure</summary><p>List essential expenses and ask your school about verified bursaries or payment arrangements. Avoid loans with unclear fees.</p></details>
-          <details><summary>Academic stress</summary><p>Break assignments into small tasks, use short study sessions and ask a lecturer or trusted classmate for help early.</p></details>
-          <details><summary>Career uncertainty</summary><p>Pick one skill to practise this week, look for roles that match your interests and ask a trusted mentor about realistic next steps.</p></details>
-        </div>
-        <article class="sa-panel sa-wellbeing"><h3>Emotional wellbeing</h3><p>Talk with someone you trust or a qualified professional. MindCheck is optional and private.</p><a class="sa-text-link" href="https://mindcheck.speakoutmentalhealth.org/">Explore MindCheck privately <span aria-hidden="true">↗</span></a><a class="sa-text-link" href="resources.html">Find support resources <span aria-hidden="true">↗</span></a></article>
+      <div class="sa-section-heading"><h2 id="support-title">Student Survival Centre</h2><p>Choose what you’re dealing with. Take one step today, contact someone who can help and decide when to follow up.</p></div>
+      <div class="sa-plan-grid">
+        <details class="sa-support-plan" data-plan="money">
+          <summary><strong>Financial pressure</strong><span>Fees, food or transport</span></summary>
+          <div class="sa-plan-body">
+            <div class="sa-plan-steps">
+              <div><h3>Start today</h3><p>Write down the next payment or essential expense, its due date and the amount you are short. Start with what you need to stay fed, housed and able to attend class.</p></div>
+              <div><h3>Who to contact</h3><p>Ask Student Affairs, the bursary office or your class adviser which payment plans, hardship support or verified bursaries your school actually offers. Use an official school channel.</p></div>
+              <div><h3>Follow up</h3><p>Follow up in two working days, or today if the deadline is sooner. Ask for the next step and an expected response date. If the first office cannot help, ask for a named referral to Student Affairs.</p></div>
+            </div>
+            <div class="sa-plan-messages">
+              <details><summary>Message to get started</summary><p class="sa-message">Hello, I’m a student in [department/level]. I’m short of [amount] for [expense] due [date]. Could you tell me whether a payment plan or hardship support is available, and who I should speak to?</p><button class="sa-button sa-outline" type="button" data-copy hidden>Copy first message</button></details>
+              <details><summary>Follow-up message</summary><p class="sa-message">Hello, I’m following up on my request about [expense]. It is due on [date]. Could you confirm the next step or direct me to the office handling it?</p><button class="sa-button sa-outline" type="button" data-copy hidden>Copy follow-up message</button></details>
+            </div>
+            
+            
+            <form class="sa-plan-followup" hidden>
+              <label for="followup-money">Follow-up date<input id="followup-money" name="date" type="date" required></label>
+              <div class="sa-actions"><button class="sa-button sa-primary" type="submit">Download calendar reminder</button></div>
+              <p>Open the downloaded file in your calendar and set an alert if you want one. The event uses the title “Follow up on my next step.”</p>
+            </form>
+            <p class="sa-plan-status" role="status"></p>
+          </div>
+        </details>
+        <details class="sa-support-plan" data-plan="study">
+          <summary><strong>Academic stress</strong><span>Overdue work, exams or confusing topics</span></summary>
+          <div class="sa-plan-body">
+            <div class="sa-plan-steps">
+              <div><h3>Start today</h3><p>List what is due over the next seven days. Pick the task with the earliest deadline or biggest impact. Spend 25 minutes on one concrete piece, such as outlining three paragraphs or answering five practice questions.</p></div>
+              <div><h3>Who to contact</h3><p>Contact your lecturer, class adviser or a classmate who understands the topic. Bring one specific question and show what you already tried.</p></div>
+              <div><h3>Follow up</h3><p>Check in tomorrow. If you are still stuck or cannot meet the deadline, ask your lecturer what options are available before it passes. After any meeting, write down the agreed next task.</p></div>
+            </div>
+            <div class="sa-plan-messages">
+              <details><summary>Message to get started</summary><p class="sa-message">Hello [name], I’m working on [assignment/topic]. I tried [step] and I’m stuck on [specific question]. Could I check my approach with you or attend your next office hour?</p><button class="sa-button sa-outline" type="button" data-copy hidden>Copy first message</button></details>
+              <details><summary>Follow-up message</summary><p class="sa-message">Hello [name], I’m following up on [assignment/topic]. I’ve completed [step] and still need help with [question]. Is there a time I can speak with you before [date]?</p><button class="sa-button sa-outline" type="button" data-copy hidden>Copy follow-up message</button></details>
+            </div>
+            
+            
+            <form class="sa-plan-followup" hidden>
+              <label for="followup-study">Follow-up date<input id="followup-study" name="date" type="date" required></label>
+              <div class="sa-actions"><button class="sa-button sa-primary" type="submit">Download calendar reminder</button></div>
+              <p>Open the downloaded file in your calendar and set an alert if you want one. The event uses the title “Follow up on my next step.”</p>
+            </form>
+            <p class="sa-plan-status" role="status"></p>
+          </div>
+        </details>
+        <details class="sa-support-plan" data-plan="career">
+          <summary><strong>Career uncertainty</strong><span>Choosing a direction or looking for experience</span></summary>
+          <div class="sa-plan-body">
+            <div class="sa-plan-steps">
+              <div><h3>Start today</h3><p>Pick one role you are curious about. Read two genuine job or internship descriptions, note one skill they share and make a small sample that shows it. A one-page write-up, spreadsheet or design can be a starting point.</p></div>
+              <div><h3>Who to contact</h3><p>Ask your careers office, an alumnus or someone in the role for 15 minutes of specific feedback. Check the Opportunity Hub for current openings and go through the official provider.</p></div>
+              <div><h3>Follow up</h3><p>Follow up once after five working days. If there is no response, contact another person or the careers office. Use any feedback to improve your sample and pick one opportunity to pursue.</p></div>
+            </div>
+            <div class="sa-plan-messages">
+              <details><summary>Message to get started</summary><p class="sa-message">Hello [name], I’m exploring [role]. Could I ask you two questions about the skills you use and how someone at my level could get experience? I can share a short sample if helpful.</p><button class="sa-button sa-outline" type="button" data-copy hidden>Copy first message</button></details>
+              <details><summary>Follow-up message</summary><p class="sa-message">Hello [name], I’m following up on my note about [role]. If you have time for two questions this week, I’d appreciate it. If you are unavailable, is there someone else you would suggest?</p><button class="sa-button sa-outline" type="button" data-copy hidden>Copy follow-up message</button></details>
+            </div>
+            
+            <a class="sa-text-link" href="#opportunities">Browse verified opportunities</a>
+            <form class="sa-plan-followup" hidden>
+              <label for="followup-career">Follow-up date<input id="followup-career" name="date" type="date" required></label>
+              <div class="sa-actions"><button class="sa-button sa-primary" type="submit">Download calendar reminder</button></div>
+              <p>Open the downloaded file in your calendar and set an alert if you want one. The event uses the title “Follow up on my next step.”</p>
+            </form>
+            <p class="sa-plan-status" role="status"></p>
+          </div>
+        </details>
+        <details class="sa-support-plan" data-plan="wellbeing">
+          <summary><strong>Emotional wellbeing</strong><span>Feeling overwhelmed or needing someone to talk to</span></summary>
+          <div class="sa-plan-body">
+            <div class="sa-plan-steps">
+              <div><h3>Start today</h3><p>Choose one trusted person to contact today. Decide what would help right now, such as someone to listen, a check-in tomorrow or help finding campus support.</p></div>
+              <div><h3>Who to contact</h3><p>Try a trusted person, your school counselling service if available, or the school clinic. You can ask what support is available and how confidentiality works before sharing personal details.</p></div>
+              <div><h3>Follow up</h3><p>Arrange a check-in that works for both of you. If the first person cannot talk, contact another trusted person or your school support service. Use the support directory if you need another route.</p></div>
+            </div>
+            <div class="sa-plan-messages">
+              <details><summary>Message to get started</summary><p class="sa-message">Hi [name], I’ve been having a difficult time lately. Could we talk today or tomorrow? I’d appreciate someone listening and helping me work out what support is available.</p><button class="sa-button sa-outline" type="button" data-copy hidden>Copy first message</button></details>
+              <details><summary>Follow-up message</summary><p class="sa-message">Hi [name], could we check in again on [day]? I’d like help deciding my next step and finding someone I can speak with.</p><button class="sa-button sa-outline" type="button" data-copy hidden>Copy follow-up message</button></details>
+            </div>
+            <div class="sa-actions"><a class="sa-text-link" href="resources.html">Find support resources</a><a class="sa-text-link" href="https://mindcheck.speakoutmentalhealth.org/">Explore optional MindCheck</a></div>
+            
+            <form class="sa-plan-followup" hidden>
+              <label for="followup-wellbeing">Follow-up date<input id="followup-wellbeing" name="date" type="date" required></label>
+              <div class="sa-actions"><button class="sa-button sa-primary" type="submit">Download calendar reminder</button></div>
+              <p>Open the downloaded file in your calendar and set an alert if you want one. The event uses the title “Follow up on my next step.”</p>
+            </form>
+            <p class="sa-plan-status" role="status"></p>
+          </div>
+        </details>
       </div>
     </section>
   </main>
   <footer class="sa-footer"><div class="sa-wrap sa-top"><small>SpeakOut Mental Health Outreach</small><a class="sa-text-link" href="contact.html">Contact SpeakOut <span aria-hidden="true">↗</span></a></div></footer>
   <script type="module" src="../js/account-controls.js"></script>
   <script type="module" src="../js/student-opportunity-hub.js"></script>
+  <script type="module" src="../js/student-survival-centre.js"></script>
 </body>
 </html>
