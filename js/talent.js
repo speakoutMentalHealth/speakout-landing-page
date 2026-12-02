@@ -681,11 +681,11 @@ function administration(stage) {
   });
   const advanced = setupPanel(admins,"talent-advanced","Advanced settings");
   structuredAction(advanced,"Configure stage","configure-stage",{
-    title:"",kind:"championship",opensAt:0,closesAt:0,appealUntil:0,minimumComposite:0,weights:{cbt:50,team:30,collaboration:20},
-    categories:{junior:{classes:["Primary 4","Primary 5","Primary 6"],ageBands:["child"]}},
+    title:"",kind:"championship",nationalPolicy:true,opensAt:0,closesAt:0,appealUntil:0,minimumComposite:0,weights:{cbt:50,team:30,collaboration:20},
+    categories:{junior:{classes:["JSS 1","JSS 2","JSS 3","SS 1","SS 2","SS 3"],ageBands:["early-teen","older-teen"]},senior:{classes:["100 Level","200 Level","300 Level","400 Level","ND 1","ND 2","HND 1","HND 2"],ageBands:["older-teen","adult"]}},
     consentVersion:"",rulesRef:"",challengeVersion:"",teamBrief:"",mixedBrief:""
   });
-  advanced.append(node("p","Advanced stage timestamps use UTC epoch milliseconds."));
+  advanced.append(node("p","National championship setup uses the secondary and tertiary policy. Foundation stages must instead use a school-only qualifier with foundationSchool set to the approved school ID. Advanced timestamps use UTC epoch milliseconds."));
 
   if (fresh) return;
   if (stage.schoolAccess) {
