@@ -130,8 +130,6 @@ concurrency:
 jobs:
   browser-acceptance:
     name: Final commit staging release gate
-    # This implementation branch requires release approval before shared staging changes.
-    if: github.event_name != 'pull_request' || github.head_ref != 'student-advantage-foundation'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
