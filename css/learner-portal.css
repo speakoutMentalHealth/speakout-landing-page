@@ -496,3 +496,30 @@ button,input,select,textarea{font:inherit}
 /* Final learner legibility overrides */
 .brand p,.brand small{font-size:max(.62rem,10px)}
 @media(max-width:760px){.brand p,.brand small{font-size:max(.6rem,10px)}}
+
+/* Shared learner native presentation: preserve controls and content. */
+body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;}
+.hero h1,.portfolio-hero h1{color:#fff!important;}
+.hero #pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+@media(max-width:760px){
+ .nav .nav-inner{gap:8px;padding:8px 0;}
+ .hero,.portfolio-hero{margin:12px auto 0;width:calc(100% - 28px);border-radius:24px;padding:0;}
+ .hero .container,.portfolio-hero>.container{padding:20px 0!important;}
+ .hero h1,.portfolio-hero h1{font-size:clamp(1.65rem,7vw,2.25rem)!important;line-height:1.12;margin:8px 0;}
+ .hero p,.portfolio-hero p{font-size:.9rem!important;line-height:1.5!important;}
+ .hero .kicker,.portfolio-hero .kicker{font-size:.65rem;padding:5px 9px;}
+ .notice{padding:10px 12px;font-size:.88rem;box-shadow:none;}
+ .nav .links,.nav .nav-links{flex-wrap:wrap!important;overflow:visible!important;gap:5px;}
+ .nav .links a,.nav .nav-links a,.nav .links button,.nav .nav-links button{min-height:44px!important;font-weight:650;}
+}
+
+.learner-menu-toggle{display:none;}
+@media(max-width:760px){
+ .nav .learner-compact-nav{align-items:center;justify-content:space-between;}
+ .nav .learner-menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid var(--lp-line);border-radius:16px;background:var(--lp-sky);color:var(--lp-blue);font-size:.88rem;font-weight:650;}
+ .nav .learner-compact-nav:not(.learner-nav-open) :is(.links,.nav-links){display:none!important;}
+ .nav .learner-compact-nav.learner-nav-open :is(.links,.nav-links){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:50vh!important;overflow-y:auto!important;overscroll-behavior:contain;padding:8px 0!important;}
+ .nav .learner-compact-nav.learner-nav-open :is(.links,.nav-links) :is(a,button){white-space:normal!important;overflow-wrap:anywhere;justify-content:center;text-align:center;}
+ .nav .learner-compact-nav .brand{min-width:0;flex:1;}
+ .nav .learner-compact-nav .brand p{overflow-wrap:anywhere;}
+}
