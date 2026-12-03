@@ -1,6 +1,7 @@
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
+import { hallOfFameRoute } from "./hall-of-fame.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
@@ -4559,6 +4560,13 @@ async function route(request, env, path, data) {
     return { record: projection };
   }
 
+  if (path.startsWith("/v1/admin/hall-of-fame/")) {
+    if (env.SPEAKOUT_HALL_OF_FAME_ENABLED !== "true") throw Object.assign(new Error("Hall of Fame is not available."), {status:503});
+    const action = path.slice("/v1/admin/hall-of-fame/".length);
+    if (!["nominate","advance","withdraw"].includes(action)) throw Object.assign(new Error("Unknown action."), {status:404});
+    const user = await authenticatedUser(request, env);
+    return hallOfFameRoute({action,data,user,transaction:fn=>runTransaction(env,fn)});
+  }
   if (path.startsWith("/v1/talent/")) {
     const user = await authenticatedUser(request, env);
     return talentRoute({
@@ -5747,7 +5755,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/admin/hall-of-fame/") || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);
@@ -5786,6 +5794,10 @@ export default {
           429,
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
+      }
+      if (path.startsWith("/v1/admin/hall-of-fame/")) {
+        if (error.firestoreStatus || !error.status || error.status >= 500) return json({error:"Hall of Fame service unavailable."},503,headers);
+        return json({error:error.message},error.status,headers);
       }
       if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/")) {
         if (error.firestoreStatus || !error.status || error.status >= 500) {
