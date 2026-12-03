@@ -187,7 +187,7 @@ async function run() {
     await page.getByLabel("Edition identifier").fill("synthetic");
     await page.getByLabel("Stage identifier").fill("qualifier");
     await page.getByRole("button",{name:"Open programme workspace"}).click();
-    await page.getByText("Set up a three-month school qualifier",{exact:true}).click();
+    await page.getByText("Configure school qualifier dates",{exact:true}).click();
     await page.getByLabel("Opens in WAT").fill("2030-01-31T09:00");
     assert.equal(await page.getByLabel("Closes in WAT").inputValue(),"2030-04-30T09:00");
     await page.getByRole("button",{name:"Load registered schools"}).click();

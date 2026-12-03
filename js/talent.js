@@ -384,13 +384,13 @@ function editionSetup(panel,edition) {
 }
 
 function stageSetup(panel,stage,fresh) {
-  const disclosure = setupPanel(panel,"talent-dates","Set up a three-month school qualifier",fresh);
+  const disclosure = setupPanel(panel,"talent-dates","Configure school qualifier dates",fresh);
   const form = node("form");
   input(form,"Programme title","title",{required:"",maxlength:"120",value:fresh ? "" : stage.title,
     placeholder:"School competition"});
   const start = input(form,"Opens in WAT","opens",{type:"datetime-local",required:"",value:watInput(stage.opensAt)});
   const end = input(form,"Closes in WAT","closes",{type:"datetime-local",required:"",value:watInput(stage.closesAt),
-    help:"Defaults to three calendar months after the opening date."});
+    help:"Choose the approved closing date, up to 92 days after opening."});
   const appeals = input(form,"Appeals close in WAT","appeals",{type:"datetime-local",required:"",value:watInput(stage.appealUntil),
     help:"Choose a deadline after the exam closes, up to 30 days later."});
   const fromWallTime = value => new Date(value + ":00Z").getTime();
@@ -405,6 +405,16 @@ function stageSetup(panel,stage,fresh) {
     appeals.min = new Date(fromWallTime(end.value)+60000).toISOString().slice(0,16);
     appeals.max = addDays(end.value,30);
     if (!appeals.value || appeals.value < appeals.min || appeals.value > appeals.max) appeals.value = addDays(end.value,14);
+  }
+  if (fresh && Date.now() < Date.parse("2027-02-01T00:00:00+01:00")) {
+    const preset = node("button","Use February 2027 Keffi pilot dates",{type:"button",class:"secondary"});
+    preset.addEventListener("click",() => {
+      start.value = "2027-02-01T00:00";
+      end.value = "2027-03-01T00:00";
+      for (const field of [start,end,appeals]) field.setCustomValidity("");
+      setAppeals();
+    });
+    form.append(preset,node("p","Pilot preset fills dates only. Review the appeal deadline, consent, rules and qualifying score before saving."));
   }
   end.addEventListener("change",setAppeals);
   if (end.value) setAppeals();
@@ -752,14 +762,26 @@ function administration(stage) {
 
 }
 
+let stageLoadVersion = 0;
 async function loadStage(success = "") {
+  const version = ++stageLoadVersion;
+  document.dispatchEvent(new CustomEvent("talent:programme-schedule",{detail:null}));
   workspace.replaceChildren();
   workspace.hidden = false;
   let stage;
   try { stage = await api("context"); }
   catch (error) {
-    message(error.message,true);
+    if (version === stageLoadVersion) message(error.message,true);
     return;
+  }
+  if (version !== stageLoadVersion) return;
+  if (Number.isFinite(stage.opensAt) && Number.isFinite(stage.closesAt)) {
+    const format = new Intl.DateTimeFormat("en-NG",{timeZone:"Africa/Lagos",dateStyle:"medium",timeStyle:"short"});
+    document.dispatchEvent(new CustomEvent("talent:programme-schedule",{detail:{opensAt:stage.opensAt,closesAt:stage.closesAt,status:stage.status}}));
+    const schedule = section("Your programme schedule");
+    schedule.append(node("p",format.format(stage.opensAt)+" – "+format.format(stage.closesAt)+" WAT"),
+      node("p","Programme status: "+stage.status),
+      node("p","These are the configured programme dates. Examination admission remains subject to authorized sittings."));
   }
   message(success || (stage.status === "unconfigured"
     ? (stage.edition ? "Set the qualifier dates to continue." : "Create the edition to start setup.")
