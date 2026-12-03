@@ -119,7 +119,32 @@
     });
   }
 
+  function enhanceAppearance(){
+    var header=document.querySelector(".nav .nav-inner");
+    if(!header || header.querySelector(".learner-appearance")) return;
+    var select=document.createElement("select");
+    select.className="learner-appearance";
+    select.setAttribute("aria-label","Appearance");
+    ["system","light","dark"].forEach(function(mode){
+      var option=document.createElement("option");
+      option.value=mode;
+      option.textContent=mode==="system"?"Auto":mode==="light"?"Light":"Dark";
+      select.appendChild(option);
+    });
+    var media=window.matchMedia("(prefers-color-scheme: dark)");
+    var mode="system";
+    try{var saved=localStorage.getItem("speakout-learner-appearance");if(["system","light","dark"].includes(saved)) mode=saved;}catch(_){}
+    select.value=mode;
+    function apply(){document.documentElement.dataset.learnerAppearance=mode==="system"?(media.matches?"dark":"light"):mode;}
+    select.addEventListener("change",function(){mode=select.value;try{localStorage.setItem("speakout-learner-appearance",mode);}catch(_){}apply();});
+    if(media.addEventListener) media.addEventListener("change",apply);
+    else if(media.addListener) media.addListener(apply);
+    header.appendChild(select);
+    apply();
+  }
+
   function refreshNavigation(){
+    enhanceAppearance();
     enhanceMobileNavigation();
     markCurrentNavigation();
     if(!window.matchMedia('(max-width:760px)').matches) keepActiveNavVisible();
