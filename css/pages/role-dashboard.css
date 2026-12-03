@@ -58,3 +58,36 @@
     gap:10px;
   }
 }
+
+/* Student dashboard only: native-inspired discovery and grouped settings. */
+.student-native-dashboard {--lp-bg:#f2f5fa;--lp-shadow:0 6px 24px #1427440a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-weight:500;}
+.student-native-dashboard .hero {margin:16px auto 0;width:min(1180px,calc(100% - 28px));border-radius:28px;background:linear-gradient(135deg,#142744,#234b75);}
+.student-native-dashboard .hero .container {padding:clamp(22px,4vw,44px) 0;}
+.student-native-dashboard .hero h1 {font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.045em;}
+.student-native-dashboard .hero p a {text-decoration:underline;text-underline-offset:4px;}
+.student-native-dashboard .student-section-title {font-size:1.45rem;letter-spacing:-.035em;margin:24px 0 12px;}
+.student-native-dashboard .student-discovery {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.student-native-dashboard .student-discovery a {display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:18px;background:#fff;border:1px solid var(--lp-line);border-radius:22px;box-shadow:var(--lp-shadow);overflow-wrap:anywhere;}
+.student-native-dashboard .student-discovery strong {font-size:1rem;color:var(--lp-navy);}
+.student-native-dashboard .student-discovery small {color:var(--lp-muted);font-weight:500;}
+.student-native-dashboard .student-tile-icon {display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#eaf1fc;color:#285db1;}
+.student-native-dashboard .student-discovery a:nth-child(2) .student-tile-icon {background:#f3edfa;color:#69429a;}
+.student-native-dashboard .student-discovery a:nth-child(3) .student-tile-icon {background:#e8f5ef;color:#176c58;}
+.student-native-dashboard .student-discovery a:nth-child(4) .student-tile-icon {background:#fff0df;color:#935318;}
+.student-native-dashboard .stat {min-height:88px;padding:14px;border-radius:20px;}
+.student-native-dashboard .stat strong {font-size:clamp(1.05rem,2.5vw,1.6rem);}
+.student-native-dashboard .stat span {font-size:.8rem;font-weight:600;}
+.student-native-dashboard .panel {border-radius:24px;min-width:0;}
+.student-native-dashboard .student-settings {align-items:start;}
+.student-native-dashboard .student-settings label {display:grid;gap:5px;font-weight:650;}
+.student-native-dashboard .student-settings input,.student-native-dashboard .student-settings textarea {font-size:16px;font-weight:500;}
+.student-native-dashboard .btn {min-height:44px;border-radius:15px;}
+.student-native-dashboard :focus-visible {outline:3px solid #166cc5;outline-offset:3px;}
+@media(max-width:760px){
+ .student-native-dashboard .student-discovery,.student-native-dashboard .g4 {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .student-native-dashboard .student-discovery a {padding:14px;}
+ .student-native-dashboard .container {width:calc(100% - 28px);}
+ .student-native-dashboard .nav {padding-top:env(safe-area-inset-top,0px);}
+}
+@media(prefers-reduced-motion:reduce){.student-native-dashboard *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+@media(prefers-reduced-transparency:reduce){.student-native-dashboard .nav{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;}}
