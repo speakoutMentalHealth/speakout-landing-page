@@ -111,7 +111,7 @@
 <div class="profile-grid">
 <label>First name<input id="firstName" autocomplete="given-name" placeholder="First Name"/></label>
 <label>Last name<input id="lastName" autocomplete="family-name" placeholder="Last Name"/></label>
-<label>Phone<input id="phone" placeholder="Phone"/></label>
+<label>Phone<input id="phone" type="tel" autocomplete="tel" placeholder="Phone"/></label>
 <label>Country<input id="country" placeholder="Country"/></label>
 <label>State<input id="state" placeholder="State"/></label>
 <label>City<input id="city" placeholder="City"/></label>
@@ -137,80 +137,26 @@
 <button class="btn primary" type="submit">Request school verification</button>
 </form>
 </section>
-<div class="panel">
-<span class="label">
-          Quick Actions
-        </span>
-<h2>
-          What you can do
-        </h2>
-<div class="grid">
-<a class="card quick-card" href="my-learning.html">
-<h3>My Learning</h3>
-<p>
-              Browse courses and materials at any education level and class.
-            </p>
-<span class="btn primary">
-              Open My Learning
-            </span>
-</a>
-<a class="card quick-card" href="my-learning.html#materials">
-<h3>My Materials</h3>
-<p>
-              Explore clearly labelled materials across every education level.
-            </p>
-<span class="btn soft">
-              Open Library
-            </span>
-</a>
-<a class="card quick-card" href="kiddies.html">
-<h3>Kiddies Corner</h3>
-<p>
-              Open child-friendly resources where applicable.
-            </p>
-<span class="btn gold">
-              Open Kiddies
-            </span>
-</a>
-<a class="card quick-card" href="learning-portfolio.html">
-<h3>Learning Portfolio</h3>
-<p>Bring your courses, verified external learning and credentials together in one CV-ready view.</p>
-<span class="btn primary">Open Portfolio</span>
-</a>
-<a class="card quick-card" href="certificate-center.html">
-<h3>Certificates</h3>
-<p>
-              View and verify learning credentials.
-            </p>
-<span class="btn soft">
-              Open Certificates
-            </span>
-</a>
-<a class="card quick-card" href="credential-passport.html">
-<h3>Credential Passport</h3>
-<p>Manage provider-issued learning credentials.</p>
-<span class="btn success">Open Passport</span>
-</a>
-<a class="card quick-card" href="student-link-requests.html">
-<h3>Parent Requests</h3>
-<p>
-              Approve or reject parent link requests.
-            </p>
-<span class="btn primary">
-              Manage Requests
-            </span>
-</a>
-<a class="card quick-card" href="payment-history.html">
-<h3>My Payments</h3>
-<p>
-              Track premium access and payment requests.
-            </p>
-<span class="btn gold">
-              Payment History
-            </span>
-</a>
+<section class="panel student-account-links" aria-labelledby="student-account-links-title">
+<h2 id="student-account-links-title">Your resources and account</h2>
+<h3>Learning resources</h3>
+<div class="student-settings-list">
+<a href="my-learning.html"><strong>My Learning</strong><small>Courses and progress</small></a>
+<a href="my-learning.html#materials"><strong>My Materials</strong><small>Learning library</small></a>
+<a href="kiddies.html"><strong>Kiddies Corner</strong><small>Age-appropriate resources</small></a>
 </div>
+<h3>Achievements and credentials</h3>
+<div class="student-settings-list">
+<a href="learning-portfolio.html"><strong>Learning Portfolio</strong><small>Your learning record</small></a>
+<a href="certificate-center.html"><strong>Certificates</strong><small>View and verify credentials</small></a>
+<a href="credential-passport.html"><strong>Credential Passport</strong><small>Provider-issued credentials</small></a>
 </div>
+<h3>Account management</h3>
+<div class="student-settings-list">
+<a href="student-link-requests.html"><strong>Parent Requests</strong><small>Review link requests</small></a>
+<a href="payment-history.html"><strong>My Payments</strong><small>Payment history and requests</small></a>
+</div>
+</section>
 </div>
 <div class="grid g2 mt-18" id="student-learning">
 <div class="panel">
