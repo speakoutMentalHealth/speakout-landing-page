@@ -4563,9 +4563,9 @@ async function route(request, env, path, data) {
   if (path.startsWith("/v1/admin/hall-of-fame/")) {
     if (env.SPEAKOUT_HALL_OF_FAME_ENABLED !== "true") throw Object.assign(new Error("Hall of Fame is not available."), {status:503});
     const action = path.slice("/v1/admin/hall-of-fame/".length);
-    if (!["nominate","advance","withdraw"].includes(action)) throw Object.assign(new Error("Unknown action."), {status:404});
+    if (!["nominate","advance","withdraw","list","get"].includes(action)) throw Object.assign(new Error("Unknown action."), {status:404});
     const user = await authenticatedUser(request, env);
-    return hallOfFameRoute({action,data,user,transaction:fn=>runTransaction(env,fn)});
+    return hallOfFameRoute({action,data,user,transaction:fn=>runTransaction(env,fn),get:doc=>getDocument(env,doc),list:(collection,limit,cursor)=>listDocuments(env,collection,limit,cursor)});
   }
   if (path.startsWith("/v1/talent/")) {
     const user = await authenticatedUser(request, env);
