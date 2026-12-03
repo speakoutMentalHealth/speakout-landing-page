@@ -773,6 +773,7 @@ async function loadStage(success = "") {
   }
   if (Number.isFinite(stage.opensAt) && Number.isFinite(stage.closesAt)) {
     const format = new Intl.DateTimeFormat("en-NG",{timeZone:"Africa/Lagos",dateStyle:"medium",timeStyle:"short"});
+    document.dispatchEvent(new CustomEvent("talent:programme-schedule",{detail:{opensAt:stage.opensAt,closesAt:stage.closesAt,status:stage.status}}));
     const schedule = section("Your programme schedule");
     schedule.append(node("p",format.format(stage.opensAt)+" – "+format.format(stage.closesAt)+" WAT"),
       node("p","Programme status: "+stage.status),
