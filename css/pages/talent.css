@@ -121,3 +121,19 @@
 .talent-admission-result { margin-top:1rem; padding:1rem; border:1px solid #d8ae72; border-radius:.8rem; background:#fff7e9; overflow-wrap:anywhere; }
 .talent-admission-result code { display:block; padding:.8rem; background:white; border:1px solid var(--border); border-radius:.5rem; font-size:1.2rem; font-weight:700; user-select:all; }
 .talent-operations input[type="checkbox"] { inline-size:1.2rem; block-size:1.2rem; vertical-align:middle; accent-color:var(--blue); }
+
+/* Academic workspace polish: keep exam timing, answer controls and print behavior intact. */
+@media screen {
+ .talent-page{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#f2f5fa}
+ .talent-page .talent-hero{border-radius:26px;background:linear-gradient(135deg,#142744,#234b75)}
+ .talent-page article,.talent-page #context,.talent-page #detail,.talent-page .talent-step,.talent-page #programmes:not([hidden]){border-radius:22px;box-shadow:0 6px 24px #1427440a}
+ .talent-page button,.talent-page header a{border-radius:14px}
+ .talent-page input:not([type="radio"],[type="checkbox"]),.talent-page select,.talent-page textarea{font-size:16px;border-radius:12px}
+ .talent-page .choice{border-radius:14px;min-height:48px;align-items:center}
+ .talent-page .choice input{flex-shrink:0;margin-block-start:0;accent-color:var(--blue)}
+ .talent-page .choice:has(input:checked){background:#edf4fc;border-color:var(--blue)}
+ .talent-page .timer{border-radius:16px;box-shadow:0 4px 12px #14274420}
+ .talent-page .talent-resource-grid a,.talent-page .talent-score-card{border-radius:20px}
+ .talent-page #status{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){.talent-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
