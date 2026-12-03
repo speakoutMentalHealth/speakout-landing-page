@@ -15,3 +15,14 @@ Separate from national progression and Hall of Fame development.
 - [ ] Verify grading, results, appeals and release.
 - [ ] Obtain school approval of actual sitting schedule.
 February 2027 is a planning window, not automatic admission. Public preparation can be accessed without an account. Do not publish real question banks or student records in GitHub.
+
+## Rolling delivery strategy
+Approved direction: complete and verify the school level first. Release onboarding as soon as its independent gate passes, then complete the school examination gate. Prioritize school-level delivery over higher-level implementation. Once the school level is complete, develop and verify LGA while school participants prepare and compete; repeat for state, regional and national levels. Each successor must be ready before its participants advance. Foundation remains school-only. Higher-level work must not block school release.
+## Additional school completion requirements
+- [ ] Verify teacher and guardian journeys and child safeguarding.
+- [ ] Verify responsive student dashboard and clear programme discovery.
+- [ ] Provide age-appropriate reasoning, self-awareness, relationships, environment, creativity, future planning and ethics preparation.
+- [ ] Expand practice with explanations and feedback; do not label unvalidated scores as IQ.
+- [ ] Verify individual reports, school awards and certificate issuance.
+- [ ] Verify released Junior/Senior qualification evidence; hold actual LGA admission until the next level is verified.
+- [ ] Record exact test evidence, deployed commits and unresolved blockers.
