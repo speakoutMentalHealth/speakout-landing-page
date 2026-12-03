@@ -94,9 +94,35 @@
     document.documentElement.dataset.learnerShell="ready";
   }
 
+  function enhanceMobileNavigation(){
+    document.querySelectorAll(".nav .nav-inner").forEach(function(header){
+      var nav=header.querySelector(".links,.nav-links");
+      if(!nav || header.querySelector(".learner-menu-toggle")) return;
+      var button=document.createElement("button");
+      button.type="button";
+      button.className="learner-menu-toggle";
+      button.textContent="Menu";
+      if(!nav.id) nav.id="learner-navigation";
+      button.setAttribute("aria-controls",nav.id);
+      button.setAttribute("aria-expanded","false");
+      header.insertBefore(button,nav);
+      header.classList.add("learner-compact-nav");
+      function close(){header.classList.remove("learner-nav-open");button.setAttribute("aria-expanded","false");}
+      button.addEventListener("click",function(){
+        var open=header.classList.toggle("learner-nav-open");
+        button.setAttribute("aria-expanded",String(open));
+      });
+      header.addEventListener("keydown",function(event){
+        if(event.key==="Escape" && header.classList.contains("learner-nav-open")){close();button.focus();}
+      });
+      nav.addEventListener("click",function(event){if(event.target.closest("a[href]")) close();});
+    });
+  }
+
   function refreshNavigation(){
+    enhanceMobileNavigation();
     markCurrentNavigation();
-    keepActiveNavVisible();
+    if(!window.matchMedia('(max-width:760px)').matches) keepActiveNavVisible();
   }
 
   document.addEventListener("DOMContentLoaded",function(){
