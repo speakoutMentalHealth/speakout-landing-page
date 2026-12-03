@@ -3,8 +3,8 @@
  const note = document.getElementById("season-note");
  const heading = document.getElementById("season-title");
  if (!box || !note || !heading) return;
- const start = Date.parse("2027-02-01T00:00:00+01:00");
- const end = Date.parse("2027-03-01T00:00:00+01:00");
+ let start = Date.parse("2027-02-01T00:00:00+01:00");
+ let end = Date.parse("2027-03-01T00:00:00+01:00");
  let phase;
  function tick() {
    const now = Date.now();
@@ -21,6 +21,17 @@
    const units = {days:Math.floor(remaining/86400),hours:Math.floor(remaining/3600)%24,minutes:Math.floor(remaining/60)%60,seconds:remaining%60};
    for (const [key,value] of Object.entries(units)) box.querySelector('[data-unit="'+key+'"]').textContent = String(value).padStart(2,"0");
  }
+ document.addEventListener("talent:programme-schedule", event => {
+   const data = event.detail;
+   if (!data || !Number.isFinite(data.opensAt) || !Number.isFinite(data.closesAt) || data.closesAt <= data.opensAt) return;
+   start = data.opensAt;
+   end = data.closesAt;
+   phase = undefined;
+   const dates = document.getElementById("season-dates");
+   const format = new Intl.DateTimeFormat("en-NG",{timeZone:"Africa/Lagos",dateStyle:"medium",timeStyle:"short"});
+   if (dates) dates.textContent = "Selected programme: "+format.format(start)+" – "+format.format(end)+" WAT. Status: "+data.status+".";
+   tick();
+ });
  tick();
  setInterval(tick,1000);
 })();
