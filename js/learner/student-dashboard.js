@@ -1223,6 +1223,18 @@ requireRoles(
     );
 
 
+    const start=document.getElementById("student-start");
+    const dismiss=document.getElementById("student-start-dismiss");
+    if(start && dismiss){
+      // Session-only dismissal avoids persistent personal identifiers on shared school devices.
+      start.hidden=false;
+      dismiss.onclick=()=>{
+        start.hidden=true;
+        const next=document.getElementById("student-explore");
+        if(next){next.setAttribute("tabindex","-1");next.focus();}
+      };
+    }
+
     await loadStats();
 
 
