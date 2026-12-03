@@ -49,6 +49,10 @@ async function setup(route,options={}){
 }
 async function connect(page){await page.locator("#loginPanel [data-google-signin]").click();}
 async function state(page){return page.evaluate(()=>window.testState);}
+async function continueRegistration(page){
+ const next=page.locator("#registerForm").getByRole("button",{name:"Continue",exact:true});
+ if(await next.isVisible()) await next.click();
+}
 try{
  for(const route of ["auth.html","auth/auth.html"]){
   for(const status of ["pending","rejected","suspended"]){
@@ -69,7 +73,7 @@ try{
    assert.equal(await page.locator("#password").isDisabled(),true);
    assert.equal(await page.locator("#email").inputValue(),user.email);
    assert.equal(await page.locator("#email").getAttribute("readonly"),"");
-   await page.locator("#role").selectOption("student");await page.locator("#terms").check();
+   await page.locator("#role").selectOption("student");await continueRegistration(page);await continueRegistration(page);await page.locator("#terms").check();
    await page.getByRole("button",{name:"Submit application",exact:true}).click();
    await page.locator("#regMsg").getByText("Account created successfully. Your application is now pending approval.",{exact:true}).waitFor();
    const s=await state(page);assert.equal(s.writes.length,1);assert.equal(s.writes[0].email,user.email);assert.equal(s.writes[0].status,"pending");assert.equal(s.writes[0].approved,false);assert.equal(s.deletes,0);assert.equal(s.persistence,"session");
@@ -78,8 +82,8 @@ try{
   {
    const {page,context}=await setup(route);
    await connect(page);await page.locator("#googleProfileNote").waitFor();
-   await page.locator("#role").selectOption("student");await page.locator("#schoolCode").fill("TEST");await page.locator("#verifySchoolBtn").click();
-   await page.locator("#registrationNumber").fill("STU-01");await page.locator("#terms").check();
+   await page.locator("#role").selectOption("student");await continueRegistration(page);await page.locator("#schoolCode").fill("TEST");await page.locator("#verifySchoolBtn").click();
+   await page.locator("#registrationNumber").fill("STU-01");await continueRegistration(page);await page.locator("#terms").check();
    await page.getByRole("button",{name:"Submit application",exact:true}).click();
    await page.locator("#regMsg").getByText("Account created. Your school must verify your details before institutional access is approved.",{exact:true}).waitFor();
    const s=await state(page);assert.equal(s.writes.length,0);assert.equal(s.schoolRequests.length,1);assert.equal(s.schoolRequests[0].registrationNumber,"STU-01");assert.equal(s.profile.approved,false);await context.close();
@@ -88,7 +92,7 @@ try{
    const {page,context}=await setup(route);
    await connect(page);await page.locator("#googleProfileNote").waitFor();
    await page.evaluate(()=>window.testState.raceProfile={role:"admin",status:"approved",approved:true});
-   await page.locator("#role").selectOption("student");await page.locator("#terms").check();
+   await page.locator("#role").selectOption("student");await continueRegistration(page);await continueRegistration(page);await page.locator("#terms").check();
    await page.getByRole("button",{name:"Submit application",exact:true}).click();
    await page.locator("#regMsg").getByText("A SpeakOut profile already exists. Sign in to continue.",{exact:true}).waitFor();
    const s=await state(page);assert.equal(s.writes.length,0);assert.equal(s.deletes,0);assert.equal(s.raceProfile.role,"admin");await context.close();

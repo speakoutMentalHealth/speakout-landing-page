@@ -9,6 +9,43 @@ async function run() {
   const browser = await chromium.launch(process.env.SPEAKOUT_CHROMIUM ? {executablePath:process.env.SPEAKOUT_CHROMIUM} : {});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
+    const registration = await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
+    await registration.route("**/*",route=>route.abort());
+    await registration.route(origin+"/**",async route=>{
+      const path=new URL(route.request().url()).pathname;
+      if(path==="/auth.html") return route.fulfill({contentType:"text/html",body:await readFile(resolve("auth.html"),"utf8")});
+      if(path==="/js/access-experience.js") return route.fulfill({contentType:"text/javascript",body:await readFile(resolve("js/access-experience.js"),"utf8")});
+      if(path.endsWith(".css")) return route.fulfill({contentType:"text/css",body:await readFile(resolve("."+path),"utf8").catch(()=>"")});
+      return route.abort();
+    });
+    await registration.goto(origin+"/auth.html");
+    await registration.evaluate(()=>{
+      document.querySelector("#joinPanel").classList.add("active");
+      document.querySelector("#joinPanel").hidden=false;
+      document.querySelector("#joinPanel").style.display="block";
+      document.querySelector("#loginPanel").style.display="none";
+    });
+    const form=registration.locator("#registerForm");
+    const next=form.getByRole("button",{name:"Continue",exact:true});
+    await next.click();
+    assert.equal(await form.locator("#firstName").isVisible(),true);
+    await form.locator("#firstName").fill("Synthetic");
+    await form.locator("#lastName").fill("Student");
+    await form.locator("#email").fill("student@example.test");
+    await form.locator("#role").selectOption("student");
+    await next.click();
+    assert.equal(await form.locator("#schoolCode").isVisible(),true);
+    await form.getByRole("button",{name:"Back",exact:true}).click();
+    assert.equal(await form.locator("#email").inputValue(),"student@example.test");
+    await next.click();
+    await next.click();
+    assert.equal(await form.locator("#password").isVisible(),true);
+    await registration.evaluate(()=>document.querySelector("#password").closest("label").hidden=true);
+    await registration.waitForFunction(()=>document.querySelector("#password").closest(".password-field").hidden);
+    await registration.evaluate(()=>document.querySelector("#registerForm").reset());
+    await form.locator("#firstName").waitFor({state:"visible"});
+    await registration.close();
+    console.log("PASS isolated guided registration validation, back navigation, password visibility and reset.");
     const calls = [];
     let viewer = "student";
     let schoolMode = false;

@@ -321,6 +321,12 @@ async function browserRegister(page) {
   await page.locator("#email").fill(email);
   await page.locator("#role").selectOption("student");
   await page.locator("#location").fill("Independent learner");
+  await page.locator("#registerForm").getByRole("button",{name:"Continue",exact:true}).click();
+  await page.locator("#schoolCode").waitFor({state:"visible"});
+  await page.locator("#registerForm").getByRole("button",{name:"Back",exact:true}).click();
+  assert.equal(await page.locator("#email").inputValue(),email);
+  await page.locator("#registerForm").getByRole("button",{name:"Continue",exact:true}).click();
+  await page.locator("#registerForm").getByRole("button",{name:"Continue",exact:true}).click();
   await page.locator("#password").fill(password);
   await page.locator("#confirmPassword").fill(password);
   await page.locator("#terms").check();
