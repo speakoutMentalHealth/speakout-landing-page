@@ -26,3 +26,17 @@ Approved direction: complete and verify the school level first. Release onboardi
 - [ ] Verify individual reports, school awards and certificate issuance.
 - [ ] Verify released Junior/Senior qualification evidence; hold actual LGA admission until the next level is verified.
 - [ ] Record exact test evidence, deployed commits and unresolved blockers.
+
+## Student ecosystem first-impression gate (supersedes exam-only recruitment priority)
+Talent Discovery is one programme within Student Advantage. Before broad recruitment, verify the full student journey from discovery and registration to immediate value, repeat use and support. Keep general resources accessible during school affiliation review. Do not represent planned services as available.
+- [ ] Verify signup, login, recovery, profile, goal selection, school affiliation and pending/approved states.
+- [ ] Verify dashboard navigation, mobile layouts, loading/error/empty states, accessibility and low-data usability.
+- [ ] Verify Opportunity Hub: current verified opportunities, eligibility, deadlines and application links.
+- [ ] Verify Academy: accessible learning, enrollment, progress and legitimate credentials.
+- [ ] Verify Student Survival Centre: actionable resources, safe referrals and realistic support availability.
+- [ ] Verify MindCheck: privacy, age-appropriate access, consent, safe guidance and separation from school records.
+- [ ] Verify SpeakOut TV and age-appropriate Kiddies TV content, playback and moderation.
+- [ ] Verify Talent Discovery school preparation and exam readiness under separate exam gate.
+- [ ] Assess personal growth goals, student community, mentorship, fellowship, passport, ambassadors and help centre; implement approved missing capabilities, with safeguarding and clear availability.
+- [ ] Verify account security, child protection, support, privacy, cross-school isolation and recovery across all student services.
+- [ ] Run controlled new/existing student journeys on exact release commit; document defects, fixes, test evidence and production verification before broad recruitment.
