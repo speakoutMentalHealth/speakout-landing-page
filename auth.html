@@ -47,7 +47,17 @@
 .native-access .password-toggle{align-self:flex-end;min-height:44px;border:0;background:transparent;color:#175eb3;font-weight:650;cursor:pointer;padding:6px 10px;}
 @media(max-width:850px){.native-access .gateway-head{display:flex;flex-direction:column;}.native-access .gateway-copy{padding:22px;}.native-access .gateway-copy h1{font-size:clamp(1.7rem,7vw,2.3rem);}.native-access .gateway-head aside{order:2;padding:14px;}.native-access .gateway-head aside .section-note{font-size:.82rem;padding:10px;}}
 @media(prefers-reduced-transparency:reduce){.native-access .gateway-card{background:#fff;backdrop-filter:none;}}
-</style></head>
+</style><style>
+.registration-step{grid-column:1/-1;min-width:0;gap:14px}
+.registration-navigation{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.registration-navigation p{flex:0 0 100%;margin:0;color:#334b68;font-weight:700}
+.registration-navigation button{flex:1;min-height:48px}
+.password-field{min-width:0;display:grid;gap:6px;align-content:start}
+.password-field .password-toggle{justify-self:start;min-height:44px}
+.registration-step .registration-stage:focus{outline:2px solid #1765c1;outline-offset:4px}
+@media(max-width:600px){.registration-step{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
 <body class="native-access" data-auth-page="auth"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav"><div class="container nav-inner"><a class="brand" href="index.html"><img alt="SpeakOut Logo" src="images/logo.png"/><div><strong>SpeakOut</strong><small>Access Gateway</small></div></a><nav class="links"><a href="index.html">Home</a><a href="speakhub.html">SpeakHub</a><a href="tv.html">SpeakOut TV</a></nav></div></header>
 <main id="main-content" class="gateway"><div class="gateway-shell">
