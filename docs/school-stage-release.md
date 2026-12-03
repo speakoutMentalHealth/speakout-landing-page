@@ -40,3 +40,11 @@ Talent Discovery is one programme within Student Advantage. Before broad recruit
 - [ ] Assess personal growth goals, student community, mentorship, fellowship, passport, ambassadors and help centre; implement approved missing capabilities, with safeguarding and clear availability.
 - [ ] Verify account security, child protection, support, privacy, cross-school isolation and recovery across all student services.
 - [ ] Run controlled new/existing student journeys on exact release commit; document defects, fixes, test evidence and production verification before broad recruitment.
+
+## E-library (mandatory student release workstream)
+- [ ] Inspect existing e-library implementation, catalogue, access rules and administration; preserve existing books and reading records.
+- [ ] Verify free reading access for eligible registered students independent of competition participation.
+- [ ] Verify discovery from student dashboard and Student Advantage; level, subject and category navigation, search, mobile reading and broken-link handling.
+- [ ] Assess and complete bookmarks, reading history, resume reading and relevant recommendations using privacy-preserving access controls.
+- [ ] Verify administrator catalogue management, age suitability, lawful distribution rights and safe file handling.
+- [ ] Test actual reading journeys on the exact deployed release. Do not claim catalogue coverage or functionality without evidence.
