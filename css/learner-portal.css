@@ -539,3 +539,17 @@ html[data-learner-appearance="dark"] .student-native-dashboard .student-discover
 html[data-learner-appearance="dark"] table.learner-card-table :is(tr,td){background:var(--lp-surface)!important;border-color:var(--lp-line);color:var(--lp-ink);}
 html[data-learner-appearance="dark"] table.learner-card-table td::before{color:var(--lp-muted);}
 @media(max-width:760px){.nav .learner-compact-nav{display:flex;flex-wrap:wrap;gap:6px;}.nav .learner-compact-nav .brand{flex:1 1 100%;}.nav .learner-compact-nav .learner-appearance{order:1;}.nav .learner-compact-nav :is(.links,.nav-links){order:2;width:100%;flex-basis:100%;}.nav .learner-compact-nav .learner-menu-toggle{flex:1;}}
+
+/* Feedback follows actual status text; no artificial loading delays. */
+.notice.learner-loading{position:relative;overflow:hidden;padding-bottom:22px;}
+.notice.learner-loading::after{content:"";position:absolute;left:12px;right:12px;bottom:8px;height:5px;border-radius:999px;background:linear-gradient(90deg,var(--lp-sky) 20%,var(--lp-blue) 50%,var(--lp-sky) 80%);background-size:200% 100%;animation:learner-loading-wave 1.5s linear infinite;}
+@keyframes learner-loading-wave{from{background-position:100% 0}to{background-position:-100% 0}}
+.notice:is(.ok,.bad,.warn){border-radius:18px;border-inline-start:4px solid currentColor;}
+html[data-learner-appearance="dark"] .notice:not(.ok):not(.bad):not(.warn){color:var(--lp-ink);}
+html[data-learner-appearance="dark"] .skip-link{background:var(--lp-surface);color:var(--lp-ink);}
+@media(max-width:760px){
+ .nav .learner-compact-nav.learner-nav-open :is(.links,.nav-links){border:1px solid var(--lp-line);border-radius:20px;padding:10px!important;background:var(--lp-surface);box-shadow:var(--lp-shadow-lg);animation:learner-menu-reveal .22s cubic-bezier(.2,.8,.2,1);}
+ .nav .learner-compact-nav .learner-menu-toggle:active,.btn:active{transform:scale(.98);}
+}
+@keyframes learner-menu-reveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.notice.learner-loading::after,.nav .learner-compact-nav.learner-nav-open :is(.links,.nav-links){animation:none!important;}.btn:active{transform:none;}}
