@@ -46,6 +46,34 @@ async function run() {
     await form.locator("#firstName").waitFor({state:"visible"});
     await registration.close();
     console.log("PASS isolated guided registration validation, back navigation, password visibility and reset.");
+    const goals=await browser.newPage({viewport:{width:320,height:720},serviceWorkers:"block"});
+    await goals.route("**/*",route=>route.abort());
+    await goals.route(origin+"/**",async route=>{
+      const path=new URL(route.request().url()).pathname;
+      if(path==="/student-dashboard.html")return route.fulfill({contentType:"text/html",body:await readFile(resolve("student-dashboard.html"),"utf8")});
+      if(path==="/js/student-goal-pathways.js")return route.fulfill({contentType:"text/javascript",body:await readFile(resolve("js/student-goal-pathways.js"),"utf8")});
+      if(path.endsWith(".css"))return route.fulfill({contentType:"text/css",body:await readFile(resolve("."+path),"utf8").catch(()=>"")});
+      return route.abort();
+    });
+    await goals.goto(origin+"/student-dashboard.html");
+    assert.equal(await goals.locator("#student-start").isVisible(),false);
+    await goals.evaluate(()=>document.querySelector("#student-start").hidden=false);
+    assert.equal(await goals.locator("#student-goal-plan").isVisible(),false);
+    for(const [value,title,href] of [
+      ["opportunities","Explore verified opportunities","pages/student-advantage.html#opportunities"],
+      ["skills","Choose a learning pathway","pages/academy.html"],
+      ["talent","Start with practice","talent-study.html#practice"],
+      ["study","Create a study action plan","pages/student-advantage.html#support"]
+    ]){
+      await goals.locator('input[name="studentGoal"][value="'+value+'"]').check();
+      assert.equal(await goals.locator("#student-goal-title").textContent(),title);
+      assert.equal(await goals.locator("#student-goal-link").getAttribute("href"),href);
+      assert.equal(await goals.locator("#student-goal-plan").isVisible(),true);
+    }
+    assert.equal(await goals.locator(".student-goal-options").evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+    assert.equal(await goals.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    await goals.close();
+    console.log("PASS student goal pathways, private page-only selection and mobile layout.");
     const calls = [];
     let viewer = "student";
     let schoolMode = false;
