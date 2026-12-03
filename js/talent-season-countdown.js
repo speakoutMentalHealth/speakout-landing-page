@@ -1,1 +1,26 @@
-(()=>{const box=document.getElementById("season-countdown"),note=document.getElementById("season-note");if(!box||!note)return;const target=Date.parse(box.closest("section").querySelector("time").dateTime);if(!Number.isFinite(target))return;let timer;function tick(){const remaining=Math.max(0,Math.floor((target-Date.now())/1000));const units={days:Math.floor(remaining/86400),hours:Math.floor(remaining/3600)%24,minutes:Math.floor(remaining/60)%60,seconds:remaining%60};for(const [key,value] of Object.entries(units))box.querySelector('[data-unit="'+key+'"]').textContent=String(value).padStart(2,"0");if(Date.now()>=target){box.hidden=true;note.textContent="The proposed opening date has arrived. Check your authorized school workspace for confirmed examination availability.";clearInterval(timer);}}box.hidden=false;timer=setInterval(tick,1000);tick();})();
+(() => {
+ const box = document.getElementById("season-countdown");
+ const note = document.getElementById("season-note");
+ const heading = document.getElementById("season-title");
+ if (!box || !note || !heading) return;
+ const start = Date.parse("2027-02-01T00:00:00+01:00");
+ const end = Date.parse("2027-03-01T00:00:00+01:00");
+ let phase;
+ function tick() {
+   const now = Date.now();
+   const next = now < start ? "preparation" : now < end ? "window" : "closed";
+   if (phase !== next) {
+     phase = next;
+     heading.textContent = phase === "preparation" ? "The journey begins soon" : phase === "window" ? "School-level examination window" : "School-level window concluded";
+     note.textContent = phase === "preparation" ? "Prepare and confirm your school eligibility. Examination access requires an authorized sitting." : phase === "window" ? "Check your school workspace for confirmed sittings. This countdown does not authorize exam access." : "Check your school workspace for released results and approved next steps. Results and progression are not automatic.";
+     box.hidden = phase === "closed";
+     box.setAttribute("aria-label", phase === "preparation" ? "Time until examination window" : "Time remaining in examination window");
+   }
+   if (phase === "closed") return;
+   const remaining = Math.max(0, Math.ceil(((phase === "preparation" ? start : end) - now) / 1000));
+   const units = {days:Math.floor(remaining/86400),hours:Math.floor(remaining/3600)%24,minutes:Math.floor(remaining/60)%60,seconds:remaining%60};
+   for (const [key,value] of Object.entries(units)) box.querySelector('[data-unit="'+key+'"]').textContent = String(value).padStart(2,"0");
+ }
+ tick();
+ setInterval(tick,1000);
+})();
