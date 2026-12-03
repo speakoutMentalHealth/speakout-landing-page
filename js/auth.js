@@ -351,6 +351,7 @@ async function handleRegister(event){
         :"Account created successfully. Your application is now pending approval.",
       "success"
     );
+    if(byId("registrationNextSteps")) byId("registrationNextSteps").hidden=false;
     byId("registerForm")?.reset();
     setGoogleProfileMode(null);
     clearResolvedSchool();
