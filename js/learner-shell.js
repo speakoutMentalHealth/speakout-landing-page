@@ -102,10 +102,10 @@
       button.type="button";
       button.className="learner-menu-toggle";
       button.textContent="Menu";
-      if(!nav.id) nav.id="learner-navigation";
+      if(!nav.id) nav.id="learner-navigation-"+Array.from(document.querySelectorAll(".nav .nav-inner")).indexOf(header);
       button.setAttribute("aria-controls",nav.id);
       button.setAttribute("aria-expanded","false");
-      header.insertBefore(button,nav);
+      nav.parentNode.insertBefore(button,nav);
       header.classList.add("learner-compact-nav");
       function close(){header.classList.remove("learner-nav-open");button.setAttribute("aria-expanded","false");}
       button.addEventListener("click",function(){
@@ -119,8 +119,82 @@
     });
   }
 
+  function enhanceAppearance(){
+    var header=document.querySelector(".nav .nav-inner");
+    if(!header || header.querySelector(".learner-appearance")) return;
+    var select=document.createElement("select");
+    select.className="learner-appearance";
+    select.setAttribute("aria-label","Appearance");
+    ["system","light","dark"].forEach(function(mode){
+      var option=document.createElement("option");
+      option.value=mode;
+      option.textContent=mode==="system"?"Auto":mode==="light"?"Light":"Dark";
+      select.appendChild(option);
+    });
+    var media=window.matchMedia("(prefers-color-scheme: dark)");
+    var mode="system";
+    try{var saved=localStorage.getItem("speakout-learner-appearance");if(["system","light","dark"].includes(saved)) mode=saved;}catch(_){}
+    select.value=mode;
+    function apply(){document.documentElement.dataset.learnerAppearance=mode==="system"?(media.matches?"dark":"light"):mode;}
+    select.addEventListener("change",function(){mode=select.value;try{localStorage.setItem("speakout-learner-appearance",mode);}catch(_){}apply();});
+    if(media.addEventListener) media.addEventListener("change",apply);
+    else if(media.addListener) media.addListener(apply);
+    header.appendChild(select);
+    apply();
+  }
+
+  function enhanceStatus(){
+    var status=document.getElementById("statusBox");
+    if(!status || status.dataset.learnerStatusEnhanced) return;
+    status.dataset.learnerStatusEnhanced="true";
+    if(!status.hasAttribute("role")) status.setAttribute("role","status");
+    function sync(){
+      var loading=/^loading\b/i.test(status.textContent.trim());
+      status.classList.toggle("learner-loading",loading);
+      status.setAttribute("aria-busy",String(loading));
+    }
+    new MutationObserver(sync).observe(status,{childList:true,characterData:true,subtree:true});
+    sync();
+  }
+
+  function enhanceQuickDock(){
+    if(document.querySelector(".student-dock,.learner-quick-dock")) return;
+    var header=document.querySelector(".nav .nav-inner.learner-compact-nav");
+    if(!header) return;
+    var menu=header.querySelector(".learner-menu-toggle");
+    var nav=header.querySelector(".links,.nav-links");
+    if(!menu || !nav) return;
+    var dock=document.createElement("nav");
+    dock.className="learner-quick-dock";
+    dock.setAttribute("aria-label","Quick navigation");
+    var home=header.querySelector("a.brand[href]");
+    if(home){
+      var link=document.createElement("a");
+      link.href=home.href;
+      link.textContent="Dashboard";
+      dock.appendChild(link);
+    }
+    var top=document.createElement("button");
+    top.type="button";
+    top.textContent="Top";
+    top.addEventListener("click",function(){window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});
+    dock.appendChild(top);
+    var more=document.createElement("button");
+    more.type="button";
+    more.textContent="Menu";
+    more.setAttribute("aria-controls",nav.id);
+    more.setAttribute("aria-expanded",menu.getAttribute("aria-expanded"));
+    more.addEventListener("click",function(){menu.click();if(menu.getAttribute("aria-expanded")==="true"){menu.focus();}});
+    new MutationObserver(function(){more.setAttribute("aria-expanded",menu.getAttribute("aria-expanded"));}).observe(menu,{attributes:true,attributeFilter:["aria-expanded"]});
+    dock.appendChild(more);
+    document.body.appendChild(dock);
+    document.body.classList.add("learner-has-dock");
+  }
+
   function refreshNavigation(){
+    enhanceAppearance();
     enhanceMobileNavigation();
+    enhanceQuickDock();
     markCurrentNavigation();
     if(!window.matchMedia('(max-width:760px)').matches) keepActiveNavVisible();
   }
@@ -128,6 +202,7 @@
   document.addEventListener("DOMContentLoaded",function(){
     normalizeLegacyNavigation();
     refreshNavigation();
+    enhanceStatus();
     enhanceTables();
     enhanceImages();
     setShellReady();
