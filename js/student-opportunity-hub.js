@@ -19,7 +19,7 @@ let cursor = "";
 let requestVersion = 0;
 let loading = false;
 let failed = false;
-// Session-only shortlist: no account data or persistent shared-device history.
+// Page-only shortlist: no account data or persistent shared-device history.
 const saved = new Set();
 let savedOnly = false;
 const shortlist = document.querySelector("#opportunity-shortlist");
@@ -36,6 +36,11 @@ function card(opportunity) {
   const header = node("header");
   const deadline = node("time", "Apply by " + date.format(new Date(opportunity.deadline + "T00:00:00Z")) + " (WAT)", "sa-deadline");
   deadline.dateTime = opportunity.deadline;
+  const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const part = type => today.find(p=>p.type===type).value;
+  const remaining = Math.round((Date.parse(opportunity.deadline+"T00:00:00Z")-Date.parse(`${part("year")}-${part("month")}-${part("day")}T00:00:00Z"))/86400000);
+  if(remaining===0) deadline.textContent += " · Closes today";
+  else if(remaining>0 && remaining<=7) deadline.textContent += ` · ${remaining} day${remaining===1?"":"s"} left`;
   header.append(node("span", categoryNames[opportunity.category] || "Opportunity", "sa-category"), deadline);
   const eligibility = node("p");
   eligibility.append(node("strong", "Eligibility "), opportunity.eligibility);
@@ -44,7 +49,7 @@ function card(opportunity) {
   application.href = opportunity.applicationUrl;
   const source = node("a", "Official source", "sa-button sa-outline");
   source.href = opportunity.sourceUrl;
-  const save = node("button", saved.has(opportunity.id) ? "Remove from shortlist" : "Shortlist", "sa-button sa-outline");
+  const save = node("button", "Shortlist", "sa-button sa-outline");
   save.type = "button";
   save.setAttribute("aria-pressed", String(saved.has(opportunity.id)));
   save.addEventListener("click", () => {
@@ -68,9 +73,9 @@ function render() {
     .sort((a, b) => sort.value === "recent" ? b.verifiedAt - a.verifiedAt : a.deadline.localeCompare(b.deadline));
   list.replaceChildren(...rows.map(card));
   list.setAttribute("aria-busy", String(loading));
-  if(shortlist){shortlist.textContent = savedOnly ? "Show all loaded opportunities" : "Show shortlist";shortlist.setAttribute("aria-pressed",String(savedOnly));}
+  if(shortlist){shortlist.textContent = "Show shortlist";shortlist.setAttribute("aria-pressed",String(savedOnly));}
   alternatives.hidden = savedOnly || loading || failed || Boolean(rows.length || cursor || term || category.value);
-  clear.hidden = !term && !category.value && sort.value === "deadline";
+  clear.hidden = !savedOnly && !term && !category.value && sort.value === "deadline";
   more.hidden = loading || (!cursor && !failed);
   more.textContent = failed ? "Retry" : "Show more opportunities";
   if (loading) status.textContent = "Loading verified opportunities…";
@@ -114,6 +119,7 @@ clear.addEventListener("click", () => {
   category.value = "";
   search.value = "";
   sort.value = "deadline";
+  savedOnly = false;
   search.focus();
   if (hadCategory) load(true);
   else render();
