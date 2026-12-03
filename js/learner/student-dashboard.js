@@ -926,6 +926,16 @@ async function loadProgress(){
 
     const activeInternal=internalProgress.filter(item=>!isCompletedProgress(item));
 
+    const nextTitle=document.getElementById("student-next-title");
+    const nextDescription=document.getElementById("student-next-description");
+    if(nextTitle && nextDescription){
+      nextTitle.textContent=activeInternal.length?"Continue your learning":completed.length?"Build on your achievements":"Start your learning journey";
+      nextDescription.textContent=activeInternal.length
+        ? `${activeInternal.length} active SpeakHub course${activeInternal.length===1?"":"s"}. Pick up where you left off in My Learning.`
+        : completed.length
+          ? `You have completed ${completed.length} learning record${completed.length===1?"":"s"}. Explore another course when you are ready.`
+          : "Explore available courses and choose a skill you want to develop.";
+    }
     courseStartedCount.textContent=courseProgress.length;
     courseCompletedCount.textContent=completed.length;
     externalCourseCount.textContent=externalProgress.length;
@@ -945,6 +955,11 @@ async function loadProgress(){
   }catch(error){
 
     console.error("Progress load failed:",error);
+    const nextTitle=document.getElementById("student-next-title");
+    const nextDescription=document.getElementById("student-next-description");
+    if(nextTitle) nextTitle.textContent="Learning records unavailable";
+    if(nextDescription) nextDescription.textContent="Check your connection and reload, or open My Learning.";
+    [courseStartedCount,courseCompletedCount,externalCourseCount].forEach(el=>el.textContent="—");
 
     progressList.innerHTML=`<div class="notice bad">Could not load progress.</div>`;
     completedList.innerHTML=`<div class="notice bad">Could not load completed learning.</div>`;
@@ -998,7 +1013,7 @@ async function loadParentRequests(){
 
 
     pendingParentCount.textContent =
-      "0";
+      "—";
 
   }
 
