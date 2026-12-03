@@ -102,10 +102,10 @@
       button.type="button";
       button.className="learner-menu-toggle";
       button.textContent="Menu";
-      if(!nav.id) nav.id="learner-navigation";
+      if(!nav.id) nav.id="learner-navigation-"+Array.from(document.querySelectorAll(".nav .nav-inner")).indexOf(header);
       button.setAttribute("aria-controls",nav.id);
       button.setAttribute("aria-expanded","false");
-      header.insertBefore(button,nav);
+      nav.parentNode.insertBefore(button,nav);
       header.classList.add("learner-compact-nav");
       function close(){header.classList.remove("learner-nav-open");button.setAttribute("aria-expanded","false");}
       button.addEventListener("click",function(){
@@ -143,6 +143,20 @@
     apply();
   }
 
+  function enhanceStatus(){
+    var status=document.getElementById("statusBox");
+    if(!status || status.dataset.learnerStatusEnhanced) return;
+    status.dataset.learnerStatusEnhanced="true";
+    if(!status.hasAttribute("role")) status.setAttribute("role","status");
+    function sync(){
+      var loading=/^loading\b/i.test(status.textContent.trim());
+      status.classList.toggle("learner-loading",loading);
+      status.setAttribute("aria-busy",String(loading));
+    }
+    new MutationObserver(sync).observe(status,{childList:true,characterData:true,subtree:true});
+    sync();
+  }
+
   function refreshNavigation(){
     enhanceAppearance();
     enhanceMobileNavigation();
@@ -153,6 +167,7 @@
   document.addEventListener("DOMContentLoaded",function(){
     normalizeLegacyNavigation();
     refreshNavigation();
+    enhanceStatus();
     enhanceTables();
     enhanceImages();
     setShellReady();
