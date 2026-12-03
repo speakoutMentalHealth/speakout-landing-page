@@ -762,15 +762,19 @@ function administration(stage) {
 
 }
 
+let stageLoadVersion = 0;
 async function loadStage(success = "") {
+  const version = ++stageLoadVersion;
+  document.dispatchEvent(new CustomEvent("talent:programme-schedule",{detail:null}));
   workspace.replaceChildren();
   workspace.hidden = false;
   let stage;
   try { stage = await api("context"); }
   catch (error) {
-    message(error.message,true);
+    if (version === stageLoadVersion) message(error.message,true);
     return;
   }
+  if (version !== stageLoadVersion) return;
   if (Number.isFinite(stage.opensAt) && Number.isFinite(stage.closesAt)) {
     const format = new Intl.DateTimeFormat("en-NG",{timeZone:"Africa/Lagos",dateStyle:"medium",timeStyle:"short"});
     document.dispatchEvent(new CustomEvent("talent:programme-schedule",{detail:{opensAt:stage.opensAt,closesAt:stage.closesAt,status:stage.status}}));
