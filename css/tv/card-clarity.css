@@ -256,3 +256,16 @@ body.tms-page .tms-card-copy span{color:#bcd6fa!important}
     transform:none!important;
   }
 }
+
+/* Native-inspired streaming refinement, preserving media and source attribution. */
+body.tv-clean .youth-welcome h1{letter-spacing:-.045em}
+body.tv-clean .mood-chip{min-height:44px;border-radius:999px}
+body.tv-clean .tv-search-form input{font-size:16px;min-height:44px}
+body.tv-clean .tv-search-form button{min-height:44px}
+body.tv-clean .content-rail > .youth-content-card{border-radius:20px!important}
+body.tv-clean .youth-content-card .youth-content-thumb{border-radius:14px!important}
+body.tv-clean .topic-journey-card{border-radius:20px;min-height:120px}
+body.tv-clean .content-save{min-width:44px;min-height:44px;width:44px;height:44px}
+body.tv-clean .feature-btn{min-height:48px;border-radius:15px}
+body.tv-clean .youth-section-head a{display:inline-flex;align-items:center;min-height:44px}
+@media(prefers-reduced-motion:reduce){body.tv-clean *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
