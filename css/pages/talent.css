@@ -137,3 +137,5 @@
  .talent-page #status{border-radius:16px}
 }
 @media(prefers-reduced-motion:reduce){.talent-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.talent-journey{margin:1rem 0;padding:clamp(16px,3vw,24px);background:#fff;border:1px solid var(--border);border-radius:24px;}.talent-journey ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:12px;padding:0;list-style:none;counter-reset:journey;}.talent-journey li{counter-increment:journey;display:grid;gap:6px;background:#edf5ff;padding:14px;border-radius:16px;}.talent-journey li::before{content:counter(journey);color:#17559a;font-weight:750;}.talent-journey li span{font-size:.9rem;}.talent-journey-link{display:inline-flex;align-items:center;min-height:44px;}.practice-navigation{display:flex;gap:8px;flex-wrap:wrap;}.practice-navigation button{min-width:48px;min-height:48px;}#practice-quiz progress{width:100%;accent-color:#17559a;}#practice-quiz [hidden]{display:none!important;}
