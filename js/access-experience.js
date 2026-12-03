@@ -16,9 +16,12 @@
       button.textContent=show?"Hide password":"Show password";
       button.setAttribute("aria-pressed",String(show));
     });
-    label.insertAdjacentElement("afterend",button);
-    if(label.classList.contains("full")) button.classList.add("full");
-    new MutationObserver(function(){button.hidden=label.hidden||input.disabled;if(button.hidden){input.type="password";button.textContent="Show password";button.setAttribute("aria-pressed","false");}}).observe(label,{attributes:true,attributeFilter:["hidden"]});
+    var wrapper=document.createElement("div");
+    wrapper.className="password-field";
+    if(label.classList.contains("full")) wrapper.classList.add("full");
+    label.before(wrapper);
+    wrapper.append(label,button);
+    new MutationObserver(function(){wrapper.hidden=label.hidden||input.disabled;if(wrapper.hidden){input.type="password";button.textContent="Show password";button.setAttribute("aria-pressed","false");}}).observe(label,{attributes:true,attributeFilter:["hidden"]});
   });
 })();
 
@@ -85,5 +88,10 @@
     if(step!==groups.length-1){event.preventDefault();event.stopImmediatePropagation();next.click();}
   },true);
   form.addEventListener("reset",()=>queueMicrotask(()=>show(0,false)));
+  form.addEventListener("keydown",event=>{
+    if(event.key==="Enter" && step<groups.length-1 && event.target.matches("input:not([type=checkbox])")){
+      event.preventDefault();next.click();
+    }
+  });
   show(0,false);
 })();
