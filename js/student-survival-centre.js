@@ -9,6 +9,32 @@ for (const plan of document.querySelectorAll("[data-plan]")) {
   const date = form.elements.namedItem("date");
   const status = plan.querySelector("[role=status]");
 
+  // Volatile checklist only: never persist or transmit a student's support choices.
+  const steps = [...plan.querySelectorAll(".sa-plan-steps > div")];
+  if (steps.length) {
+    const progress = document.createElement("p");
+    progress.className = "sa-action-progress";
+    progress.setAttribute("role", "status");
+    const checks = steps.map((step, index) => {
+      const label = document.createElement("label");
+      label.className = "sa-action-check";
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      const caption = document.createElement("span");
+      caption.textContent = ["I took my first step", "I contacted someone who can help", "I followed up"][index] || "Step completed";
+      label.append(check, caption);
+      step.append(label);
+      return check;
+    });
+    function updateProgress() {
+      const count = checks.filter(check => check.checked).length;
+      progress.textContent = count + " of " + checks.length + " steps marked complete. Progress is only kept while this page is open.";
+    }
+    plan.querySelector(".sa-plan-steps").after(progress);
+    checks.forEach(check => check.addEventListener("change", updateProgress));
+    updateProgress();
+  }
+
   for (const button of plan.querySelectorAll("[data-copy]")) {
     button.hidden = false;
     button.addEventListener("click", async () => {
@@ -35,7 +61,7 @@ for (const plan of document.querySelectorAll("[data-plan]")) {
     if (!date.reportValidity()) return;
     const reminder = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SpeakOut//Student Survival Centre//EN",
-      "BEGIN:VEVENT", "UID:" + crypto.randomUUID() + "@speakoutmentalhealth.org",
+      "BEGIN:VEVENT", "UID:" + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)) + "@speakoutmentalhealth.org",
       "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z"),
       "DTSTART;VALUE=DATE:" + date.value.replaceAll("-", ""),
       "SUMMARY:Follow up on my next step", "END:VEVENT", "END:VCALENDAR", ""

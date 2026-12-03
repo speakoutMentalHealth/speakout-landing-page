@@ -19,6 +19,10 @@ let cursor = "";
 let requestVersion = 0;
 let loading = false;
 let failed = false;
+// Session-only shortlist: no account data or persistent shared-device history.
+const saved = new Set();
+let savedOnly = false;
+const shortlist = document.querySelector("#opportunity-shortlist");
 
 function node(tag, text = "", className = "") {
   const element = document.createElement(tag);
@@ -40,7 +44,17 @@ function card(opportunity) {
   application.href = opportunity.applicationUrl;
   const source = node("a", "Official source", "sa-button sa-outline");
   source.href = opportunity.sourceUrl;
-  actions.append(application, source);
+  const save = node("button", saved.has(opportunity.id) ? "Remove from shortlist" : "Shortlist", "sa-button sa-outline");
+  save.type = "button";
+  save.setAttribute("aria-pressed", String(saved.has(opportunity.id)));
+  save.addEventListener("click", () => {
+    if(saved.has(opportunity.id)) saved.delete(opportunity.id); else saved.add(opportunity.id);
+    render();
+    const replacement = [...list.querySelectorAll("button[data-shortlist-id]")].find(b => b.dataset.shortlistId === String(opportunity.id));
+    (replacement || shortlist)?.focus();
+  });
+  save.dataset.shortlistId = String(opportunity.id);
+  actions.append(application, source, save);
   article.append(header, node("h3", opportunity.title), node("p", opportunity.organisation), eligibility,
     node("p", "Verified by SpeakOut on " + verifiedDate.format(opportunity.verifiedAt)), actions);
   return article;
@@ -49,17 +63,20 @@ function card(opportunity) {
 function render() {
   const term = search.value.trim().toLocaleLowerCase("en");
   const rows = [...loaded.values()]
+    .filter(row => !savedOnly || saved.has(row.id))
     .filter(row => [row.title, row.organisation, row.eligibility].some(value => value.toLocaleLowerCase("en").includes(term)))
     .sort((a, b) => sort.value === "recent" ? b.verifiedAt - a.verifiedAt : a.deadline.localeCompare(b.deadline));
   list.replaceChildren(...rows.map(card));
   list.setAttribute("aria-busy", String(loading));
-  alternatives.hidden = loading || failed || Boolean(rows.length || cursor || term || category.value);
+  if(shortlist){shortlist.textContent = savedOnly ? "Show all loaded opportunities" : "Show shortlist";shortlist.setAttribute("aria-pressed",String(savedOnly));}
+  alternatives.hidden = savedOnly || loading || failed || Boolean(rows.length || cursor || term || category.value);
   clear.hidden = !term && !category.value && sort.value === "deadline";
   more.hidden = loading || (!cursor && !failed);
   more.textContent = failed ? "Retry" : "Show more opportunities";
   if (loading) status.textContent = "Loading verified opportunities…";
   else if (failed) status.textContent = "Could not load opportunities. Try again.";
   else if (rows.length) status.textContent = rows.length + (rows.length === 1 ? " opportunity shown." : " opportunities shown.");
+  else if (savedOnly) status.textContent = "No shortlisted opportunities in the current loaded results. Change filters or show more.";
   else if (cursor) status.textContent = "No matches in the loaded listings. Show more to continue.";
   else if (term || category.value) status.textContent = "There are no matching verified opportunities at the moment.";
   else status.textContent = "There are no open listings right now. Explore Academy or practise for Talent Discovery while you wait.";
@@ -88,6 +105,7 @@ async function load(reset = false) {
   render();
 }
 
+shortlist?.addEventListener("click",()=>{savedOnly=!savedOnly;render();});
 category.addEventListener("change", () => load(true));
 search.addEventListener("input", render);
 sort.addEventListener("change", render);

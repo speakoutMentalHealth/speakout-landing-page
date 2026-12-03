@@ -107,13 +107,33 @@
       button.setAttribute("aria-expanded","false");
       nav.parentNode.insertBefore(button,nav);
       header.classList.add("learner-compact-nav");
-      function close(){header.classList.remove("learner-nav-open");button.setAttribute("aria-expanded","false");}
+      var mobile=window.matchMedia("(max-width:760px)");
+      var backdrop=document.createElement("button");
+      backdrop.type="button";
+      backdrop.className="learner-menu-backdrop";
+      backdrop.tabIndex=-1;
+      backdrop.setAttribute("aria-label","Close navigation");
+      backdrop.hidden=true;
+      header.appendChild(backdrop);
+      var opener=button;
+      function close(restore){
+        header.classList.remove("learner-nav-open");
+        button.setAttribute("aria-expanded","false");
+        backdrop.hidden=true;
+        if(restore && opener.isConnected) opener.focus();
+      }
+      backdrop.addEventListener("click",function(){close(true);});
+      function resize(){if(!mobile.matches) close(false);}
+      if(mobile.addEventListener) mobile.addEventListener("change",resize);
+      else if(mobile.addListener) mobile.addListener(resize);
       button.addEventListener("click",function(){
         var open=header.classList.toggle("learner-nav-open");
         button.setAttribute("aria-expanded",String(open));
+        backdrop.hidden=!open;
+        if(open){opener=document.activeElement||button;var first=nav.querySelector("a[href],button:not([disabled])");if(first) first.focus();}
       });
-      header.addEventListener("keydown",function(event){
-        if(event.key==="Escape" && header.classList.contains("learner-nav-open")){close();button.focus();}
+      document.addEventListener("keydown",function(event){
+        if(event.key==="Escape" && header.classList.contains("learner-nav-open")){close(true);}
       });
       nav.addEventListener("click",function(event){if(event.target.closest("a[href]")) close();});
     });
@@ -139,7 +159,9 @@
     select.addEventListener("change",function(){mode=select.value;try{localStorage.setItem("speakout-learner-appearance",mode);}catch(_){}apply();});
     if(media.addEventListener) media.addEventListener("change",apply);
     else if(media.addListener) media.addListener(apply);
-    header.appendChild(select);
+    var nav=header.querySelector(".links,.nav-links");
+    if(nav && nav.parentNode===header) header.insertBefore(select,nav);
+    else header.appendChild(select);
     apply();
   }
 
@@ -148,10 +170,12 @@
     if(!status || status.dataset.learnerStatusEnhanced) return;
     status.dataset.learnerStatusEnhanced="true";
     if(!status.hasAttribute("role")) status.setAttribute("role","status");
+    var metrics=document.querySelectorAll(".student-native-dashboard .stat");
     function sync(){
       var loading=/^loading\b/i.test(status.textContent.trim());
       status.classList.toggle("learner-loading",loading);
       status.setAttribute("aria-busy",String(loading));
+      metrics.forEach(function(metric){metric.classList.toggle("learner-metric-loading",loading);metric.setAttribute("aria-busy",String(loading));});
     }
     new MutationObserver(sync).observe(status,{childList:true,characterData:true,subtree:true});
     sync();
@@ -171,20 +195,20 @@
     if(home){
       var link=document.createElement("a");
       link.href=home.href;
-      link.textContent="Dashboard";
+      link.textContent="Home";
       dock.appendChild(link);
     }
     var top=document.createElement("button");
     top.type="button";
     top.textContent="Top";
-    top.addEventListener("click",function(){window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});
+    top.addEventListener("click",function(){window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
     dock.appendChild(top);
     var more=document.createElement("button");
     more.type="button";
     more.textContent="Menu";
     more.setAttribute("aria-controls",nav.id);
     more.setAttribute("aria-expanded",menu.getAttribute("aria-expanded"));
-    more.addEventListener("click",function(){menu.click();if(menu.getAttribute("aria-expanded")==="true"){menu.focus();}});
+    more.addEventListener("click",function(){menu.click();});
     new MutationObserver(function(){more.setAttribute("aria-expanded",menu.getAttribute("aria-expanded"));}).observe(menu,{attributes:true,attributeFilter:["aria-expanded"]});
     dock.appendChild(more);
     document.body.appendChild(dock);
