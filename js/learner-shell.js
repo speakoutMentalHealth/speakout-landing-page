@@ -139,7 +139,9 @@
     select.addEventListener("change",function(){mode=select.value;try{localStorage.setItem("speakout-learner-appearance",mode);}catch(_){}apply();});
     if(media.addEventListener) media.addEventListener("change",apply);
     else if(media.addListener) media.addListener(apply);
-    header.appendChild(select);
+    var nav=header.querySelector(".links,.nav-links");
+    if(nav && nav.parentNode===header) header.insertBefore(select,nav);
+    else header.appendChild(select);
     apply();
   }
 
@@ -148,10 +150,12 @@
     if(!status || status.dataset.learnerStatusEnhanced) return;
     status.dataset.learnerStatusEnhanced="true";
     if(!status.hasAttribute("role")) status.setAttribute("role","status");
+    var metrics=document.querySelectorAll(".student-native-dashboard .stat");
     function sync(){
       var loading=/^loading\b/i.test(status.textContent.trim());
       status.classList.toggle("learner-loading",loading);
       status.setAttribute("aria-busy",String(loading));
+      metrics.forEach(function(metric){metric.classList.toggle("learner-metric-loading",loading);metric.setAttribute("aria-busy",String(loading));});
     }
     new MutationObserver(sync).observe(status,{childList:true,characterData:true,subtree:true});
     sync();
@@ -171,13 +175,13 @@
     if(home){
       var link=document.createElement("a");
       link.href=home.href;
-      link.textContent="Dashboard";
+      link.textContent="Home";
       dock.appendChild(link);
     }
     var top=document.createElement("button");
     top.type="button";
     top.textContent="Top";
-    top.addEventListener("click",function(){window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});
+    top.addEventListener("click",function(){window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
     dock.appendChild(top);
     var more=document.createElement("button");
     more.type="button";
