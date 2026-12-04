@@ -2518,5 +2518,845 @@
     ],
     "answer": 3,
     "explanation": "Reviewing your understanding helps guide further practice."
+  },
+  {
+    "id": "junior-41",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "Three notebooks cost ₦1,350 at the same price each. What is the cost of five?",
+    "options": [
+      "₦2,250",
+      "₦1,800",
+      "₦2,700",
+      "₦6,750"
+    ],
+    "answer": 0,
+    "explanation": "Each notebook costs 1,350 ÷ 3 = 450 naira; five cost 2,250 naira."
+  },
+  {
+    "id": "junior-42",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A rectangular field measures 18 m by 12 m. What is its area?",
+    "options": [
+      "60 m²",
+      "216 m²",
+      "30 m²",
+      "108 m²"
+    ],
+    "answer": 1,
+    "explanation": "Multiply length by width: 18 × 12 = 216 square metres."
+  },
+  {
+    "id": "junior-43",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "Solve 3x + 7 = 25.",
+    "options": [
+      "8",
+      "10",
+      "6",
+      "18"
+    ],
+    "answer": 2,
+    "explanation": "Subtract seven from both sides and divide the remaining 18 by three."
+  },
+  {
+    "id": "junior-44",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A bag contains 5 red and 15 blue counters. What is the probability of drawing red at random?",
+    "options": [
+      "1/3",
+      "3/4",
+      "1/5",
+      "1/4"
+    ],
+    "answer": 3,
+    "explanation": "Five of the twenty counters are red, giving 5/20 = 1/4."
+  },
+  {
+    "id": "junior-45",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A reading club grows from 40 to 50 members. What is the percentage increase?",
+    "options": [
+      "25%",
+      "20%",
+      "10%",
+      "50%"
+    ],
+    "answer": 0,
+    "explanation": "The increase is ten; divide by the original forty and multiply by 100."
+  },
+  {
+    "id": "junior-46",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "Two buses depart every 12 and 18 minutes respectively. Both depart at 8:00. When do they next depart together?",
+    "options": [
+      "8:30",
+      "8:36",
+      "8:24",
+      "8:54"
+    ],
+    "answer": 1,
+    "explanation": "The least common multiple of 12 and 18 is 36 minutes."
+  },
+  {
+    "id": "junior-47",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "Find the median of 3, 7, 8, 10, 22.",
+    "options": [
+      "7",
+      "10",
+      "8",
+      "22"
+    ],
+    "answer": 2,
+    "explanation": "The third of the five ordered numbers is the middle value."
+  },
+  {
+    "id": "junior-48",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A 2.4 kg bag is divided into 8 equal portions. What is each portion in grams?",
+    "options": [
+      "30 g",
+      "240 g",
+      "800 g",
+      "300 g"
+    ],
+    "answer": 3,
+    "explanation": "Convert 2.4 kg to 2,400 g and divide by eight."
+  },
+  {
+    "id": "junior-49",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A class has 24 girls and 16 boys. What is the ratio of girls to boys in simplest form?",
+    "options": [
+      "3:2",
+      "2:3",
+      "3:5",
+      "24:40"
+    ],
+    "answer": 0,
+    "explanation": "Divide both parts of 24:16 by their common factor of eight."
+  },
+  {
+    "id": "junior-50",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A club collects ₦12,500 and spends ₦3,250 on materials and ₦4,750 on transport. How much remains?",
+    "options": [
+      "₦8,000",
+      "₦4,500",
+      "₦5,500",
+      "₦3,500"
+    ],
+    "answer": 1,
+    "explanation": "Total spending is 8,000 naira; subtract from 12,500."
+  },
+  {
+    "id": "junior-51",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "All members of Club B have permission to enter the lab. Femi has permission. Is membership certain?",
+    "options": [
+      "Yes, permission proves membership.",
+      "No member has permission.",
+      "No; other people may also have permission.",
+      "Femi must be the club leader."
+    ],
+    "answer": 2,
+    "explanation": "The rule does not state that club membership is the only way to receive permission."
+  },
+  {
+    "id": "junior-52",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A school notice uses the phrase 'may be rescheduled'. What does this communicate?",
+    "options": [
+      "The event is cancelled forever.",
+      "The event definitely moves.",
+      "A new date is already confirmed.",
+      "Rescheduling is possible, not certain."
+    ],
+    "answer": 3,
+    "explanation": "The word may expresses possibility rather than a guaranteed outcome."
+  },
+  {
+    "id": "junior-53",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A sequence starts 81, 27, 9, 3. If each term follows the same rule, what comes next?",
+    "options": [
+      "1",
+      "0",
+      "6",
+      "2"
+    ],
+    "answer": 0,
+    "explanation": "Each term is one third of the previous term."
+  },
+  {
+    "id": "junior-54",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A poster claims a product works for everyone and gives one person's story. What is the key weakness?",
+    "options": [
+      "The story proves the claim.",
+      "One example cannot establish a universal claim.",
+      "A poster cannot contain any facts.",
+      "Everyone must test it immediately."
+    ],
+    "answer": 1,
+    "explanation": "A single case may be informative but cannot justify a claim about everyone."
+  },
+  {
+    "id": "junior-55",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A timetable lists science before mathematics and mathematics before English. Which subject is between the other two?",
+    "options": [
+      "Science",
+      "English",
+      "Mathematics",
+      "None"
+    ],
+    "answer": 2,
+    "explanation": "The two stated relations place mathematics in the middle."
+  },
+  {
+    "id": "junior-56",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A passage says: 'Although the road was muddy, the pupils arrived on time.' What contrast is expressed?",
+    "options": [
+      "The pupils arrived late.",
+      "The road was dry.",
+      "The pupils did not travel.",
+      "A difficult journey did not prevent timely arrival."
+    ],
+    "answer": 3,
+    "explanation": "Although introduces a contrast between the obstacle and the outcome."
+  },
+  {
+    "id": "junior-57",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "If P implies Q and Q is false, what follows logically?",
+    "options": [
+      "P is false.",
+      "P is true.",
+      "Q must be true.",
+      "P and Q are unrelated."
+    ],
+    "answer": 0,
+    "explanation": "If P were true it would require Q to be true; a false Q rules out P."
+  },
+  {
+    "id": "junior-58",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "Which statement is a testable observation rather than a value judgment?",
+    "options": [
+      "The container is the prettiest one.",
+      "The container held 500 mL of water.",
+      "Everyone should like the container.",
+      "The container is wonderful."
+    ],
+    "answer": 1,
+    "explanation": "The volume can be measured independently of personal preference."
+  },
+  {
+    "id": "junior-59",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A school report says 'at least 25 pupils attended'. Which count is consistent?",
+    "options": [
+      "24",
+      "20",
+      "28",
+      "0"
+    ],
+    "answer": 2,
+    "explanation": "At least 25 means the actual number is 25 or greater."
+  },
+  {
+    "id": "junior-60",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A paragraph introduces a problem, gives two causes and proposes a remedy. What is its overall structure?",
+    "options": [
+      "A list of unrelated names.",
+      "Events in reverse alphabetical order.",
+      "A dialogue between two speakers.",
+      "Problem, explanation and solution."
+    ],
+    "answer": 3,
+    "explanation": "The paragraph moves from the issue to reasons and a proposed response."
+  },
+  {
+    "id": "junior-61",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "You have a free afternoon but three tasks to complete. What helps you begin?",
+    "options": [
+      "Estimate each task and choose a realistic order.",
+      "Wait for all tasks to disappear.",
+      "Spend the time rewriting the list only.",
+      "Start three tasks at the same moment."
+    ],
+    "answer": 0,
+    "explanation": "Time estimates and a sequence make a plan easier to execute."
+  },
+  {
+    "id": "junior-62",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "Your notes contain a term you cannot define. What is useful?",
+    "options": [
+      "Skip it every time.",
+      "Look it up in a reliable source and use it in an example.",
+      "Replace it with a random word.",
+      "Assume the spelling proves its meaning."
+    ],
+    "answer": 1,
+    "explanation": "A reliable definition and example strengthen understanding."
+  },
+  {
+    "id": "junior-63",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "You often lose marks for missing units in science calculations. What habit could help?",
+    "options": [
+      "Write a different unit at random.",
+      "Stop showing working.",
+      "Check units after every calculation.",
+      "Ignore feedback about units."
+    ],
+    "answer": 2,
+    "explanation": "A consistent unit check addresses the specific recurring error."
+  },
+  {
+    "id": "junior-64",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "A practice question takes longer than expected. What is a flexible response?",
+    "options": [
+      "Declare the entire study plan impossible.",
+      "Rush every remaining question.",
+      "Never practise that topic again.",
+      "Review the difficulty and adjust the remaining plan."
+    ],
+    "answer": 3,
+    "explanation": "An adjusted plan preserves useful learning without unrealistic timing."
+  },
+  {
+    "id": "junior-65",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "You need to revise a topic with many definitions. Which technique checks understanding?",
+    "options": [
+      "Explain each term in your own words and give an example.",
+      "Copy every heading without reading.",
+      "Count how many pages the book has.",
+      "Repeat words without considering meaning."
+    ],
+    "answer": 0,
+    "explanation": "An explanation and example reveal whether you understand a concept."
+  },
+  {
+    "id": "junior-66",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "You have prepared a presentation but have not rehearsed. What is a useful next step?",
+    "options": [
+      "Make every slide longer.",
+      "Practise once, time it and revise unclear parts.",
+      "Avoid practising until the presentation starts.",
+      "Delete the main points."
+    ],
+    "answer": 1,
+    "explanation": "Rehearsal exposes timing and clarity problems before delivery."
+  },
+  {
+    "id": "junior-67",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "You feel frustrated by a difficult assignment. Which response supports continued learning?",
+    "options": [
+      "Destroy your work.",
+      "Insult your classmates.",
+      "Take a short break, then ask for specific help if needed.",
+      "Assume you can never learn the subject."
+    ],
+    "answer": 2,
+    "explanation": "A break and targeted guidance can make the next step manageable."
+  },
+  {
+    "id": "junior-68",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "A teacher provides a rubric before an assignment. How can you use it?",
+    "options": [
+      "Ignore it until the deadline.",
+      "Assume all criteria mean the same thing.",
+      "Copy a classmate's score.",
+      "Compare your draft with the stated criteria."
+    ],
+    "answer": 3,
+    "explanation": "The rubric describes expectations that can guide revision."
+  },
+  {
+    "id": "junior-69",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "You completed a practice session but cannot explain why several answers are correct. What should you do?",
+    "options": [
+      "Review explanations and practise a similar question.",
+      "Count every guessed answer as mastery.",
+      "Avoid checking any answers.",
+      "Memorise the answer letters only."
+    ],
+    "answer": 0,
+    "explanation": "Understanding the reasoning is more useful than memorising option positions."
+  },
+  {
+    "id": "junior-70",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "A student plans to sacrifice every night's sleep to revise. What is a more sustainable plan?",
+    "options": [
+      "Replace all rest with study.",
+      "Schedule manageable revision and protect sufficient sleep.",
+      "Use unknown stimulants to stay awake.",
+      "Treat fatigue as proof of commitment."
+    ],
+    "answer": 1,
+    "explanation": "A realistic schedule preserves rest and supports sustained learning."
+  },
+  {
+    "id": "junior-71",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A group member uses a wheelchair and the meeting room has steps. What is a practical response?",
+    "options": [
+      "Ask them to miss all meetings.",
+      "Carry them without consent.",
+      "Arrange a suitable accessible meeting place together.",
+      "Move the meeting farther away without discussion."
+    ],
+    "answer": 2,
+    "explanation": "Consulting and removing access barriers supports equitable participation."
+  },
+  {
+    "id": "junior-72",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A team is deciding how to spend shared project funds. What supports transparency?",
+    "options": [
+      "Keep receipts secret.",
+      "Allow one person to spend without agreement.",
+      "Invent a final balance.",
+      "Record agreed costs and share a simple budget."
+    ],
+    "answer": 3,
+    "explanation": "A shared budget and records help the team track decisions and spending."
+  },
+  {
+    "id": "junior-73",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "You misunderstand a teammate's message. What is a constructive response?",
+    "options": [
+      "Ask for clarification before reacting.",
+      "Post an accusation publicly.",
+      "Ignore every future message.",
+      "Assume their intention was harmful."
+    ],
+    "answer": 0,
+    "explanation": "Clarification can resolve misunderstandings before conflict grows."
+  },
+  {
+    "id": "junior-74",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A team member completes a task that goes unnoticed. What is fair?",
+    "options": [
+      "Claim their work yourself.",
+      "Acknowledge the contribution when describing team results.",
+      "Remove their name from the report.",
+      "Tell them contribution never matters."
+    ],
+    "answer": 1,
+    "explanation": "Recognising actual work supports fair credit."
+  },
+  {
+    "id": "junior-75",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A student reports uncomfortable behaviour during a school activity. What should a peer do?",
+    "options": [
+      "Promise to handle the matter alone in secret.",
+      "Demand they share details publicly.",
+      "Listen and encourage appropriate trusted adult support.",
+      "Mock the report."
+    ],
+    "answer": 2,
+    "explanation": "Trusted adult support can help address a concern without unnecessary disclosure."
+  },
+  {
+    "id": "junior-76",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A group must agree on a project title. What is a useful decision process?",
+    "options": [
+      "Accept the loudest person's demand.",
+      "Never let anyone propose an alternative.",
+      "Keep changing the title after submission.",
+      "Hear options and agree on a fair selection method."
+    ],
+    "answer": 3,
+    "explanation": "A shared process allows competing ideas to be considered fairly."
+  },
+  {
+    "id": "junior-77",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A teammate repeatedly fails to finish agreed tasks. What should the group do?",
+    "options": [
+      "Discuss barriers, adjust responsibilities and agree a follow-up.",
+      "Humiliate them in public.",
+      "Complete all tasks in secret forever.",
+      "Assume a private diagnosis."
+    ],
+    "answer": 0,
+    "explanation": "A constructive discussion addresses responsibilities without unsupported assumptions."
+  },
+  {
+    "id": "junior-78",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A group chat includes an unverified accusation. What is responsible?",
+    "options": [
+      "Forward it to every class.",
+      "Do not amplify it; seek appropriate verification or adult help.",
+      "Add invented details.",
+      "Treat the number of forwards as proof."
+    ],
+    "answer": 1,
+    "explanation": "Unverified claims can harm people; responsible handling limits further harm."
+  },
+  {
+    "id": "junior-79",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "Two pupils disagree about which source to use in a presentation. How can they decide?",
+    "options": [
+      "Choose whichever website has brighter colours.",
+      "Use the first result regardless of quality.",
+      "Compare relevance, credibility and evidence.",
+      "Invent a source they both prefer."
+    ],
+    "answer": 2,
+    "explanation": "Evaluating source quality connects the decision to the task."
+  },
+  {
+    "id": "junior-80",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A new learner joins a project after the first meeting. What helps them participate?",
+    "options": [
+      "Withhold the instructions.",
+      "Expect them to know every previous decision.",
+      "Ask them to abandon the project.",
+      "Share the agreed goal, roles and next steps."
+    ],
+    "answer": 3,
+    "explanation": "An orientation gives the learner the information needed to contribute."
+  },
+  {
+    "id": "junior-81",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A community clean-up is planned near a busy road. What should students do first?",
+    "options": [
+      "Arrange adult supervision and choose a safe site.",
+      "Enter traffic to collect litter.",
+      "Work beside vehicles without permission.",
+      "Handle unknown chemicals."
+    ],
+    "answer": 0,
+    "explanation": "Safety planning and adult supervision help avoid preventable harm."
+  },
+  {
+    "id": "junior-82",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A school wants to compare waste before and after a recycling project. What should it measure?",
+    "options": [
+      "One day's waste and a whole month's waste directly.",
+      "Waste over comparable periods using the same method.",
+      "Only the number of posters.",
+      "An estimated total invented at the end."
+    ],
+    "answer": 1,
+    "explanation": "Comparable periods and methods make a change easier to interpret."
+  },
+  {
+    "id": "junior-83",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "Which action reduces demand for single-use plastic where a safe alternative exists?",
+    "options": [
+      "Buy a new disposable container every hour.",
+      "Throw containers into a drain.",
+      "Use a suitable reusable container.",
+      "Burn plastic indoors."
+    ],
+    "answer": 2,
+    "explanation": "Repeated use can reduce the need for disposable items."
+  },
+  {
+    "id": "junior-84",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A group observes fewer birds near a construction site. What is a careful conclusion?",
+    "options": [
+      "Construction definitely caused every change.",
+      "All birds have disappeared from the country.",
+      "Bird counts cannot be studied.",
+      "Record the observation and investigate other possible factors."
+    ],
+    "answer": 3,
+    "explanation": "A local observation suggests questions but does not establish a cause."
+  },
+  {
+    "id": "junior-85",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A club wishes to plant vegetables in an unused school area. What is important?",
+    "options": [
+      "Permission, safe soil, water access and suitable maintenance.",
+      "Planting without checking the site's safety.",
+      "Choosing only the most expensive seeds.",
+      "Using unknown chemicals without supervision."
+    ],
+    "answer": 0,
+    "explanation": "Suitable conditions and permission support a safe, sustainable project."
+  },
+  {
+    "id": "junior-86",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A school survey finds a broken water point prevents some pupils from washing hands. What is a useful response?",
+    "options": [
+      "Ask pupils to stop washing their hands.",
+      "Report the problem and ask for repair and a safe temporary alternative.",
+      "Hide the findings.",
+      "Tell pupils to repair plumbing alone."
+    ],
+    "answer": 1,
+    "explanation": "Reporting enables responsible staff to restore or provide safe access."
+  },
+  {
+    "id": "junior-87",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "Why can tree shade reduce heat exposure on a sunny school grounds?",
+    "options": [
+      "Trees switch off the sun.",
+      "Shade creates electricity automatically.",
+      "Shade reduces direct sunlight reaching people and surfaces.",
+      "All shaded areas have identical temperatures."
+    ],
+    "answer": 2,
+    "explanation": "Blocking direct sunlight can reduce exposure, though conditions vary."
+  },
+  {
+    "id": "junior-88",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A riverbank is littered with unknown sharp objects. How should a school club respond?",
+    "options": [
+      "Collect every object with bare hands.",
+      "Ask younger pupils to sort the waste.",
+      "Throw the objects into the river.",
+      "Report it to responsible authorities and avoid unsafe handling."
+    ],
+    "answer": 3,
+    "explanation": "Potentially hazardous waste requires appropriate handling and supervision."
+  },
+  {
+    "id": "junior-89",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "An environmental poster uses an alarming statistic without a source. What should students do?",
+    "options": [
+      "Locate a credible source and check its date and scope.",
+      "Repeat the statistic as fact.",
+      "Change the number to make it more dramatic.",
+      "Assume the design proves accuracy."
+    ],
+    "answer": 0,
+    "explanation": "Verifiable sources and context are important before sharing factual claims."
+  },
+  {
+    "id": "junior-90",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A school starts a garden project. Which indicator measures ongoing care rather than the launch event?",
+    "options": [
+      "Colour of the launch banner.",
+      "Number of scheduled maintenance tasks completed.",
+      "Number of balloons used.",
+      "Length of the opening speech."
+    ],
+    "answer": 1,
+    "explanation": "Maintenance completion reflects continued work after launch."
+  },
+  {
+    "id": "junior-91",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "A student wants to explore engineering. Which activity gives useful early evidence of interest?",
+    "options": [
+      "Declare expertise without practice.",
+      "Pay a stranger for a guaranteed engineering job.",
+      "Complete a supervised design task and reflect on the experience.",
+      "Stop learning other subjects."
+    ],
+    "answer": 2,
+    "explanation": "A safe practical task helps the student explore the field realistically."
+  },
+  {
+    "id": "junior-92",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "A course page promises a qualification but gives no issuing body. What should you check?",
+    "options": [
+      "Only the size of the logo.",
+      "How quickly the page loads.",
+      "Whether the title sounds impressive.",
+      "The awarding body, recognition and actual completion terms."
+    ],
+    "answer": 3,
+    "explanation": "A qualification's issuer and terms matter more than promotional claims."
+  },
+  {
+    "id": "junior-93",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "A learner wants to save ₦6,000 in three months. What is an equal monthly target?",
+    "options": [
+      "₦2,000",
+      "₦1,000",
+      "₦3,000",
+      "₦6,000"
+    ],
+    "answer": 0,
+    "explanation": "Divide the total goal by three months to obtain 2,000 naira per month."
+  },
+  {
+    "id": "junior-94",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "A project requires photographs of classmates. What is responsible?",
+    "options": [
+      "Publish everyone's images without permission.",
+      "Follow school consent and privacy rules before taking or sharing photos.",
+      "Include names and addresses by default.",
+      "Assume participation removes all privacy rights."
+    ],
+    "answer": 1,
+    "explanation": "Consent and applicable school rules protect students' privacy."
+  },
+  {
+    "id": "junior-95",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "You find an online article useful for homework. How should you use it?",
+    "options": [
+      "Submit the article as your own work.",
+      "Invent an author.",
+      "Summarise accurately and cite the source as required.",
+      "Remove the source link to hide its origin."
+    ],
+    "answer": 2,
+    "explanation": "Attribution recognises the source and allows the teacher to verify it."
+  },
+  {
+    "id": "junior-96",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "An advertised opportunity is closed. What is a productive response?",
+    "options": [
+      "Pay someone who guarantees late entry.",
+      "Submit false dates.",
+      "Claim the opportunity is still open.",
+      "Check the provider for future cycles and seek other current options."
+    ],
+    "answer": 3,
+    "explanation": "Checking official cycles and alternatives supports realistic planning."
+  },
+  {
+    "id": "junior-97",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "A student aims to improve spoken English. Which goal is measurable?",
+    "options": [
+      "Practise three short talks and ask for specific feedback.",
+      "Speak perfectly tomorrow.",
+      "Never hesitate again.",
+      "Become famous this week."
+    ],
+    "answer": 0,
+    "explanation": "The number of talks and feedback provide observable progress."
+  },
+  {
+    "id": "junior-98",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "A student project makes an error in a public chart. What should the team do?",
+    "options": [
+      "Hide the error and leave the chart unchanged.",
+      "Correct the chart and explain the change when relevant.",
+      "Alter other numbers to match.",
+      "Blame readers for noticing."
+    ],
+    "answer": 1,
+    "explanation": "Transparent correction helps maintain accuracy and trust."
+  },
+  {
+    "id": "junior-99",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "You are considering a future career with unfamiliar entry requirements. What is the best source?",
+    "options": [
+      "An anonymous message promising admission.",
+      "A friend's guess alone.",
+      "Official institution or professional-body requirements.",
+      "The most expensive advertisement."
+    ],
+    "answer": 2,
+    "explanation": "Official requirements provide a stronger starting point for planning."
+  },
+  {
+    "id": "junior-100",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "A school offers a leadership role with clear responsibilities. What should you consider before accepting?",
+    "options": [
+      "Only whether the title looks impressive.",
+      "How to avoid all responsibilities.",
+      "Whether others can do every task for you.",
+      "Available time, duties and willingness to serve."
+    ],
+    "answer": 3,
+    "explanation": "Understanding obligations supports an informed, responsible choice."
   }
 ]
