@@ -1,0 +1,76 @@
+/* Student library, details and reader share the student visual language.
+   Scoped overrides preserve the existing entitlement and reading engine. */
+body:is(.student-library-experience,.library-book-details,.library-book-reader){font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#f2f6fb;--line:#dce5f0;--muted:#50637b;--shadow:0 12px 32px #14274414;--shadowSoft:0 6px 20px #1427440a}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .nav-inner{min-height:60px;gap:8px;flex-wrap:wrap}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .brand{min-width:0}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .brand img{width:36px;height:36px}
+.library-account-slot{margin-left:auto;min-width:0}
+.library-account-slot .speakout-account{width:auto;padding:0;background:transparent;border:0;gap:4px}
+.library-account-slot .speakout-account-action{min-height:44px;padding:8px 12px;font-size:.82rem;border-radius:14px}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero{width:min(1180px,calc(100% - 28px));margin:14px auto 0;border-radius:24px;background:linear-gradient(135deg,#142744,#24517e);padding:0}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero .container{padding:22px 0}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero h1{font-size:clamp(1.75rem,5vw,3rem);line-height:1.12;letter-spacing:-.04em;overflow-wrap:anywhere;margin:10px 0}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero p{font-size:.95rem;line-height:1.55;margin:8px 0}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .btn{min-height:44px;border-radius:14px}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) :focus-visible{outline:3px solid #1765c1;outline-offset:3px}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) main>section:not(.hero){padding:20px 0}
+.library-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.library-shortcuts a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #ffffff60;border-radius:13px;color:#fff;font-size:.8rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.student-library-experience .library-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.student-library-experience .library-metrics .card{padding:12px;border-radius:17px;min-width:0}
+.student-library-experience .stat strong{font-size:1.45rem}
+.student-library-experience .stat span{font-size:.76rem;overflow-wrap:anywhere}
+.student-library-experience .library-filter-panel,.student-library-experience .library-featured{padding:16px;border-radius:22px;margin:0 0 20px}
+.student-library-experience .searchbar{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+.student-library-experience #searchInput{grid-column:1/-1}
+.student-library-experience input,.student-library-experience select{min-width:0;font-size:16px}
+.student-library-experience .library-cover{height:170px;border-radius:15px;background:linear-gradient(145deg,#e4edfc,#d2e4f3);display:grid;place-items:center;position:relative;overflow:hidden;margin:0 0 12px}
+.student-library-experience .library-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#eaf1f9;z-index:1}
+.student-library-experience .library-cover-fallback{font-size:2.5rem}
+.student-library-experience .resource-card{min-width:0;min-height:0;padding:14px;border-radius:20px;overflow-wrap:anywhere}
+.student-library-experience .resource-card h3{font-size:1.15rem;line-height:1.25;letter-spacing:-.02em}
+.student-library-experience .resource-card p{font-size:.87rem;line-height:1.5;margin:8px 0 12px}
+.student-library-experience .resource-meta{font-size:.72rem;font-weight:600}
+.student-library-experience .resource-card .meta{padding-top:8px}
+.student-library-experience .resource-card .meta .btn{width:100%}
+.student-library-experience .library-results>h2{font-size:1.35rem;margin:14px 0 6px}
+.student-library-experience #readingResults{color:var(--muted);font-size:.85rem;margin:0 0 10px}
+.student-library-experience [hidden],.library-book-reader [hidden]{display:none!important}
+.library-book-details .big-cover{min-height:0;height:clamp(200px,40vw,400px);border-radius:22px}
+.library-book-details .big-cover img{object-fit:contain}
+.library-book-details .meta-list{gap:8px}
+.library-book-details .panel{border-radius:22px;min-width:0}
+.library-book-reader .slide-shell{grid-template-columns:minmax(200px,280px) minmax(0,1fr);gap:14px}
+.library-book-reader .slide-shell>article{min-width:0}
+.library-book-reader .slide-stage{min-height:0;border-radius:22px}
+.library-book-reader .slide-image{height:clamp(140px,24vw,250px);padding:16px}
+.library-book-reader .slide-image h2{font-size:clamp(1.4rem,3vw,2.2rem);overflow-wrap:anywhere}
+.library-book-reader .slide-body{overflow-wrap:anywhere}
+.library-book-reader .slide-body pre,.library-book-reader .slide-body table{max-width:100%;overflow:auto}
+.library-book-reader .reader-toolbar{border-radius:18px;box-shadow:none}
+.library-book-reader .toc button{min-height:44px}
+.library-book-reader .mobile-sections-button{min-height:44px}
+.library-book-reader .completion-banner h3{color:white}
+@media(max-width:900px){
+ .student-library-experience .library-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .student-library-experience .searchbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .student-library-experience #resourceGrid,.student-library-experience #featuredGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .student-library-experience .resource-card{padding:12px}
+ .student-library-experience .library-cover{height:140px}
+ .library-book-reader .slide-shell{grid-template-columns:minmax(0,1fr)}
+ .library-book-reader .nav{position:relative}
+ .library-book-reader .mobile-reader-tools{top:8px}
+ .library-book-reader .listen-controls{display:flex;flex-wrap:wrap;gap:6px}
+ .library-book-reader .listen-controls .btn{width:auto;flex:1 1 90px}
+ .library-book-reader .listen-status{flex-basis:100%}
+ .library-book-reader .slide-body{padding:18px}
+ .library-book-reader .slide-image{height:150px}
+ .library-book-reader .slide-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .library-book-reader .slide-actions #completeBtn{grid-column:1/-1}
+ .library-book-reader .slide-actions #exitLink,.library-book-reader .slide-actions #printBtn{display:inline-flex}
+}
+@media(max-width:420px){.student-library-experience .library-cover{height:120px}.student-library-experience .resource-card h3{font-size:1rem}.student-library-experience .resource-card p{font-size:.81rem}.student-library-experience .resource-card .pill{font-size:.67rem;padding:4px 6px;margin:2px}.student-library-experience .resource-meta span{padding:4px 6px}.library-book-details .meta-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:340px){.student-library-experience #resourceGrid,.student-library-experience #featuredGrid{grid-template-columns:1fr}.student-library-experience .library-cover{height:180px}}
+@media(prefers-reduced-motion:reduce){body:is(.student-library-experience,.library-book-details,.library-book-reader) *,body:is(.student-library-experience,.library-book-details,.library-book-reader) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-transparency:reduce){body:is(.student-library-experience,.library-book-details,.library-book-reader) .nav,.library-book-reader .mobile-reader-tools,.library-book-reader .slide-actions{background:#fff;backdrop-filter:none}}
+@media print{.library-book-reader .mobile-reader-tools,.library-account-slot{display:none!important}}

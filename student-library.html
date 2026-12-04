@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>Student Library | SpeakOut</title>
 <meta content="Student-focused SpeakOut learning resources covering mental health, leadership, digital skills, study support and personal development." name="description"/>
 <link href="logo.png" rel="icon"/>
@@ -339,8 +339,8 @@ input:focus,select:focus{
 }
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"></head>
+<body class="student-library-experience"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
 <a class="brand" href="student-dashboard.html">
@@ -350,7 +350,7 @@ input:focus,select:focus{
 <p>Student Library</p>
 </div>
 </a>
-<nav class="links" id="roleNav"></nav>
+<div class="library-account-slot" data-account-slot></div><nav class="links" id="roleNav"></nav>
 </div>
 </header>
 <main id="main-content">
@@ -360,21 +360,20 @@ input:focus,select:focus{
       Student Library
     </span>
 <h1>
-      Student resources for mental health, leadership and success
+      Read. Discover. Grow.
     </h1>
 <p>
-      Access student-focused books, guides and learning resources selected to
-      strengthen wellbeing, confidence, digital awareness, study skills and leadership.
+      Find books and guides for your interests, wellbeing and future.
     </p>
-<div id="pills"></div>
+<div id="pills"></div><div class="library-shortcuts"><a href="pages/student-learning.html">Learning home</a><a href="my-library.html">My library</a><a href="student-activity.html">Learning activity</a></div>
 </div>
 </section>
 <section>
 <div class="container">
-<div class="notice" id="statusBox">
+<div class="notice" id="statusBox" role="status">
       Loading student resources...
     </div>
-<div class="grid g4" style="margin-bottom:18px">
+<div class="library-metrics grid g4">
 <div class="card stat">
 <strong id="totalCount">0</strong>
 <span>Total Resources</span>
@@ -392,7 +391,7 @@ input:focus,select:focus{
 <span>Categories</span>
 </div>
 </div>
-<div class="panel">
+<div class="panel library-filter-panel">
 <span class="label">
         Find Resources
       </span>
@@ -400,7 +399,7 @@ input:focus,select:focus{
         Search and filter
       </h2>
 <div class="searchbar">
-<input aria-label="Search books" id="searchInput" placeholder="Search by title, author, topic or description..."/>
+<input type="search" autocomplete="off" aria-label="Search books" id="searchInput" placeholder="Search by title, author, topic or description..."/>
 <select aria-label="Book category" id="categoryFilter">
 <option value="all">
             All Categories
@@ -418,9 +417,10 @@ input:focus,select:focus{
             Premium Only
           </option>
 </select>
+<button class="btn soft" id="resetLibraryFilters" type="button">Reset filters</button>
 </div>
 </div>
-<div class="panel" style="margin-top:18px">
+<div class="panel library-featured" id="featuredPanel">
 <span class="label">
         Featured
       </span>
@@ -429,7 +429,8 @@ input:focus,select:focus{
       </h2>
 <div class="grid g3" id="featuredGrid"></div>
 </div>
-<div style="margin-top:18px">
+<div class="library-results">
+<h2>Browse books</h2>
 <p id="readingResults" role="status" aria-live="polite"></p><div class="grid g3" id="resourceGrid"></div>
 </div>
 </div>
@@ -462,6 +463,7 @@ import {
   trackBookOpen
 } from "./progress-tracker.js";
 import { isPublicBook } from "./js/content-visibility.js";
+import { libraryCoverUrl } from "./js/library-content.js";
 
 
 let currentProfile = null;
@@ -698,6 +700,7 @@ function bookCard(book,featured=false){
     );
 
 
+  const cover = libraryCoverUrl(book.coverUrl) || libraryCoverUrl(book.coverImage);
   return `
     <article
       class="card resource-card ${
@@ -707,8 +710,9 @@ function bookCard(book,featured=false){
       }"
     >
 
-      <div class="icon">
-        ${iconFor(category)}
+      <div class="library-cover">
+        ${cover ? `<img src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async">` : ""}
+        <span class="library-cover-fallback" aria-hidden="true">${iconFor(category)}</span>
       </div>
 
 
@@ -771,7 +775,7 @@ function bookCard(book,featured=false){
           href="book-details.html?id=${id}"
           data-book-open="${escapeHtml(book.id)}"
         >
-          View Resource
+          View book
         </a>
 
       </div>
@@ -981,6 +985,7 @@ function render(){
     `;
 
 
+  document.getElementById("featuredPanel").hidden = Boolean(search || category !== "all" || level !== "all" || access !== "free");
   const featured =
     filtered
       .filter(
@@ -1014,6 +1019,11 @@ function render(){
     `;
 
 
+  for (const cover of document.querySelectorAll(".library-cover img")) {
+    const fallback = () => cover.remove();
+    cover.addEventListener("error", fallback, { once: true });
+    if (cover.complete && !cover.naturalWidth) fallback();
+  }
   bindBookTracking(
     resourceGrid
   );
@@ -1152,15 +1162,20 @@ async function loadStudentResources(){
     );
 
 
-    show(
-      "Could not load student resources. Please try again.",
-      "bad"
-    );
+    show("Could not load student resources.", "bad");
+    const retry = document.createElement("button");
+    retry.type = "button"; retry.className = "btn soft"; retry.textContent = "Retry";
+    retry.addEventListener("click", () => { retry.disabled = true; show("Loading student resources…"); loadStudentResources(); }, { once: true });
+    statusBox.append(" ", retry);
 
   }
 
 }
 
+
+document.getElementById("resetLibraryFilters").addEventListener("click", () => {
+  searchInput.value = ""; categoryFilter.value = "all"; accessFilter.value = "free"; document.getElementById("levelFilter").value = "all"; render(); searchInput.focus();
+});
 
 searchInput.addEventListener(
   "input",
