@@ -1,4 +1,5 @@
 import { publicPlatformRequest } from "./platform-api.js";
+import { isOpenOpportunity, nextOpportunityExpiry } from "./student-opportunity-expiry.js";
 
 const category = document.querySelector("#opportunity-category");
 const search = document.querySelector("#opportunity-search");
@@ -19,6 +20,12 @@ let cursor = "";
 let requestVersion = 0;
 let loading = false;
 let failed = false;
+let expiryTimer;
+function scheduleExpiry(){
+  clearTimeout(expiryTimer);
+  const delay=nextOpportunityExpiry([...loaded.values()]);
+  if(delay!==null) expiryTimer=setTimeout(render,delay);
+}
 // Page-only shortlist: no account data or persistent shared-device history.
 const saved = new Set();
 let savedOnly = false;
@@ -68,7 +75,7 @@ function card(opportunity) {
 function render() {
   const term = search.value.trim().toLocaleLowerCase("en");
   const rows = [...loaded.values()]
-    .filter(row => !Number.isFinite(row.deadlineAt) || Date.now() < row.deadlineAt)
+    .filter(row => isOpenOpportunity(row))
     .filter(row => !savedOnly || saved.has(row.id))
     .filter(row => [row.title, row.organisation, row.eligibility].some(value => value.toLocaleLowerCase("en").includes(term)))
     .sort((a, b) => sort.value === "recent" ? b.verifiedAt - a.verifiedAt : a.deadline.localeCompare(b.deadline) || (a.deadlineAt ?? Infinity) - (b.deadlineAt ?? Infinity));
@@ -86,6 +93,7 @@ function render() {
   else if (cursor) status.textContent = "No matches in the loaded listings. Show more to continue.";
   else if (term || category.value) status.textContent = "There are no matching verified opportunities at the moment.";
   else status.textContent = "There are no open listings right now. Explore Academy or practise for Talent Discovery while you wait.";
+  scheduleExpiry();
 }
 
 async function load(reset = false) {
@@ -126,4 +134,6 @@ clear.addEventListener("click", () => {
   else render();
 });
 more.addEventListener("click", () => load());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render();});
+window.addEventListener("pageshow",event=>{if(event.persisted)render();});
 load();
