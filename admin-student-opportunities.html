@@ -32,7 +32,8 @@
             <label class="sa-full">Eligibility <textarea name="eligibility" maxlength="1600" rows="4" required></textarea></label>
             <label class="sa-full">Official source URL <input name="sourceUrl" type="url" maxlength="600" required></label>
             <label class="sa-full">Official application URL <input name="applicationUrl" type="url" maxlength="600" required></label>
-            <label class="sa-full">Last day to apply (WAT) <input name="deadline" type="date" required></label>
+            <label>Last day to apply (WAT) <input name="deadline" type="date" required></label>
+            <label>Exact closing time (WAT, if stated) <input name="deadlineWAT" type="time" step="60"><small>Convert the provider’s stated timezone to Nigerian time, including the date if it changes. Leave blank if no time is stated; apply early.</small></label>
           </div>
           <div class="sa-actions"><button class="sa-button sa-primary" type="submit">Save draft</button><button class="sa-button sa-outline" type="button" id="new-opportunity">Clear editor</button></div>
         </form>
