@@ -4,14 +4,14 @@ import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const bank=JSON.parse(read("data/student-practice-bank-v1.json"));
 test("original practice is balanced, distinct and has worked explanations",()=>{
- assert.equal(bank.length,60);
- assert.equal(new Set(bank.map(x=>x.id)).size,60);
- assert.equal(new Set(bank.map(x=>x.prompt)).size,60);
+ assert.equal(bank.length,120);
+ assert.equal(new Set(bank.map(x=>x.id)).size,120);
+ assert.equal(new Set(bank.map(x=>x.prompt)).size,120);
  for(const level of ["foundation","junior","senior"]){
   const rows=bank.filter(x=>x.level===level);
-  assert.equal(rows.length,20);
+  assert.equal(rows.length,40);
   assert.equal(new Set(rows.map(x=>x.domain)).size,6);
-  for(let i=0;i<4;i++)assert.equal(rows.filter(x=>x.answer===i).length,5);
+  for(let i=0;i<4;i++)assert.equal(rows.filter(x=>x.answer===i).length,10);
   for(const row of rows){
    assert.equal(row.options.length,4);
    assert.equal(new Set(row.options).size,4);
@@ -44,4 +44,20 @@ test("Free OpenLearn courses use 13 distinct provider destinations",()=>{
  assert.ok(links.every(url=>new URL(url).hostname==="www.open.edu" && new URL(url).pathname.startsWith("/openlearn/")));
  assert.match(page,/not SpeakOut certificates or university credits/);
  assert.match(read("pages/student-learning.html"),/href="student-free-courses\.html"/);
+});
+
+test("original learning previews cover three stages and retain educator-review boundary",()=>{
+ const page=read("pages/student-original-lessons.html");
+ assert.equal([...page.matchAll(/class="sa-panel original-lesson"/g)].length,9);
+ for(const stage of ["primary","secondary","tertiary"])assert.match(page,new RegExp('id="'+stage+'"'));
+ assert.equal([...page.matchAll(/<h4>Try it<\/h4>/g)].length,9);
+ assert.equal([...page.matchAll(/<summary>Reveal explanation<\/summary>/g)].length,9);
+ assert.match(page,/pending independent educator review/);
+ assert.match(read("pages/student-learning.html"),/href="student-original-lessons\.html"/);
+});
+test("practice session offers short and full lengths without duplicate sampling",()=>{
+ const page=read("talent-practice-library.html"),js=read("js/student-practice-library.js");
+ for(const n of [10,20,40])assert.ok(page.includes('value="'+n+'"'));
+ assert.match(js,/pool\.slice\(0,length\)/);
+ assert.match(js,/\[10,20,40\]\.includes\(length\)/);
 });
