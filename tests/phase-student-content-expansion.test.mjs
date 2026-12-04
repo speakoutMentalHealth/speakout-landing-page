@@ -43,7 +43,14 @@ test("Free OpenLearn courses use 26 distinct provider destinations",()=>{
  assert.equal(new Set(links).size,26);
  assert.ok(links.every(url=>new URL(url).hostname==="www.open.edu" && new URL(url).pathname.startsWith("/openlearn/")));
  const seeds=JSON.parse(read("firestore-seed/priority-courses.json")).filter(x=>x.courseType==="external");
- const normalize=url=>url.split("?")[0].replace(/\/$/,"");
+ const normalize=url=>{
+  const [path,query=""]=url.split("#")[0].split("?");
+  // Ignore OpenLearn's display-only tab selection, but retain course identity parameters.
+  const params=query.split("&").filter(p=>p && !(path.startsWith("https://www.open.edu/openlearn/") && p.startsWith("active-tab="))).sort();
+  return path.replace(/\/$/,"")+(params.length?"?"+params.join("&"):"");
+ };
+ assert.notEqual(normalize("https://courses.nextgenu.org/course/view.php?id=392"),normalize("https://courses.nextgenu.org/course/view.php?id=389"));
+ assert.equal(normalize("https://www.open.edu/openlearn/example/?active-tab=description-tab"),normalize("https://www.open.edu/openlearn/example"));
  assert.equal(seeds.length,24);
  assert.equal(new Set([...links,...seeds.map(x=>x.externalUrl)].map(normalize)).size,50);
  assert.match(page,/not SpeakOut certificates or university credits/);
