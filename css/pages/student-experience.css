@@ -8,7 +8,7 @@
 .sa-experience .sa-brand small{font-size:.7rem}
 .sa-experience .sa-account-slot{min-width:0;flex:none;max-width:45%}
 .sa-experience .sa-account-slot .speakout-account{width:auto;background:transparent;padding:0;border:0;gap:4px;font:inherit;justify-content:flex-end}
-.sa-experience .sa-account-slot .speakout-account-action{font:700 .82rem/1.2 inherit;min-height:44px;padding:8px 13px;border-radius:14px;white-space:nowrap}
+.sa-experience .sa-account-slot .speakout-account-action{font-family:inherit;font-size:.82rem;font-weight:700;line-height:1.2;min-height:44px;padding:8px 13px;border-radius:14px;white-space:nowrap}
 .sa-experience .sa-account-slot .speakout-account-status{font-size:.73rem}
 .sa-experience .sa-main{padding-block:20px 28px;min-height:calc(100vh - 160px)}
 .sa-experience .sa-home-welcome{display:grid;grid-template-columns:1.3fr 1fr;align-items:stretch;overflow:hidden;background:#142744;color:white;border-radius:26px;box-shadow:0 12px 30px #14274419}
