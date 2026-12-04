@@ -178,7 +178,7 @@ html[data-learner-appearance="dark"] .talent-page button:not(.learner-appearance
 html[data-learner-appearance="dark"] .talent-page button.secondary{background:#243b58;color:#edf4ff;border-color:#8099b6}
 html[data-learner-appearance="dark"] .talent-page :is(.talent-resource-grid a,.talent-journey li,.talent-progress li,.talent-category,.choice){background:#243b58;color:#edf4ff;border-color:#506780}
 html[data-learner-appearance="dark"] .talent-page .choice:has(input:checked),html[data-learner-appearance="dark"] .talent-page .talent-progress [aria-current=step]{background:#345376;color:white}
-html[data-learner-appearance="dark"] .talent-page :is(.talent-journey li::before,.talent-card-action){color:#9bc7ff}
+html[data-learner-appearance="dark"] .talent-page .talent-journey li::before,html[data-learner-appearance="dark"] .talent-page .talent-card-action{color:#9bc7ff}
 html[data-learner-appearance="dark"] .talent-page #status[data-error]{color:#ffc4c4}
 html[data-learner-appearance="dark"] .talent-page .talent-countdown{background:#1d2b40;color:#edf4ff;border-color:#506780}
 html[data-learner-appearance="dark"] .talent-page .talent-admission-result{background:#49391f;color:#ffe0a6}
