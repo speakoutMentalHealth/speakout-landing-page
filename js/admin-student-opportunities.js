@@ -149,12 +149,14 @@ const starterList = document.querySelector("#starter-list");
 const starterConfirm = document.querySelector("#starter-confirm");
 const starterPublish = document.querySelector("#starter-publish");
 const starterStatus = document.querySelector("#starter-status");
+const selectedStarterIds = () => [...starterList.querySelectorAll("input[data-starter-id]:checked")].map(input => input.dataset.starterId);
+const syncStarterPublish = () => { starterPublish.disabled = starterConfirm.disabled || !starterConfirm.checked || !selectedStarterIds().length; };
 starterPreview.addEventListener("click", async () => {
   starterPreview.disabled = true;
   starterConfirm.checked = false;
   starterPublish.disabled = true;
   starterReview.hidden = true;
-  starterStatus.textContent = "Loading starter scholarships…";
+  starterStatus.textContent = "Loading opportunity candidates…";
   try {
     const result = await request("starter-preview", {});
     starterList.replaceChildren(...result.listings.map(row => {
@@ -172,26 +174,34 @@ starterPreview.addEventListener("click", async () => {
       const apply = document.createElement("a");
       apply.href = row.applicationUrl;
       apply.textContent = "Application information";
-      article.append(heading, description, deadline, source, " · ", apply);
+      const label = document.createElement("label");
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.dataset.starterId = row.id;
+      check.addEventListener("change", () => { starterConfirm.checked = false; syncStarterPublish(); });
+      label.append(check, " Individually verified: " + row.title);
+      article.append(heading, description, deadline, source, " · ", apply, label);
       return article;
     }));
     starterReview.hidden = result.listings.length === 0;
-    starterStatus.textContent = result.listings.length + " open starter opportunities to review.";
+    starterStatus.textContent = result.listings.length + " candidate opportunities to review. Select only those you have rechecked.";
   } catch (error) {
     starterStatus.textContent = error.message || "Could not load starter scholarships.";
   } finally {
     starterPreview.disabled = false;
   }
 });
-starterConfirm.addEventListener("change", () => { starterPublish.disabled = !starterConfirm.checked; });
+starterConfirm.addEventListener("change", syncStarterPublish);
 starterPublish.addEventListener("click", async () => {
-  if (!starterConfirm.checked || starterPublish.disabled) return;
+  const reviewedIds = selectedStarterIds();
+  if (!starterConfirm.checked || starterPublish.disabled || !reviewedIds.length) return;
   starterPublish.disabled = true;
   starterPreview.disabled = true;
   starterConfirm.disabled = true;
-  starterStatus.textContent = "Publishing reviewed scholarships…";
+  starterList.inert = true;
+  starterStatus.textContent = "Publishing selected verified opportunities…";
   try {
-    const result = await request("publish-starter", { confirmVerification: true });
+    const result = await request("publish-starter", { confirmVerification: true, reviewedIds });
     starterStatus.textContent = result.published.length + " published; " + result.skipped.length + " existing or expired records skipped.";
     starterReview.hidden = true;
     starterConfirm.checked = false;
@@ -200,6 +210,7 @@ starterPublish.addEventListener("click", async () => {
   } catch (error) {
     starterStatus.textContent = error.message || "Publication could not be confirmed. Reload and review before retrying.";
   } finally {
+    starterList.inert = false;
     starterConfirm.disabled = false;
     starterConfirm.checked = false;
     starterPreview.disabled = false;
