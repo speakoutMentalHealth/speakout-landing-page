@@ -40,6 +40,17 @@
       </section>
       <section class="sa-admin-panel" aria-labelledby="listing-title">
         <h2 id="listing-title">Review and publish</h2>
+        <section aria-labelledby="starter-title">
+          <h3 id="starter-title">Launch scholarship batch</h3>
+          <p>Review the official sources and current application deadlines before publishing. Existing records and expired opportunities are skipped.</p>
+          <button type="button" id="starter-preview" class="sa-button sa-outline">Review starter scholarships</button>
+          <div id="starter-review" hidden>
+            <div id="starter-list"></div>
+            <label><input type="checkbox" id="starter-confirm"> I have checked every displayed provider, eligibility requirement and application link.</label>
+            <button type="button" class="sa-button sa-primary" id="starter-publish" disabled>Publish reviewed starter batch</button>
+          </div>
+          <p id="starter-status" role="status" class="sa-status"></p>
+        </section>
         <div class="sa-filters sa-admin-filter">
           <label for="opportunity-admin-filter">Listing status<select id="opportunity-admin-filter"><option value="">All listings</option><option value="draft">Drafts</option><option value="published">Published</option><option value="withdrawn">Withdrawn</option></select></label>
         </div>
