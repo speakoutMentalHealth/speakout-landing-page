@@ -45,6 +45,48 @@ try{
   const failedAccount=failedPage.getByRole('navigation',{name:'Account',exact:true});await failedAccount.getByRole('button',{name:'Logout',exact:true}).click();
   await failedAccount.getByText('Could not log out. Please try again.',{exact:true}).waitFor();assert.ok(failedPage.url().endsWith('/contributor.html'));
   assert.equal(await failedAccount.getByRole('button',{name:'Logout',exact:true}).isEnabled(),true);await failing.close();
+  // Same-origin appearance must survive navigation and keep real text readable.
+  const appearanceContext=await fixture({uid:'qa-learner'});
+  const appearancePage=await appearanceContext.newPage();
+  await appearancePage.setViewportSize({width:390,height:844});
+  await appearancePage.goto(`${base}/my-learning.html`);
+  const chooser=appearancePage.getByRole('combobox',{name:'Appearance',exact:true});
+  await chooser.waitFor();
+  await chooser.selectOption('dark');
+  await appearancePage.waitForFunction(()=>document.documentElement.dataset.learnerAppearance==='dark');
+  // The catalogue's data module is intentionally mocked by this fixture. Exercise
+  // the actual card CSS with a synthetic card rather than a real student record.
+  await appearancePage.evaluate(()=>{
+    const card=document.createElement('article');card.className='learning-card';
+    const title=document.createElement('h3');title.textContent='Synthetic course title';
+    card.append(title);document.body.append(card);
+  });
+  const contrast=async selector=>appearancePage.locator(selector).first().evaluate(el=>{
+    const rgb=value=>value.match(/[\d.]+/g).slice(0,3).map(Number);
+    const lum=value=>rgb(value).map(c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+    let surface=el;
+    while(surface&&['rgba(0, 0, 0, 0)','transparent'].includes(getComputedStyle(surface).backgroundColor))surface=surface.parentElement;
+    if(!surface)return 0;
+    const a=lum(getComputedStyle(el).color),b=lum(getComputedStyle(surface).backgroundColor);
+    return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+  });
+  assert.ok(await contrast('.learning-card:last-child h3')>=4.5,'dark course title contrast');
+  for(const route of ['pages/student-talent.html','talent-school-start.html','talent.html','exams.html']){
+    await appearancePage.goto(`${base}/${route}`);
+    await chooser.waitFor();
+    assert.equal(await chooser.inputValue(),'dark',route);
+    await appearancePage.waitForFunction(()=>document.documentElement.dataset.learnerAppearance==='dark');
+  }
+  await appearancePage.goto(`${base}/talent-school-start.html`);
+  await chooser.waitFor();
+  assert.ok(await contrast('.talent-hero .talent-journey-link')>=4.5,'dark talent CTA contrast');
+  await chooser.selectOption('light');
+  await appearancePage.waitForFunction(()=>document.documentElement.dataset.learnerAppearance==='light');
+  assert.ok(await contrast('.talent-hero .talent-journey-link')>=4.5,'light talent CTA contrast');
+  await appearancePage.goto(`${base}/my-learning.html`);
+  await chooser.waitFor();
+  assert.equal(await chooser.inputValue(),'light');
+  await appearanceContext.close();
   await writeFile(`${evidence}/results.json`,JSON.stringify({mockedFirebase:true,results,signedOutLogin:true,failedLogoutRetry:true},null,2));
   console.log(`Account UI: ${results.length} responsive signed-in/logout cases, signed-out login and failed logout passed.`);
 }finally{await browser.close();}
