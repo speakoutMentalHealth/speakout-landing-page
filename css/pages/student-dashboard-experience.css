@@ -1,0 +1,35 @@
+/* Authenticated student workspace: compact home, focused profile and activity. */
+.student-dashboard-experience .nav .nav-inner{gap:8px;align-items:center}
+.student-dashboard-experience .student-account-slot{min-width:0;flex:none}
+.student-dashboard-experience .student-account-slot .speakout-account{display:flex;width:auto;background:transparent;border:0;padding:0;gap:4px;justify-content:flex-end}
+.student-dashboard-experience .student-account-slot .speakout-account-action{min-height:44px;border-radius:14px;font-size:.82rem;padding:8px 12px}
+.student-dashboard-experience .student-account-slot .speakout-account-status{font-size:.75rem}
+.student-dashboard-experience .hero .container{padding-block:22px!important}
+.student-dashboard-experience .hero h1{font-size:clamp(1.75rem,4vw,2.9rem)!important}
+.student-dashboard-experience .hero p{max-width:56ch}
+.student-dashboard-experience .student-page-intro{padding:10px 0 20px}
+.student-dashboard-experience .student-page-intro h1{font-size:clamp(1.8rem,4.5vw,3rem);letter-spacing:-.045em;line-height:1.12;color:var(--lp-ink);margin:0 0 10px}
+.student-dashboard-experience .student-page-intro p{color:var(--lp-muted);margin:0 0 10px}
+.student-dashboard-experience .student-page-intro #pills{display:flex;flex-wrap:wrap;gap:6px}
+.student-dashboard-experience .student-quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.student-dashboard-experience .student-quick-links a{min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--lp-surface);color:var(--lp-ink);border:1px solid var(--lp-line);border-radius:16px;text-decoration:none;font-weight:650;font-size:.88rem}
+.student-dashboard-experience .student-quick-links a::after{content:"›";margin-left:8px;font-size:1.25rem;color:var(--lp-muted)}
+.student-dashboard-experience .student-account-summary{margin-block:18px;padding:14px;border:1px solid var(--lp-line);border-radius:20px;background:var(--lp-surface)}
+.student-dashboard-experience .student-account-summary>strong{display:block;margin:0 0 10px;color:var(--lp-ink)}
+.student-dashboard-experience .student-dock a[aria-current="page"]{font-weight:800}
+.student-dashboard-experience #statusBox.ok{padding:8px 12px;font-size:.82rem}
+.student-dashboard-experience .student-settings{gap:14px}
+.student-dashboard-experience .student-discovery a,.student-dashboard-experience .student-quick-links a{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .student-dashboard-experience .nav .learner-compact-nav .brand{flex:1 1 auto;min-width:0}
+ .student-dashboard-experience .nav .learner-menu-toggle{flex:none;padding:8px 12px}
+ .student-dashboard-experience .nav .learner-appearance{flex:none;max-width:90px}
+ .student-dashboard-experience .nav .learner-compact-nav .student-account-slot{order:0}
+ .student-dashboard-experience .student-page-intro{padding-block:6px 14px}
+ .student-dashboard-experience .student-dock a{font-size:.68rem}
+ .student-dashboard-experience .student-dock svg{width:22px;height:22px}
+ .student-dashboard-experience .student-quick-links a{font-size:.8rem;padding:10px}
+ .student-dashboard-experience .student-settings{grid-template-columns:1fr}
+}
+@media(max-width:350px){.student-dashboard-experience .student-dock a{font-size:.62rem}.student-dashboard-experience .student-account-slot .speakout-account-action{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.student-dashboard-experience *{scroll-behavior:auto!important}}
