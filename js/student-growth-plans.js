@@ -1,0 +1,15 @@
+// Fixed, non-sensitive learning pathways; no personal records or network calls.
+const pathways = Object.freeze({
+ skills: { title:"Develop a practical skill", href:"student-learning.html", link:"Explore learning", steps:["Choose one suitable course or resource and identify one skill to practise.","Work through an introductory lesson and write down one thing you understood.","Create a small example using the skill. Ask a trusted teacher or adult for feedback if appropriate.","Review the example, note one improvement and choose your next lesson."] },
+ study: { title:"Build a study habit", href:"student-support-study.html", link:"Open academic support", steps:["Choose one subject or assignment and break it into a small task.","Try a short focused study session with a manageable break.","Practise explaining the topic or answering a sample question; ask for help if stuck.","Review what worked and choose a study routine you can realistically repeat."] },
+ career: { title:"Explore a career direction", href:"student-support-career.html", link:"Explore career support", steps:["Choose one role or field that interests you.","Find two reliable descriptions of the role and note one common skill or qualification.","Try a small related project or discuss the field with a trusted teacher, adviser or adult.","Compare what you learned and identify one suitable next learning opportunity."] },
+ community: { title:"Make a positive contribution", href:"student-learning.html", link:"Explore learning resources", steps:["Choose a small, safe way to help your class, family or community.","Agree on the activity with a trusted adult or responsible supervisor where needed.","Carry out the agreed task without collecting private information or taking unnecessary risks.","Reflect on what helped and decide whether to repeat or improve the activity."] },
+ talent: { title:"Develop reasoning and creativity", href:"../talent-study.html", link:"Start talent practice", steps:["Choose one practice domain and work through a worked example.","Try an original practice question and explain your reasoning.","Try a second example or a supervised teamwork activity and compare approaches.","Review mistakes and choose another area to practise. Official results remain separate."] },
+ reading: { title:"Build a reading habit", href:"../student-library.html", link:"Open student library", steps:["Choose a suitable free book or guide from the student library.","Read one manageable section and note a key idea for yourself.","Read another section and explain the idea in your own words.","Review what you learned and choose your next reading goal."] }
+});
+export function buildGrowthPlan(focus, period) {
+ if (!Object.hasOwn(pathways,focus) || !["7","30"].includes(String(period))) return null;
+ const item = pathways[focus];
+ const days = String(period) === "7" ? [1,3,5,7] : [3,10,20,30];
+ return {title:item.title, period:Number(period), href:item.href, link:item.link, steps:item.steps.map((text,index)=>({day:days[index],text}))};
+}
