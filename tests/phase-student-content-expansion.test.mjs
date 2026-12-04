@@ -4,14 +4,14 @@ import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const bank=JSON.parse(read("data/student-practice-bank-v1.json"));
 test("original practice is balanced, distinct and has worked explanations",()=>{
- assert.equal(bank.length,120);
- assert.equal(new Set(bank.map(x=>x.id)).size,120);
- assert.equal(new Set(bank.map(x=>x.prompt)).size,120);
+ assert.equal(bank.length,300);
+ assert.equal(new Set(bank.map(x=>x.id)).size,300);
+ assert.equal(new Set(bank.map(x=>x.prompt)).size,300);
  for(const level of ["foundation","junior","senior"]){
   const rows=bank.filter(x=>x.level===level);
-  assert.equal(rows.length,40);
+  assert.equal(rows.length,100);
   assert.equal(new Set(rows.map(x=>x.domain)).size,6);
-  for(let i=0;i<4;i++)assert.equal(rows.filter(x=>x.answer===i).length,10);
+  for(let i=0;i<4;i++)assert.equal(rows.filter(x=>x.answer===i).length,25);
   for(const row of rows){
    assert.equal(row.options.length,4);
    assert.equal(new Set(row.options).size,4);
@@ -57,7 +57,7 @@ test("original learning previews cover three stages and retain educator-review b
 });
 test("practice session offers short and full lengths without duplicate sampling",()=>{
  const page=read("talent-practice-library.html"),js=read("js/student-practice-library.js");
- for(const n of [10,20,40])assert.ok(page.includes('value="'+n+'"'));
+ for(const n of [10,20,40,60,100])assert.ok(page.includes('value="'+n+'"'));
  assert.match(js,/pool\.slice\(0,length\)/);
- assert.match(js,/\[10,20,40\]\.includes\(length\)/);
+ assert.match(js,/\[10,20,40,60,100\]\.includes\(length\)/);
 });
