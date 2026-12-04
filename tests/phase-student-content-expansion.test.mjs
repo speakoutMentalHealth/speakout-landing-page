@@ -31,7 +31,17 @@ test("practice is accessible independently and separate from exam submission",()
 test("free reading collection links are distinct publisher destinations",()=>{
  const page=read("pages/student-reading-collections.html");
  const links=[...page.matchAll(/href="(https:\/\/[^"]+)" rel="noreferrer"/g)].map(m=>m[1]);
- assert.equal(links.length,11);assert.equal(new Set(links).size,11);
- assert.ok(links.every(url=>["openstax.org","www.africanstorybook.org"].includes(new URL(url).hostname)));
+ assert.equal(links.length,27);assert.equal(new Set(links).size,27);
+ assert.ok(links.every(url=>["openstax.org","www.africanstorybook.org","storybooksafricanlanguages.net.globalstorybooks.net"].includes(new URL(url).hostname)));
  assert.match(read("student-library.html"),/href="pages\/student-reading-collections\.html"/);
+});
+
+test("Free OpenLearn courses use 13 distinct provider destinations",()=>{
+ const page=read("pages/student-free-courses.html");
+ const links=[...page.matchAll(/href="(https:\/\/[^"]+)" rel="noreferrer"/g)].map(m=>m[1]);
+ assert.equal(links.length,13);
+ assert.equal(new Set(links).size,13);
+ assert.ok(links.every(url=>new URL(url).hostname==="www.open.edu" && new URL(url).pathname.startsWith("/openlearn/")));
+ assert.match(page,/not SpeakOut certificates or university credits/);
+ assert.match(read("pages/student-learning.html"),/href="student-free-courses\.html"/);
 });
