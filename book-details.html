@@ -733,6 +733,8 @@ import {
   trackBookDownload
 } from "./progress-tracker.js";
 import { isPublicBook } from "./js/content-visibility.js";
+import { sanitizeRichHtml } from "./js/safe-dom.js";
+import { libraryWebUrl, libraryCoverUrl, libraryReadingUrl, hasLibraryReaderContent } from "./js/library-content.js";
 
 
 const params =
@@ -1242,11 +1244,12 @@ function renderBook(book){
     }`;
 
 
-  if(book.coverUrl){
+  const coverUrl = libraryCoverUrl(book.coverUrl) || libraryCoverUrl(book.coverImage);
+  if(coverUrl){
 
     bookCover.innerHTML = `
       <img
-        src="${escapeHtml(book.coverUrl)}"
+        src="${escapeHtml(coverUrl)}"
         alt="${escapeHtml(book.title || "Book cover")}"
         onerror="this.remove()"
       >
@@ -1307,15 +1310,13 @@ function renderBook(book){
 
 
   const purchaseUrl =
-    book.purchaseUrl ||
-    "";
+    libraryWebUrl(book.purchaseUrl);
 
-  const hasReaderContent =
-    !!(book.contentHtml || book.content);
+  const hasReaderContent = hasLibraryReaderContent(book);
+  const readingUrl = allowed ? libraryReadingUrl(book) : "";
 
   const downloadOnlyUrl =
-    (!purchaseUrl && !hasReaderContent && book.downloadUrl) ||
-    "";
+    (!purchaseUrl && !hasReaderContent && readingUrl) || "";
 
 
   heroActions.innerHTML =
@@ -1338,7 +1339,7 @@ function renderBook(book){
         target="_blank"
         rel="noopener noreferrer"
       >
-        📥 Read Free on Source Site
+        Read on Source Site
       </a>
     `
     : allowed
@@ -1404,7 +1405,7 @@ function renderBook(book){
         rel="noopener noreferrer"
         id="downloadBookButton"
       >
-        📥 Read Free on Source Site
+        Read on Source Site
       </a>
 
       <button
@@ -1426,11 +1427,11 @@ function renderBook(book){
       </a>
 
       ${
-        book.downloadUrl
+        readingUrl
         ? `
           <a
             class="btn softBtn"
-            href="${escapeHtml(book.downloadUrl)}"
+            href="${escapeHtml(readingUrl)}"
             target="_blank"
             rel="noopener"
             id="downloadBookButton"
@@ -1480,8 +1481,12 @@ function renderBook(book){
     : "block";
 
 
+  markStartedBtn.textContent = hasReaderContent ? "Continue reading" : "Mark Started";
+  markStartedBtn.disabled = !allowed || preview;
+  markCompleteBtn.hidden = hasReaderContent;
+  markCompleteBtn.disabled = hasReaderContent || !allowed || preview;
   const content =
-    book.contentHtml ||
+    book.readerHtml || book.contentHtml ||
     book.content ||
     "";
 
@@ -1494,7 +1499,7 @@ function renderBook(book){
 
     readerContent.innerHTML =
       allowed
-      ? content
+      ? sanitizeRichHtml(content)
       : `
         <h2>
           ${escapeHtml(book.title || "Resource Preview")}
@@ -1594,12 +1599,9 @@ function renderBook(book){
 
 async function loadProgress(){
 
-  if(
-    !currentUser ||
-    !id
-  ){
-    return;
-  }
+  progressBar.style.width = "0%";
+  progressText.textContent = "0% complete";
+  if(!currentUser || !id || !currentBook || !canAccess(currentBook) || preview) return;
 
 
   try{
@@ -1627,7 +1629,7 @@ async function loadProgress(){
       snap.data();
 
 
-    const percent =
+    const percent = Math.min(100, Math.max(0,
       Number(
         progress.percent ??
         progress.progress ??
@@ -1642,7 +1644,7 @@ async function loadProgress(){
             ? 10
             : 0
         )
-      ) || 0;
+      ) || 0));
 
 
     progressBar.style.width =
@@ -1669,6 +1671,11 @@ async function saveBookProgress(
   percent,
   status
 ){
+  if(!currentBook || !canAccess(currentBook) || preview) return;
+  if(hasLibraryReaderContent(currentBook)) {
+    location.href = `book-reader.html?id=${encodeURIComponent(id)}`;
+    return;
+  }
 
   if(
     !currentUser ||
@@ -1812,11 +1819,12 @@ async function loadRelated(book){
 
 
         const item = {
-          id:document.id,
-          ...document.data()
+          ...document.data(),
+          id:document.id
         };
 
 
+        if(!isPublicBook(item)) return;
         const audiences =
           audienceArray(
             item.audience
@@ -1966,8 +1974,8 @@ async function loadBook(){
 
 
     currentBook = {
-      id:snap.id,
-      ...snap.data()
+      ...snap.data(),
+      id:snap.id
     };
 
     if(!isPublicBook(currentBook)){
@@ -2023,7 +2031,7 @@ async function loadBook(){
 
 
     loading.textContent =
-      "Failed to load book. Check Firestore rules.";
+      "Could not load this book. Refresh the page to try again.";
 
     loading.className =
       "loading bad";
@@ -2039,19 +2047,13 @@ async function loadBook(){
 
 markStartedBtn.addEventListener(
   "click",
-  ()=>saveBookProgress(
-    10,
-    "started"
-  )
+  ()=>saveBookProgress(10,"started").catch(()=>{ progressText.textContent = "Progress could not be saved. Try again."; })
 );
 
 
 markCompleteBtn.addEventListener(
   "click",
-  ()=>saveBookProgress(
-    100,
-    "completed"
-  )
+  ()=>saveBookProgress(100,"completed").catch(()=>{ progressText.textContent = "Progress could not be saved. Try again."; })
 );
 
 
