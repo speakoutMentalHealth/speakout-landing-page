@@ -31,17 +31,28 @@ test("practice is accessible independently and separate from exam submission",()
 test("free reading collection links are distinct publisher destinations",()=>{
  const page=read("pages/student-reading-collections.html");
  const links=[...page.matchAll(/href="(https:\/\/[^"]+)" rel="noreferrer"/g)].map(m=>m[1]);
- assert.equal(links.length,27);assert.equal(new Set(links).size,27);
+ assert.equal(links.length,46);assert.equal(new Set(links).size,46);
  assert.ok(links.every(url=>["openstax.org","www.africanstorybook.org","storybooksafricanlanguages.net.globalstorybooks.net"].includes(new URL(url).hostname)));
  assert.match(read("student-library.html"),/href="pages\/student-reading-collections\.html"/);
 });
 
-test("Free OpenLearn courses use 13 distinct provider destinations",()=>{
+test("Free OpenLearn courses use 26 distinct provider destinations",()=>{
  const page=read("pages/student-free-courses.html");
  const links=[...page.matchAll(/href="(https:\/\/[^"]+)" rel="noreferrer"/g)].map(m=>m[1]);
- assert.equal(links.length,13);
- assert.equal(new Set(links).size,13);
+ assert.equal(links.length,26);
+ assert.equal(new Set(links).size,26);
  assert.ok(links.every(url=>new URL(url).hostname==="www.open.edu" && new URL(url).pathname.startsWith("/openlearn/")));
+ const seeds=JSON.parse(read("firestore-seed/priority-courses.json")).filter(x=>x.courseType==="external");
+ const normalize=url=>{
+  const [path,query=""]=url.split("#")[0].split("?");
+  // Ignore OpenLearn's display-only tab selection, but retain course identity parameters.
+  const params=query.split("&").filter(p=>p && !(path.startsWith("https://www.open.edu/openlearn/") && p.startsWith("active-tab="))).sort();
+  return path.replace(/\/$/,"")+(params.length?"?"+params.join("&"):"");
+ };
+ assert.notEqual(normalize("https://courses.nextgenu.org/course/view.php?id=392"),normalize("https://courses.nextgenu.org/course/view.php?id=389"));
+ assert.equal(normalize("https://www.open.edu/openlearn/example/?active-tab=description-tab"),normalize("https://www.open.edu/openlearn/example"));
+ assert.equal(seeds.length,24);
+ assert.equal(new Set([...links,...seeds.map(x=>x.externalUrl)].map(normalize)).size,50);
  assert.match(page,/not SpeakOut certificates or university credits/);
  assert.match(read("pages/student-learning.html"),/href="student-free-courses\.html"/);
 });
