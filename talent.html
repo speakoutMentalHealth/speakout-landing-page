@@ -11,7 +11,7 @@
   <script type="module" src="js/account-controls.js"></script>
   <script type="module" src="js/talent.js?v=guided-setup"></script>
 </head>
-<body class="talent-page">
+<body class="talent-page talent-student-workspace">
   <header>
     <img src="images/logo.png" width="36" height="36" alt="">
     <strong>SpeakOut Talent Discovery</strong>
@@ -21,9 +21,16 @@
     <section class="talent-hero" aria-labelledby="talent-title">
       <p class="talent-eyebrow">SpeakOut · National Talent Discovery Initiative</p>
       <h1 id="talent-title">Discover your potential.</h1>
-      <p>Discover Early. Nurture Potential. Transform the Future.</p>
-      <p>Develop your reasoning, creativity and leadership through supervised learning challenges.</p>
+      <p>Find your approved programme, study resources and supervised assessments.</p><div class="talent-route-links"><a href="pages/student-talent.html">Talent home</a><a href="talent-study.html">Study &amp; practice</a><a href="exams.html">Exams</a></div>
     </section>
+    <p id="status" role="status" aria-live="polite">Checking your SpeakOut account…</p>
+    <section id="programmes" hidden aria-label="My school programmes"></section>
+    <form id="context" hidden aria-label="Open programme by identifier"><p class="talent-form-intro">Have a programme identifier from your coordinator? Enter it below.</p>
+      <label>Edition identifier <input name="editionId" maxlength="100" required></label>
+      <label>Stage identifier <input name="stageId" maxlength="100" required></label>
+      <button type="submit">Open programme workspace</button>
+    </form>
+    <section id="workspace" hidden aria-label="Programme workspace"></section>
     <section class="talent-countdown" aria-labelledby="season-title">
       <p class="talent-eyebrow">Talent Discovery · Competition schedule</p>
       <h2 id="season-title">The journey begins soon</h2>
@@ -39,14 +46,6 @@
       <p>Foundation is school-only. Junior and Senior participants may progress nationally when eligible and qualified. Independent adult registration is not yet available.</p>
       <a class="talent-journey-link" href="talent-study.html#practice">Explore practice activities</a><p><a class="talent-journey-link" href="hall-of-fame.html">Discover the SpeakOut Hall of Fame</a></p>
     </section>
-    <p id="status" role="status" aria-live="polite">Checking your SpeakOut account…</p>
-    <section id="programmes" hidden aria-label="My school programmes"></section>
-    <form id="context" hidden>
-      <label>Edition identifier <input name="editionId" maxlength="100" required></label>
-      <label>Stage identifier <input name="stageId" maxlength="100" required></label>
-      <button type="submit">Open programme workspace</button>
-    </form>
-    <section id="workspace" hidden aria-label="Programme workspace"></section>
   </main>
 </body>
 </html>
