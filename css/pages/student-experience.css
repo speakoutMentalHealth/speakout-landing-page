@@ -1,0 +1,86 @@
+/* Student-only shell. Existing admin, library, Academy and exam styles are not overridden. */
+.sa-experience{--paper:#f4f7fb;--ink:#142744;--muted:#50637b;--line:#dce5f0;--gold:#ffbc72;background:radial-gradient(ellipse at 15% 0%,#e2ecfb 0,transparent 45%),var(--paper);min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.sa-experience .sa-wrap{width:min(1100px,calc(100% - 40px))}
+.sa-experience .sa-header{background:rgba(247,250,255,.96);border-color:var(--line)}
+.sa-experience .sa-header .sa-top{min-height:64px;flex-wrap:nowrap;gap:10px}
+.sa-experience .sa-brand{min-width:0;font-size:1rem}
+.sa-experience .sa-brand img{flex:none}
+.sa-experience .sa-brand small{font-size:.7rem}
+.sa-experience .sa-account-slot{min-width:0;flex:none;max-width:45%}
+.sa-experience .sa-account-slot .speakout-account{width:auto;background:transparent;padding:0;border:0;gap:4px;font:inherit;justify-content:flex-end}
+.sa-experience .sa-account-slot .speakout-account-action{font:700 .82rem/1.2 inherit;min-height:44px;padding:8px 13px;border-radius:14px;white-space:nowrap}
+.sa-experience .sa-account-slot .speakout-account-status{font-size:.73rem}
+.sa-experience .sa-main{padding-block:20px 28px;min-height:calc(100vh - 160px)}
+.sa-experience .sa-home-welcome{display:grid;grid-template-columns:1.3fr 1fr;align-items:stretch;overflow:hidden;background:#142744;color:white;border-radius:26px;box-shadow:0 12px 30px #14274419}
+.sa-home-welcome>div{padding:clamp(20px,3.4vw,40px);background:linear-gradient(145deg,#142744,#20486d)}
+.sa-home-welcome .sa-eyebrow{color:#ffd19a}
+.sa-home-welcome h1{font-size:clamp(2rem,5.5vw,4.5rem);line-height:.99;letter-spacing:-.065em;margin:10px 0 12px}
+.sa-home-welcome p:not(.sa-eyebrow){color:#e2edf9;max-width:42ch;font-size:1rem;margin-bottom:18px}
+.sa-home-welcome img{width:100%;height:100%;object-fit:cover;min-height:230px}
+.sa-eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#365981}
+.sa-heading-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px}
+.sa-heading-row h2{font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.04em}
+.sa-heading-row>span{color:var(--muted);font-size:.8rem}
+.sa-destination-grid,.sa-home-secondary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sa-destination{display:flex;align-items:center;gap:12px;min-width:0;min-height:112px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:21px;text-decoration:none;box-shadow:0 5px 14px #14274409;transition:transform .15s,box-shadow .15s}
+.sa-destination:hover{box-shadow:0 8px 24px #14274416;transform:translateY(-2px)}
+.sa-destination:active{transform:scale(.985)}
+.sa-destination-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:15px;background:#e4edfc;color:#245c9d}
+.sa-destination-learn .sa-destination-icon,.sa-destination-library .sa-destination-icon{background:#e3f3ec;color:#206b52}
+.sa-destination-talent .sa-destination-icon{background:#fcebd5;color:#87551b}
+.sa-destination-support .sa-destination-icon,.sa-destination-mind .sa-destination-icon{background:#f3e8fa;color:#76519a}
+.sa-destination-tv .sa-destination-icon{background:#fce7e4;color:#a44238}
+.sa-destination-copy{display:grid;gap:3px;min-width:0;flex:1}
+.sa-destination-copy strong{font-size:1rem;line-height:1.25;letter-spacing:-.025em}
+.sa-destination-copy>span{color:var(--muted);font-size:.82rem;line-height:1.4}
+.sa-destination-arrow{color:#526983;font-size:1rem;flex:none}
+.sa-home-secondary{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sa-home-secondary .sa-destination{min-height:84px}
+.sa-legacy-links{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0;font-size:.78rem;color:var(--muted)}
+.sa-page-intro{padding:12px 0 18px}
+.sa-page-intro h1{font-size:clamp(2rem,5.8vw,3.7rem);margin:8px 0;letter-spacing:-.055em;line-height:1.06}
+.sa-page-intro>p:last-child{color:var(--muted);max-width:65ch}
+.sa-experience .sa-section{margin:0 0 16px}
+.sa-experience .sa-section-heading h2{font-size:clamp(1.35rem,3vw,2rem)}
+.sa-experience .sa-dock{grid-template-columns:repeat(5,minmax(0,1fr));width:min(1100px,calc(100% - 40px));margin:0 auto 24px;border:1px solid var(--line);box-shadow:0 8px 28px #14274414}
+.sa-experience .sa-dock a{font-size:.8rem;min-height:52px;gap:5px;border-radius:17px;color:#53667d}
+.sa-experience .sa-dock a[aria-current=page]{background:#e4edfc;color:#184e8e;font-weight:800}
+.sa-experience .sa-footer .sa-top{min-height:64px;font-size:.82rem}
+.sa-experience .sa-footer small{color:var(--muted)}
+.sa-experience .sa-directory{padding:16px}
+.sa-experience .sa-listing .sa-actions{gap:8px}
+.sa-experience .sa-listing .sa-deadline{line-height:1.4}
+.sa-action-check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;padding:8px 10px;border:1px solid currentColor;border-radius:12px;font-size:.9rem;cursor:pointer}
+.sa-action-check input{width:20px;height:20px;flex:none;accent-color:#1765c1}
+.sa-action-check:focus-within{outline:2px solid #1765c1;outline-offset:3px}
+.sa-action-progress{font-size:.85rem;margin:12px 0}
+@media(max-width:780px){
+ .sa-experience{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+ .sa-experience .sa-wrap{width:calc(100% - 28px)}
+ .sa-experience .sa-main{padding-top:14px;min-height:0}
+ .sa-experience .sa-home-welcome{grid-template-columns:1fr 112px;border-radius:23px}
+ .sa-home-welcome>div{padding:18px 14px 18px 18px}
+ .sa-home-welcome h1{font-size:clamp(1.95rem,7vw,2.8rem)}
+ .sa-home-welcome p:not(.sa-eyebrow){font-size:.9rem;margin-bottom:12px}
+ .sa-home-welcome img{min-height:0;object-position:58% center}
+ .sa-home-welcome .sa-button{padding-inline:12px;font-size:.81rem}
+ .sa-destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .sa-destination{align-items:flex-start;flex-direction:column;gap:8px;min-height:134px;padding:13px;border-radius:19px;position:relative}
+ .sa-destination-icon{width:38px;height:38px;border-radius:12px}
+ .sa-destination-copy strong{font-size:.96rem}
+ .sa-destination-copy>span{font-size:.77rem}
+ .sa-destination-arrow{position:absolute;right:13px;top:14px}
+ .sa-home-secondary .sa-destination{min-height:124px}
+ .sa-heading-row{margin:20px 0 10px}
+ .sa-experience .sa-dock{width:min(calc(100% - 20px),480px);margin:0;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:5px;gap:2px}
+ .sa-experience .sa-dock a{font-size:.68rem;min-height:52px;padding:6px 2px}
+ .sa-experience .sa-dock svg{width:21px;height:21px}
+ .sa-experience .sa-directory{padding:12px}
+ .sa-experience .sa-page-intro{padding:8px 0 16px}
+ .sa-experience .sa-page-intro>p:last-child{font-size:.92rem}
+}
+@media(max-width:350px){.sa-experience .sa-home-welcome{grid-template-columns:1fr 82px}.sa-home-welcome>div{padding:16px 12px}.sa-home-welcome h1{font-size:1.85rem}.sa-experience .sa-dock a{font-size:.62rem}.sa-destination{padding:11px}.sa-experience .sa-account-slot .speakout-account-action{padding-inline:9px}}
+@media(min-width:781px){.sa-experience .sa-dock{position:sticky;bottom:12px;z-index:3;background:#fff}}
+@media(prefers-reduced-motion:reduce){.sa-destination{transition:none;transform:none!important}}
+@media(prefers-reduced-transparency:reduce){.sa-experience .sa-header,.sa-experience .sa-dock{background:#fff;backdrop-filter:none}}
+@media print{.sa-experience .sa-dock,.sa-experience .sa-header,.sa-experience .sa-legacy-links{display:none!important}}
