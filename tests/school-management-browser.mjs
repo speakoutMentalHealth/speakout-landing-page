@@ -101,13 +101,13 @@ async function firestore(path, { method = "GET", data, token = adminToken } = {}
   return { response, body, data: decodedFields(body.fields) };
 }
 
-async function queryCleanupRecords(name, field, value) {
+async function queryCleanupRecords(name, filters) {
   const response = await fetch(`${firestoreBase}:runQuery`, {
     method: "POST",
     headers: { authorization: `Bearer ${adminToken}`, "content-type": "application/json" },
     body: JSON.stringify({ structuredQuery: {
       from: [{ collectionId: name }],
-      where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } },
+      where: { compositeFilter: { op: "OR", filters: filters.map(([field, value]) => ({ fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } })) } },
       limit: 1000
     } })
   });
@@ -442,12 +442,10 @@ async function cleanupProgrammeData() {
   for (const name of collections) {
     const filters = [["schoolId", schoolAId], ["schoolId", schoolBId]];
     if (programmeId && name !== "adminAuditLogs") filters.push(["programmeId", programmeId]);
-    for (const [field, value] of filters) {
-      const docs = await queryCleanupRecords(name, field, value);
-      for (const doc of docs) {
-        if (doc.schoolId === schoolAId || doc.schoolId === schoolBId ||
-            doc.programmeId === programmeId || doc.id === parentLinkId) cleanupPaths.add(doc.path);
-      }
+    const docs = await queryCleanupRecords(name, filters);
+    for (const doc of docs) {
+      if (doc.schoolId === schoolAId || doc.schoolId === schoolBId ||
+          (programmeId && doc.programmeId === programmeId) || (parentLinkId && doc.id === parentLinkId)) cleanupPaths.add(doc.path);
     }
   }
   if (parentLinkId) cleanupPaths.add(`parentStudentLinks/${parentLinkId}`);

@@ -32,13 +32,25 @@
             <label class="sa-full">Eligibility <textarea name="eligibility" maxlength="1600" rows="4" required></textarea></label>
             <label class="sa-full">Official source URL <input name="sourceUrl" type="url" maxlength="600" required></label>
             <label class="sa-full">Official application URL <input name="applicationUrl" type="url" maxlength="600" required></label>
-            <label class="sa-full">Last day to apply (WAT) <input name="deadline" type="date" required></label>
+            <label>Last day to apply (WAT) <input name="deadline" type="date" required></label>
+            <label>Exact closing time (WAT, if stated) <input name="deadlineWAT" type="time" step="60"><small>Convert the provider’s stated timezone to Nigerian time, including the date if it changes. Leave blank if no time is stated; apply early.</small></label>
           </div>
           <div class="sa-actions"><button class="sa-button sa-primary" type="submit">Save draft</button><button class="sa-button sa-outline" type="button" id="new-opportunity">Clear editor</button></div>
         </form>
       </section>
       <section class="sa-admin-panel" aria-labelledby="listing-title">
         <h2 id="listing-title">Review and publish</h2>
+        <section aria-labelledby="starter-title">
+          <h3 id="starter-title">Launch scholarship batch</h3>
+          <p>Review the official sources and current application deadlines before publishing. Existing records and expired opportunities are skipped.</p>
+          <button type="button" id="starter-preview" class="sa-button sa-outline">Review starter scholarships</button>
+          <div id="starter-review" hidden>
+            <div id="starter-list"></div>
+            <label><input type="checkbox" id="starter-confirm"> I have checked every displayed provider, eligibility requirement and application link.</label>
+            <button type="button" class="sa-button sa-primary" id="starter-publish" disabled>Publish reviewed starter batch</button>
+          </div>
+          <p id="starter-status" role="status" class="sa-status"></p>
+        </section>
         <div class="sa-filters sa-admin-filter">
           <label for="opportunity-admin-filter">Listing status<select id="opportunity-admin-filter"><option value="">All listings</option><option value="draft">Drafts</option><option value="published">Published</option><option value="withdrawn">Withdrawn</option></select></label>
         </div>

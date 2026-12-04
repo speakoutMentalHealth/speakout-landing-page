@@ -400,17 +400,18 @@ input:focus,select:focus{
         Search and filter
       </h2>
 <div class="searchbar">
-<input id="searchInput" placeholder="Search by title, author, topic or description..."/>
-<select id="categoryFilter">
+<input aria-label="Search books" id="searchInput" placeholder="Search by title, author, topic or description..."/>
+<select aria-label="Book category" id="categoryFilter">
 <option value="all">
             All Categories
           </option>
 </select>
-<select id="accessFilter">
+<select id="levelFilter" aria-label="Book level"><option value="all">All reading levels</option></select>
+<select aria-label="Reading access" id="accessFilter">
 <option value="all">
             Free and Premium
           </option>
-<option value="free">
+<option value="free" selected>
             Free Only
           </option>
 <option value="premium">
@@ -429,7 +430,7 @@ input:focus,select:focus{
 <div class="grid g3" id="featuredGrid"></div>
 </div>
 <div style="margin-top:18px">
-<div class="grid g3" id="resourceGrid"></div>
+<p id="readingResults" role="status" aria-live="polite"></p><div class="grid g3" id="resourceGrid"></div>
 </div>
 </div>
 </section>
@@ -665,6 +666,8 @@ function canDisplayBook(book){
 }
 
 
+function readingLevel(book){ return normalize(book.level || book.difficulty || "general"); }
+
 function accessType(book){
 
   return normalize(
@@ -712,6 +715,7 @@ function bookCard(book,featured=false){
       <div>
         ${pill(access)}
         ${pill(category)}
+        ${pill(readingLevel(book))}
 
         ${
           featured
@@ -909,6 +913,7 @@ function render(){
     normalize(
       accessFilter.value
     );
+  const level = document.getElementById("levelFilter").value;
 
 
   const filtered =
@@ -953,13 +958,14 @@ function render(){
         return (
           matchSearch &&
           matchCategory &&
-          matchAccess
+          matchAccess && (level === "all" || readingLevel(item) === level)
         );
 
       }
     );
 
 
+  document.getElementById("readingResults").textContent = `${filtered.length} matching resources`;
   resourceGrid.innerHTML =
     filtered.length
     ? filtered
@@ -976,7 +982,7 @@ function render(){
 
 
   const featured =
-    resources
+    filtered
       .filter(
         item =>
           item.featured === true
@@ -987,7 +993,7 @@ function render(){
   const featuredFallback =
     featured.length
       ? featured
-      : resources.slice(0,3);
+      : filtered.slice(0,3);
 
 
   featuredGrid.innerHTML =
@@ -1003,7 +1009,7 @@ function render(){
         .join("")
     : `
       <div class="notice warn empty">
-        No featured resources yet.
+        No recommended resources match these filters.
       </div>
     `;
 
@@ -1126,6 +1132,9 @@ async function loadStudentResources(){
     buildCategoryFilter(
       resources
     );
+    const levels = document.getElementById("levelFilter");
+    levels.replaceChildren(new Option("All reading levels","all"));
+    for (const level of [...new Set(resources.map(readingLevel))].sort()) levels.add(new Option(pretty(level),level));
 
 
     render();
@@ -1146,7 +1155,7 @@ async function loadStudentResources(){
 
 
     show(
-      "Could not load student resources. Check Firestore rules.",
+      "Could not load student resources. Please try again.",
       "bad"
     );
 
@@ -1166,6 +1175,8 @@ categoryFilter.addEventListener(
   render
 );
 
+
+document.getElementById("levelFilter").addEventListener("change",render);
 
 accessFilter.addEventListener(
   "change",

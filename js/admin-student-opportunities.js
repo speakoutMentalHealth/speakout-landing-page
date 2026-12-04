@@ -41,7 +41,7 @@ function card(row) {
   const heading = document.createElement("h3");
   heading.textContent = row.title;
   const details = document.createElement("p");
-  details.textContent = row.organisation + " · " + row.status + " · Deadline " + row.deadline;
+  details.textContent = row.organisation + " · " + row.status + " · Deadline " + row.deadline + (row.deadlineWAT ? " at " + row.deadlineWAT + " WAT" : " (time not stated)");
   const source = document.createElement("a");
   source.href = row.sourceUrl;
   source.textContent = "Review official source";
@@ -141,4 +141,68 @@ requireRoles(["admin", "super_admin"], async () => {
   editor.hidden = false;
   status.textContent = "";
   await load(true);
+});
+
+const starterPreview = document.querySelector("#starter-preview");
+const starterReview = document.querySelector("#starter-review");
+const starterList = document.querySelector("#starter-list");
+const starterConfirm = document.querySelector("#starter-confirm");
+const starterPublish = document.querySelector("#starter-publish");
+const starterStatus = document.querySelector("#starter-status");
+starterPreview.addEventListener("click", async () => {
+  starterPreview.disabled = true;
+  starterConfirm.checked = false;
+  starterPublish.disabled = true;
+  starterReview.hidden = true;
+  starterStatus.textContent = "Loading starter scholarships…";
+  try {
+    const result = await request("starter-preview", {});
+    starterList.replaceChildren(...result.listings.map(row => {
+      const article = document.createElement("article");
+      article.className = "sa-listing";
+      const heading = document.createElement("h4");
+      heading.textContent = row.title;
+      const description = document.createElement("p");
+      description.textContent = row.eligibility;
+      const deadline = document.createElement("p");
+      deadline.textContent = "Catalogue cutoff: " + row.deadline + (row.deadlineWAT ? " " + row.deadlineWAT + " WAT" : " (provider time not stated; apply early)");
+      const source = document.createElement("a");
+      source.href = row.sourceUrl;
+      source.textContent = "Official source";
+      const apply = document.createElement("a");
+      apply.href = row.applicationUrl;
+      apply.textContent = "Application information";
+      article.append(heading, description, deadline, source, " · ", apply);
+      return article;
+    }));
+    starterReview.hidden = result.listings.length === 0;
+    starterStatus.textContent = result.listings.length + " open starter opportunities to review.";
+  } catch (error) {
+    starterStatus.textContent = error.message || "Could not load starter scholarships.";
+  } finally {
+    starterPreview.disabled = false;
+  }
+});
+starterConfirm.addEventListener("change", () => { starterPublish.disabled = !starterConfirm.checked; });
+starterPublish.addEventListener("click", async () => {
+  if (!starterConfirm.checked || starterPublish.disabled) return;
+  starterPublish.disabled = true;
+  starterPreview.disabled = true;
+  starterConfirm.disabled = true;
+  starterStatus.textContent = "Publishing reviewed scholarships…";
+  try {
+    const result = await request("publish-starter", { confirmVerification: true });
+    starterStatus.textContent = result.published.length + " published; " + result.skipped.length + " existing or expired records skipped.";
+    starterReview.hidden = true;
+    starterConfirm.checked = false;
+    filter.value = "published";
+    await load(true);
+  } catch (error) {
+    starterStatus.textContent = error.message || "Publication could not be confirmed. Reload and review before retrying.";
+  } finally {
+    starterConfirm.disabled = false;
+    starterConfirm.checked = false;
+    starterPreview.disabled = false;
+    starterPublish.disabled = true;
+  }
 });
