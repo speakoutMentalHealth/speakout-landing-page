@@ -1,0 +1,146 @@
+import assert from "node:assert/strict";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { chromium } from "playwright";
+const base=process.env.STUDENT_BASE_URL||"http://127.0.0.1:4173";
+const origin=new URL(base).origin;
+const live=process.env.STUDENT_LIVE==="1";
+if(live)assert.equal(origin,"https://speaakout-portal.web.app");
+else assert.equal(origin,"http://127.0.0.1:4173");
+const evidence="artifacts/student-public-release";
+await mkdir(evidence,{recursive:true});
+const report={commit:process.env.STUDENT_RELEASE_SHA||"unknown",origin,mode:live?"deployed-public":"local-public",checks:[],limitations:["Anonymous public routes only. Authenticated accounts, real video playback, editorial approval, publisher rights and clinical consent require separate acceptance. External CDN requests blocked for the isolated browser interactions."]};
+const read=path=>readFile(new URL("../"+path,import.meta.url));
+const results=[];
+async function check(name,fn){
+ try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
+ catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.message);}
+}
+const core=["pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
+const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
+const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
+assert.equal(new Set(coursePaths).size,30);
+async function verifyFiles(host,paths){
+ const failures=[];
+ for(let i=0;i<paths.length;i+=6){
+  await Promise.all(paths.slice(i,i+6).map(async path=>{
+   try{
+    const url=new URL("/"+path,host);
+    const response=await fetch(url,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(20000)});
+    assert.equal(response.status,200,path);
+    const actual=Buffer.from(await response.arrayBuffer()),expected=await read(path);
+    assert.ok(actual.equals(expected),path+" does not match checkout bytes");
+   }catch(error){failures.push(path+": "+error.message);}
+  }));
+ }
+ assert.equal(failures.length,0,failures.join("; "));
+ return paths.length+" exact file comparisons";
+}
+await check("hosting bytes match tested checkout",()=>verifyFiles(origin,[...core,...coursePaths]));
+if(live)await check("official domain matches the deployed checkout",()=>verifyFiles("https://speakoutmentalhealth.org",core.filter(p=>p.endsWith(".html"))));
+const bank=JSON.parse((await read("data/student-practice-bank-v1.json")).toString("utf8"));
+const browser=await chromium.launch();
+let context;
+try{
+ context=await browser.newContext({viewport:{width:390,height:844}});
+ // Isolate public learning interactions from external services. No login or writes.
+ await context.route("**/*",route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.origin!==origin||!["GET","HEAD"].includes(req.method()))return route.abort();
+  return route.continue();
+ });
+ const page=await context.newPage();page.setDefaultTimeout(12000);
+ async function visit(path){
+  const response=await page.goto(origin+"/"+path,{waitUntil:"domcontentloaded",timeout:30000});
+  assert.ok(response&&response.ok(),path);
+  await page.locator("main h1").first().waitFor();
+ }
+ async function fit(){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal overflow at "+page.url());}
+ await check("responsive public navigation at 320/390/1280px",async()=>{
+  for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:844});
+   for(const path of ["pages/student-advantage.html","pages/student-learning.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-support.html","pages/student-talent.html"]){
+    await visit(path);await fit();
+   }
+  }
+  return "18 page/viewport checks; no auth or media playback";
+ });
+ await page.setViewportSize({width:390,height:844});
+ await check("reading directory stage, topic and reset",async()=>{
+  await visit("pages/student-reading-collections.html");
+  await page.locator("#reading-filters").waitFor();
+  assert.equal(await page.locator(".reading-source:visible").count(),84);
+  await page.locator("#reading-stage").selectOption("Secondary");
+  await page.locator("#reading-subject").selectOption("Mathematics and statistics");
+  assert.ok(await page.locator(".reading-source:visible").count()>0);
+  await page.locator("#reading-search").fill("no-result-acceptance-test");
+  assert.equal(await page.locator(".reading-source:visible").count(),0);
+  await page.locator("#reading-clear").click();
+  assert.equal(await page.locator(".reading-source:visible").count(),84);await fit();
+ });
+ await check("course and subject discovery plus checklist",async()=>{
+  for(const [path,selector,total] of [["pages/student-short-courses.html",".short-course-card",30],["pages/student-subject-practice.html",".original-lesson",76]]){
+   await visit(path);await page.locator("#learning-discovery").waitFor();
+   assert.equal(await page.locator(selector+":visible").count(),total);
+   await page.locator("#learning-stage").selectOption("Secondary");
+   const n=await page.locator(selector+":visible").count();assert.ok(n>0&&n<total);
+   await page.locator("#learning-query").fill("no-result-acceptance-test");
+   assert.equal(await page.locator(selector+":visible").count(),0);
+   await page.locator("#learning-clear").click();
+   assert.equal(await page.locator(selector+":visible").count(),total);await fit();
+  }
+  await visit("pages/student-short-courses.html");
+  await page.locator(".short-course-card a").first().click();
+  await page.locator("[data-lesson-complete]").first().check();
+  assert.match(await page.locator("#short-course-status").textContent(),/^1 of 4/);
+  await page.reload();await page.waitForFunction(()=>document.getElementById("short-course-progress")?.value===0);
+  assert.equal(await page.locator("[data-lesson-complete]:checked").count(),0);await fit();
+ });
+ await check("Talent practice answers, scoring, reset and uniqueness",async()=>{
+  await visit("talent-practice-library.html");
+  await page.getByText("Practice materials ready.",{exact:true}).waitFor();
+  for(const level of ["foundation","junior","senior"]){
+   await page.locator("#practice-level").selectOption(level);
+   await page.locator("#practice-length").selectOption("10");
+   await page.locator("#practice-select button").click();
+   const seen=new Set();
+   for(let i=0;i<10;i++){
+    const prompt=await page.locator("#practice-prompt").textContent();
+    const row=bank.find(r=>r.level===level&&r.prompt===prompt);assert.ok(row&&!seen.has(row.id),prompt);seen.add(row.id);
+    await page.locator("#practice-options input").nth(row.answer).check();
+    await page.locator("#practice-check").click();
+    assert.match(await page.locator("#practice-explanation").textContent(),/^Correct\./);
+    await page.locator("#practice-next").click();
+   }
+   assert.equal(await page.locator("#practice-score").textContent(),"You answered 10 of 10 questions correctly.");
+   await fit();await page.locator("#practice-restart").click();
+  }
+ });
+ await check("Opportunity Hub accessible heading",async()=>{
+  await visit("pages/student-opportunities.html");
+  assert.equal(await page.locator("#opportunities-title").textContent(),"Verified listings");await fit();
+ });
+ await page.goto(origin+"/pages/student-learning.html",{waitUntil:"domcontentloaded"});
+ await page.screenshot({path:evidence+"/learning-mobile.png",fullPage:true});
+}finally{await context?.close();await browser.close();}
+if(live)await check("published opportunity API inventory",async()=>{
+ const endpoint="https://speakout-platform-api.speakout-platform-api.workers.dev/v1/public/student-opportunities";
+ let cursor="";const cursors=new Set(),ids=new Set();
+ for(let page=0;page<10;page++){
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://speakoutmentalhealth.org"},body:JSON.stringify({cursor,category:""}),signal:AbortSignal.timeout(20000),redirect:"error"});
+  assert.equal(response.status,200,"Public API");
+  const data=await response.json();assert.ok(Array.isArray(data.listings));
+  for(const row of data.listings){
+   assert.ok(typeof row.id==="string"&&!ids.has(row.id),"Missing/duplicate listing ID");
+   assert.ok(Number.isFinite(row.deadlineAt)&&Date.now()<row.deadlineAt,"Expired or malformed deadline");
+   assert.ok(Number.isFinite(row.verifiedAt)&&row.verifiedAt>0,"Missing verification time");
+   for(const key of ["sourceUrl","applicationUrl"]){const url=new URL(row[key]);assert.equal(url.protocol,"https:");assert.ok(!url.username&&!url.password);}
+   ids.add(row.id);
+  }
+  cursor=data.nextCursor||"";
+  if(!cursor){report.opportunityInventory={activePublished:ids.size,target:20,complete:true,providerReverification:false};assert.ok(ids.size>=20,"Only "+ids.size+" active published opportunities; target 20");return report.opportunityInventory;}
+  assert.ok(!cursors.has(cursor),"Repeated pagination cursor");cursors.add(cursor);
+ }
+ report.opportunityInventory={activePublishedAtLeast:ids.size,target:20,complete:false};throw Error("Pagination exceeded bounded 10-page audit; inventory incomplete");
+});
+await writeFile(evidence+"/report.json",JSON.stringify(report,null,2)+"\n");
+if(results.length)throw Error("Student public acceptance failed: "+results.join(", "));
