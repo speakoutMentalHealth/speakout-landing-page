@@ -1,0 +1,60 @@
+name: Student Public Release Acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "pages/student-*.html"
+      - "js/student-*.js"
+      - "css/pages/student-*.css"
+      - "talent-practice-library.html"
+      - "data/student-practice-bank-v1.json"
+      - "tests/student-public-release-browser.mjs"
+      - ".github/workflows/student-public-release.yml"
+  workflow_run:
+    workflows: ["Deploy Firebase Hosting"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-acceptance:
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser tooling
+        run: |
+          npm ci
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Start local static server
+        if: github.event_name != 'workflow_run'
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/student-http.log" 2>&1 &
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4173/pages/student-advantage.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Run public student acceptance
+        env:
+          STUDENT_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://speaakout-portal.web.app' || 'http://127.0.0.1:4173' }}
+          STUDENT_LIVE: ${{ github.event_name == 'workflow_run' && '1' || '0' }}
+          STUDENT_RELEASE_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+        run: node tests/student-public-release-browser.mjs
+      - name: Upload public acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: student-public-release-${{ github.run_id }}
+          path: artifacts/student-public-release
+          retention-days: 14
+          if-no-files-found: warn
