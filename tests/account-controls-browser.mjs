@@ -16,7 +16,7 @@ async function fixture(user,fail=false){
       let callback;export function onAuthStateChanged(auth, cb){callback=cb;queueMicrotask(()=>cb(${JSON.stringify(user)}));return ()=>{};}
       export async function signOut(){sessionStorage.setItem('qa-signouts',String(Number(sessionStorage.getItem('qa-signouts')||0)+1));if(${fail})throw Error('QA service unavailable');callback?.(null);}
     `});
-    if(request.resourceType()==='script'&&!['/js/account-controls.js','/js/account-session.js'].includes(url.pathname))return route.abort();
+    if(request.resourceType()==='script'&&!['/js/account-controls.js','/js/account-session.js','/js/learner-appearance.js'].includes(url.pathname))return route.abort();
     if(url.origin!==new URL(base).origin)return route.abort();
     return route.continue();
   });
