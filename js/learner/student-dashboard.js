@@ -307,7 +307,7 @@ async function ensureStudentId(user,p){
 const affiliationForm = document.getElementById("schoolAffiliationForm");
 const affiliationStatus = document.getElementById("schoolAffiliationStatus");
 
-affiliationForm.addEventListener("submit", async event => {
+affiliationForm?.addEventListener("submit", async event => {
   event.preventDefault();
   const submit = affiliationForm.querySelector("button[type=submit]");
   if (submit.disabled) return;
@@ -337,8 +337,8 @@ function renderProfile(user,p){
     p;
 
   const hasSchool = Boolean(p.schoolId || p.schoolCode);
-  affiliationForm.hidden = hasSchool || Boolean(p.pendingAffiliationSchoolId);
-  affiliationStatus.textContent = hasSchool
+  if(affiliationForm) affiliationForm.hidden = hasSchool || Boolean(p.pendingAffiliationSchoolId);
+  if(affiliationStatus) affiliationStatus.textContent = hasSchool
     ? `School on file: ${p.schoolName || p.schoolCode || "registered institution"}.`
     : p.pendingAffiliationSchoolId
       ? `Verification pending with ${p.pendingAffiliationSchoolName || "your school"}.`
@@ -378,22 +378,22 @@ function renderProfile(user,p){
     ).trim();
 
 
-  nameBox.textContent =
+  if(nameBox) nameBox.textContent =
     fullName;
 
 
-  studentIdBox.textContent =
+  if(studentIdBox) studentIdBox.textContent =
     p.studentId ||
     "Not Assigned";
 
 
-  schoolBox.textContent =
+  if(schoolBox) schoolBox.textContent =
     p.schoolName ||
     p.schoolCode ||
     "Individual Access";
 
 
-  welcomeTitle.textContent =
+  if(document.body.dataset.dashboardPage === "home") welcomeTitle.textContent =
     `Welcome, ${
       p.firstName ||
       p.fullName ||
@@ -401,7 +401,7 @@ function renderProfile(user,p){
     }`;
 
 
-  [
+  if(profileForm) [
     "firstName",
     "lastName",
     "phone",
@@ -419,13 +419,13 @@ function renderProfile(user,p){
   );
 
 
-  profilePhotoPreview.src =
+  if(profilePhotoPreview) profilePhotoPreview.src =
     p.photoData ||
     p.photoURL ||
     "logo.png";
 
 
-  profileWarning.classList.toggle(
+  profileWarning?.classList.toggle(
     "hidden",
     Boolean(
       p.profileCompleted
@@ -936,19 +936,19 @@ async function loadProgress(){
           ? `You have completed ${completed.length} learning record${completed.length===1?"":"s"}. Explore another course when you are ready.`
           : "Explore available courses and choose a skill you want to develop.";
     }
-    courseStartedCount.textContent=courseProgress.length;
-    courseCompletedCount.textContent=completed.length;
-    externalCourseCount.textContent=externalProgress.length;
+    if(courseStartedCount) courseStartedCount.textContent=courseProgress.length;
+    if(courseCompletedCount) courseCompletedCount.textContent=completed.length;
+    if(externalCourseCount) externalCourseCount.textContent=externalProgress.length;
 
-    progressList.innerHTML=activeInternal.length
+    if(progressList) progressList.innerHTML=activeInternal.length
       ? activeInternal.slice(0,8).map(progressCard).join("")
       : `<div class="notice warn">No active SpeakHub course progress yet.</div>`;
 
-    completedList.innerHTML=completed.length
+    if(completedList) completedList.innerHTML=completed.length
       ? completed.slice(0,8).map(progressCard).join("")
       : `<div class="notice warn">No completed courses yet.</div>`;
 
-    externalList.innerHTML=externalProgress.length
+    if(externalList) externalList.innerHTML=externalProgress.length
       ? externalProgress.slice(0,8).map(progressCard).join("")
       : `<div class="notice warn">No external learning records yet.</div>`;
 
@@ -959,11 +959,11 @@ async function loadProgress(){
     const nextDescription=document.getElementById("student-next-description");
     if(nextTitle) nextTitle.textContent="Learning records unavailable";
     if(nextDescription) nextDescription.textContent="Check your connection and reload, or open My Learning.";
-    [courseStartedCount,courseCompletedCount,externalCourseCount].forEach(el=>el.textContent="—");
+    [courseStartedCount,courseCompletedCount,externalCourseCount].filter(Boolean).forEach(el=>el.textContent="—");
 
-    progressList.innerHTML=`<div class="notice bad">Could not load progress.</div>`;
-    completedList.innerHTML=`<div class="notice bad">Could not load completed learning.</div>`;
-    externalList.innerHTML=`<div class="notice bad">Could not load external learning.</div>`;
+    if(progressList) progressList.innerHTML=`<div class="notice bad">Could not load progress.</div>`;
+    if(completedList) completedList.innerHTML=`<div class="notice bad">Could not load completed learning.</div>`;
+    if(externalList) externalList.innerHTML=`<div class="notice bad">Could not load external learning.</div>`;
 
   }
 
@@ -1022,11 +1022,11 @@ async function loadParentRequests(){
 
 async function loadStats(){
 
-  await Promise.all([
-    loadCertificates(),
-    loadProgress(),
-    loadParentRequests()
-  ]);
+  const tasks = [];
+  if(certificateList && certificateCount) tasks.push(loadCertificates());
+  if(progressList || document.getElementById("student-next-title")) tasks.push(loadProgress());
+  if(pendingParentCount) tasks.push(loadParentRequests());
+  await Promise.all(tasks);
 
 }
 
@@ -1035,7 +1035,7 @@ async function loadStats(){
    PROFILE EVENTS
 ========================================================= */
 
-profilePhoto.addEventListener(
+profilePhoto?.addEventListener(
   "change",
   async ()=>{
 
@@ -1066,7 +1066,7 @@ profilePhoto.addEventListener(
 );
 
 
-profileForm.addEventListener(
+profileForm?.addEventListener(
   "submit",
   async event=>{
 

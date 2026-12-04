@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<title>Student Profile | SpeakOut</title>
+<meta content="SpeakOut student dashboard for profile management, SpeakHub learning progress, external learning, certificates, parent requests and student resources." name="description"/>
+<meta name="robots" content="noindex,nofollow">
+<link href="logo.png" rel="icon"/>
+<link href="css/production-ready.css" rel="stylesheet"/>
+<link href="css/learner-portal.css" rel="stylesheet">
+<link href="css/pages/role-dashboard.css" rel="stylesheet">
+<script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/>
+<link rel="stylesheet" href="css/student-goal-pathways.css"><link rel="stylesheet" href="css/pages/student-dashboard-experience.css"></head>
+<body class="student-native-dashboard student-dashboard-experience" data-dashboard-page="profile"><a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="nav">
+<div class="container nav-inner">
+<a class="brand" href="student-dashboard.html">
+<img alt="SpeakOut Logo" decoding="async" fetchpriority="high" height="1254" loading="eager" src="logo.png" width="1254"/>
+<div>
+<h2>SpeakOut</h2>
+<p>Student Dashboard</p>
+</div>
+</a>
+<div class="student-account-slot" data-account-slot></div>
+<nav class="links" id="roleNav"></nav>
+</div>
+</header>
+<main id="main-content"><section><div class="container"><div class="student-page-intro"><h1 id="welcomeTitle">Your profile</h1><p>Manage your personal details, school affiliation and account resources.</p><div id="pills"></div></div><div class="notice" id="statusBox" role="status">Loading dashboard...</div><div class="notice warn hidden" id="profileWarning">Please complete your profile information. <a href="student-profile.html">Open profile</a>.</div><div class="grid g2 student-settings">
+<div class="panel" id="student-profile">
+<span class="label">
+          My Profile
+        </span>
+<h2>
+          Profile &amp; Bio
+        </h2>
+<p>
+          Update your personal information and profile picture.
+        </p>
+<div class="photo-row">
+<img alt="Profile photo" class="avatar" decoding="async" height="1254" id="profilePhotoPreview" loading="lazy" src="logo.png" width="1254"/>
+<div>
+<input accept="image/*" id="profilePhoto" type="file"/>
+<div class="photo-help">
+              Upload a clear photo. Recommended: small square image.
+            </div>
+</div>
+</div>
+<form id="profileForm">
+<div class="profile-grid">
+<label>First name<input id="firstName" autocomplete="given-name" placeholder="First Name"/></label>
+<label>Last name<input id="lastName" autocomplete="family-name" placeholder="Last Name"/></label>
+<label>Phone<input id="phone" type="tel" autocomplete="tel" placeholder="Phone"/></label>
+<label>Country<input id="country" placeholder="Country"/></label>
+<label>State<input id="state" placeholder="State"/></label>
+<label>City<input id="city" placeholder="City"/></label>
+<label>Class / Level<input id="occupation" placeholder="Class / Level"/></label>
+</div>
+<label>Bio<textarea id="bio" placeholder="Interests and learning goals"></textarea></label>
+<button class="btn primary" type="submit">
+            Update Profile
+          </button>
+</form>
+</div>
+<section class="panel" aria-labelledby="school-affiliation-title">
+<h2 id="school-affiliation-title">School affiliation</h2>
+<p id="schoolAffiliationStatus" role="status" aria-live="polite"></p>
+<form id="schoolAffiliationForm" hidden>
+<p>Enter your school code and matric number to request verification. You keep your existing SpeakOut account. Your learning and Student Advantage access continue while your school reviews the request.</p>
+<div class="profile-grid">
+<label for="affiliationSchoolCode">School code
+<input id="affiliationSchoolCode" name="schoolCode" maxlength="40" required autocomplete="off"/></label>
+<label for="affiliationRegistration">Registration or matric number
+<input id="affiliationRegistration" name="registrationNumber" maxlength="80" required autocomplete="off"/></label>
+</div>
+<button class="btn primary" type="submit">Request school verification</button>
+</form>
+</section>
+<section class="panel student-account-links" aria-labelledby="student-account-links-title">
+<h2 id="student-account-links-title">Your resources and account</h2>
+<h3>Learning resources</h3>
+<div class="student-settings-list">
+<a href="my-learning.html"><strong>My Learning</strong><small>Courses and progress</small></a>
+<a href="my-learning.html#materials"><strong>My Materials</strong><small>Learning library</small></a>
+<a href="kiddies.html"><strong>Kiddies Corner</strong><small>Age-appropriate resources</small></a>
+</div>
+<h3>Achievements and credentials</h3>
+<div class="student-settings-list">
+<a href="learning-portfolio.html"><strong>Learning Portfolio</strong><small>Your learning record</small></a>
+<a href="certificate-center.html"><strong>Certificates</strong><small>View and verify credentials</small></a>
+<a href="credential-passport.html"><strong>Credential Passport</strong><small>Provider-issued credentials</small></a>
+</div>
+<h3>Account management</h3>
+<div class="student-settings-list">
+<a href="student-link-requests.html"><strong>Parent Requests</strong><small>Review link requests</small></a>
+<a href="payment-history.html"><strong>My Payments</strong><small>Payment history and requests</small></a>
+</div>
+</section>
+</div>
+<div class="student-account-summary"><strong id="nameBox">—</strong><div class="grid g2"><div class="card stat"><strong id="studentIdBox">—</strong><span>Learner ID</span></div><div class="card stat"><strong id="schoolBox">—</strong><span>School / Access</span></div></div></div></div></section></main>
+<nav class="student-dock" aria-label="Student dashboard sections"><a href="student-dashboard.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/></svg><span>Home</span></a><a href="pages/student-advantage.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M15 9l-2 4-4 2 2-4z"/></svg><span>Explore</span></a><a href="pages/student-learning.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h5q4 0 4 4q0-4 4-4h5v15h-5q-4 0-4 2q0-2-4-2H3z"/></svg><span>Learn</span></a><a href="student-activity.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2"/></svg><span>Activity</span></a><a href="student-profile.html" aria-current="page"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profile</span></a></nav>
+
+<footer class="footer">
+<div class="container">
+    SpeakOut Mental Health Outreach • SpeakHub Academy
+  </div>
+</footer>
+<script type="module" src="js/learner/student-dashboard.js"></script>
+<script defer src="js/learner-shell.js"></script>
+<script type="module" src="js/account-controls.js"></script>
+</body>
+</html>

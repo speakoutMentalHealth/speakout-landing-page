@@ -14,7 +14,9 @@ if(header){
   account.className = "speakout-account";
   account.setAttribute("aria-label", "Account");
   account.innerHTML = `<a class="speakout-account-action" href="${loginUrl}">Login</a><button class="speakout-account-action" type="button" data-logout hidden>Logout</button><span class="speakout-account-status" role="status" aria-live="polite"></span>`;
-  header.insertAdjacentElement("afterend", account);
+  const accountSlot = header.querySelector?.("[data-account-slot]");
+  if(accountSlot) accountSlot.append(account);
+  else header.insertAdjacentElement("afterend", account);
   const login = account.querySelector("a");
   const logout = account.querySelector("button");
   const status = account.querySelector("[role='status']");

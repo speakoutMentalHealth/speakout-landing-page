@@ -206,6 +206,9 @@ async function login(browser, user, expectedPage) {
 async function studentDashboardSmoke(browser, student) {
   const { context, page } = await login(browser, student, "student-dashboard.html");
   try {
+    await page.getByText("Dashboard loaded.", { exact: true }).waitFor({ timeout: 45000 });
+    await page.getByRole("navigation",{name:"Student dashboard sections"}).getByRole("link",{name:"Activity",exact:true}).click();
+    await waitForPath(page,"student-activity.html");
     await page.locator("#progressList").waitFor({ timeout: 30000 });
     await page.locator("#certificateList").waitFor({ timeout: 30000 });
     await page.getByText("Dashboard loaded.", { exact: true }).waitFor({ timeout: 45000 });
