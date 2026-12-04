@@ -237,6 +237,12 @@ async function run() {
     assert.equal(await dock.locator("[aria-current=page]").textContent(),"Talent");
     assert.equal(await page.locator("[data-plan]").count(),0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for(const href of ["../talent-study.html","../talent-school-start.html","../talent.html","../exams.html","../hall-of-fame.html"]){
+      assert.ok(await page.locator('main a[href="'+href+'"]').count() >= 1,href);
+    }
+    await page.setViewportSize({width:320,height:700});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({width:390,height:844});
     await page.getByRole("link",{name:"Try the mini mock exam"}).click();
     await page.getByRole("heading",{name:"Mini mock exam"}).waitFor();
     await page.getByRole("radio",{name:"10",exact:true}).check();
