@@ -141,3 +141,23 @@
 .talent-journey{margin:1rem 0;padding:clamp(16px,3vw,24px);background:#fff;border:1px solid var(--border);border-radius:24px;}.talent-journey ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:12px;padding:0;list-style:none;counter-reset:journey;}.talent-journey li{counter-increment:journey;display:grid;gap:6px;background:#edf5ff;padding:14px;border-radius:16px;}.talent-journey li::before{content:counter(journey);color:#17559a;font-weight:750;}.talent-journey li span{font-size:.9rem;}.talent-journey-link{display:inline-flex;align-items:center;min-height:44px;}.practice-navigation{display:flex;gap:8px;flex-wrap:wrap;}.practice-navigation button{min-width:48px;min-height:48px;}#practice-quiz progress{width:100%;accent-color:#17559a;}#practice-quiz [hidden]{display:none!important;}
 
 .talent-countdown{margin:1rem 0;padding:clamp(16px,4vw,28px);border-radius:24px;border:1px solid #d4dfeb;background:linear-gradient(135deg,#edf5ff,#fff8ed);color:#102747;}.talent-countdown .talent-eyebrow{font-size:.8rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;}#season-countdown:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;}#season-countdown div{background:#102747;color:white;border-radius:16px;text-align:center;padding:12px 4px;display:grid;gap:4px;}#season-countdown strong{font-size:clamp(1.3rem,5vw,2.6rem);font-variant-numeric:tabular-nums;}#season-countdown span{font-size:.75rem;}
+
+/* Compact student competition workspace; do not override timed exam controls. */
+.talent-route-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.talent-route-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #ffffff80;border-radius:13px;color:#fff;font-size:.85rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.talent-student-workspace .talent-hero,.talent-study-experience .talent-hero{padding:clamp(16px,3vw,26px)}
+.talent-student-workspace .talent-hero h1,.talent-study-experience .talent-hero h1{font-size:clamp(1.75rem,4vw,2.8rem);max-width:none}
+.talent-student-workspace #context{margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.talent-form-intro{grid-column:1/-1;margin:0;color:#405770;font-size:.9rem}
+.talent-student-workspace #context>button{grid-column:1/-1}
+.talent-student-workspace #programmes:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.talent-student-workspace #programmes h2,.talent-student-workspace #programmes>p{grid-column:1/-1;margin:0}
+.talent-student-workspace #programmes>button{width:100%;text-align:left;min-height:54px;overflow-wrap:anywhere}
+.talent-study-experience #practice-quiz fieldset{border-radius:18px}
+.talent-study-experience #practice-quiz fieldset p:has(label){margin:0}
+.talent-study-experience #practice-quiz label{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.talent-study-experience #practice-quiz label:has(input:checked){background:#edf4fc;border-color:var(--blue)}
+.talent-study-experience #practice-quiz input[type=radio]{flex:none;accent-color:var(--blue);width:18px;height:18px}
+.talent-study-experience #practice{scroll-margin-top:12px}
+.talent-study-experience #practice-result:not(:empty){background:#edf5ff;border-radius:14px;padding:12px}
+@media(max-width:560px){.talent-student-workspace #context,.talent-student-workspace #programmes:not([hidden]){grid-template-columns:minmax(0,1fr)}.talent-route-links a{font-size:.8rem;padding:8px 10px}.talent-student-workspace .talent-journey ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
