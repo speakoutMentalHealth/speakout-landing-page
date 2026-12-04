@@ -156,7 +156,7 @@ async function run() {
     await page.getByLabel("Title", {exact:true}).fill("Synthetic scholarship");
     await page.getByLabel("Organisation").fill("Example provider");
     await page.getByLabel("Category").selectOption("scholarship");
-    await page.getByLabel("Eligibility").fill("Example criteria");
+    await page.getByLabel("Eligibility", { exact: true }).fill("Example criteria");
     await page.getByLabel("Official source URL").fill("https://example.org/source");
     await page.getByLabel("Official application URL").fill("https://example.org/apply");
     await page.getByLabel("Last day to apply (WAT)").fill("2030-06-30");
