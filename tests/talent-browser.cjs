@@ -104,7 +104,7 @@ async function run() {
         if (action === "save") opportunity = {...payload,id:"sample-opportunity",revision:1,status:"draft"};
         if (action === "publish") {
           assert.equal(payload.confirmVerification,true);
-          opportunity = {...opportunity,status:"published",verifiedAt:Date.UTC(2030,0,1),revision:2};
+          opportunity = {...opportunity,status:"published",verifiedAt:Date.UTC(2030,0,1),deadlineAt:Date.parse(opportunity.deadline+"T23:00:00Z"),revision:2};
         }
         return route.fulfill({json:{ok:true}});
       }
