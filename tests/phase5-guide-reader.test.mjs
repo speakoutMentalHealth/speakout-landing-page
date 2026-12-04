@@ -57,11 +57,24 @@ test("guide reader supports read-aloud and mobile section navigation", () => {
 test("guide reader sanitizes rich content and constrains media URLs", () => {
   const reader = read("book-reader.html");
 
-  assert.match(reader, /function sanitizeRichHtml/u);
-  assert.match(reader, /script,style,object,embed,iframe,svg,math,form,meta,link,base/u);
-  assert.match(reader, /name\.startsWith\("on"\)/u);
-  assert.match(reader, /!\/\^\(https\?:\|mailto:\|tel:\|#\|\\\/\|/u);
-  assert.match(reader, /function safeImageUrl/u);
-  assert.match(reader, /parsed\.protocol === "https:"/u);
+  const details = read("book-details.html");
+  const sanitizer = read("js/safe-dom.js");
+  assert.match(reader, /import \{ sanitizeRichHtml \} from "\.\/js\/safe-dom\.js"/u);
+  assert.match(details, /import \{ sanitizeRichHtml \} from "\.\/js\/safe-dom\.js"/u);
+  assert.match(details, /\? sanitizeRichHtml\(content\)/u);
+  assert.match(reader, /sanitizeRichHtml\(slide\.body/u);
+  assert.match(sanitizer, /ALLOWED_TAGS\.has\(node\.tagName\)/u);
+  assert.match(sanitizer, /!ALLOWED_ATTRIBUTES\.has\(name\)/u);
+  assert.match(reader, /function safeImageUrl\(value\)\{ return libraryCoverUrl\(value\); \}/u);
   assert.match(reader, /\["fade-up","zoom-in","fade-left"\]\.includes\(slide\.animation\)/u);
+});
+
+test("canonical book links and protected preview paths", () => {
+  const details = read("book-details.html");
+  const reader = read("book-reader.html");
+  const library = read("js/learner/my-library.js");
+  assert.match(library, /book-details\.html\?id=\$\{encodeURIComponent\(b\.id\)\}/u);
+  assert.match(details, /const readingUrl = allowed \? libraryReadingUrl\(book\) : ""/u);
+  assert.match(reader, /slides = preview && !allowed \? \[\{title:"Resource preview"/u);
+  assert.match(reader, /currentIndex = Math\.max\(0, Math\.min\(data\.currentSlideIndex, slides\.length - 1\)\)/u);
 });
