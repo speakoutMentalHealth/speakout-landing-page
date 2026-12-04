@@ -27,3 +27,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 #placementForm{border-radius:26px}
 #learningContent input,#learningContent select{font-size:16px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.student-class-learning .learning-account-slot .speakout-account{background:transparent;width:auto;padding:0;border:0;gap:4px}
+.student-class-learning .learning-account-slot .speakout-account-action{padding:8px 12px;min-height:44px;font-size:.82rem;border-radius:14px}
+.student-class-learning .hero .container{padding-block:22px}
+.student-class-learning .hero h1{font-size:clamp(1.65rem,4.5vw,2.65rem)}
+.student-class-learning .stage-fieldset{margin:16px 0}
+.student-class-learning .stage-choice{min-height:52px;padding:10px}
+.student-class-learning .learning-card{gap:8px;padding:18px}
+.student-class-learning .learning-card h3{margin:4px 0}
+.student-class-learning .learning-card p{margin:4px 0}
+.student-class-learning .learning-heading{margin-top:20px}
+.student-class-learning .learning-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.student-class-learning .learning-shortcuts a{justify-content:center;text-align:center}
+@media(max-width:760px){.student-class-learning .nav .learner-compact-nav .brand{flex:1 1 auto;min-width:0}.student-class-learning .nav .learner-menu-toggle{flex:none}.student-class-learning .nav .learner-appearance{max-width:85px}.student-class-learning .learning-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.student-class-learning .stage-groups{gap:12px}.student-class-learning .learning-tabs{margin:12px 0}.student-class-learning .learning-tabs button{flex:1 1 100px}.student-class-learning .hero .container{padding-block:18px!important}}

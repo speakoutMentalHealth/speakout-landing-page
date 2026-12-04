@@ -1,0 +1,26 @@
+/* Focused course reading controls, retaining the assessment engine and all gating. */
+.course-player-page .course-topbar-actions{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.course-player-page .course-account-slot .speakout-account{width:auto;padding:0;background:transparent;border:0;gap:4px}
+.course-player-page .course-account-slot .speakout-account-action{min-height:44px;padding:8px 12px;border-radius:14px;font-size:.8rem}
+.course-player-page .course-topbar-link{min-height:44px;display:inline-flex;align-items:center}
+.course-player-page .lesson-reading-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;color:#435269;font-size:.82rem;font-weight:650}
+.course-player-page .lesson-reading-controls select{min-height:44px;padding:8px 10px;border:1px solid #c2d1e2;border-radius:12px;background:#fff;color:#142744;font:inherit;font-size:16px}
+body.course-player-page[data-reading-size=large] .lesson-content,body.course-player-page[data-reading-size=large] .lesson-content>p:first-of-type{font-size:1.25rem!important;line-height:1.8!important}
+body.course-player-page[data-reading-size=extra] .lesson-content,body.course-player-page[data-reading-size=extra] .lesson-content>p:first-of-type{font-size:1.45rem!important;line-height:1.8!important}
+.course-player-page :focus-visible{outline:3px solid #166cc5;outline-offset:3px}
+@media(max-width:680px){
+ .course-player-page .course-topbar{position:relative;min-height:60px;flex-wrap:wrap;gap:6px}
+ .course-player-page .course-topbar-brand{min-width:0;flex:1}
+ .course-player-page .course-topbar-actions{gap:6px}
+ .course-player-page .course-topbar-link{font-size:.75rem}
+ .course-player-page .course-hero-art{min-height:128px;max-height:170px;order:2}
+ .course-player-page .course-hero-copy{order:1;padding:20px 17px}
+ .course-player-page .course-hero-copy h1{font-size:clamp(1.65rem,8vw,2.5rem)!important}
+ .course-player-page .mobile-course-tools{top:8px}
+ .course-player-page .mobile-module-button{min-height:44px}
+ body.course-player-page .slide-image{min-height:170px!important}
+ .course-player-page .cover-art-icon{font-size:2.8rem}
+ .course-player-page .cover-art-copy strong{font-size:1.2rem}
+}
+@media(prefers-reduced-transparency:reduce){.course-player-page .mobile-course-tools,body.course-player-page .btn-row{background:#fff!important;backdrop-filter:none!important}}
+@media(prefers-reduced-motion:reduce){.course-player-page *, .course-player-page *::before,.course-player-page *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
