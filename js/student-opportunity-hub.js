@@ -38,7 +38,7 @@ function card(opportunity) {
   deadline.dateTime = opportunity.deadlineWAT ? opportunity.deadline + "T" + opportunity.deadlineWAT + "+01:00" : opportunity.deadline;
   const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const part = type => today.find(p=>p.type===type).value;
-  const remaining = Math.round((Date.parse(opportunity.deadline+"T00:00:00Z")-Date.parse(`${part("year")}-${part("month")}-${part("day")}T00:00:00Z"))/86400000);
+  const remaining = Math.round((Date.parse(opportunity.deadline+"T00:00:00Z")-Date.parse(`${part("year")}-${part("month")}-${part("day")}T00:00:00Z`))/86400000);
   if(remaining===0) deadline.textContent += " · Closes today";
   else if(remaining>0 && remaining<=7) deadline.textContent += ` · ${remaining} day${remaining===1?"":"s"} left`;
   header.append(node("span", categoryNames[opportunity.category] || "Opportunity", "sa-category"), deadline);
