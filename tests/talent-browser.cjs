@@ -198,7 +198,15 @@ async function run() {
     console.log("PASS admin opportunity publishing and mobile student category filtering.");
     await dock.getByRole("link",{name:"Learn",exact:true}).click();
     await page.waitForURL("**/pages/student-learning.html");
-    await page.getByRole("link",{name:"Student library",exact:true}).waitFor();
+    const libraryRoute = page.locator('main a[href="../student-library.html"]');
+    await libraryRoute.waitFor();
+    assert.match(await libraryRoute.textContent(),/Student library/);
+    for(const href of ["../my-courses.html","../speakhub.html","../my-learning.html","../student-activity.html","../certificate-center.html"]){
+      assert.equal(await page.locator('main a[href="'+href+'"]').count(),1,href);
+    }
+    await page.setViewportSize({width:320,height:700});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({width:390,height:844});
     assert.equal(await page.locator("#opportunity-list").count(),0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await dock.getByRole("link",{name:"Support",exact:true}).click();
