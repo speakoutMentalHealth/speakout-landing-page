@@ -34,7 +34,7 @@ selector.addEventListener("submit",event=>{
  if(!session.hidden && !window.confirm("Start a new practice session and clear your current answers?"))return;
  const pool=bank.filter(row=>row.level===$("practice-level").value);
  const length=Number($("practice-length").value);
- if(![10,20,40].includes(length))return;
+ if(![10,20,40,60,100].includes(length))return;
  // Shuffle a local copy so shorter sessions sample the expanded bank without repeats.
  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
  rows=pool.slice(0,length);
