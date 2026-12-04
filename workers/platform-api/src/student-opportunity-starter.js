@@ -75,7 +75,7 @@ export const starterOpportunities = [
     "deadline": "2027-01-10",
     "deadlineWAT": "",
     "sourceUrl": "https://ejust.edu.eg/international-scholarships",
-    "applicationUrl": "https://webinar.ejust.edu.eg/international-admission-webinar"
+    "applicationUrl": "https://eduportal.ejust.edu.eg/"
   },
   {
     "id": "qecs-cycle1-2027",
