@@ -275,6 +275,26 @@ async function run() {
     assert.equal(calls.length,0);
     console.log("PASS mobile dedicated Student Advantage sections, navigation, mini mock, keyboard focus, scoring and reset.");
 
+    await page.goto(origin + "/pages/student-advantage.html");
+    await page.locator('main a[href="student-growth.html"]').click();
+    await page.waitForURL("**/pages/student-growth.html");
+    await page.setViewportSize({width:320,height:700});
+    await page.getByRole("radio",{name:/Practical skills/}).check();
+    await page.getByLabel("Time frame").selectOption("30");
+    await page.getByRole("button",{name:"Create my plan"}).click();
+    await page.getByRole("heading",{name:"Develop a practical skill",exact:true}).waitFor();
+    assert.equal(await page.locator("#growth-actions input").count(),4);
+    await page.locator("#growth-actions input").first().check();
+    assert.equal(await page.locator("#growth-status").textContent(),"1 of 4 steps marked complete.");
+    assert.equal(await page.locator("#growth-progress").getAttribute("value"),"1");
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.equal(calls.length,0);
+    await page.reload();
+    assert.equal(await page.locator("#growth-plan").isVisible(),false);
+    await page.setViewportSize({width:390,height:844});
+    console.log("PASS private growth plan generation, mobile checklist and reload reset.");
+
+
     await page.goto(origin + "/talent.html");
     await page.getByLabel("Edition identifier").fill("synthetic");
     await page.getByLabel("Stage identifier").fill("round");
