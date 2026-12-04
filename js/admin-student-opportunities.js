@@ -41,7 +41,7 @@ function card(row) {
   const heading = document.createElement("h3");
   heading.textContent = row.title;
   const details = document.createElement("p");
-  details.textContent = row.organisation + " · " + row.status + " · Deadline " + row.deadline;
+  details.textContent = row.organisation + " · " + row.status + " · Deadline " + row.deadline + (row.deadlineWAT ? " at " + row.deadlineWAT + " WAT" : " (time not stated)");
   const source = document.createElement("a");
   source.href = row.sourceUrl;
   source.textContent = "Review official source";
