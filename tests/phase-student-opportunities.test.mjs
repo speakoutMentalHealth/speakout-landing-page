@@ -60,3 +60,21 @@ test("withdrawal removes the listing and preserves its publication history", asy
   assert.equal((await f.get("studentOpportunities/" + live.id + "/history/2")).action, "publish");
   assert.equal((await f.get("studentOpportunities/" + live.id + "/history/3")).action, "withdraw");
 });
+
+
+test("provider timed deadlines expire at the stated WAT minute, including midnight", async () => {
+  const f = await fixture();
+  for (const invalid of ["24:00","12:60","noon",12]) {
+    await assert.rejects(f.run("save", { ...draft, deadlineWAT: invalid }), { status: 400 });
+  }
+  const saved = await f.run("save", { ...draft, deadlineWAT: "12:00" });
+  await f.run("publish", { ...saved, confirmVerification: true });
+  f.advance("2030-06-30T10:59:59Z");
+  const [row] = (await f.run("public")).listings;
+  assert.equal(row.deadlineWAT, "12:00");
+  assert.equal(row.deadlineAt, Date.parse("2030-06-30T11:00:00Z"));
+  f.advance("2030-06-30T11:00:00Z");
+  assert.deepEqual((await f.run("public")).listings, []);
+  const midnight = await f.run("save", { ...draft, deadlineWAT: "00:00" });
+  await assert.rejects(f.run("publish", { ...midnight, confirmVerification: true }), { status: 409 });
+});
