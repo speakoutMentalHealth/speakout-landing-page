@@ -32,7 +32,12 @@ function showQuestion(){
 selector.addEventListener("submit",event=>{
  event.preventDefault();
  if(!session.hidden && !window.confirm("Start a new practice session and clear your current answers?"))return;
- rows=bank.filter(row=>row.level===$("practice-level").value);
+ const pool=bank.filter(row=>row.level===$("practice-level").value);
+ const length=Number($("practice-length").value);
+ if(![10,20,40].includes(length))return;
+ // Shuffle a local copy so shorter sessions sample the expanded bank without repeats.
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ rows=pool.slice(0,length);
  if(!rows.length){status.textContent="No exercises are available for this stage.";return;}
  index=0;score=0;session.hidden=false;finish.hidden=true;showQuestion();
 });
