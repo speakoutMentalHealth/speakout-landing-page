@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>Book Reader | SpeakOut</title>
 <meta content="Interactive SpeakOut book reader with slide-based learning, reading progress, activities, knowledge checks and premium access controls." name="description"/>
 <link href="logo.png" rel="icon"/>
@@ -27,15 +27,15 @@
 @media(max-width:620px){.listen-controls{display:grid;grid-template-columns:1fr auto auto}.listen-controls .btn{width:100%}.listen-rate{max-width:90px}.listen-status{grid-column:1/-1}.slide-body>p:first-of-type{font-size:1.06rem}.slide-actions{display:grid;grid-template-columns:1fr 1fr}.slide-actions .btn{width:100%}.slide-actions #completeBtn{grid-column:1/-1}.slide-actions #printBtn,.slide-actions #exitLink{display:none}}
 @media(prefers-reduced-motion:reduce){.side{transition:none}.fade-up,.zoom-in,.fade-left{animation:none}}
 </style>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"></head>
+<body class="library-book-reader"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
 <a class="brand" href="student-dashboard.html">
 <img alt="SpeakOut" decoding="async" fetchpriority="high" height="1254" loading="eager" src="logo.png" width="1254"/>
 <div><h2>SpeakOut</h2><p>Interactive Reader</p></div>
 </a>
-<nav class="nav-links" id="roleNav">
+<div class="library-account-slot" data-account-slot></div><nav class="nav-links" id="roleNav">
 <a class="btn softBtn" href="student-dashboard.html">Dashboard</a>
 <a class="btn softBtn" href="student-library.html">Library</a>
 <a class="btn softBtn" href="speakhub.html">SpeakHub</a>
@@ -64,7 +64,7 @@
 <div class="container">
 <div class="loading" id="loading">Loading interactive content...</div>
 <div class="notice warn" id="previewNotice" style="display:none;margin-bottom:18px">Preview mode is active. Progress changes are disabled.</div>
-<div class="mobile-reader-tools" aria-label="Mobile reader navigation">
+<div class="mobile-reader-tools" aria-label="Mobile reader navigation" hidden>
 <div class="mobile-reader-current"><small id="mobileSectionPosition">Current section</small><strong id="mobileSectionTitle">Section</strong></div>
 <button class="mobile-sections-button" id="mobileSectionsButton" type="button" aria-controls="readerSidebar" aria-expanded="false">☰ Sections</button>
 </div>
@@ -82,6 +82,7 @@
 <div class="reader-toolbar" id="readerToolbar">
 <div class="listen-intro"><span class="listen-icon" aria-hidden="true">🔊</span><div><strong>Listen to this section</strong><small>Use your device’s built-in voice while you follow the text.</small></div></div>
 <div class="listen-controls">
+<button class="btn softBtn" id="readerFontButton" type="button" aria-label="Increase reading text size">Text A+</button>
 <button class="btn primary" id="listenBtn" type="button" aria-pressed="false">▶ Play</button>
 <button class="btn ghost" id="stopListenBtn" type="button" disabled>■ Stop</button>
 <label><span class="skip-link">Reading speed</span><select class="listen-rate" id="listenRate" aria-label="Reading speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></label>
@@ -92,7 +93,7 @@
 <div class="slide-actions">
 <button class="btn ghost" id="prevBtn" type="button">Previous</button>
 <button class="btn primary" id="nextBtn" type="button">Next</button>
-<button class="btn softBtn" id="readerFontButton" type="button" aria-label="Increase reading text size">Text A+</button>
+
 <button class="btn gold" id="completeBtn" type="button">Mark Section Complete</button>
 <button class="btn softBtn" id="printBtn" type="button">Print / Save PDF</button>
 <a class="btn softBtn" href="student-library.html" id="exitLink">Exit</a>
@@ -630,6 +631,7 @@ async function loadItem(){
 
     loading.style.display = "none";
     shell.style.display = "grid";
+    document.querySelector(".mobile-reader-tools").hidden = false;
     renderSlide();
     renderPrintableGuide();
 
@@ -742,6 +744,7 @@ document.addEventListener("keydown",event=>{
 onAuthStateChanged(auth,async user=>{
   stopListening(false);
   shell.style.display = "none";
+  document.querySelector(".mobile-reader-tools").hidden = true;
   loading.style.display = "block";
   loading.textContent = "Loading resource…";
   stage.replaceChildren();
