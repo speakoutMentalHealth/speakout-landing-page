@@ -2,10 +2,10 @@
  const root=document.getElementById("student-start");
  if(!root)return;
  const plans={
- opportunities:["Explore verified opportunities","Review eligibility, deadlines and official application links before applying.","pages/student-advantage.html#opportunities"],
+ opportunities:["Explore verified opportunities","Review eligibility, deadlines and official application links before applying.","pages/student-opportunities.html"],
  skills:["Choose a learning pathway","Explore the Academy and select an available course that matches your interests.","pages/academy.html"],
  talent:["Start with practice","Try the practice challenge before exploring school competition eligibility.","talent-study.html#practice"],
- study:["Create a study action plan","Choose practical steps in the Student Survival Centre and work through them at your own pace.","pages/student-advantage.html#support"]
+ study:["Create a study action plan","Choose practical steps in the Student Survival Centre and work through them at your own pace.","pages/student-support.html"]
  };
  root.addEventListener("change",event=>{
   if(event.target.name!=="studentGoal"||!Object.hasOwn(plans,event.target.value))return;
