@@ -78,3 +78,36 @@ test("provider timed deadlines expire at the stated WAT minute, including midnig
   const midnight = await f.run("save", { ...draft, deadlineWAT: "00:00" });
   await assert.rejects(f.run("publish", { ...midnight, confirmVerification: true }), { status: 409 });
 });
+
+
+test("starter publication is admin-confirmed, bounded, repeatable and never restores withdrawn records", async () => {
+  const f = await fixture();
+  f.advance("2026-12-04T06:00:00Z");
+  const preview = await f.run("starter-preview");
+  assert.equal(preview.listings.length, 11);
+  await assert.rejects(f.run("publish-starter"), { status: 409 });
+  await assert.rejects(f.run("publish-starter", { confirmVerification: true }, { uid: "student", profile: { role: "student" } }), { status: 403 });
+  assert.equal((await f.run("public")).listings.length, 0);
+  const batch = await f.run("publish-starter", { confirmVerification: true });
+  assert.equal(batch.published.length, 11);
+  assert.equal((await f.run("public")).listings.length, 11);
+  const id = batch.published[0];
+  assert.equal((await f.get("studentOpportunities/" + id + "/history/1")).action, "publish-starter");
+  await f.run("withdraw", { id, revision: 1 });
+  const repeated = await f.run("publish-starter", { confirmVerification: true });
+  assert.equal(repeated.published.length, 0);
+  assert.equal((await f.run("public")).listings.length, 10);
+});
+
+test("starter batch skips expired items and existing application links", async () => {
+  const f = await fixture();
+  f.advance("2026-12-08T00:00:00Z");
+  const preview = (await f.run("starter-preview")).listings;
+  assert.equal(preview.length, 10);
+  await f.run("save", { ...preview[0], id: undefined });
+  const result = await f.run("publish-starter", { confirmVerification: true });
+  assert.equal(result.published.length, 9);
+  assert.equal(result.skipped.length, 2);
+  assert.ok(result.skipped.some(row => row.reason === "expired"));
+  assert.ok(result.skipped.some(row => row.reason === "existing"));
+});
