@@ -1,0 +1,28 @@
+/* Support is a distinct, calm workspace. No sensitive state is persisted. */
+.sa-support-feature{padding:clamp(18px,4vw,32px);border-radius:24px;background:linear-gradient(135deg,#14394b,#236658);color:#fff}
+.sa-support-feature .sa-eyebrow{color:#cde9dd}
+.sa-support-feature h2{font-size:clamp(1.55rem,4vw,2.45rem);line-height:1.15;letter-spacing:-.035em;margin:8px 0}
+.sa-support-feature>p:last-child{max-width:60ch;color:#e8f6f0;margin:8px 0 0}
+.sa-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sa-support-route .sa-destination-icon{background:#e2f3eb;color:#216750}
+.sa-support-money .sa-destination-icon{background:#fff0d9;color:#87551b}
+.sa-support-study .sa-destination-icon{background:#e4edfc;color:#245c9d}
+.sa-support-career .sa-destination-icon{background:#f1e9fa;color:#76519a}
+.sa-support-urgent{padding:16px 18px;margin:18px 0;background:#fff;border:1px solid var(--line);border-radius:20px}
+.sa-support-urgent h2{font-size:1.1rem;margin:0 0 8px;color:var(--ink)}
+.sa-support-urgent p,.sa-support-privacy{font-size:.87rem;color:var(--muted);line-height:1.55}
+.sa-support-back{display:inline-flex;align-items:center;min-height:44px;color:#184e8e;font-size:.86rem;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.sa-focused-plan .sa-plan-body{padding:clamp(12px,3vw,24px)}
+.sa-focused-plan .sa-plan-steps>div{border:1px solid var(--line);background:#f7faff;min-width:0}
+.sa-focused-plan .sa-action-check{color:#184e8e;background:#fff;border-color:#bacbe1}
+.sa-focused-plan .sa-action-check:has(input:checked){background:#e5f4ec;color:#206b52;border-color:#8bbba5}
+.sa-focused-plan .sa-action-progress{color:#50637b;font-weight:650;margin:0}
+.sa-focused-plan .sa-plan-messages details{min-width:0}
+.sa-focused-plan .sa-plan-messages .sa-message{font-size:.9rem}
+.sa-focused-plan .sa-plan-followup input{min-width:0;max-width:100%}
+.sa-focused-plan .sa-plan-status:not(:empty){padding:12px;background:#edf5ff;border-radius:14px}
+.sa-support-privacy{margin:18px 0}
+.sa-experience .sa-dock a[aria-current=location]{background:#e4edfc;color:#184e8e;font-weight:800}
+@media(max-width:780px){.sa-support-grid{gap:10px}.sa-support-route{min-height:142px}.sa-focused-plan .sa-plan-steps{grid-template-columns:1fr}.sa-focused-plan .sa-plan-followup label{min-width:0}.sa-focused-plan .sa-plan-followup input{width:100%}.sa-support-feature{padding:20px 16px}.sa-support-urgent{padding:14px}}
+@media(max-width:340px){.sa-support-grid{grid-template-columns:1fr}.sa-support-route{min-height:110px}}
+@media(prefers-reduced-motion:reduce){.sa-focused-plan *{scroll-behavior:auto!important;transition:none!important}}

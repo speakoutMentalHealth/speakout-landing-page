@@ -33,7 +33,18 @@ test("student public home and dedicated destinations only load their relevant mo
  assert.match(discover,/id="opportunity-list"/);
  assert.match(discover,/student-opportunity-hub\.js/);
  assert.doesNotMatch(discover,/data-plan=|student-survival-centre\.js/);
- assert.match(support,/data-plan="money"/);
- assert.match(support,/student-survival-centre\.js/);
+ assert.doesNotMatch(support,/data-plan=|student-survival-centre\.js/);
+ for(const topic of ["money","study","career","wellbeing"]){
+   const path="student-support-"+topic+".html";
+   assert.ok(support.includes('href="'+path+'"'),path);
+   const page=read("pages/"+path);
+   assert.equal([...page.matchAll(/data-plan="/g)].length,1,path);
+   assert.ok(page.includes('data-plan="'+topic+'"'),path);
+   assert.match(page,/student-survival-centre\.js/);
+   assert.match(page,/href="student-support.html"/);
+   assert.match(page,/data-copy/);
+   assert.match(page,/name="date"/);
+ }
+
  assert.doesNotMatch(support,/id="opportunity-list"|student-opportunity-hub\.js/);
 });

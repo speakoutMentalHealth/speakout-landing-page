@@ -213,13 +213,28 @@ async function run() {
     await page.waitForURL("**/pages/student-support.html");
     assert.equal(await dock.locator("[aria-current=page]").textContent(),"Support");
     assert.equal(await page.locator("#opportunity-list").count(),0);
+    assert.equal(await page.locator("[data-plan]").count(),0);
+    for(const topic of ["money","study","career","wellbeing"]){
+      assert.equal(await page.locator('main a[href="student-support-'+topic+'.html"]').count(),1,topic);
+    }
+    await page.locator('main a[href="student-support-study.html"]').click();
+    await page.waitForURL("**/pages/student-support-study.html");
     const studyPlan = page.locator('[data-plan="study"]');
-    await studyPlan.locator(":scope > summary").click();
+    assert.equal(await page.locator("[data-plan]").count(),1);
+    await studyPlan.getByLabel("I took my first step").check();
+    await studyPlan.getByText("1 of 3 steps marked complete.",{exact:false}).waitFor();
     assert.equal(await studyPlan.getByRole("link",{name:"Open MindCheck"}).getAttribute("href"),"https://mindcheck.speakoutmentalhealth.org/");
     await studyPlan.getByRole("link",{name:"Find learning resources"}).waitFor();
     await studyPlan.getByLabel("Follow-up date").waitFor();
+    await page.getByRole("link",{name:"All support topics",exact:false}).click();
+    await page.waitForURL("**/pages/student-support.html");
+    await page.locator('main a[href="student-support-money.html"]').click();
+    await page.waitForURL("**/pages/student-support-money.html");
     const moneyPlan = page.locator('[data-plan="money"]');
-    await moneyPlan.locator(":scope > summary").click();
+    assert.equal(await page.locator("[data-plan]").count(),1);
+    await page.setViewportSize({width:320,height:700});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({width:390,height:844});
     await moneyPlan.getByText("Who to contact",{exact:true}).waitFor();
     await moneyPlan.getByText("Follow-up message",{exact:true}).click();
     await moneyPlan.getByRole("button",{name:"Copy follow-up message"}).waitFor();
