@@ -1053,10 +1053,8 @@ async function loadStudentResources(){
       document=>{
 
         const item = {
-          id:
-            document.id,
-
-          ...document.data()
+          ...document.data(),
+          id:document.id
         };
 
 
