@@ -96,3 +96,20 @@
 .sa-learning-note{color:var(--muted);font-size:.83rem;margin:16px 0}
 @media(max-width:780px){.sa-learning-feature{grid-template-columns:minmax(0,1fr) 104px}.sa-learning-feature>div{padding:18px 14px}.sa-learning-feature h2{font-size:1.45rem}.sa-learning-route{min-height:150px}}
 @media(max-width:350px){.sa-learning-feature{grid-template-columns:minmax(0,1fr) 76px}}
+
+/* Talent launchpad: academic identity, no implied exam admission. */
+.sa-talent-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,24%);gap:14px;align-items:center;background:linear-gradient(135deg,#142744,#234b75);color:#fff;border-radius:24px;padding:clamp(18px,4vw,32px)}
+.sa-talent-feature .sa-eyebrow{color:#ffd19a}
+.sa-talent-feature h2{font-size:clamp(1.5rem,4vw,2.6rem);line-height:1.13;letter-spacing:-.04em;margin:8px 0}
+.sa-talent-feature p:not(.sa-eyebrow){color:#e2edf9;margin:10px 0 16px}
+.sa-talent-feature svg{width:100%;color:#ffd19a}
+.sa-talent-feature .sa-button.sa-outline{color:#fff;border-color:#9eb4cc;background:transparent}
+.sa-talent-route .sa-destination-icon{background:#fcebd5;color:#87551b}
+.sa-talent-route .sa-destination-copy small{font-size:.66rem;color:#365981;font-weight:750;text-transform:uppercase}
+.sa-talent-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sa-talent-categories article,.sa-talent-adult{padding:16px;background:#fff;border:1px solid var(--line);border-radius:20px}
+.sa-talent-categories small{font-weight:750;color:#87551b;font-size:.75rem}
+.sa-talent-categories h3{margin:4px 0;font-size:1.1rem}
+.sa-talent-categories p,.sa-talent-adult p{font-size:.86rem;color:var(--muted);margin:4px 0}
+.sa-talent-adult{margin:18px 0}
+@media(max-width:780px){.sa-talent-feature{grid-template-columns:minmax(0,1fr);gap:8px}.sa-talent-feature>svg{display:none}.sa-talent-feature .sa-actions{gap:8px}.sa-talent-route{min-height:150px}.sa-talent-categories{grid-template-columns:1fr}.sa-talent-categories article{padding:12px 16px}}
