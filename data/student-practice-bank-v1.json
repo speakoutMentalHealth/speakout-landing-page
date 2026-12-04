@@ -838,5 +838,845 @@
     ],
     "answer": 3,
     "explanation": "Accurate reporting and clear terms protect trust and accountability."
+  },
+  {
+    "id": "foundation-21",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "There are 24 oranges in 4 equal baskets. Three oranges are taken from one basket. How many remain in that basket?",
+    "options": [
+      "6",
+      "21",
+      "3",
+      "9"
+    ],
+    "answer": 2,
+    "explanation": "Each basket starts with 6 oranges. Removing 3 leaves 3."
+  },
+  {
+    "id": "foundation-22",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "A notebook costs ₦150. You pay ₦200. How much change should you receive?",
+    "options": [
+      "₦50",
+      "₦100",
+      "₦150",
+      "₦350"
+    ],
+    "answer": 0,
+    "explanation": "Subtract the cost from the money paid: 200 − 150 = 50."
+  },
+  {
+    "id": "foundation-23",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "Which fraction describes 3 shaded squares out of 8 equal squares?",
+    "options": [
+      "8/3",
+      "5/8",
+      "3/5",
+      "3/8"
+    ],
+    "answer": 3,
+    "explanation": "The numerator counts shaded squares; the denominator counts all eight."
+  },
+  {
+    "id": "foundation-24",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "A rectangle is 7 cm long and 3 cm wide. What is its perimeter?",
+    "options": [
+      "21 cm",
+      "20 cm",
+      "10 cm",
+      "14 cm"
+    ],
+    "answer": 1,
+    "explanation": "Add the four sides: 7 + 3 + 7 + 3 = 20."
+  },
+  {
+    "id": "foundation-25",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "The bell rings before assembly. Assembly finishes before lessons. What happens first?",
+    "options": [
+      "The bell rings.",
+      "Lessons begin.",
+      "Assembly finishes.",
+      "All three happen together."
+    ],
+    "answer": 0,
+    "explanation": "The sequence puts the bell before assembly and lessons."
+  },
+  {
+    "id": "foundation-26",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "A sign reads 'Return borrowed books by Friday.' What is the latest day named?",
+    "options": [
+      "Thursday",
+      "Saturday",
+      "Friday",
+      "Monday"
+    ],
+    "answer": 2,
+    "explanation": "Friday is the deadline stated on the sign."
+  },
+  {
+    "id": "foundation-27",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "Which pair follows the same relationship as bird and nest?",
+    "options": [
+      "Fish and tree",
+      "Bee and hive",
+      "Book and spoon",
+      "Shoe and window"
+    ],
+    "answer": 1,
+    "explanation": "A hive is a place where bees live, as a nest is associated with birds."
+  },
+  {
+    "id": "foundation-28",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "A basket holds only green and yellow fruit. A fruit is not green. What colour is it?",
+    "options": [
+      "Red",
+      "Blue",
+      "Unknown",
+      "Yellow"
+    ],
+    "answer": 3,
+    "explanation": "Only two colours are possible, so a fruit that is not green is yellow."
+  },
+  {
+    "id": "foundation-29",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You keep forgetting your homework book. Which plan could help you remember it?",
+    "options": [
+      "Buy a different bag every day.",
+      "Try to remember only after arriving at school.",
+      "Put it beside your school bag after homework.",
+      "Leave the book at a friend's house."
+    ],
+    "answer": 2,
+    "explanation": "Linking the book to a regular packing routine provides a reminder."
+  },
+  {
+    "id": "foundation-30",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You feel upset after losing a game. Which action helps you respond safely?",
+    "options": [
+      "Break the equipment.",
+      "Take a moment, then talk kindly about the game.",
+      "Blame a player without checking what happened.",
+      "Refuse to let anyone else play."
+    ],
+    "answer": 1,
+    "explanation": "A brief pause and respectful communication can help manage frustration."
+  },
+  {
+    "id": "foundation-31",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You want to improve your handwriting. How could you notice improvement?",
+    "options": [
+      "Count how many pens you own.",
+      "Only compare yourself with the fastest writer.",
+      "Change the topic whenever you practise.",
+      "Compare a short sample each week."
+    ],
+    "answer": 3,
+    "explanation": "Comparing your own samples provides evidence of progress."
+  },
+  {
+    "id": "foundation-32",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "Your group has four pupils and one ruler. What makes sharing easier?",
+    "options": [
+      "Plan turns while others work on different parts.",
+      "Let everyone grab it at once.",
+      "Keep it with the pupil nearest the window.",
+      "Stop the entire task."
+    ],
+    "answer": 0,
+    "explanation": "Taking turns lets the group share a limited tool without unnecessary waiting."
+  },
+  {
+    "id": "foundation-33",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "A friend pronounces a new word differently. What is a helpful response?",
+    "options": [
+      "Laugh at their accent.",
+      "Listen and check the word together.",
+      "Insist they never speak again.",
+      "Tell others the friend is bad at reading."
+    ],
+    "answer": 1,
+    "explanation": "Checking together supports learning and respects the person."
+  },
+  {
+    "id": "foundation-34",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "Someone accidentally spills water on your drawing and apologises. What is a reasonable response?",
+    "options": [
+      "Spill water on their work in return.",
+      "Decide it was deliberate without evidence.",
+      "Ask everyone to exclude them.",
+      "Explain the problem and agree how to repair or replace the drawing."
+    ],
+    "answer": 3,
+    "explanation": "Explaining the impact and seeking a repair can resolve an accident fairly."
+  },
+  {
+    "id": "foundation-35",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "Your classroom is empty at break time and the lights are on. What can you do if permitted?",
+    "options": [
+      "Switch them off safely.",
+      "Leave them on until tomorrow.",
+      "Touch exposed wires.",
+      "Remove a light bulb while it is on."
+    ],
+    "answer": 0,
+    "explanation": "Using an ordinary approved switch can reduce electricity waste."
+  },
+  {
+    "id": "foundation-36",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "Why should litter not be put into a drainage channel?",
+    "options": [
+      "It always makes water cleaner.",
+      "It helps every plant grow.",
+      "It may block water flow.",
+      "It stops all insects from breeding."
+    ],
+    "answer": 2,
+    "explanation": "Blocked drainage can contribute to flooding and pollution."
+  },
+  {
+    "id": "foundation-37",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "You see a stray animal that looks injured. What is safest?",
+    "options": [
+      "Pick it up immediately.",
+      "Chase it into traffic.",
+      "Feed it unknown medicine.",
+      "Keep a safe distance and inform a responsible adult."
+    ],
+    "answer": 3,
+    "explanation": "An adult can seek appropriate help without putting you or the animal at risk."
+  },
+  {
+    "id": "foundation-38",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "A school project is due in three days. Which goal gives a clear starting point?",
+    "options": [
+      "Finish every future project now.",
+      "Wait until the deadline to decide.",
+      "Collect the needed materials today.",
+      "Make the project bigger without checking the instructions."
+    ],
+    "answer": 2,
+    "explanation": "A specific first action makes it easier to start before the deadline."
+  },
+  {
+    "id": "foundation-39",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "You borrow a storybook. Which action shows responsibility?",
+    "options": [
+      "Keep it clean and return it on time.",
+      "Write your name over the owner's name.",
+      "Lend it away without permission.",
+      "Keep it after the agreed date."
+    ],
+    "answer": 0,
+    "explanation": "Looking after borrowed property and returning it respects the agreement."
+  },
+  {
+    "id": "foundation-40",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "Your friend claims a plant grows better in darkness. How could you investigate with a teacher?",
+    "options": [
+      "Choose the largest plant and stop observing.",
+      "Compare similar plants under different light conditions and record growth.",
+      "Ask only the friend again.",
+      "Change the soil, water and light together without keeping records."
+    ],
+    "answer": 1,
+    "explanation": "A fair comparison changes one important factor while keeping others similar."
+  },
+  {
+    "id": "junior-21",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A school buys 18 exercise books at ₦450 each. What is the total cost?",
+    "options": [
+      "₦7,650",
+      "₦9,000",
+      "₦8,100",
+      "₦8,450"
+    ],
+    "answer": 2,
+    "explanation": "Multiply 18 by 450: 8,100."
+  },
+  {
+    "id": "junior-22",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A tank is 3/5 full and holds 150 litres of water. What is its full capacity?",
+    "options": [
+      "250 litres",
+      "90 litres",
+      "200 litres",
+      "300 litres"
+    ],
+    "answer": 0,
+    "explanation": "Divide 150 by 3/5, or multiply by 5/3."
+  },
+  {
+    "id": "junior-23",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A taxi travels 84 km in 2 hours. What is its average speed?",
+    "options": [
+      "168 km/h",
+      "82 km/h",
+      "44 km/h",
+      "42 km/h"
+    ],
+    "answer": 3,
+    "explanation": "Average speed equals distance divided by time."
+  },
+  {
+    "id": "junior-24",
+    "level": "junior",
+    "domain": "Numerical reasoning",
+    "prompt": "A price increases from ₦800 to ₦920. What is the percentage increase?",
+    "options": [
+      "12%",
+      "15%",
+      "20%",
+      "115%"
+    ],
+    "answer": 1,
+    "explanation": "The increase is 120. Divide by 800 and multiply by 100."
+  },
+  {
+    "id": "junior-25",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "All members of Team A submitted a report. Bisi did not submit a report. What follows?",
+    "options": [
+      "Bisi is not a member of Team A.",
+      "Bisi belongs to Team A.",
+      "No team submitted a report.",
+      "Bisi submitted a report late."
+    ],
+    "answer": 0,
+    "explanation": "If membership requires submission, non-submission rules out membership under the stated facts."
+  },
+  {
+    "id": "junior-26",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A report states that school attendance rose after a bus route changed. Which is most careful?",
+    "options": [
+      "The bus route caused every additional attendance.",
+      "The route had no effect.",
+      "Attendance rose after the change; other causes remain possible.",
+      "The report proves national attendance rose."
+    ],
+    "answer": 2,
+    "explanation": "Timing alone does not establish causation."
+  },
+  {
+    "id": "junior-27",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "Continue the sequence 1, 4, 9, 16, 25.",
+    "options": [
+      "30",
+      "36",
+      "35",
+      "49"
+    ],
+    "answer": 1,
+    "explanation": "The terms are squares of consecutive positive integers."
+  },
+  {
+    "id": "junior-28",
+    "level": "junior",
+    "domain": "Logic and reading",
+    "prompt": "A source says some learners prefer audio lessons. Which statement preserves its meaning?",
+    "options": [
+      "All learners prefer audio lessons.",
+      "Exactly half prefer audio lessons.",
+      "No learner prefers text.",
+      "At least some prefer audio lessons; the number is unspecified."
+    ],
+    "answer": 3,
+    "explanation": "The word 'some' does not establish a proportion."
+  },
+  {
+    "id": "junior-29",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "You study by rereading notes but forget details the next day. Which method is worth trying?",
+    "options": [
+      "Reread the same page faster without checking understanding.",
+      "Stop taking any notes.",
+      "Recall key ideas without looking, then check the notes.",
+      "Only study the easiest topic."
+    ],
+    "answer": 2,
+    "explanation": "Active recall and checking can expose what needs further practice."
+  },
+  {
+    "id": "junior-30",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "Your phone interrupts revision with messages. What is a reasonable experiment?",
+    "options": [
+      "Turn off every device for the whole term.",
+      "Silence nonessential notifications during a planned study session.",
+      "Ignore all school messages permanently.",
+      "Use two phones while revising."
+    ],
+    "answer": 1,
+    "explanation": "A limited focus period reduces distraction without blocking important communication indefinitely."
+  },
+  {
+    "id": "junior-31",
+    "level": "junior",
+    "domain": "Self-management",
+    "prompt": "A project has an unclear instruction. What should you do before starting a large amount of work?",
+    "options": [
+      "Guess the requirement and refuse to change it.",
+      "Copy a friend's project without asking.",
+      "Assume the instruction is optional.",
+      "Ask the teacher a specific clarifying question."
+    ],
+    "answer": 3,
+    "explanation": "Clarifying the expected output avoids wasted effort."
+  },
+  {
+    "id": "junior-32",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A team member missed a meeting because of a family responsibility. What helps the team recover?",
+    "options": [
+      "Share agreed notes and discuss a realistic task deadline.",
+      "Remove them from the team immediately.",
+      "Share their private family details.",
+      "Ask them to complete every remaining task alone."
+    ],
+    "answer": 0,
+    "explanation": "Sharing relevant information and adjusting tasks fairly supports participation."
+  },
+  {
+    "id": "junior-33",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "Two students propose different designs. What is a good basis for choosing?",
+    "options": [
+      "Choose the designer with more friends.",
+      "Compare both designs against the project's requirements.",
+      "Choose the first idea regardless of evidence.",
+      "Require both designs even if resources are insufficient."
+    ],
+    "answer": 1,
+    "explanation": "Shared requirements provide a fair comparison."
+  },
+  {
+    "id": "junior-34",
+    "level": "junior",
+    "domain": "Relationships and teamwork",
+    "prompt": "You disagree with a classmate online. What keeps discussion productive?",
+    "options": [
+      "Publish their private contact details.",
+      "Insult them until they agree.",
+      "Pretend agreement while spreading rumours.",
+      "Address the claim with reasons and avoid personal attacks."
+    ],
+    "answer": 3,
+    "explanation": "Critiquing ideas rather than attacking people supports respectful discussion."
+  },
+  {
+    "id": "junior-35",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A school compares electricity use in two months. Which factor could affect the comparison besides conservation?",
+    "options": [
+      "Different numbers of school days.",
+      "The colour of the school badge alone.",
+      "The order of names on the register.",
+      "The spelling of the month."
+    ],
+    "answer": 0,
+    "explanation": "More operating days can raise total electricity use even if daily use falls."
+  },
+  {
+    "id": "junior-36",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A group wants to plant trees at school. What should it check before choosing a site?",
+    "options": [
+      "Only which site looks best in a photo.",
+      "Whether members can plant without telling staff.",
+      "Permission, suitable species, space and maintenance.",
+      "Whether every tree is identical regardless of conditions."
+    ],
+    "answer": 2,
+    "explanation": "Permission and practical growing conditions support safe, sustainable planting."
+  },
+  {
+    "id": "junior-37",
+    "level": "junior",
+    "domain": "Community and environment",
+    "prompt": "A poll about waste disposal reaches only environmental club members. What is a limitation?",
+    "options": [
+      "It cannot reveal anything about club members.",
+      "Every answer must be false.",
+      "The sample represents all Nigerians.",
+      "Their views may differ from those of the wider school."
+    ],
+    "answer": 3,
+    "explanation": "A sample drawn from one interest group may not represent everyone."
+  },
+  {
+    "id": "junior-38",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "An online course advertises a free certificate. What should you check?",
+    "options": [
+      "Only whether the advert has a bright logo.",
+      "Whether a friend forwarded it.",
+      "The provider's actual completion, eligibility and fee terms.",
+      "The number of comments alone."
+    ],
+    "answer": 2,
+    "explanation": "Official terms distinguish free learning from optional paid credentials."
+  },
+  {
+    "id": "junior-39",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "You are choosing subjects for a future career. Which approach is useful?",
+    "options": [
+      "Compare entry requirements from official institutions and discuss options with an adviser.",
+      "Choose only what friends select.",
+      "Treat one social media post as the only source.",
+      "Assume every institution has identical requirements."
+    ],
+    "answer": 0,
+    "explanation": "Requirements vary; official information and advice help informed decisions."
+  },
+  {
+    "id": "junior-40",
+    "level": "junior",
+    "domain": "Future planning and ethics",
+    "prompt": "A group is asked to cite sources in an assignment. What is appropriate?",
+    "options": [
+      "Copy text and remove the author's name.",
+      "Credit the sources and explain ideas in your own words.",
+      "Invent a reference to sound credible.",
+      "Cite only your group name for someone else's work."
+    ],
+    "answer": 1,
+    "explanation": "Attribution acknowledges others' work and makes evidence traceable."
+  },
+  {
+    "id": "senior-21",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A survey has 180 responses. 72 support an idea. What percentage support it?",
+    "options": [
+      "25%",
+      "60%",
+      "40%",
+      "72%"
+    ],
+    "answer": 2,
+    "explanation": "72 divided by 180 multiplied by 100 equals 40%."
+  },
+  {
+    "id": "senior-22",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A project has fixed costs of ₦18,000 and variable costs of ₦600 per item. What is the total for 40 items?",
+    "options": [
+      "₦42,000",
+      "₦24,000",
+      "₦18,600",
+      "₦43,000"
+    ],
+    "answer": 0,
+    "explanation": "Add 18,000 to 600 multiplied by 40."
+  },
+  {
+    "id": "senior-23",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "Three groups have 10, 20 and 30 participants, with mean scores of 80, 70 and 60. What is the combined mean?",
+    "options": [
+      "70",
+      "75",
+      "60",
+      "66.67 approximately"
+    ],
+    "answer": 3,
+    "explanation": "Use a weighted mean: (800 + 1400 + 1800)/60 = 66.6667."
+  },
+  {
+    "id": "senior-24",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A dataset has 50 entries; 5 are missing. What percentage is missing?",
+    "options": [
+      "5%",
+      "10%",
+      "45%",
+      "90%"
+    ],
+    "answer": 1,
+    "explanation": "5/50 × 100 = 10%."
+  },
+  {
+    "id": "senior-25",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A paper reports a statistically significant difference but a very small effect. What should a reader examine?",
+    "options": [
+      "Effect size and practical importance as well as uncertainty.",
+      "Only whether the title sounds important.",
+      "Assume statistical significance means a large benefit.",
+      "Ignore the sample and methods."
+    ],
+    "answer": 0,
+    "explanation": "Statistical significance alone does not establish meaningful practical benefit."
+  },
+  {
+    "id": "senior-26",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "Every approved proposal met the criteria. Kemi's proposal met the criteria. What can be inferred?",
+    "options": [
+      "It was certainly approved.",
+      "It was certainly rejected.",
+      "It may be approved, but meeting criteria alone does not prove approval.",
+      "Meeting criteria is unnecessary."
+    ],
+    "answer": 2,
+    "explanation": "A necessary condition is not necessarily sufficient."
+  },
+  {
+    "id": "senior-27",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A source reports a relative increase from 2% to 3%. What is the absolute increase?",
+    "options": [
+      "50 percentage points",
+      "1 percentage point",
+      "3 percentage points",
+      "2 percentage points"
+    ],
+    "answer": 1,
+    "explanation": "Subtract 2% from 3% to get one percentage point."
+  },
+  {
+    "id": "senior-28",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "Two credible sources disagree. What is a sound first step?",
+    "options": [
+      "Use whichever has more followers.",
+      "Average all claims regardless of meaning.",
+      "Reject both before reading them.",
+      "Compare their definitions, data, dates and methods."
+    ],
+    "answer": 3,
+    "explanation": "Differences in evidence or definitions may explain disagreement."
+  },
+  {
+    "id": "senior-29",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "You routinely underestimate project duration. What would improve future estimates?",
+    "options": [
+      "Keep estimates fixed to protect confidence.",
+      "Ignore delays unless someone complains.",
+      "Record planned and actual time, then adjust estimates.",
+      "Use the shortest estimate from any past project."
+    ],
+    "answer": 2,
+    "explanation": "Comparing actual and planned time provides feedback for better estimates."
+  },
+  {
+    "id": "senior-30",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "You need to learn an unfamiliar software tool. Which approach creates useful evidence of learning?",
+    "options": [
+      "Watch many tutorials without attempting anything.",
+      "Build a small project, test it and document what changed.",
+      "Claim proficiency after reading a product description.",
+      "Avoid feedback until the course ends."
+    ],
+    "answer": 1,
+    "explanation": "A working task and documented review demonstrate practical progress."
+  },
+  {
+    "id": "senior-31",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "An assignment asks for a literature review, not original data collection. What is an appropriate first step?",
+    "options": [
+      "Create survey responses before reading sources.",
+      "Start interviewing without permission.",
+      "Write a conclusion before defining the topic.",
+      "Define the question and search for relevant credible literature."
+    ],
+    "answer": 3,
+    "explanation": "A literature review synthesizes existing evidence around a focused question."
+  },
+  {
+    "id": "senior-32",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A remote team misses deadlines because decisions are scattered across messages. What would help?",
+    "options": [
+      "Keep a shared decision log with owners and due dates.",
+      "Ask everyone to send more unstructured messages.",
+      "Assign blame publicly before checking records.",
+      "Remove every written record."
+    ],
+    "answer": 0,
+    "explanation": "A shared log clarifies agreements and accountability."
+  },
+  {
+    "id": "senior-33",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A colleague proposes a cheaper method that may reduce accessibility. What should the team do?",
+    "options": [
+      "Approve solely because the cost is lower.",
+      "Evaluate cost and accessibility with affected users before deciding.",
+      "Reject the colleague personally.",
+      "Assume accessibility never affects results."
+    ],
+    "answer": 1,
+    "explanation": "Both affordability and inclusion matter; affected users can reveal trade-offs."
+  },
+  {
+    "id": "senior-34",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A group uses anonymous feedback to improve a programme. What should it avoid?",
+    "options": [
+      "Summarising recurring themes.",
+      "Removing identifying details before sharing results.",
+      "Acknowledging limitations.",
+      "Trying to identify respondents from unnecessary personal clues."
+    ],
+    "answer": 3,
+    "explanation": "Reidentification undermines the privacy promised to respondents."
+  },
+  {
+    "id": "senior-35",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A community intervention improves outcomes while a separate national campaign runs. What is a limitation of attributing all improvement to the local project?",
+    "options": [
+      "The national campaign may also influence outcomes.",
+      "Local projects cannot ever help.",
+      "National campaigns always explain all improvement.",
+      "Outcomes cannot be measured."
+    ],
+    "answer": 0,
+    "explanation": "Concurrent interventions create alternative explanations."
+  },
+  {
+    "id": "senior-36",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A student survey asks about sensitive experiences. What is a responsible design choice?",
+    "options": [
+      "Require names even when not needed.",
+      "Publish individual responses by default.",
+      "Collect only necessary information with appropriate consent and safeguards.",
+      "Promise absolute confidentiality without checking limits."
+    ],
+    "answer": 2,
+    "explanation": "Data minimization and appropriate consent reduce privacy risk."
+  },
+  {
+    "id": "senior-37",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A proposed public event has limited wheelchair access. Which action is useful before launch?",
+    "options": [
+      "Assume attendees will solve access problems themselves.",
+      "Remove the registration option for affected people.",
+      "Advertise full accessibility without inspection.",
+      "Check accessible routes and alternatives with participants and organizers."
+    ],
+    "answer": 3,
+    "explanation": "Early accessibility checks support participation and accurate communication."
+  },
+  {
+    "id": "senior-38",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "A recruiter asks for an application fee via an unofficial personal account. What is the best next step?",
+    "options": [
+      "Pay to reserve the role.",
+      "Send a password as proof of identity.",
+      "Verify the official employer and application process before paying or sharing data.",
+      "Treat the request as valid because the salary is attractive."
+    ],
+    "answer": 2,
+    "explanation": "Independent verification reduces fraud and privacy risks."
+  },
+  {
+    "id": "senior-39",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "A researcher changes an analysis after seeing results. What supports transparent reporting?",
+    "options": [
+      "Disclose the change and distinguish exploratory from prespecified analysis.",
+      "Present the revised plan as original.",
+      "Delete every earlier result.",
+      "Claim all changes are irrelevant."
+    ],
+    "answer": 0,
+    "explanation": "Transparency helps readers interpret the strength of the evidence."
+  },
+  {
+    "id": "senior-40",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "A partner requests a report containing an unsupported claim about student improvement. What should you do?",
+    "options": [
+      "Guarantee improvement to maintain the partnership.",
+      "Report supported findings and explain what evidence is missing.",
+      "Invent a testimonial.",
+      "Remove the methods so nobody can check."
+    ],
+    "answer": 1,
+    "explanation": "Evidence-based reporting protects students and institutional credibility."
   }
 ]
