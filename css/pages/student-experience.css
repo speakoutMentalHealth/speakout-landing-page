@@ -84,3 +84,15 @@
 @media(prefers-reduced-motion:reduce){.sa-destination{transition:none;transform:none!important}}
 @media(prefers-reduced-transparency:reduce){.sa-experience .sa-header,.sa-experience .sa-dock{background:#fff;backdrop-filter:none}}
 @media print{.sa-experience .sa-dock,.sa-experience .sa-header,.sa-experience .sa-legacy-links{display:none!important}}
+
+/* Student learning launchpad: concise next action and separate destinations. */
+.sa-learning-feature{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);overflow:hidden;border-radius:24px;background:#142744;color:white;box-shadow:0 12px 30px #14274419}
+.sa-learning-feature>div{padding:clamp(18px,4vw,32px);background:linear-gradient(135deg,#142744,#20486d)}
+.sa-learning-feature .sa-eyebrow{color:#ffd19a}
+.sa-learning-feature h2{font-size:clamp(1.55rem,4vw,2.55rem);letter-spacing:-.045em;margin:8px 0}
+.sa-learning-feature p:not(.sa-eyebrow){color:#e2edf9;margin-bottom:14px;font-size:.9rem}
+.sa-learning-feature img{width:100%;height:100%;object-fit:cover;min-height:0}
+.sa-learning-route .sa-destination-copy small{font-size:.66rem;color:#365981;font-weight:750;text-transform:uppercase;letter-spacing:.055em}
+.sa-learning-note{color:var(--muted);font-size:.83rem;margin:16px 0}
+@media(max-width:780px){.sa-learning-feature{grid-template-columns:minmax(0,1fr) 104px}.sa-learning-feature>div{padding:18px 14px}.sa-learning-feature h2{font-size:1.45rem}.sa-learning-route{min-height:150px}}
+@media(max-width:350px){.sa-learning-feature{grid-template-columns:minmax(0,1fr) 76px}}
