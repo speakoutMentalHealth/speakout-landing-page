@@ -91,14 +91,15 @@ body{background:#f4f7fb}
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
 <link href="css/production-ready.css" rel="stylesheet"/>
-<link href="css/course-player-premium.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
+<link href="css/course-player-premium.css" rel="stylesheet"/>
+<link href="css/pages/course-learning-experience.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
 <body class="course-player-page"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="course-topbar" aria-label="SpeakHub course navigation">
 <a class="course-topbar-brand" href="speakhub.html">
 <img src="logo.png" alt="" aria-hidden="true"/>
 <span>SpeakHub Academy<small>Guided learning</small></span>
 </a>
-<a class="course-topbar-link" href="speakhub.html">← Back to Academy</a>
+<div class="course-topbar-actions"><a class="course-topbar-link" href="speakhub.html">Course catalogue</a><div class="course-account-slot" data-account-slot></div></div>
 </header>
 <section class="course-overview" id="courseOverview" hidden>
 <div class="course-overview-shell">
@@ -168,6 +169,7 @@ body{background:#f4f7fb}
 <span class="lesson-eyebrow" id="lessonEyebrow">Lesson</span>
 <h1 id="lessonTitle">Lesson</h1>
 <div class="lesson-workspace-meta" id="lessonMeta"></div>
+<div class="lesson-reading-controls"><label for="lessonTextSize">Reading text size</label><select id="lessonTextSize"><option value="standard">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></div>
 </header>
 <div class="slide-image" id="lessonCover" aria-label="Lesson visual"></div>
 <div class="slide-body">
@@ -197,6 +199,11 @@ import { isPublicCourse, hasPublicStatus, courseReadiness } from "./js/content-v
 const params=new URLSearchParams(location.search);
 const courseId=params.get("id");
 const previewMode=params.get("preview")==="1";
+const readingSize=document.getElementById("lessonTextSize");
+readingSize.addEventListener("change",()=>{
+ const size=readingSize.value;
+ if(["standard","large","extra"].includes(size)) document.body.dataset.readingSize=size;
+});
 
 const $=id=>document.getElementById(id);
 const loading=$("loading"),playerArea=$("playerArea"),courseTitle=$("courseTitle"),courseSummary=$("courseSummary"),
@@ -298,7 +305,7 @@ function openCourseMenu(){
  setTimeout(()=>{courseSidebar.querySelector(".lesson-item.active")?.scrollIntoView({block:"center"});sidebarClose.focus()},30);
 }
 function focusLesson(){
- if(matchMedia("(max-width: 900px)").matches)document.querySelector(".mobile-course-tools")?.scrollIntoView({block:"start",behavior:"smooth"});
+ if(matchMedia("(max-width: 980px)").matches)document.querySelector(".mobile-course-tools")?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 }
 
 function normalizeEmbeddedModules(raw){
