@@ -75,6 +75,12 @@ jobs:
       - name: Install dependencies
         if: steps.preflight.outputs.ready == 'true'
         run: npm ci
+      - name: Apply approved assessment delivery configuration
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          EXAMS: ${{ vars.SPEAKOUT_EXAMS_ENABLED }}
+          TALENT: ${{ vars.SPEAKOUT_TALENT_ENABLED }}
+        run: node scripts/configure-assessment-delivery.mjs
       - name: Deploy production Worker
         if: steps.preflight.outputs.ready == 'true'
         run: npm run deploy:production

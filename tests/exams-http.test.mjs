@@ -37,3 +37,18 @@ test("student affiliation requires Firebase authentication and disables response
     assert.equal(response.headers.get("cache-control"),"private, no-store");
   }
 });
+
+
+test("public assessment availability reports only delivery switches, without granting access", async () => {
+  const send = env => worker.fetch(new Request("https://worker.example.test/v1/public/assessment-availability"),env);
+  for (const [env, expected] of [
+    [{},{examsEnabled:false,talentEnabled:false}],
+    [{SPEAKOUT_TALENT_ENABLED:"true"},{examsEnabled:false,talentEnabled:false}],
+    [{SPEAKOUT_EXAMS_ENABLED:"true",SPEAKOUT_TALENT_ENABLED:"true"},{examsEnabled:true,talentEnabled:true}]
+  ]) {
+    const response = await send(env);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get("cache-control"),"private, no-store");
+    assert.deepEqual(await response.json(),expected);
+  }
+});
