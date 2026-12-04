@@ -1,3 +1,5 @@
+import { starterOpportunities } from "./student-opportunity-starter.js";
+
 const collection = "studentOpportunities";
 const categories = ["scholarship", "internship", "employment", "fellowship", "grant", "exchange", "education"];
 
@@ -66,6 +68,37 @@ export async function studentOpportunityRoute({ action, data, user, list, transa
       (!data.category || row.category === data.category)
     ).map(publicListing) : page.documents;
     return { listings: rows, nextCursor: page.nextCursor || "" };
+  }
+  if (action === "starter-preview") {
+    return { listings: starterOpportunities.map(row => ({ id: row.id, ...listing(row) })).filter(row => now() < row.deadlineAt) };
+  }
+  if (action === "publish-starter") {
+    if (data.confirmVerification !== true) fail(409, "Review the official provider information before publishing the starter batch.");
+    // The reviewed server-owned batch is bounded; never accept client-supplied publication data.
+    const at = now();
+    const batch = starterOpportunities.map(row => ({ id: row.id, ...listing(row) }));
+    const page = await list(collection, 100, "");
+    if (page.nextCursor) fail(409, "Catalogue contains more than 100 records; review possible duplicates individually before publishing.");
+    const normal = value => String(value || "").trim().toLowerCase();
+    const existing = page.documents;
+    return transaction(async tx => {
+      const [actor, ...prior] = await Promise.all([tx.get("users/" + user.uid), ...batch.map(row => tx.get(collection + "/" + row.id))]);
+      if (actor?.status !== "approved" || !["admin", "super_admin"].includes(actor.role)) fail(403, "SpeakOut admin access is required.");
+      const published = [], skipped = [];
+      for (let i = 0; i < batch.length; i++) {
+        const { id, ...fields } = batch[i];
+        const duplicate = existing.some(row => normal(row.title) === normal(fields.title) || normal(row.applicationUrl) === normal(fields.applicationUrl));
+        if (prior[i] || duplicate || at >= fields.deadlineAt) {
+          skipped.push({ id, reason: at >= fields.deadlineAt ? "expired" : "existing" });
+          continue;
+        }
+        const path = collection + "/" + id;
+        tx.set(path, { ...fields, status: "published", verifiedAt: at, verifiedBy: user.uid, revision: 1, updatedAt: at, updatedBy: user.uid });
+        tx.set(path + "/history/1", { action: "publish-starter", status: "published", actor: user.uid, at });
+        published.push(id);
+      }
+      return { published, skipped };
+    });
   }
   if (!["save", "publish", "withdraw"].includes(action)) fail(404, "Opportunity action not found.");
 
