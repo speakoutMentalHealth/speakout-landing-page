@@ -20,17 +20,20 @@ function httpsUrl(value, label) {
   return url.href;
 }
 
-function deadlineTime(date) {
+function deadlineTime(date, time = "") {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
   const midnight = Date.parse(date + "T00:00:00Z");
   if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== date) return NaN;
-  // The application closes after the displayed calendar day in West Africa Time.
-  return midnight + 23 * 60 * 60 * 1000;
+  // Legacy date-only listings retain their existing WAT end-of-day cutoff.
+  if (time === "") return midnight + 23 * 60 * 60 * 1000;
+  if (typeof time !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) return NaN;
+  return Date.parse(date + "T" + time + ":00+01:00");
 }
 
 function listing(data) {
   if (!categories.includes(data.category)) fail(400, "Choose an opportunity category.");
-  const deadlineAt = deadlineTime(data.deadline);
+  const deadlineWAT = data.deadlineWAT ?? "";
+  const deadlineAt = deadlineTime(data.deadline, deadlineWAT);
   if (!Number.isFinite(deadlineAt)) fail(400, "Choose a valid deadline.");
   return {
     title: requiredText(data.title, 120, "title"),
@@ -40,13 +43,14 @@ function listing(data) {
     sourceUrl: httpsUrl(data.sourceUrl, "source link"),
     applicationUrl: httpsUrl(data.applicationUrl, "application link"),
     deadline: data.deadline,
+    deadlineWAT,
     deadlineAt
   };
 }
 
 function publicListing(row) {
-  const { id, title, organisation, category, eligibility, sourceUrl, applicationUrl, deadline, verifiedAt } = row;
-  return { id, title, organisation, category, eligibility, sourceUrl, applicationUrl, deadline, verifiedAt };
+  const { id, title, organisation, category, eligibility, sourceUrl, applicationUrl, deadline, deadlineWAT = "", deadlineAt, verifiedAt } = row;
+  return { id, title, organisation, category, eligibility, sourceUrl, applicationUrl, deadline, deadlineWAT, deadlineAt, verifiedAt };
 }
 
 export async function studentOpportunityRoute({ action, data, user, list, transaction, now = Date.now }) {
