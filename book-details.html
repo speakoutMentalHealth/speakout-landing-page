@@ -1481,8 +1481,10 @@ function renderBook(book){
     : "block";
 
 
+  markStartedBtn.textContent = hasReaderContent ? "Continue reading" : "Mark Started";
   markStartedBtn.disabled = !allowed || preview;
-  markCompleteBtn.disabled = !allowed || preview;
+  markCompleteBtn.hidden = hasReaderContent;
+  markCompleteBtn.disabled = hasReaderContent || !allowed || preview;
   const content =
     book.readerHtml || book.contentHtml ||
     book.content ||
