@@ -1019,6 +1019,11 @@ function render(){
     `;
 
 
+  for (const cover of document.querySelectorAll(".library-cover img")) {
+    const fallback = () => cover.remove();
+    cover.addEventListener("error", fallback, { once: true });
+    if (cover.complete && !cover.naturalWidth) fallback();
+  }
   bindBookTracking(
     resourceGrid
   );
