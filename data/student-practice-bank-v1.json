@@ -1678,5 +1678,845 @@
     ],
     "answer": 1,
     "explanation": "Evidence-based reporting protects students and institutional credibility."
+  },
+  {
+    "id": "foundation-41",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "A class has 32 pupils. Seven are absent. How many are present?",
+    "options": [
+      "25",
+      "39",
+      "24",
+      "26"
+    ],
+    "answer": 0,
+    "explanation": "Subtract the absent pupils from the total: 32 − 7 = 25."
+  },
+  {
+    "id": "foundation-42",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "Which number is 6 hundreds, 4 tens and 2 ones?",
+    "options": [
+      "246",
+      "642",
+      "624",
+      "462"
+    ],
+    "answer": 1,
+    "explanation": "Six hundreds are 600, four tens are 40, and two ones are 2."
+  },
+  {
+    "id": "foundation-43",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "A packet has 9 biscuits. Four packets contain how many biscuits?",
+    "options": [
+      "32",
+      "40",
+      "36",
+      "13"
+    ],
+    "answer": 2,
+    "explanation": "Four groups of nine make 36 biscuits."
+  },
+  {
+    "id": "foundation-44",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "Which is one quarter of 28?",
+    "options": [
+      "4",
+      "14",
+      "24",
+      "7"
+    ],
+    "answer": 3,
+    "explanation": "Divide the total into four equal groups: 28 ÷ 4 = 7."
+  },
+  {
+    "id": "foundation-45",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "A water bottle holds 750 mL. A cup holds 250 mL. How many full cups equal the bottle?",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "5"
+    ],
+    "answer": 0,
+    "explanation": "750 divided by 250 equals three cups."
+  },
+  {
+    "id": "foundation-46",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "A lesson lasts 35 minutes and starts at 9:45. When does it finish?",
+    "options": [
+      "10:35",
+      "10:20",
+      "10:10",
+      "9:80"
+    ],
+    "answer": 1,
+    "explanation": "Fifteen minutes take us to 10:00, then twenty more to 10:20."
+  },
+  {
+    "id": "foundation-47",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "A ribbon is 2 metres long. You use 60 centimetres. How much remains?",
+    "options": [
+      "160 cm",
+      "260 cm",
+      "140 cm",
+      "40 cm"
+    ],
+    "answer": 2,
+    "explanation": "Two metres are 200 centimetres; 200 − 60 = 140."
+  },
+  {
+    "id": "foundation-48",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "Five children collect 8 clean bottle tops each for a supervised craft. How many altogether?",
+    "options": [
+      "13",
+      "35",
+      "45",
+      "40"
+    ],
+    "answer": 3,
+    "explanation": "Multiply five equal groups by eight tops each."
+  },
+  {
+    "id": "foundation-49",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "A bag contains 3 red, 4 blue and 2 yellow counters. How many are not blue?",
+    "options": [
+      "5",
+      "4",
+      "7",
+      "9"
+    ],
+    "answer": 0,
+    "explanation": "Add the three red and two yellow counters."
+  },
+  {
+    "id": "foundation-50",
+    "level": "foundation",
+    "domain": "Numerical reasoning",
+    "prompt": "Which number is closest to 100?",
+    "options": [
+      "89",
+      "98",
+      "91",
+      "110"
+    ],
+    "answer": 1,
+    "explanation": "98 is only two away from 100; the others are farther away."
+  },
+  {
+    "id": "foundation-51",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "Find the next number: 10, 20, 30, 40.",
+    "options": [
+      "60",
+      "41",
+      "50",
+      "45"
+    ],
+    "answer": 2,
+    "explanation": "Each term increases by ten."
+  },
+  {
+    "id": "foundation-52",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "A story says Efe took an umbrella because dark clouds appeared. Why did Efe take it?",
+    "options": [
+      "The umbrella was broken.",
+      "The sun was already setting.",
+      "Efe had lost a book.",
+      "Rain seemed possible."
+    ],
+    "answer": 3,
+    "explanation": "Dark clouds are the stated reason for preparing for possible rain."
+  },
+  {
+    "id": "foundation-53",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "All four books on the upper shelf are blue. This book is red. What follows?",
+    "options": [
+      "It is not one of those four books.",
+      "It must be a dictionary.",
+      "It is on the upper shelf.",
+      "It belongs to a teacher."
+    ],
+    "answer": 0,
+    "explanation": "A red book cannot be one of four books that are all blue."
+  },
+  {
+    "id": "foundation-54",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "Which item is used for measuring length?",
+    "options": [
+      "Spoon",
+      "Ruler",
+      "Cup",
+      "Clock"
+    ],
+    "answer": 1,
+    "explanation": "A ruler has markings that measure length."
+  },
+  {
+    "id": "foundation-55",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "The instructions say wash your hands, dry them, then eat. What comes immediately before eating?",
+    "options": [
+      "Set the table.",
+      "Finish eating.",
+      "Dry your hands.",
+      "Wash your hands."
+    ],
+    "answer": 2,
+    "explanation": "The instructions put drying directly before eating."
+  },
+  {
+    "id": "foundation-56",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "Which number does not follow the pattern of even numbers: 2, 6, 11, 14?",
+    "options": [
+      "2",
+      "6",
+      "14",
+      "11"
+    ],
+    "answer": 3,
+    "explanation": "Eleven is odd; the other three are even."
+  },
+  {
+    "id": "foundation-57",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "A sign says 'Library closes at noon on Saturday.' What does it tell you?",
+    "options": [
+      "The Saturday closing time.",
+      "The library's opening time.",
+      "The number of books.",
+      "The price of a book."
+    ],
+    "answer": 0,
+    "explanation": "The sign provides closing time only."
+  },
+  {
+    "id": "foundation-58",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "A square has four equal sides. Which drawing cannot be a square?",
+    "options": [
+      "A small square.",
+      "A shape with three sides.",
+      "A shape with four equal sides and right angles.",
+      "A square turned sideways."
+    ],
+    "answer": 1,
+    "explanation": "A square must have four sides regardless of its size or orientation."
+  },
+  {
+    "id": "foundation-59",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "Bola is taller than Ada but shorter than Musa. Who is tallest?",
+    "options": [
+      "Ada",
+      "They are all the same height.",
+      "Musa",
+      "Bola"
+    ],
+    "answer": 2,
+    "explanation": "Musa is taller than Bola, and Bola is taller than Ada."
+  },
+  {
+    "id": "foundation-60",
+    "level": "foundation",
+    "domain": "Logic and reading",
+    "prompt": "What completes the repeating pattern: circle, triangle, triangle, circle, triangle, ...?",
+    "options": [
+      "Circle",
+      "Square",
+      "Rectangle",
+      "Triangle"
+    ],
+    "answer": 3,
+    "explanation": "The repeating group is one circle followed by two triangles."
+  },
+  {
+    "id": "foundation-61",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You have a school bag full of loose papers. What could help you find homework?",
+    "options": [
+      "Put homework in a labelled folder.",
+      "Throw away all the papers.",
+      "Leave the bag open outside.",
+      "Ask someone else to do the homework."
+    ],
+    "answer": 0,
+    "explanation": "A labelled folder gives the papers a predictable place."
+  },
+  {
+    "id": "foundation-62",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "A teacher corrects your spelling. What helps you learn from the correction?",
+    "options": [
+      "Copy a different word.",
+      "Read the correct spelling and practise using it.",
+      "Erase the word without checking.",
+      "Refuse to write it again."
+    ],
+    "answer": 1,
+    "explanation": "Practising the corrected word helps reinforce the lesson."
+  },
+  {
+    "id": "foundation-63",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You cannot hear the teacher clearly. What can you do?",
+    "options": [
+      "Distract the class.",
+      "Leave without telling anyone.",
+      "Politely ask for repetition or a suitable seat.",
+      "Pretend you heard everything."
+    ],
+    "answer": 2,
+    "explanation": "Asking for help can remove a barrier to learning."
+  },
+  {
+    "id": "foundation-64",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "A long story feels difficult to read. What is a manageable approach?",
+    "options": [
+      "Guess the ending without reading.",
+      "Memorise the cover.",
+      "Stop trying all books.",
+      "Read a short section and explain one idea."
+    ],
+    "answer": 3,
+    "explanation": "Small sections make reading and understanding easier to practise."
+  },
+  {
+    "id": "foundation-65",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You have finished drawing but the glue is still wet. What should you do?",
+    "options": [
+      "Place it safely to dry before packing.",
+      "Press it against another page.",
+      "Put it in your pocket immediately.",
+      "Shake it over a classmate's work."
+    ],
+    "answer": 0,
+    "explanation": "Allowing glue to dry protects both the drawing and other materials."
+  },
+  {
+    "id": "foundation-66",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You make the same addition mistake twice. What is useful?",
+    "options": [
+      "Choose a random number each time.",
+      "Check the step where the mistake occurs.",
+      "Hide all your sums.",
+      "Change the answer without checking."
+    ],
+    "answer": 1,
+    "explanation": "Finding the mistaken step helps you correct your method."
+  },
+  {
+    "id": "foundation-67",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "Your work area is noisy. Which action may help you concentrate?",
+    "options": [
+      "Break another person's things.",
+      "Give up the activity.",
+      "Ask a trusted adult about a quieter place.",
+      "Shout louder than everyone."
+    ],
+    "answer": 2,
+    "explanation": "A suitable place may make it easier to concentrate."
+  },
+  {
+    "id": "foundation-68",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You forgot one classroom instruction. What is a sensible response?",
+    "options": [
+      "Invent the instruction.",
+      "Blame a classmate.",
+      "Follow an unrelated rule.",
+      "Ask the teacher to repeat it."
+    ],
+    "answer": 3,
+    "explanation": "Clarifying the instruction is better than guessing."
+  },
+  {
+    "id": "foundation-69",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You finish your work early. How can you use the time?",
+    "options": [
+      "Check your answers and tidy your materials.",
+      "Change another pupil's answers.",
+      "Hide their books.",
+      "Interrupt a pupil still working."
+    ],
+    "answer": 0,
+    "explanation": "Checking and tidying are helpful uses of the remaining time."
+  },
+  {
+    "id": "foundation-70",
+    "level": "foundation",
+    "domain": "Self-management",
+    "prompt": "You feel tired during a learning activity. What is a reasonable step?",
+    "options": [
+      "Call yourself a failure.",
+      "Tell a trusted adult and ask about a short break.",
+      "Ignore every sign of tiredness.",
+      "Run outside without permission."
+    ],
+    "answer": 1,
+    "explanation": "A trusted adult can help you decide how to rest and continue."
+  },
+  {
+    "id": "foundation-71",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "Two pupils are talking at once in a discussion. What could help?",
+    "options": [
+      "Increase the noise.",
+      "Leave the question unanswered.",
+      "Agree to take turns speaking.",
+      "Tell both never to speak."
+    ],
+    "answer": 2,
+    "explanation": "Taking turns lets each person be heard."
+  },
+  {
+    "id": "foundation-72",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "A new classmate does not understand a game. What is helpful?",
+    "options": [
+      "Laugh at the mistakes.",
+      "Change the rules secretly.",
+      "Refuse to let them watch.",
+      "Explain the rules and invite questions."
+    ],
+    "answer": 3,
+    "explanation": "Clear instructions make participation easier."
+  },
+  {
+    "id": "foundation-73",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "Your team needs to finish a poster. How can everyone contribute?",
+    "options": [
+      "Share tasks that match the project.",
+      "Give everyone the same single pencil at once.",
+      "Let nobody decide what to do.",
+      "Copy another team's poster."
+    ],
+    "answer": 0,
+    "explanation": "Dividing useful tasks helps the group work together."
+  },
+  {
+    "id": "foundation-74",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "A friend says they do not want to be hugged. How should you respond?",
+    "options": [
+      "Demand an explanation.",
+      "Respect the choice and greet them another way.",
+      "Hug them anyway.",
+      "Tell everyone to avoid them."
+    ],
+    "answer": 1,
+    "explanation": "Respecting another person's boundaries is part of kindness."
+  },
+  {
+    "id": "foundation-75",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "A classmate uses a different language at home. What is a respectful response?",
+    "options": [
+      "Insist they stop using it at home.",
+      "Assume they cannot learn.",
+      "Listen kindly and ask politely about unfamiliar words.",
+      "Make fun of their language."
+    ],
+    "answer": 2,
+    "explanation": "Different languages can be valued without making assumptions."
+  },
+  {
+    "id": "foundation-76",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "A pupil cannot reach the materials for a group task. What can the group do?",
+    "options": [
+      "Continue without the pupil.",
+      "Hide more materials.",
+      "Tell the pupil to solve it alone.",
+      "Arrange materials so everyone can reach them."
+    ],
+    "answer": 3,
+    "explanation": "Removing a practical barrier makes participation fairer."
+  },
+  {
+    "id": "foundation-77",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "You accidentally damage a borrowed pencil. What is responsible?",
+    "options": [
+      "Explain what happened and ask how to make it right.",
+      "Return it secretly without saying anything.",
+      "Blame another person.",
+      "Throw it away and deny borrowing it."
+    ],
+    "answer": 0,
+    "explanation": "Honesty and repair help rebuild trust."
+  },
+  {
+    "id": "foundation-78",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "A friend suggests a different route for a maze. What is a useful response?",
+    "options": [
+      "Say only your idea can be correct.",
+      "Compare both ideas and try a safe route.",
+      "Reject it without listening.",
+      "Tear up the maze."
+    ],
+    "answer": 1,
+    "explanation": "Comparing ideas can improve a shared solution."
+  },
+  {
+    "id": "foundation-79",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "Someone repeatedly calls a classmate hurtful names. What should you do?",
+    "options": [
+      "Film and share the incident.",
+      "Promise never to report it.",
+      "Tell a trusted adult and avoid joining in.",
+      "Repeat the names."
+    ],
+    "answer": 2,
+    "explanation": "A responsible adult can help address bullying safely."
+  },
+  {
+    "id": "foundation-80",
+    "level": "foundation",
+    "domain": "Relationships and teamwork",
+    "prompt": "A team wins a classroom challenge. What is a fair way to celebrate?",
+    "options": [
+      "Mock the teams that lost.",
+      "Claim you did everything.",
+      "Hide the result from teammates.",
+      "Thank teammates and respect the other teams."
+    ],
+    "answer": 3,
+    "explanation": "Celebrating without insulting others supports fair play."
+  },
+  {
+    "id": "foundation-81",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "A classroom tap keeps dripping. What is a safe action?",
+    "options": [
+      "Tell a teacher or responsible adult.",
+      "Pull apart the tap alone.",
+      "Break the handle.",
+      "Ignore it and waste more water."
+    ],
+    "answer": 0,
+    "explanation": "Reporting a leak lets an adult arrange a safe repair."
+  },
+  {
+    "id": "foundation-82",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "Which item can often be used again if clean and suitable?",
+    "options": [
+      "An unknown medicine bottle.",
+      "A sturdy reusable bag.",
+      "Food scraps left on the floor.",
+      "Broken glass shards."
+    ],
+    "answer": 1,
+    "explanation": "A clean reusable bag can replace some disposable bags."
+  },
+  {
+    "id": "foundation-83",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "A path is blocked by a fallen electrical cable. What should you do?",
+    "options": [
+      "Step over it closely.",
+      "Touch it with a wet stick.",
+      "Stay away and alert a responsible adult.",
+      "Move it with your hand."
+    ],
+    "answer": 2,
+    "explanation": "Damaged electrical cables can be dangerous; keep clear."
+  },
+  {
+    "id": "foundation-84",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "Why is a covered waste bin useful?",
+    "options": [
+      "It makes every kind of waste safe.",
+      "It removes the need to empty bins.",
+      "It cleans dirty water automatically.",
+      "It helps contain rubbish and reduces access by pests."
+    ],
+    "answer": 3,
+    "explanation": "A cover helps contain waste but does not replace safe disposal."
+  },
+  {
+    "id": "foundation-85",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "A friend drops a wrapper beside a bin. What can you suggest?",
+    "options": [
+      "Put the wrapper in the appropriate bin.",
+      "Push it into a stream.",
+      "Hide it under a desk.",
+      "Burn it in the classroom."
+    ],
+    "answer": 0,
+    "explanation": "Using the appropriate bin helps keep shared spaces clean."
+  },
+  {
+    "id": "foundation-86",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "Which is a good way to observe birds without disturbing them?",
+    "options": [
+      "Try to take their eggs.",
+      "Watch quietly from a safe distance.",
+      "Chase them into a corner.",
+      "Throw stones near them."
+    ],
+    "answer": 1,
+    "explanation": "Watching at a distance reduces disturbance."
+  },
+  {
+    "id": "foundation-87",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "You see smoke from an unknown source near school. What is safest?",
+    "options": [
+      "Breathe deeply near it.",
+      "Invite others to touch it.",
+      "Move away and alert a responsible adult.",
+      "Go closer to investigate alone."
+    ],
+    "answer": 2,
+    "explanation": "Unknown smoke can be hazardous; adults should handle the situation."
+  },
+  {
+    "id": "foundation-88",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "A class wants to save paper. Which practice could help?",
+    "options": [
+      "Discard unused pages.",
+      "Take paper from another class without asking.",
+      "Make extra copies for no reason.",
+      "Print or write on both usable sides when appropriate."
+    ],
+    "answer": 3,
+    "explanation": "Using both sides can reduce the number of sheets needed."
+  },
+  {
+    "id": "foundation-89",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "What can a school garden teach through observation?",
+    "options": [
+      "How plants change over time.",
+      "That all plants grow at the same speed.",
+      "That every plant is safe to eat.",
+      "That water is never needed."
+    ],
+    "answer": 0,
+    "explanation": "Observations can show changes without assuming all plants are identical."
+  },
+  {
+    "id": "foundation-90",
+    "level": "foundation",
+    "domain": "Community and environment",
+    "prompt": "You notice a classroom chair has a loose leg. What is helpful?",
+    "options": [
+      "Hide it where someone may use it.",
+      "Report it and avoid using the chair.",
+      "Sit on it to test how far it bends.",
+      "Tell a friend to stand on it."
+    ],
+    "answer": 1,
+    "explanation": "Reporting a damaged chair can prevent injury."
+  },
+  {
+    "id": "foundation-91",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "Which is a useful first step when learning a new skill?",
+    "options": [
+      "Avoid asking for help.",
+      "Compare yourself with every older learner.",
+      "Choose one simple task to practise.",
+      "Demand instant mastery."
+    ],
+    "answer": 2,
+    "explanation": "A manageable first task makes practice possible."
+  },
+  {
+    "id": "foundation-92",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "You promised to bring crayons for a group activity but forgot. What is responsible?",
+    "options": [
+      "Pretend you never promised.",
+      "Take crayons secretly.",
+      "Blame the teacher.",
+      "Tell the group and help find a safe alternative."
+    ],
+    "answer": 3,
+    "explanation": "Honest communication helps the group adapt."
+  },
+  {
+    "id": "foundation-93",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "You want to save for a small school item. What should you do with a trusted adult?",
+    "options": [
+      "Set a realistic amount and track safe savings.",
+      "Borrow money from strangers.",
+      "Share your family's bank details.",
+      "Spend money intended for another purpose."
+    ],
+    "answer": 0,
+    "explanation": "A trusted adult can help plan savings safely."
+  },
+  {
+    "id": "foundation-94",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "A classmate offers to write your assignment. What should you do?",
+    "options": [
+      "Copy without understanding.",
+      "Do your own work and ask for guidance if needed.",
+      "Submit their work as yours.",
+      "Pay them to do every task."
+    ],
+    "answer": 1,
+    "explanation": "Doing your own assignment supports learning and honesty."
+  },
+  {
+    "id": "foundation-95",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "Which goal describes a specific learning action?",
+    "options": [
+      "Never forget anything again.",
+      "Be better than everyone.",
+      "Learn two new words and use each in a sentence.",
+      "Become perfect at English."
+    ],
+    "answer": 2,
+    "explanation": "The goal identifies a measurable activity."
+  },
+  {
+    "id": "foundation-96",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "You want to be a nurse, artist or engineer someday. What can you do now?",
+    "options": [
+      "Assume one choice cannot ever change.",
+      "Stop learning all other subjects.",
+      "Pay a stranger for a promised job.",
+      "Explore suitable books and ask trusted adults about the work."
+    ],
+    "answer": 3,
+    "explanation": "Exploring interests and learning broadly supports future decisions."
+  },
+  {
+    "id": "foundation-97",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "A prize is mistakenly given to you instead of another pupil. What should you do?",
+    "options": [
+      "Tell the responsible teacher.",
+      "Hide the prize.",
+      "Remove the label.",
+      "Demand another prize too."
+    ],
+    "answer": 0,
+    "explanation": "Reporting the mistake allows the teacher to correct it fairly."
+  },
+  {
+    "id": "foundation-98",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "Which is a fair way to use a shared computer with adult permission?",
+    "options": [
+      "Ignore the time limit.",
+      "Follow the agreed turns and sign out when finished.",
+      "Open someone else's private files.",
+      "Change another user's password."
+    ],
+    "answer": 1,
+    "explanation": "Respecting shared rules and privacy helps everyone use the computer."
+  },
+  {
+    "id": "foundation-99",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "You need materials for a project. Which plan is responsible?",
+    "options": [
+      "Buy things without adult permission.",
+      "Promise materials you cannot obtain.",
+      "List what is needed and ask permission before using supplies.",
+      "Take whatever you find."
+    ],
+    "answer": 2,
+    "explanation": "Planning and permission prevent waste and confusion."
+  },
+  {
+    "id": "foundation-100",
+    "level": "foundation",
+    "domain": "Future planning and ethics",
+    "prompt": "You have completed a goal of reading five pages. What is a useful reflection?",
+    "options": [
+      "Claim you read fifty pages.",
+      "Hide the book.",
+      "Say the goal never mattered.",
+      "Describe what you understood and choose the next step."
+    ],
+    "answer": 3,
+    "explanation": "Reviewing your understanding helps guide further practice."
   }
 ]
