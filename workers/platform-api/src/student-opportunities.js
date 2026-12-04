@@ -74,9 +74,17 @@ export async function studentOpportunityRoute({ action, data, user, list, transa
   }
   if (action === "publish-starter") {
     if (data.confirmVerification !== true) fail(409, "Review the official provider information before publishing the starter batch.");
-    // The reviewed server-owned batch is bounded; never accept client-supplied publication data.
+    // A stale admin tab must not publish candidates it never displayed or reviewed.
+    // Only explicit reviewed IDs are accepted; publication fields remain server-owned.
+    const ids = data.reviewedIds;
+    if (!Array.isArray(ids) || !ids.length || ids.length > starterOpportunities.length ||
+        ids.some(id => typeof id !== "string") || new Set(ids).size !== ids.length ||
+        ids.some(id => !starterOpportunities.some(row => row.id === id))) {
+      fail(400, "Reload the starter preview and select the individually verified opportunities.");
+    }
     const at = now();
-    const batch = starterOpportunities.map(row => ({ id: row.id, ...listing(row) }));
+    const selected = new Set(ids);
+    const batch = starterOpportunities.filter(row => selected.has(row.id)).map(row => ({ id: row.id, ...listing(row) }));
     const page = await list(collection, 100, "");
     if (page.nextCursor) fail(409, "Catalogue contains more than 100 records; review possible duplicates individually before publishing.");
     const normal = value => String(value || "").trim().toLowerCase();
