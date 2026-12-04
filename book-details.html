@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
 <title>Book Details | SpeakOut</title>
 <meta content="View SpeakOut learning resource details, reading progress, access level, related resources and protected reading options." name="description"/>
 <link href="logo.png" rel="icon"/>
@@ -489,8 +489,8 @@ section{padding:52px 0}
   }
 }
 </style>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"></head>
+<body class="library-book-details"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
 <a class="brand" href="student-dashboard.html">
@@ -503,7 +503,7 @@ section{padding:52px 0}
 <button aria-expanded="false" aria-label="Open menu" class="menu" id="menuButton" type="button">
       ☰
     </button>
-<nav class="nav-links" id="roleNav">
+<div class="library-account-slot" data-account-slot></div><nav class="nav-links" id="roleNav">
 <a href="student-dashboard.html">Dashboard</a>
 <a href="student-library.html">Student Library</a>
 <a href="speakhub.html">SpeakHub</a>
@@ -535,7 +535,7 @@ section{padding:52px 0}
 </section>
 <section>
 <div class="container">
-<div class="loading" id="loading">
+<div class="loading" id="loading" role="status">
       Loading book details...
     </div>
 <div class="book-head" id="bookArea" style="display:none">
