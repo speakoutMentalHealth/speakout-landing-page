@@ -34,8 +34,8 @@ function node(tag, text = "", className = "") {
 function card(opportunity) {
   const article = node("article", "", "sa-listing");
   const header = node("header");
-  const deadline = node("time", "Apply by " + date.format(new Date(opportunity.deadline + "T00:00:00Z")) + " (WAT)", "sa-deadline");
-  deadline.dateTime = opportunity.deadline;
+  const deadline = node("time", "Apply by " + date.format(new Date(opportunity.deadline + "T00:00:00Z")) + (opportunity.deadlineWAT ? " at " + opportunity.deadlineWAT + " WAT" : " (time not stated; apply early)"), "sa-deadline");
+  deadline.dateTime = opportunity.deadlineWAT ? opportunity.deadline + "T" + opportunity.deadlineWAT + "+01:00" : opportunity.deadline;
   const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const part = type => today.find(p=>p.type===type).value;
   const remaining = Math.round((Date.parse(opportunity.deadline+"T00:00:00Z")-Date.parse(`${part("year")}-${part("month")}-${part("day")}T00:00:00Z"))/86400000);
@@ -68,9 +68,10 @@ function card(opportunity) {
 function render() {
   const term = search.value.trim().toLocaleLowerCase("en");
   const rows = [...loaded.values()]
+    .filter(row => !Number.isFinite(row.deadlineAt) || Date.now() < row.deadlineAt)
     .filter(row => !savedOnly || saved.has(row.id))
     .filter(row => [row.title, row.organisation, row.eligibility].some(value => value.toLocaleLowerCase("en").includes(term)))
-    .sort((a, b) => sort.value === "recent" ? b.verifiedAt - a.verifiedAt : a.deadline.localeCompare(b.deadline));
+    .sort((a, b) => sort.value === "recent" ? b.verifiedAt - a.verifiedAt : a.deadline.localeCompare(b.deadline) || (a.deadlineAt ?? Infinity) - (b.deadlineAt ?? Infinity));
   list.replaceChildren(...rows.map(card));
   list.setAttribute("aria-busy", String(loading));
   if(shortlist){shortlist.textContent = "Show shortlist";shortlist.setAttribute("aria-pressed",String(savedOnly));}
