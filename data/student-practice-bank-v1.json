@@ -2551,7 +2551,7 @@
     "id": "junior-43",
     "level": "junior",
     "domain": "Numerical reasoning",
-    "prompt": "Solve 3x + 7 = 25.",
+    "prompt": "Find the value of x in the equation 3x + 7 = 25.",
     "options": [
       "8",
       "10",
