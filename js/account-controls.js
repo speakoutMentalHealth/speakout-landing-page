@@ -2,6 +2,8 @@ import { auth } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { loginUrl, logoutSession } from "./account-session.js";
 
+// Appearance is optional enhancement; a failed theme module must never block login/logout.
+import("./learner-appearance.js").then(module=>module.enhanceAppearance()).catch(()=>{});
 const header = document.querySelector("header");
 if(header){
   const stylesheet = document.createElement("link");

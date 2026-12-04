@@ -26,6 +26,15 @@ function el(tag, content, attributes = {}) {
 }
 
 function message(value, error = false) {
+  if (error && /(?:Talent Discovery|SpeakOut Exams) is not available on this deployment\./i.test(String(value))) {
+    status.textContent = "Official school assessments are not active on this deployment yet. You can still use the free study and practice resources.";
+    const link = document.createElement("a");
+    link.href = "talent-study.html";
+    link.textContent = " Open study and practice";
+    status.append(link);
+    status.removeAttribute("data-error");
+    return;
+  }
   status.textContent = value;
   status.toggleAttribute("data-error", error);
 }

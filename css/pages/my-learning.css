@@ -41,3 +41,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 .student-class-learning .learning-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .student-class-learning .learning-shortcuts a{justify-content:center;text-align:center}
 @media(max-width:760px){.student-class-learning .nav .learner-compact-nav .brand{flex:1 1 auto;min-width:0}.student-class-learning .nav .learner-menu-toggle{flex:none}.student-class-learning .nav .learner-appearance{max-width:85px}.student-class-learning .learning-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.student-class-learning .stage-groups{gap:12px}.student-class-learning .learning-tabs{margin:12px 0}.student-class-learning .learning-tabs button{flex:1 1 100px}.student-class-learning .hero .container{padding-block:18px!important}}
+
+/* Match foreground to the actual card surface in both appearance modes. */
+.student-class-learning .learning-card,.student-class-learning .learning-empty{background:var(--lp-surface,#fff);color:var(--lp-ink,#14243c);border-color:var(--lp-line,#d8e2ee)}
+.student-class-learning .learning-card h3,.student-class-learning .learning-empty h3{color:var(--lp-ink,#14243c)}
+.student-class-learning .learning-card p,.student-class-learning .learning-empty p,.student-class-learning .learning-note{color:var(--lp-muted,#435771)}
+.student-class-learning .stage-choice,.student-class-learning .learning-tabs button:not([aria-pressed=true]){background:var(--lp-surface,#fff);color:var(--lp-ink,#14243c);border-color:var(--lp-line,#aab9ca)}
+.student-class-learning .stage-choice:has(input:checked){background:var(--lp-sky,#eaf3ff);color:var(--lp-ink,#14243c);border-color:var(--lp-blue,#0a5fbf)}
+.student-class-learning .learning-tabs button[aria-pressed=true]{background:#17559a;color:white}
+.student-class-learning .learning-card .label{background:var(--lp-sky,#eaf3ff);color:var(--lp-blue,#17559a)}
+.student-class-learning .learning-card .btn.primary{background:#17559a;color:#fff!important}
+@media(max-width:760px){body.student-class-learning.learner-has-dock{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}html:has(body.student-class-learning.learner-has-dock){scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}

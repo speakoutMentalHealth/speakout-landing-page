@@ -1,0 +1,11 @@
+/* Shared appearance control: no dependency on Firebase authentication. */
+select.learner-appearance{font:600 .82rem/1.2 system-ui,sans-serif;min-height:44px;max-width:100%;width:auto;padding:8px 10px;border:1px solid #8296ae;border-radius:12px;background:#fff;color:#142744;cursor:pointer}
+select.learner-appearance:focus-visible{outline:3px solid #f4a21c;outline-offset:3px}
+html[data-learner-appearance="dark"] select.learner-appearance{background:#243b58;color:#edf4ff;border-color:#8099b6}
+.talent-page header select.learner-appearance{grid-column:2/-1;justify-self:end}
+.sa-experience .sa-header .sa-top{flex-wrap:wrap}
+.sa-experience .sa-header select.learner-appearance{flex:none;margin-inline-start:auto}
+html[data-learner-appearance="dark"] :is(.talent-page,.sa-experience) .speakout-account{background:#1d2b40;color:#edf4ff;border-color:#506780}
+html[data-learner-appearance="dark"] :is(.talent-page,.sa-experience) .speakout-account .speakout-account-action{background:#243b58;color:#edf4ff;border-color:#8099b6}
+html[data-learner-appearance="dark"] .sa-experience .sa-account-slot .speakout-account{background:transparent}
+@media print{select.learner-appearance{display:none!important}}
