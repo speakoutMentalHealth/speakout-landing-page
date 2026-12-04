@@ -113,3 +113,17 @@
 .sa-talent-categories p,.sa-talent-adult p{font-size:.86rem;color:var(--muted);margin:4px 0}
 .sa-talent-adult{margin:18px 0}
 @media(max-width:780px){.sa-talent-feature{grid-template-columns:minmax(0,1fr);gap:8px}.sa-talent-feature>svg{display:none}.sa-talent-feature .sa-actions{gap:8px}.sa-talent-route{min-height:150px}.sa-talent-categories{grid-template-columns:1fr}.sa-talent-categories article{padding:12px 16px}}
+
+@media screen {
+html[data-learner-appearance="dark"] .sa-experience{--paper:#111b2b;--white:#1d2b40;--ink:#edf4ff;--muted:#c3d3e6;--line:#506780;background:#111b2b;color:var(--ink);color-scheme:dark}
+html[data-learner-appearance="dark"] .sa-experience :is(.sa-header,.sa-dock,.sa-destination,.sa-talent-categories article,.sa-talent-adult,.sa-directory,.sa-panel,.sa-listing,.sa-section-nav,.sa-footer){background:var(--white);color:var(--ink);border-color:var(--line)}
+html[data-learner-appearance="dark"] .sa-experience :is(.sa-eyebrow,.sa-destination-arrow,.sa-destination-copy small,.sa-talent-categories small){color:#9bc7ff}
+html[data-learner-appearance="dark"] .sa-experience :is(.sa-home-welcome,.sa-learning-feature,.sa-talent-feature) .sa-eyebrow{color:#ffd19a}
+html[data-learner-appearance="dark"] .sa-experience :is(input:not([type=radio],[type=checkbox]),select,textarea){background:#111b2b;color:var(--ink);border-color:#8099b6}
+html[data-learner-appearance="dark"] .sa-experience :is(input,textarea)::placeholder{color:#b9c8db;opacity:1}
+html[data-learner-appearance="dark"] .sa-experience .sa-dock a{color:#c3d3e6}
+html[data-learner-appearance="dark"] .sa-experience .sa-dock a[aria-current=page]{background:#dceaff;color:#142b4a}
+html[data-learner-appearance="dark"] .sa-experience .sa-outline{color:#edf4ff;border-color:#8099b6}
+html[data-learner-appearance="dark"] .sa-experience .sa-primary{color:#182138;background:#ffbc72}
+}
+@media(max-width:780px){html:has(body.sa-experience){scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.sa-experience .sa-main{padding-bottom:36px}}
