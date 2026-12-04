@@ -161,3 +161,31 @@
 .talent-study-experience #practice{scroll-margin-top:12px}
 .talent-study-experience #practice-result:not(:empty){background:#edf5ff;border-radius:14px;padding:12px}
 @media(max-width:560px){.talent-student-workspace #context,.talent-student-workspace #programmes:not([hidden]){grid-template-columns:minmax(0,1fr)}.talent-route-links a{font-size:.8rem;padding:8px 10px}.talent-student-workspace .talent-journey ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Pair foreground/background tokens at every academic surface. */
+.talent-page .talent-hero .talent-journey-link,.talent-page .talent-hero .talent-journey-link:visited{color:#102747;background:#ffd18b;border:1px solid #ffd18b;border-radius:14px;padding:10px 16px;text-decoration:none;font-weight:750;min-height:48px}
+.talent-page .talent-hero .talent-journey-link:hover{background:#ffe3b5;text-decoration:underline}
+.talent-page .talent-route-links a,.talent-page .talent-route-links a:visited{color:#fff}
+@media screen {
+html[data-learner-appearance="dark"]:has(body.talent-page){color-scheme:dark;background:#111b2b;color:#edf4ff}
+html[data-learner-appearance="dark"] .talent-page{--navy:#edf4ff;--blue:#9bc7ff;--ink:#e4edf9;--border:#506780;background:#111b2b;color:var(--ink)}
+html[data-learner-appearance="dark"] .talent-page :is(article,form#context,form#central-school,#detail,#status,.talent-step,.talent-journey,#programmes:not([hidden]),fieldset,.talent-empty){background:#1d2b40;color:var(--ink);border-color:var(--border)}
+html[data-learner-appearance="dark"] .talent-page :is(h1,h2,h3,legend,label,summary,.talent-form-feedback){color:var(--navy)}
+html[data-learner-appearance="dark"] .talent-page :is(.talent-help,.talent-form-intro,.talent-card-kicker){color:#c3d3e6}
+html[data-learner-appearance="dark"] .talent-page :is(input:not([type=radio],[type=checkbox]),select,textarea){background:#111b2b;color:#edf4ff;border-color:#8099b6}
+html[data-learner-appearance="dark"] .talent-page input::placeholder,html[data-learner-appearance="dark"] .talent-page textarea::placeholder{color:#b9c8db;opacity:1}
+html[data-learner-appearance="dark"] .talent-page button:not(.learner-appearance){background:#9bc7ff;color:#102747;border-color:#9bc7ff}
+html[data-learner-appearance="dark"] .talent-page button.secondary{background:#243b58;color:#edf4ff;border-color:#8099b6}
+html[data-learner-appearance="dark"] .talent-page :is(.talent-resource-grid a,.talent-journey li,.talent-progress li,.talent-category,.choice){background:#243b58;color:#edf4ff;border-color:#506780}
+html[data-learner-appearance="dark"] .talent-page .choice:has(input:checked),html[data-learner-appearance="dark"] .talent-page .talent-progress [aria-current=step]{background:#345376;color:white}
+html[data-learner-appearance="dark"] .talent-page :is(.talent-journey li::before,.talent-card-action){color:#9bc7ff}
+html[data-learner-appearance="dark"] .talent-page #status[data-error]{color:#ffc4c4}
+html[data-learner-appearance="dark"] .talent-page .talent-countdown{background:#1d2b40;color:#edf4ff;border-color:#506780}
+html[data-learner-appearance="dark"] .talent-page .talent-admission-result{background:#49391f;color:#ffe0a6}
+html[data-learner-appearance="dark"] .talent-page .talent-admission-result code{background:#111b2b;color:#edf4ff}
+html[data-learner-appearance="dark"] .talent-page :is(.timer,.talent-score-card,#season-countdown div){background:#102747;color:white}
+html[data-learner-appearance="dark"] .talent-page a{color:#9bc7ff}
+html[data-learner-appearance="dark"] .talent-page a:visited{color:#c4dfff}
+html[data-learner-appearance="dark"] .talent-page header a,html[data-learner-appearance="dark"] .talent-page .talent-route-links a{color:white}
+html[data-learner-appearance="dark"] .talent-page .talent-hero .talent-journey-link{color:#102747}
+}
