@@ -3358,5 +3358,845 @@
     ],
     "answer": 3,
     "explanation": "Understanding obligations supports an informed, responsible choice."
+  },
+  {
+    "id": "senior-41",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A project costs ₦80,000 and receives ₦110,000 in revenue. What is its surplus as a percentage of revenue, rounded to one decimal place?",
+    "options": [
+      "27.3%",
+      "37.5%",
+      "30.0%",
+      "72.7%"
+    ],
+    "answer": 0,
+    "explanation": "Surplus is 30,000 naira; 30,000 divided by 110,000 times 100 is approximately 27.3 percent."
+  },
+  {
+    "id": "senior-42",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A dataset has values 12, 15, 18, 21, 24 and 30. What is its median?",
+    "options": [
+      "20",
+      "19.5",
+      "21",
+      "18"
+    ],
+    "answer": 1,
+    "explanation": "Average the third and fourth ordered values: (18 + 21) ÷ 2 = 19.5."
+  },
+  {
+    "id": "senior-43",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A workshop has 80 registered students. Of these, 60 attend and 45 complete an activity. What percentage of attendees complete it?",
+    "options": [
+      "56.25%",
+      "60%",
+      "75%",
+      "80%"
+    ],
+    "answer": 2,
+    "explanation": "The requested denominator is 60 attendees; 45 divided by 60 equals 0.75."
+  },
+  {
+    "id": "senior-44",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A process takes 50 minutes. A new method reduces time by 20%. How long do 12 such tasks take in total?",
+    "options": [
+      "600 minutes",
+      "120 minutes",
+      "540 minutes",
+      "480 minutes"
+    ],
+    "answer": 3,
+    "explanation": "Each task now takes 40 minutes; multiply by twelve to obtain 480 minutes."
+  },
+  {
+    "id": "senior-45",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A sample of 200 items has 8 defects. If another sample has the same defect proportion and contains 350 items, what is the expected defect count?",
+    "options": [
+      "14",
+      "8",
+      "16",
+      "28"
+    ],
+    "answer": 0,
+    "explanation": "The estimated proportion is 8/200 = 0.04; multiplying by 350 gives 14."
+  },
+  {
+    "id": "senior-46",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A group divides a ₦90,000 budget in the ratio 2:3:4. What is the largest allocation?",
+    "options": [
+      "₦30,000",
+      "₦40,000",
+      "₦45,000",
+      "₦20,000"
+    ],
+    "answer": 1,
+    "explanation": "Nine total ratio parts represent 10,000 naira each; four parts equal 40,000."
+  },
+  {
+    "id": "senior-47",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A course has three assessments weighted 20%, 30% and 50%. A learner scores 80, 70 and 90 respectively. What is the weighted score?",
+    "options": [
+      "80",
+      "85",
+      "82",
+      "78"
+    ],
+    "answer": 2,
+    "explanation": "Calculate 0.2 × 80 + 0.3 × 70 + 0.5 × 90 = 82."
+  },
+  {
+    "id": "senior-48",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A study reports a rate of 18 per 1,000 people. At that same rate, how many cases are expected in 2,500 people?",
+    "options": [
+      "36",
+      "18",
+      "72",
+      "45"
+    ],
+    "answer": 3,
+    "explanation": "Multiply 18 by 2.5 to scale the rate to 2,500 people."
+  },
+  {
+    "id": "senior-49",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A number is increased by 25% to become 150. What was the original number?",
+    "options": [
+      "120",
+      "112.5",
+      "125",
+      "187.5"
+    ],
+    "answer": 0,
+    "explanation": "Divide the final value by 1.25 to recover the original value of 120."
+  },
+  {
+    "id": "senior-50",
+    "level": "senior",
+    "domain": "Numerical reasoning",
+    "prompt": "A team has 4 distinct tasks and 4 members. If each member receives one task, how many possible assignments exist?",
+    "options": [
+      "16",
+      "24",
+      "12",
+      "8"
+    ],
+    "answer": 1,
+    "explanation": "There are four choices for the first task, then three, two and one: 4 factorial equals 24."
+  },
+  {
+    "id": "senior-51",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A report states all successful applications included a reference letter. An application includes a reference letter. What can be concluded?",
+    "options": [
+      "It must be successful.",
+      "It must be rejected.",
+      "It meets that necessary condition, but success is not guaranteed.",
+      "Reference letters are sufficient for success."
+    ],
+    "answer": 2,
+    "explanation": "The statement describes a necessary condition, not a sufficient condition."
+  },
+  {
+    "id": "senior-52",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A survey reports 70% agreement among respondents, but only 10% of invitees responded. What is a key concern?",
+    "options": [
+      "The response rate proves perfect sampling.",
+      "The finding necessarily represents all invitees.",
+      "No survey can report percentages.",
+      "Nonresponse may make respondents unrepresentative."
+    ],
+    "answer": 3,
+    "explanation": "People who choose to respond may differ systematically from those who do not."
+  },
+  {
+    "id": "senior-53",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A journal article gives a wide confidence interval around an estimated effect. What does the width suggest?",
+    "options": [
+      "The estimate has substantial statistical uncertainty under the method used.",
+      "The effect must be zero.",
+      "The sample is certainly representative.",
+      "The research question is meaningless."
+    ],
+    "answer": 0,
+    "explanation": "A wide interval indicates lower precision, not automatic absence of an effect."
+  },
+  {
+    "id": "senior-54",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A review includes only studies that reported favourable outcomes. What problem may arise?",
+    "options": [
+      "The conclusion becomes automatically stronger.",
+      "Selective inclusion can bias the overall conclusion.",
+      "Unfavourable studies cease to exist.",
+      "Study selection cannot affect results."
+    ],
+    "answer": 1,
+    "explanation": "Excluding relevant contrary evidence can produce an unbalanced synthesis."
+  },
+  {
+    "id": "senior-55",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A company claims its training reduced errors because errors fell during a quiet month. What alternative should be examined?",
+    "options": [
+      "Training definitely caused all reduction.",
+      "The claim is proven by the calendar.",
+      "Workload changes might explain part of the reduction.",
+      "Errors cannot be measured."
+    ],
+    "answer": 2,
+    "explanation": "Reduced activity may lower error counts independently of training."
+  },
+  {
+    "id": "senior-56",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "If a system must pass both security and accessibility checks to be released, and accessibility failed, what follows under that rule?",
+    "options": [
+      "A security pass makes release automatic.",
+      "The failed check should be deleted.",
+      "Release must already have happened.",
+      "The release condition has not been met."
+    ],
+    "answer": 3,
+    "explanation": "Both checks are required, so one failed check prevents satisfying the condition."
+  },
+  {
+    "id": "senior-57",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A source reports that 40 of 100 learners chose option A and 30 of another 50 chose option A. What proportion chose A across both groups?",
+    "options": [
+      "70/150",
+      "70/100",
+      "40/50",
+      "35/150"
+    ],
+    "answer": 0,
+    "explanation": "Combine the counts of 70 and the denominators of 150 rather than averaging counts."
+  },
+  {
+    "id": "senior-58",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A passage argues for a policy by describing benefits but omits its costs. What should a critical reader do?",
+    "options": [
+      "Assume the policy has no costs.",
+      "Seek evidence about costs, alternatives and trade-offs.",
+      "Reject every benefit without examination.",
+      "Use the passage as proof of universal agreement."
+    ],
+    "answer": 1,
+    "explanation": "Evaluating an argument requires considering material counterevidence and constraints."
+  },
+  {
+    "id": "senior-59",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "An experiment changes two variables at once and observes a difference. What is the main limitation?",
+    "options": [
+      "Both variables are proven equally influential.",
+      "Neither variable can ever influence the outcome.",
+      "The separate contribution of each variable cannot be isolated from that comparison.",
+      "The observation is necessarily false."
+    ],
+    "answer": 2,
+    "explanation": "Changing multiple factors together makes their individual effects difficult to distinguish."
+  },
+  {
+    "id": "senior-60",
+    "level": "senior",
+    "domain": "Logic and reading",
+    "prompt": "A report says enrolment doubled while completion fell from 80% to 30%. What is needed to assess the number of completions?",
+    "options": [
+      "Only the larger enrolment percentage.",
+      "A list of course titles.",
+      "The colour of the report chart.",
+      "Original enrolment counts and consistent completion definitions."
+    ],
+    "answer": 3,
+    "explanation": "Completion counts depend on enrolment denominators and comparable definitions."
+  },
+  {
+    "id": "senior-61",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "You have a large assignment with ambiguous expectations. What reduces rework early?",
+    "options": [
+      "Confirm the rubric, scope and a draft outline with the supervisor.",
+      "Write the entire assignment before clarifying scope.",
+      "Invent additional requirements.",
+      "Ignore all feedback until submission."
+    ],
+    "answer": 0,
+    "explanation": "Early alignment can reveal misunderstandings before extensive work."
+  },
+  {
+    "id": "senior-62",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "Your weekly schedule has many overlapping commitments. What is a sustainable planning approach?",
+    "options": [
+      "Accept every request without checking capacity.",
+      "Estimate capacity, prioritise obligations and reserve contingency time.",
+      "Remove every rest period.",
+      "Promise deadlines based only on optimism."
+    ],
+    "answer": 1,
+    "explanation": "Realistic capacity and contingency reduce overcommitment."
+  },
+  {
+    "id": "senior-63",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "You receive detailed feedback on a research proposal. How should you organise revisions?",
+    "options": [
+      "Address comments only in random order.",
+      "Delete all criticism.",
+      "Group comments by issue, prioritise major changes and track responses.",
+      "Change citations without reading comments."
+    ],
+    "answer": 2,
+    "explanation": "A structured response connects revisions to feedback and makes progress visible."
+  },
+  {
+    "id": "senior-64",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "A technical skill feels familiar after watching a tutorial. How can you test usable understanding?",
+    "options": [
+      "Count how many tutorial videos you watched.",
+      "Assume familiarity guarantees competence.",
+      "Claim certification without assessment.",
+      "Complete a new task without copying the tutorial, then test the result."
+    ],
+    "answer": 3,
+    "explanation": "Independent application and testing give stronger evidence than familiarity alone."
+  },
+  {
+    "id": "senior-65",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "Your project milestone slips because a dependency is late. What should you do?",
+    "options": [
+      "Update the dependency plan, inform stakeholders and revise the milestone transparently.",
+      "Keep the original date regardless of facts.",
+      "Hide the dependency and fabricate progress.",
+      "Abandon every unrelated task."
+    ],
+    "answer": 0,
+    "explanation": "Managing dependencies and communicating changes protects delivery expectations."
+  },
+  {
+    "id": "senior-66",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "You spend most of a study session reorganising notes. What is a practical way to check effectiveness?",
+    "options": [
+      "Measure only how neat the notes look.",
+      "Try recall or application tasks and compare what you can actually explain.",
+      "Assume longer notes prove learning.",
+      "Avoid questions that challenge understanding."
+    ],
+    "answer": 1,
+    "explanation": "Application and recall reveal whether knowledge can be used beyond note organisation."
+  },
+  {
+    "id": "senior-67",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "You are learning a tool and repeatedly encounter the same error. What supports systematic improvement?",
+    "options": [
+      "Change all settings at once without records.",
+      "Delete the project each time.",
+      "Record the error, reproduce it, test one change and document the result.",
+      "Ignore error messages entirely."
+    ],
+    "answer": 2,
+    "explanation": "A reproducible test and controlled changes help identify the cause."
+  },
+  {
+    "id": "senior-68",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "A personal goal is no longer feasible because circumstances changed. What is a reasonable response?",
+    "options": [
+      "Treat any adjustment as failure.",
+      "Keep an impossible deadline without review.",
+      "Discard every lesson already learned.",
+      "Revise the scope and timeline while keeping a useful next action."
+    ],
+    "answer": 3,
+    "explanation": "Adapting goals to circumstances supports progress and realistic planning."
+  },
+  {
+    "id": "senior-69",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "You need to prepare for an oral assessment. Which practice is useful?",
+    "options": [
+      "Rehearse a short explanation, ask for feedback and refine weak points.",
+      "Memorise only the greeting.",
+      "Avoid speaking until assessment day.",
+      "Focus solely on slide colours."
+    ],
+    "answer": 0,
+    "explanation": "Rehearsal and feedback improve the explanation and help identify gaps."
+  },
+  {
+    "id": "senior-70",
+    "level": "senior",
+    "domain": "Self-management",
+    "prompt": "You want to assess your improvement over a semester. What evidence is useful?",
+    "options": [
+      "One unsupported statement about talent.",
+      "Comparable samples of work with feedback and reflections over time.",
+      "The number of files saved regardless of quality.",
+      "A comparison with strangers' private grades."
+    ],
+    "answer": 1,
+    "explanation": "Comparable work and specific feedback provide evidence of changes in skill."
+  },
+  {
+    "id": "senior-71",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A team project has two owners for every task but neither knows who makes final decisions. What helps?",
+    "options": [
+      "Add more owners without clarifying responsibilities.",
+      "Remove written decisions.",
+      "Define accountable owners, decision rights and handover points.",
+      "Wait for every dispute to resolve itself."
+    ],
+    "answer": 2,
+    "explanation": "Clear accountability and handovers reduce conflicting expectations."
+  },
+  {
+    "id": "senior-72",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A colleague disagrees with a proposed evaluation metric. What is a productive response?",
+    "options": [
+      "Dismiss the colleague based on seniority.",
+      "Choose a metric only because it improves reported results.",
+      "Hide the metric from the rest of the team.",
+      "Discuss what the metric measures, its limitations and possible alternatives."
+    ],
+    "answer": 3,
+    "explanation": "A metric should be evaluated against the intended outcome and its limitations."
+  },
+  {
+    "id": "senior-73",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A partner shares a confidential draft accidentally with an unauthorized group. What is responsible?",
+    "options": [
+      "Limit further disclosure and follow the applicable reporting and recovery process.",
+      "Forward it to more people.",
+      "Publish the draft to clarify its status.",
+      "Ignore confidentiality because the file arrived by mistake."
+    ],
+    "answer": 0,
+    "explanation": "Prompt, appropriate containment and reporting help protect confidential information."
+  },
+  {
+    "id": "senior-74",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A student volunteers to take on a task but lacks essential training. What is a sound team decision?",
+    "options": [
+      "Assume enthusiasm replaces every qualification.",
+      "Provide appropriate supervision or reassign the task based on risk and competence.",
+      "Let them perform high-risk work without guidance.",
+      "Exclude them from all future learning."
+    ],
+    "answer": 1,
+    "explanation": "Supervision and suitable assignments protect people while supporting development."
+  },
+  {
+    "id": "senior-75",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A group presentation uses one person's work without acknowledgement. What should the team do?",
+    "options": [
+      "Keep the omission because the slides look good.",
+      "Claim no one contributed.",
+      "Correct the attribution and agree on fair contribution records.",
+      "Assign credit based only on popularity."
+    ],
+    "answer": 2,
+    "explanation": "Accurate attribution recognises actual contributions and supports integrity."
+  },
+  {
+    "id": "senior-76",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A virtual meeting excludes participants with limited bandwidth. What adaptation is practical?",
+    "options": [
+      "Require everyone to stream high-definition video.",
+      "Ignore those who cannot connect.",
+      "Share private recordings publicly without permission.",
+      "Offer low-bandwidth access and a suitable asynchronous participation option."
+    ],
+    "answer": 3,
+    "explanation": "Alternative access methods can remove a participation barrier while respecting privacy."
+  },
+  {
+    "id": "senior-77",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A community partner raises concerns about the project's timing. What is a constructive response?",
+    "options": [
+      "Clarify their constraints and seek an agreed feasible adjustment.",
+      "Assume concerns are opposition to the entire project.",
+      "Make a public accusation immediately.",
+      "Promise changes you cannot deliver."
+    ],
+    "answer": 0,
+    "explanation": "Understanding constraints supports realistic collaboration and negotiated solutions."
+  },
+  {
+    "id": "senior-78",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "Team members are unsure whether a decision has been finalized. What is useful?",
+    "options": [
+      "Send contradictory instructions to different members.",
+      "Publish an internal decision record with owner, date and agreed next steps.",
+      "Remove all records of the discussion.",
+      "Assume everyone remembers the same thing."
+    ],
+    "answer": 1,
+    "explanation": "A clear decision record reduces confusion and supports accountability."
+  },
+  {
+    "id": "senior-79",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A teammate raises an accessibility concern after a design is almost finished. What should the team do?",
+    "options": [
+      "Ignore it because development took a long time.",
+      "Remove accessibility checks from the plan.",
+      "Assess the barrier, prioritise a remedy and document remaining limitations.",
+      "Claim accessibility without verification."
+    ],
+    "answer": 2,
+    "explanation": "Addressing actual barriers is more important than claiming completion prematurely."
+  },
+  {
+    "id": "senior-80",
+    "level": "senior",
+    "domain": "Relationships and teamwork",
+    "prompt": "A group receives criticism from stakeholders. Which approach supports learning?",
+    "options": [
+      "Treat all criticism as personal hostility.",
+      "Suppress every negative comment.",
+      "Promise agreement with every suggestion.",
+      "Separate specific actionable feedback from unsupported claims and respond appropriately."
+    ],
+    "answer": 3,
+    "explanation": "Evidence-based feedback review helps improve work without accepting every claim uncritically."
+  },
+  {
+    "id": "senior-81",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A campus campaign aims to reduce disposable cup waste. Which evaluation improves comparability?",
+    "options": [
+      "Count cups per comparable number of users before and after the intervention.",
+      "Compare a holiday with a full term without adjustment.",
+      "Count only social media likes.",
+      "Ask the organisers to estimate success from memory."
+    ],
+    "answer": 0,
+    "explanation": "Using an exposure-adjusted measure and comparable periods improves interpretation."
+  },
+  {
+    "id": "senior-82",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A public programme proposes collecting learners' names and personal histories for a simple attendance report. What should be considered?",
+    "options": [
+      "Gather all available personal data in case it is useful.",
+      "Collect only necessary information with appropriate lawful safeguards.",
+      "Publish all collected information.",
+      "Assume a public purpose removes privacy obligations."
+    ],
+    "answer": 1,
+    "explanation": "Data minimisation reduces unnecessary privacy risks and supports responsible handling."
+  },
+  {
+    "id": "senior-83",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A proposed community centre may exclude people who cannot pay. What should planners evaluate?",
+    "options": [
+      "Only the appearance of the building.",
+      "Whether excluded people can be ignored.",
+      "Affordability, access barriers and sustainable inclusive alternatives.",
+      "How to avoid documenting fees."
+    ],
+    "answer": 2,
+    "explanation": "Considering affordability and sustainability helps design equitable access."
+  },
+  {
+    "id": "senior-84",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A project reports 500 beneficiaries after distributing 500 items. What should be clarified?",
+    "options": [
+      "Whether the distribution banner was large.",
+      "Whether every item had the same colour.",
+      "Whether the claim can be repeated without records.",
+      "Whether the items reached distinct intended people and produced useful outcomes."
+    ],
+    "answer": 3,
+    "explanation": "Distribution counts do not automatically establish distinct beneficiaries or meaningful outcomes."
+  },
+  {
+    "id": "senior-85",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A water conservation project uses meter readings, but one meter was replaced mid-project. What should analysts do?",
+    "options": [
+      "Check calibration and comparability before interpreting the change.",
+      "Treat readings as identical regardless of meter changes.",
+      "Delete inconvenient measurements.",
+      "Invent a correction factor without evidence."
+    ],
+    "answer": 0,
+    "explanation": "Measurement changes can affect trends and require documented verification."
+  },
+  {
+    "id": "senior-86",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A community group considers a waste collection site near homes. What should be assessed before selection?",
+    "options": [
+      "Only the cheapest available land.",
+      "Safety, environmental impact, access and concerns of nearby residents.",
+      "Whether consultation can be avoided.",
+      "How to conceal potential hazards."
+    ],
+    "answer": 1,
+    "explanation": "Site selection should consider risks, affected people and practical operating needs."
+  },
+  {
+    "id": "senior-87",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A programme serves two neighbourhoods with different transport access. How can evaluation account for this?",
+    "options": [
+      "Assume both neighbourhoods have identical conditions.",
+      "Exclude the lower-participation neighbourhood from the report.",
+      "Record relevant access differences and examine participation by context.",
+      "Attribute every difference to individual motivation."
+    ],
+    "answer": 2,
+    "explanation": "Contextual factors can explain unequal participation and inform improvements."
+  },
+  {
+    "id": "senior-88",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A school wants to reduce food waste without compromising nutrition. Which first step is appropriate?",
+    "options": [
+      "Remove meals immediately.",
+      "Reuse spoiled food.",
+      "Set reduction targets without baseline evidence.",
+      "Measure waste patterns and consult relevant staff and learners on safe alternatives."
+    ],
+    "answer": 3,
+    "explanation": "Baseline information and consultation support safe, practical interventions."
+  },
+  {
+    "id": "senior-89",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A community project is funded for only six months. What supports continuity?",
+    "options": [
+      "Plan operating responsibilities, costs and a realistic transition before funding ends.",
+      "Assume permanent funding without confirmation.",
+      "Commit to expenses with no funding plan.",
+      "Hide the expiry date from partners."
+    ],
+    "answer": 0,
+    "explanation": "A transition plan helps manage obligations and service continuity."
+  },
+  {
+    "id": "senior-90",
+    "level": "senior",
+    "domain": "Community and environment",
+    "prompt": "A public dashboard displays very small demographic groups. What is a privacy concern?",
+    "options": [
+      "Removing names always guarantees anonymity.",
+      "Small groups may allow individuals to be identified even without names.",
+      "All aggregate reports are unsafe.",
+      "A colourful chart prevents identification."
+    ],
+    "answer": 1,
+    "explanation": "Small-cell disclosure can reveal identities; aggregate or suppress where appropriate."
+  },
+  {
+    "id": "senior-91",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "You are preparing an internship portfolio. Which artifact offers credible evidence of competence?",
+    "options": [
+      "An unsupported list of expert-level claims.",
+      "Someone else's project presented as yours.",
+      "A completed example with documented methods, tests and limitations.",
+      "A fabricated recommendation."
+    ],
+    "answer": 2,
+    "explanation": "A documented original artifact lets reviewers assess what you can actually do."
+  },
+  {
+    "id": "senior-92",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "A collaborator offers access to a dataset but cannot explain its permissions. What should you do before using it?",
+    "options": [
+      "Download and redistribute it immediately.",
+      "Assume access automatically grants publication rights.",
+      "Remove the filename and ignore permissions.",
+      "Confirm authorized access, permitted use and relevant privacy conditions."
+    ],
+    "answer": 3,
+    "explanation": "Access alone does not establish authorization for every use or disclosure."
+  },
+  {
+    "id": "senior-93",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "A student plans to buy an expensive professional course. What should be verified first?",
+    "options": [
+      "Learning outcomes, provider legitimacy, total costs and qualification recognition.",
+      "Only the advertised countdown timer.",
+      "Whether payment is required immediately.",
+      "The number of promotional emojis."
+    ],
+    "answer": 0,
+    "explanation": "Checking value, costs and recognition supports an informed purchasing decision."
+  },
+  {
+    "id": "senior-94",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "An organisation asks you to backdate an attendance record. What is the ethical response?",
+    "options": [
+      "Create the requested false record.",
+      "Decline fabrication and use the authorized correction procedure.",
+      "Change all related records to hide the discrepancy.",
+      "Delete the audit history."
+    ],
+    "answer": 1,
+    "explanation": "Accurate records and documented corrections protect accountability."
+  },
+  {
+    "id": "senior-95",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "A team promises a sponsor results it has not measured. What should a responsible report contain?",
+    "options": [
+      "Guaranteed impact claims without evidence.",
+      "Invented participant stories.",
+      "Verified outputs and outcomes with explicit uncertainties and limitations.",
+      "Only favourable figures with no definitions."
+    ],
+    "answer": 2,
+    "explanation": "Transparent evidence and uncertainty distinguish results from promotional claims."
+  },
+  {
+    "id": "senior-96",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "A learner wants to enter a regulated profession. What is an appropriate planning step?",
+    "options": [
+      "Assume any online certificate grants professional authorization.",
+      "Rely entirely on anonymous advice.",
+      "Pay a stranger for a promised licence.",
+      "Check current official training, licensing and registration requirements."
+    ],
+    "answer": 3,
+    "explanation": "Official requirements establish the actual pathway and prevent misleading shortcuts."
+  },
+  {
+    "id": "senior-97",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "You discover a citation in a draft that you cannot locate. What should you do?",
+    "options": [
+      "Verify the source or remove the unsupported citation and revise the claim.",
+      "Keep it because the formatting looks correct.",
+      "Invent a similar author and title.",
+      "Add a fake publication date."
+    ],
+    "answer": 0,
+    "explanation": "Unverifiable citations undermine the ability to check academic claims."
+  },
+  {
+    "id": "senior-98",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "An application deadline conflicts with a major assessment. What approach supports a realistic decision?",
+    "options": [
+      "Submit false information to save time.",
+      "Review requirements, allocate time and seek legitimate adjustments where available.",
+      "Assume both tasks can be finished without planning.",
+      "Ignore every deadline until the last minute."
+    ],
+    "answer": 1,
+    "explanation": "A realistic plan respects obligations and uses only authorized adjustments."
+  },
+  {
+    "id": "senior-99",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "A programme requests a testimonial from a student. What is appropriate before publication?",
+    "options": [
+      "Write a fictional testimonial in their name.",
+      "Treat attendance as consent to publicity.",
+      "Obtain informed permission and verify that the statement is accurate and voluntary.",
+      "Publish their private details by default."
+    ],
+    "answer": 2,
+    "explanation": "Voluntary permission and accuracy protect the person's rights and trust."
+  },
+  {
+    "id": "senior-100",
+    "level": "senior",
+    "domain": "Future planning and ethics",
+    "prompt": "Your career plan depends on a scholarship that has not been awarded. What is prudent?",
+    "options": [
+      "Treat the award as guaranteed income.",
+      "Make irreversible commitments based only on the application.",
+      "Ignore all other opportunities.",
+      "Develop feasible alternatives and update the plan when a decision is confirmed."
+    ],
+    "answer": 3,
+    "explanation": "Contingency planning protects progress while the award remains uncertain."
   }
 ]
