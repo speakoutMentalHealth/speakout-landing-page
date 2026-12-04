@@ -60,10 +60,10 @@ async function run() {
     await goals.evaluate(()=>document.querySelector("#student-start").hidden=false);
     assert.equal(await goals.locator("#student-goal-plan").isVisible(),false);
     for(const [value,title,href] of [
-      ["opportunities","Explore verified opportunities","pages/student-advantage.html#opportunities"],
+      ["opportunities","Explore verified opportunities","pages/student-opportunities.html"],
       ["skills","Choose a learning pathway","pages/academy.html"],
       ["talent","Start with practice","talent-study.html#practice"],
-      ["study","Create a study action plan","pages/student-advantage.html#support"]
+      ["study","Create a study action plan","pages/student-support.html"]
     ]){
       await goals.locator('input[name="studentGoal"][value="'+value+'"]').check();
       assert.equal(await goals.locator("#student-goal-title").textContent(),title);
@@ -169,6 +169,16 @@ async function run() {
     await page.getByText("Listing published.",{exact:true}).waitFor();
     viewer = "student";
     await page.goto(origin + "/pages/student-advantage.html");
+    const dock = page.getByRole("navigation",{name:"Student sections"});
+    assert.equal(await dock.locator("[aria-current=page]").textContent(),"Home");
+    assert.equal(await page.locator("#opportunity-list").count(),0);
+    await page.setViewportSize({width:320,height:700});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await dock.getByRole("link",{name:"Discover",exact:true}).click();
+    await page.waitForURL("**/pages/student-opportunities.html");
+    assert.equal(await dock.locator("[aria-current=page]").textContent(),"Discover");
+    assert.equal(await page.locator("[data-plan]").count(),0);
+    await page.setViewportSize({width:390,height:844});
     const apply = page.getByRole("link",{name:"Apply with provider"});
     await apply.waitFor();
     assert.equal(await apply.getAttribute("href"),"https://example.org/apply");
@@ -186,6 +196,15 @@ async function run() {
     await page.getByText("There are no matching verified opportunities at the moment.").waitFor();
     assert.equal(await apply.count(),0);
     console.log("PASS admin opportunity publishing and mobile student category filtering.");
+    await dock.getByRole("link",{name:"Learn",exact:true}).click();
+    await page.waitForURL("**/pages/student-learning.html");
+    await page.getByRole("link",{name:"Student library",exact:true}).waitFor();
+    assert.equal(await page.locator("#opportunity-list").count(),0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await dock.getByRole("link",{name:"Support",exact:true}).click();
+    await page.waitForURL("**/pages/student-support.html");
+    assert.equal(await dock.locator("[aria-current=page]").textContent(),"Support");
+    assert.equal(await page.locator("#opportunity-list").count(),0);
     const studyPlan = page.locator('[data-plan="study"]');
     await studyPlan.locator(":scope > summary").click();
     assert.equal(await studyPlan.getByRole("link",{name:"Open MindCheck"}).getAttribute("href"),"https://mindcheck.speakoutmentalhealth.org/");
@@ -205,6 +224,11 @@ async function run() {
     assert.match(calendar,/DTSTART;VALUE=DATE:20990630/);
     assert.match(calendar,/SUMMARY:Follow up on my next step/);
     assert.ok(!calendar.includes("Financial pressure"));
+    await dock.getByRole("link",{name:"Talent",exact:true}).click();
+    await page.waitForURL("**/pages/student-talent.html");
+    assert.equal(await dock.locator("[aria-current=page]").textContent(),"Talent");
+    assert.equal(await page.locator("[data-plan]").count(),0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByRole("link",{name:"Try the mini mock exam"}).click();
     await page.getByRole("heading",{name:"Mini mock exam"}).waitFor();
     await page.getByRole("radio",{name:"10",exact:true}).check();
@@ -220,7 +244,7 @@ async function run() {
     assert.equal(await score.textContent(),"");
     assert.equal(await page.locator(".practice-feedback:visible").count(),0);
     assert.equal(calls.length,0);
-    console.log("PASS mobile Student Advantage to mini mock, keyboard focus, scoring and reset.");
+    console.log("PASS mobile dedicated Student Advantage sections, navigation, mini mock, keyboard focus, scoring and reset.");
 
     await page.goto(origin + "/talent.html");
     await page.getByLabel("Edition identifier").fill("synthetic");
