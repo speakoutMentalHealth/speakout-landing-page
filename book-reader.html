@@ -112,6 +112,8 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/f
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { trackBookOpen } from "./progress-tracker.js";
 import { isPublicBook } from "./js/content-visibility.js";
+import { sanitizeRichHtml } from "./js/safe-dom.js";
+import { libraryCoverUrl, libraryChapterSlides } from "./js/library-content.js";
 
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
@@ -166,28 +168,7 @@ let speechMode = "idle";
 function normalize(value){return String(value || "").trim().toLowerCase()}
 function escapeHtml(value){return String(value ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
 function cleanId(value){return String(value || "").replace(/[^a-zA-Z0-9_-]/g,"_").slice(0,120)}
-function sanitizeRichHtml(value){
-  const parsed = new DOMParser().parseFromString(`<div>${String(value || "")}</div>`,"text/html");
-  parsed.querySelectorAll("script,style,object,embed,iframe,svg,math,form,meta,link,base").forEach(node=>node.remove());
-  parsed.querySelectorAll("*").forEach(node=>{
-    [...node.attributes].forEach(attribute=>{
-      const name=attribute.name.toLowerCase(),content=attribute.value.trim().toLowerCase();
-      if(name.startsWith("on")||name==="srcdoc"||name==="style") node.removeAttribute(attribute.name);
-      if(["href","src","xlink:href"].includes(name) && content && !/^(https?:|mailto:|tel:|#|\/|\.\/|\.\.\/)/i.test(content)) node.removeAttribute(attribute.name);
-    });
-  });
-  return parsed.body.firstElementChild?.innerHTML || "";
-}
-function safeImageUrl(value){
-  const raw=String(value || "").trim();
-  if(/^(?:\.\/)?(?:images|assets)\/[a-z0-9/_\-.]+$/i.test(raw)) return raw;
-  try{
-    const parsed=new URL(raw,window.location.href);
-    return parsed.protocol === "https:" ? parsed.href : "";
-  }catch{
-    return "";
-  }
-}
+function safeImageUrl(value){ return libraryCoverUrl(value); }
 function focusCurrentSection(){
   stage.focus({preventScroll:true});
 }
@@ -369,7 +350,11 @@ function normalizeSlides(resource){
         ? resource.slides
         : null;
 
-  if(!source) return htmlToSlides(resource);
+  if(!source){
+    const chapterSlides = libraryChapterSlides(resource);
+    if(!resource.readerHtml && !resource.contentHtml && !resource.content && chapterSlides.length) return chapterSlides;
+    return htmlToSlides(resource);
+  }
 
   return source.map((slide,index)=>({
     ...slide,
@@ -413,7 +398,7 @@ function updateProgress(){
 }
 
 async function loadProgress(){
-  if(!currentUser || !item) return;
+  if(preview || !currentUser || !item || !canAccess(item)) return;
 
   try{
     const snap = await getDoc(doc(db,"readingProgress",progressDocumentId()));
@@ -429,10 +414,7 @@ async function loadProgress(){
     );
 
     if(Number.isInteger(data.currentSlideIndex)){
-      currentIndex = Math.min(
-        data.currentSlideIndex,
-        Math.max(slides.length - 1, 0)
-      );
+      currentIndex = Math.max(0, Math.min(data.currentSlideIndex, slides.length - 1));
     }
   }catch(error){
     console.warn("Could not load reading progress:", error);
@@ -440,7 +422,7 @@ async function loadProgress(){
 }
 
 async function saveProgress(){
-  if(preview || !currentUser || !item) return;
+  if(preview || !currentUser || !item || !canAccess(item)) return;
 
   const percent = slides.length
     ? Math.round((completed.size / slides.length) * 100)
@@ -521,7 +503,7 @@ function renderSlide(){
     <div class="completion-banner fade-up">
       <div class="completion-badge">🎉</div>
       <h3>You've completed this book!</h3>
-      <p>Nice work finishing every section${item?.title ? ` of &quot;${escapeHtml(item.title)}&quot;` : ""}. Your progress has been saved.</p>
+      <p>Nice work finishing every section${item?.title ? ` of &quot;${escapeHtml(item.title)}&quot;` : ""}. Check the reading status for confirmation that your progress was saved.</p>
       <a class="btn gold" href="${escapeHtml(libraryFor(currentProfile))}">Back to Library</a>
     </div>
   ` : "";
@@ -601,7 +583,7 @@ async function loadItem(){
       return;
     }
 
-    item = {id:snap.id,...snap.data()};
+    item = {...snap.data(),id:snap.id};
     if(!isPublicBook(item)){
       loading.textContent = "This resource is not published yet.";
       return;
@@ -622,15 +604,7 @@ async function loadItem(){
       return;
     }
 
-    slides = normalizeSlides(item);
-
-    if(
-      preview &&
-      normalize(item.accessType || "free") !== "free" &&
-      slides.length > 2
-    ){
-      slides = slides.slice(0,2);
-    }
+    slides = preview && !allowed ? [{title:"Resource preview",body:`<p>${escapeHtml(item.shortDescription || item.description || "Full reading requires premium access.")}</p>`}] : normalizeSlides(item);
 
     document.title = `${item.title || "Book"} | SpeakOut Reader`;
     heroTitle.textContent = item.title || "Interactive Learning";
@@ -645,7 +619,7 @@ async function loadItem(){
       previewNotice.style.display = "block";
     }
 
-    if(currentUser){
+    if(currentUser && !preview && allowed){
       try{
         await trackBookOpen(item);
       }catch(trackError){
@@ -661,7 +635,7 @@ async function loadItem(){
 
   }catch(error){
     console.error("Book reader error:", error);
-    loading.textContent = "Failed to load this resource. Check Firestore rules.";
+    loading.textContent = "Could not load this resource. Refresh the page to try again."
   }
 }
 
@@ -766,6 +740,16 @@ document.addEventListener("keydown",event=>{
 });
 
 onAuthStateChanged(auth,async user=>{
+  stopListening(false);
+  shell.style.display = "none";
+  loading.style.display = "block";
+  loading.textContent = "Loading resource…";
+  stage.replaceChildren();
+  printGuide.replaceChildren();
+  completed = new Set();
+  currentIndex = 0;
+  slides = [];
+  item = null;
   currentUser = user || null;
   currentProfile = await loadProfile(user);
   renderNav(currentProfile);
