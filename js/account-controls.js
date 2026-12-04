@@ -1,7 +1,9 @@
+import { enhanceAppearance } from "./learner-appearance.js";
 import { auth } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { loginUrl, logoutSession } from "./account-session.js";
 
+enhanceAppearance();
 const header = document.querySelector("header");
 if(header){
   const stylesheet = document.createElement("link");
