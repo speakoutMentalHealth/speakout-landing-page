@@ -223,7 +223,7 @@ async function run() {
     assert.equal(await page.locator("[data-plan]").count(),1);
     await studyPlan.getByLabel("I took my first step").check();
     await studyPlan.getByText("1 of 3 steps marked complete.",{exact:false}).waitFor();
-    assert.equal(await studyPlan.getByRole("link",{name:"Open MindCheck"}).getAttribute("href"),"https://mindcheck.speakoutmentalhealth.org/");
+    assert.equal(await studyPlan.getByRole("link",{name:"Open MindCheck"}).getAttribute("href"),"student-wellbeing.html");
     await studyPlan.getByRole("link",{name:"Find learning resources"}).waitFor();
     await studyPlan.getByLabel("Follow-up date").waitFor();
     await page.getByRole("link",{name:"All support topics",exact:false}).click();
@@ -293,6 +293,17 @@ async function run() {
     assert.equal(await page.locator("#growth-plan").isVisible(),false);
     await page.setViewportSize({width:390,height:844});
     console.log("PASS private growth plan generation, mobile checklist and reload reset.");
+    await page.goto(origin + "/pages/student-media.html");
+    for(const age of ["0-2","3-5","6-9","10-12","13-17"]){
+      assert.equal(await page.locator('main a[href="../kiddies-tv.html?age='+age+'"]').count(),1);
+    }
+    await page.goto(origin + "/pages/student-wellbeing.html");
+    assert.equal(await page.getByRole("link",{name:"Visit MindCheck",exact:true}).getAttribute("rel"),"noreferrer");
+    assert.equal(await page.locator("main form,main iframe").count(),0);
+    await page.setViewportSize({width:320,height:700});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.setViewportSize({width:390,height:844});
+
 
 
     await page.goto(origin + "/talent.html");

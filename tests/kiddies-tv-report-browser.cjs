@@ -29,7 +29,8 @@ const {chromium}=require('playwright'),{readFileSync}=require('node:fs'),path=re
   assert.match(await page.locator('#player-title').textContent(),/Multiplication/);
   await page.selectOption('#age','13-17');
   await page.getByRole('button',{name:'All lessons',exact:true}).click();
-  await page.locator('#close-video').click();
+  assert.equal(await page.locator('#close-video').isHidden(),true);
+  assert.equal(await page.locator('#player').isHidden(),true);
   assert.equal(await page.locator('#surprise-video').isEnabled(),true);
   assert.equal(await page.locator('#player-frame iframe').count(),0);
   assert.equal(await page.locator('#empty').isHidden(),true);

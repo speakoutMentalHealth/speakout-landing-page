@@ -92,7 +92,7 @@ concurrency:
 jobs:
   acceptance:
     name: Mocked child-safe YouTube browser journey
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -104,7 +104,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-headless-chromium-1.56.1
+          key: ubuntu-24.04-playwright-headless-chromium-1.56.1
       - run: npx playwright install chromium --only-shell
       - name: Test reporting, search, age filtering and unknown video denial
         run: node tests/kiddies-tv-report-browser.cjs

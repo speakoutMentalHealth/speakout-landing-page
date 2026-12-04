@@ -165,7 +165,7 @@ function draw(){
  paintHero(matches);
 }
 function watch(video,trigger){
- if(!approved(video))return;
+ if(!approved(video)||!filtered().includes(video))return;
  lastTrigger=trigger||null;
  title.textContent=video.title;
  description.textContent=(video.description||video.category)+' · Ages '+video.ages.join(', ');
@@ -187,21 +187,26 @@ function close(){
 byId('close-video').addEventListener('click',close);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!player.hidden)close();});
 search.addEventListener('input',draw);
-age.addEventListener('change',draw);
+age.addEventListener('change',()=>{if(!player.hidden)close();draw();});
 ageShortcuts.addEventListener('click',event=>{
  const choice=event.target.closest('[data-age-choice]');
  if(!choice||!ageShortcuts.contains(choice))return;
+ if(!player.hidden)close();
  age.value=choice.dataset.ageChoice;
  draw();
  const target=age.value==='0-2'?caregiverStatus:byId('explore');
  target.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});
 });
 clearFilters.addEventListener('click',()=>{
+ if(!player.hidden)close();
  search.value='';age.value='';subject='';updateChips();draw();
  byId('explore').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});
 });
 byId('browse-videos').addEventListener('click',()=>byId('explore').scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'}));
 featureButton.addEventListener('click',()=>{if(featured)watch(featured,featureButton);});
+const requestedAge=new URLSearchParams(location.search).get('age');
+if(requestedAge==='0-2'||validAges.includes(requestedAge))age.value=requestedAge;
+syncAgeChoices();
 renderChips();featureButton.disabled=true;
 import('./kiddies-tv-data.js').then(({loadKiddiesTvCatalogue})=>loadKiddiesTvCatalogue())
  .then(data=>{videos=Array.isArray(data)?data.filter(approved):[];renderChips();draw();})
