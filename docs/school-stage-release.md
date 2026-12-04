@@ -48,3 +48,7 @@ Talent Discovery is one programme within Student Advantage. Before broad recruit
 - [ ] Assess and complete bookmarks, reading history, resume reading and relevant recommendations using privacy-preserving access controls.
 - [ ] Verify administrator catalogue management, age suitability, lawful distribution rights and safe file handling.
 - [ ] Test actual reading journeys on the exact deployed release. Do not claim catalogue coverage or functionality without evidence.
+
+### E-library implementation batch — 2026-12-04
+- Shared library URL validation and structured chapter fallback added; book details and reader reuse the existing rich-content sanitizer. Canonical catalogue links lead to book details, which gate external reading/download actions. Reader progress controls preserve the existing document key and section-level records; restricted previews show metadata rather than full chapter content.
+- Regression coverage added for URL validation, structured chapters and preview restrictions. Inline reader and details modules parsed after edits; browser and CI tests pending. Live catalogue rights, premium server-side data access, account-switch isolation and progress persistence still require verification. No catalogue content or live Firestore records changed. Keep E-library release gates open until actual deployed reading journeys pass.
