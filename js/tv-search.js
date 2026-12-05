@@ -166,7 +166,9 @@ function render(){
  discoveryTotals.clear();
  mapping.forEach(([key,groupSel,outSel,card])=>{
   const group=$(groupSel),out=$(outSel),arr=groups[key];
-  const more=group.querySelector("[data-discovery-more]");
+  let more=group.querySelector("[data-discovery-more]");
+  // Support a stale cached HTML shell during a rolling static deployment.
+  if(!more){more=document.createElement("button");more.type="button";more.className="discovery-more";more.dataset.discoveryMore="";more.setAttribute("aria-controls",out.id);group.appendChild(more);}
   group.hidden=!arr.length;
   discoveryTotals.set(key,arr.length);
   const shown=visibleDiscoveryCount(key,arr.length);
