@@ -83,10 +83,39 @@ let items=[],filter="all";
 function searchable(x){
  return norm([x.title,x.show,x.description,x.presenter,x.guest,x.guestRole,x.tags,x.audioType,x.category,x.host,x.contentPillar,x.audience,x.learningType,x.learningCategory,x.regionFocus,x.bookRights].flat().join(" "));
 }
+// Curated shortcuts are alternative related terms, not a literal AND query.
+const topicAliases=Object.freeze({
+ "stress pressure":["stress","pressure"],
+ "student campus school":["student","campus","school"],
+ "relationships family":["relationships","family"],
+ "motivation confidence":["motivation","confidence"],
+ "stories youth":["stories","youth"],
+ "medicine health":["medicine","health"],
+ "nursing public health":["nursing","public health"],
+ "artificial intelligence machine learning":["artificial intelligence","machine learning","ai","ai ml"],
+ "ict programming coding":["ict","programming","coding"],
+ "business entrepreneurship":["business","entrepreneurship"],
+ "research academic":["research","academic"],
+ "career leadership communication":["career","leadership","communication"],
+ "audiobook personal development":["audiobook","personal development"],
+ "nigeria africa":["nigeria","africa"]
+});
 function matchesQuery(x,q){
- if(!q)return true;
- const words=norm(q).split(" ").filter(Boolean),hay=searchable(x);
- return words.every(word=>hay.includes(word));
+ const query=norm(q),hay=searchable(x);
+ if(!query)return true;
+ const aliases=Object.hasOwn(topicAliases,query)?topicAliases[query]:null;
+ if(aliases)return aliases.some(term=>(" "+hay+" ").includes(" "+term+" ")||((term.length>3)&&hay.includes(term)));
+ return query.split(" ").every(word=>hay.includes(word));
+}
+const discoveryBatchSize=18;
+const discoveryLimits=new Map();
+const discoveryTotals=new Map();
+function resetDiscoveryLimits(){discoveryLimits.clear()}
+function visibleDiscoveryCount(key,total){return Math.min(total,discoveryLimits.get(key)||discoveryBatchSize)}
+function updateDiscoveryCount(){
+ let total=0,shown=0;
+ for(const [key,length] of discoveryTotals){total+=length;shown+=visibleDiscoveryCount(key,length)}
+ $("#resultCount").textContent=shown<total?"Showing "+shown+" of "+total+" results":total+(total===1?" result":" results");
 }
 function kindOf(x){
  if(x.mediaType==="series")return "series";
@@ -134,14 +163,34 @@ function render(){
   ["live","#liveGroup","#liveResults",mediaCard]
  ];
  let count=0;
+ discoveryTotals.clear();
  mapping.forEach(([key,groupSel,outSel,card])=>{
   const group=$(groupSel),out=$(outSel),arr=groups[key];
+  const more=group.querySelector("[data-discovery-more]");
   group.hidden=!arr.length;
-  if(arr.length){out.innerHTML=arr.slice(0,18).map(card).join("");count+=arr.length}
-  else out.innerHTML="";
+  discoveryTotals.set(key,arr.length);
+  const shown=visibleDiscoveryCount(key,arr.length);
+  out.innerHTML=arr.slice(0,shown).map(card).join("");
+  count+=arr.length;
+  function syncMore(){
+   const remaining=arr.length-visibleDiscoveryCount(key,arr.length);
+   more.hidden=remaining===0;
+   more.textContent="Show "+Math.min(discoveryBatchSize,remaining)+" more "+({series:"series",video:"videos",audio:"audio items",live:"programmes"}[key]);
+  }
+  more.onclick=()=>{
+   const before=visibleDiscoveryCount(key,arr.length);
+   discoveryLimits.set(key,before+discoveryBatchSize);
+   const after=visibleDiscoveryCount(key,arr.length);
+   if(after<=before)return;
+   out.insertAdjacentHTML("beforeend",arr.slice(before,after).map(card).join(""));
+   syncMore();updateDiscoveryCount();updateDiscoveryRailControls();
+   // Focus the first new card when the last batch hides the active button.
+   if(more.hidden)out.children[before]?.focus();
+  };
+  syncMore();
  });
  $("#emptyResults").hidden=count!==0;
- $("#resultCount").textContent=count+(count===1?" result":" results");
+ updateDiscoveryCount();
  $("#resultTitle").textContent=q?'Results for “'+q+'”':filter==="all"?"Start discovering":"Explore "+({series:"series",video:"watch",audio:"listen",live:"live"}[filter]||filter);
  $("#resultEyebrow").textContent=q?"SEARCH RESULTS":"EXPLORE";
  $("#clearSearch").hidden=!q;
@@ -186,17 +235,19 @@ async function load(){
  }
 }
 
-$("#tvSearch").addEventListener("input",()=>{$$("#topicRail button").forEach(b=>b.classList.remove("active"));render()});
-$("#clearSearch").addEventListener("click",()=>{$("#tvSearch").value="";$("#tvSearch").focus();render()});
-$("#showEverything").addEventListener("click",()=>{$("#tvSearch").value="";filter="all";$$("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter==="all"));$$("[data-topic]").forEach(b=>b.classList.remove("active"));render();window.scrollTo({top:0,behavior:preferredScrollBehavior()})});
+$("#tvSearch").addEventListener("input",()=>{resetDiscoveryLimits();$("#topicRail button").forEach(b=>b.classList.remove("active"));render()});
+$("#clearSearch").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";$("[data-topic]").forEach(b=>b.classList.remove("active"));$("#tvSearch").focus();render()});
+$("#showEverything").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";filter="all";$("[data-filter]").forEach(b=>{const active=b.dataset.filter==="all";b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active))});$$("[data-topic]").forEach(b=>b.classList.remove("active"));render();window.scrollTo({top:0,behavior:preferredScrollBehavior()})});
 
 $$("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
+ resetDiscoveryLimits();
  filter=button.dataset.filter||"all";
  $$("[data-filter]").forEach(x=>{const active=x===button;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active))});
  render();
 }));
 
 $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
+ resetDiscoveryLimits();
  const topic=button.dataset.topic||"";
  $("#tvSearch").value=topic;
  $$("[data-topic]").forEach(x=>x.classList.toggle("active",x===button));
@@ -206,7 +257,7 @@ $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
 
 addEventListener("keydown",e=>{
  if(e.key==="/"&&document.activeElement!==$("#tvSearch")){e.preventDefault();$("#tvSearch").focus()}
- if(e.key==="Escape"&&document.activeElement===$("#tvSearch")){$("#tvSearch").value="";render();$("#tvSearch").blur()}
+ if(e.key==="Escape"&&document.activeElement===$("#tvSearch")){resetDiscoveryLimits();$("#tvSearch").value="";$("[data-topic]").forEach(b=>b.classList.remove("active"));render();$("#tvSearch").blur()}
 });
 
 load();
