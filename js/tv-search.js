@@ -237,9 +237,9 @@ async function load(){
  }
 }
 
-$("#tvSearch").addEventListener("input",()=>{resetDiscoveryLimits();$("#topicRail button").forEach(b=>b.classList.remove("active"));render()});
-$("#clearSearch").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";$("[data-topic]").forEach(b=>b.classList.remove("active"));$("#tvSearch").focus();render()});
-$("#showEverything").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";filter="all";$("[data-filter]").forEach(b=>{const active=b.dataset.filter==="all";b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active))});$$("[data-topic]").forEach(b=>b.classList.remove("active"));render();window.scrollTo({top:0,behavior:preferredScrollBehavior()})});
+$("#tvSearch").addEventListener("input",()=>{resetDiscoveryLimits();$$("#topicRail button").forEach(b=>b.classList.remove("active"));render()});
+$("#clearSearch").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";$$("[data-topic]").forEach(b=>b.classList.remove("active"));$("#tvSearch").focus();render()});
+$("#showEverything").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";filter="all";$$("[data-filter]").forEach(b=>{const active=b.dataset.filter==="all";b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active))});$$("[data-topic]").forEach(b=>b.classList.remove("active"));render();window.scrollTo({top:0,behavior:preferredScrollBehavior()})});
 
 $$("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
  resetDiscoveryLimits();
@@ -259,7 +259,7 @@ $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
 
 addEventListener("keydown",e=>{
  if(e.key==="/"&&document.activeElement!==$("#tvSearch")){e.preventDefault();$("#tvSearch").focus()}
- if(e.key==="Escape"&&document.activeElement===$("#tvSearch")){resetDiscoveryLimits();$("#tvSearch").value="";$("[data-topic]").forEach(b=>b.classList.remove("active"));render();$("#tvSearch").blur()}
+ if(e.key==="Escape"&&document.activeElement===$("#tvSearch")){resetDiscoveryLimits();$("#tvSearch").value="";$$("[data-topic]").forEach(b=>b.classList.remove("active"));render();$("#tvSearch").blur()}
 });
 
 load();
