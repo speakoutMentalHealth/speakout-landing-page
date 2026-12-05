@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { studentOpportunityRoute } from "../workers/platform-api/src/student-opportunities.js";
+import { starterOpportunities } from "../workers/platform-api/src/student-opportunity-starter.js";
 import { memoryStore } from "./exams-fixture.mjs";
 
 const draft = {
@@ -84,30 +85,49 @@ test("starter publication is admin-confirmed, bounded, repeatable and never rest
   const f = await fixture();
   f.advance("2026-12-04T06:00:00Z");
   const preview = await f.run("starter-preview");
-  assert.equal(preview.listings.length, 11);
+  assert.equal(preview.listings.length, 24);
+  const reviewedIds = preview.listings.map(row => row.id);
   await assert.rejects(f.run("publish-starter"), { status: 409 });
-  await assert.rejects(f.run("publish-starter", { confirmVerification: true }, { uid: "student", profile: { role: "student" } }), { status: 403 });
+  await assert.rejects(f.run("publish-starter", { confirmVerification: true, reviewedIds }, { uid: "student", profile: { role: "student" } }), { status: 403 });
+  await assert.rejects(f.run("publish-starter", { confirmVerification: true }), { status: 400 });
+  await assert.rejects(f.run("publish-starter", { confirmVerification: true, reviewedIds: ["unknown"] }), { status: 400 });
+  await assert.rejects(f.run("publish-starter", { confirmVerification: true, reviewedIds: [reviewedIds[0], reviewedIds[0]] }), { status: 400 });
   assert.equal((await f.run("public")).listings.length, 0);
-  const batch = await f.run("publish-starter", { confirmVerification: true });
-  assert.equal(batch.published.length, 11);
-  assert.equal((await f.run("public")).listings.length, 11);
+  const batch = await f.run("publish-starter", { confirmVerification: true, reviewedIds });
+  assert.equal(batch.published.length, 24);
+  assert.equal((await f.run("public")).listings.length, 24);
   const id = batch.published[0];
   assert.equal((await f.get("studentOpportunities/" + id + "/history/1")).action, "publish-starter");
   await f.run("withdraw", { id, revision: 1 });
-  const repeated = await f.run("publish-starter", { confirmVerification: true });
+  const repeated = await f.run("publish-starter", { confirmVerification: true, reviewedIds });
   assert.equal(repeated.published.length, 0);
-  assert.equal((await f.run("public")).listings.length, 10);
+  assert.equal((await f.run("public")).listings.length, 23);
 });
 
 test("starter batch skips expired items and existing application links", async () => {
   const f = await fixture();
   f.advance("2026-12-08T00:00:00Z");
   const preview = (await f.run("starter-preview")).listings;
-  assert.equal(preview.length, 10);
+  assert.equal(preview.length, 23);
   await f.run("save", { ...preview[0], id: undefined });
-  const result = await f.run("publish-starter", { confirmVerification: true });
-  assert.equal(result.published.length, 9);
+  const result = await f.run("publish-starter", { confirmVerification: true, reviewedIds: starterOpportunities.map(row => row.id) });
+  assert.equal(result.published.length, 22);
   assert.equal(result.skipped.length, 2);
   assert.ok(result.skipped.some(row => row.reason === "expired"));
   assert.ok(result.skipped.some(row => row.reason === "existing"));
+});
+
+test("selected replenishment records alone can be published and an unapproved actor cannot publish", async () => {
+  const f = await fixture();
+  f.advance("2026-12-04T06:00:00Z");
+  const reviewedIds = ["femi-bewaji-2027", "europubhealth-2027"];
+  await f.set("users/publisher", { role: "admin", status: "pending" });
+  await assert.rejects(f.run("publish-starter", { confirmVerification: true, reviewedIds }), { status: 403 });
+  await f.set("users/publisher", { role: "admin", status: "approved" });
+  const result = await f.run("publish-starter", { confirmVerification: true, reviewedIds, eligibility: "untrusted override" });
+  assert.deepEqual(new Set(result.published), new Set(reviewedIds));
+  const published = (await f.run("public")).listings;
+  assert.equal(published.length, 2);
+  assert.ok(published.every(row => row.eligibility !== "untrusted override"));
+  assert.ok(!published.some(row => row.id === "total-nmss-2026"));
 });

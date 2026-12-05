@@ -1,4 +1,4 @@
-// Provider research snapshot 2026-12-04. Review official links before publishing. Existing records must not be overwritten.
+// Provider research snapshot 2026-12-04. Candidates require individual official-source revalidation before publication. Existing records must not be overwritten.
 export const starterOpportunities = [
   {
     "id": "total-nmss-2026",
@@ -120,5 +120,148 @@ export const starterOpportunities = [
     "deadlineWAT": "05:59",
     "sourceUrl": "https://apply.mykaleidoscope.com/program/wellsmountainscholarsprogram2027",
     "applicationUrl": "https://apply.mykaleidoscope.com/program/wellsmountainscholarsprogram2027"
+  },
+  {
+    "id": "femi-bewaji-2027",
+    "title": "Femi Bewaji Foundation Undergraduate Scholarship",
+    "organisation": "Femi Bewaji Foundation",
+    "category": "scholarship",
+    "eligibility": "Nigeria-resident citizens aged 15–24 already studying at a Nigerian public university (not fresh entrants), minimum CGPA 3.0/4 or equivalent and demonstrated financial need. Household income below ₦3m or other specified evidence; no overlapping award. Up to ₦350,000 per year for two sessions. Guardian support for minors. Verify the official application and documents.",
+    "deadline": "2027-01-08",
+    "deadlineWAT": "",
+    "sourceUrl": "https://www.femibewajifoundation.org/programs/undergraduate",
+    "applicationUrl": "https://www.femibewajifoundation.org/programs/undergraduate"
+  },
+  {
+    "id": "eth-ssrf-2027",
+    "title": "ETH Student Summer Research Fellowship 2027",
+    "organisation": "ETH Zurich",
+    "category": "fellowship",
+    "eligibility": "Current bachelor's or master's students in computing or closely related fields, two years of study completed by the programme start, expected graduation in 2028 or later. Must attend the full July–August research period; check language, funding and travel arrangements.",
+    "deadline": "2026-12-16",
+    "deadlineWAT": "13:00",
+    "sourceUrl": "https://inf.ethz.ch/studies/summer-research-fellowship/how-to-apply.html",
+    "applicationUrl": "https://inf.ethz.ch/studies/summer-research-fellowship/how-to-apply.html"
+  },
+  {
+    "id": "cmu-africa-mastercard-2027",
+    "title": "CMU-Africa Mastercard Foundation Scholars Program 2027",
+    "organisation": "Carnegie Mellon University Africa",
+    "category": "scholarship",
+    "eligibility": "African nationals seeking eligible CMU-Africa master's degrees who face financial or social barriers. Admission precedes financial aid assessment; competitive comprehensive support, not guaranteed. Final admission deadline 15 January; early round 15 December. Apply early. Provider closing hour not confirmed; conservative catalogue cutoff at the start of 15 January WAT.",
+    "deadline": "2027-01-15",
+    "deadlineWAT": "00:00",
+    "sourceUrl": "https://www.africa.engineering.cmu.edu/impact/mastercard-foundation-scholars.html",
+    "applicationUrl": "https://www.africa.engineering.cmu.edu/admissions/how-to-apply/"
+  },
+  {
+    "id": "kaust-tie-2027",
+    "title": "KAUST Technology Innovation and Entrepreneurship Fellowship 2027",
+    "organisation": "King Abdullah University of Science and Technology",
+    "category": "scholarship",
+    "eligibility": "Applicants with suitable undergraduate qualifications meeting KAUST master's admission requirements. Admitted TIE students receive tuition and other fellowship support; check housing and costs during international hub placement. Provider deadline 3 January, exact hour unconfirmed; conservative catalogue cutoff at start of 3 January WAT.",
+    "deadline": "2027-01-03",
+    "deadlineWAT": "00:00",
+    "sourceUrl": "https://tie.kaust.edu.sa/faq.html",
+    "applicationUrl": "https://tie.kaust.edu.sa/"
+  },
+  {
+    "id": "epfl-excellence-2027",
+    "title": "EPFL Master Excellence Fellowship 2027",
+    "organisation": "EPFL",
+    "category": "scholarship",
+    "eligibility": "High-achieving applicants to eligible EPFL master's degrees, including graduates of external institutions. Competitive CHF 10,000 per semester and reserved housing opportunity; not an automatic full-cost award. External applicants must submit and validate the application (including any required fee) by 15 December. Exact hour unconfirmed; conservative cutoff at start of 15 December WAT.",
+    "deadline": "2026-12-15",
+    "deadlineWAT": "00:00",
+    "sourceUrl": "https://www.epfl.ch/education/master/master-excellence-fellowships/",
+    "applicationUrl": "https://www.epfl.ch/education/master/master-excellence-fellowships/how-to-apply/"
+  },
+  {
+    "id": "copenhagen-danish-2027",
+    "title": "University of Copenhagen Danish Government Scholarship 2027",
+    "organisation": "University of Copenhagen",
+    "category": "scholarship",
+    "eligibility": "Eligible fee-paying non-EU/EEA master's applicants may be considered automatically for a limited Danish Government award. Award terms vary by faculty; check programme eligibility, required admission documents and application fees. Apply for eligible autumn master's programmes by 15 January 23:59 CET (WAT).",
+    "deadline": "2027-01-15",
+    "deadlineWAT": "23:59",
+    "sourceUrl": "https://www.ku.dk/studies/admission/scholarships-for-full-degree-students",
+    "applicationUrl": "https://www.ku.dk/studies/admission/masters"
+  },
+  {
+    "id": "euroculture-emjm-2027",
+    "title": "Euroculture Erasmus Mundus Scholarship 2027–2029",
+    "organisation": "Euroculture consortium",
+    "category": "scholarship",
+    "eligibility": "Applicants holding a qualifying first degree by the scholarship deadline. Two-year society, politics and culture master's; competitive scholarship includes monthly support, check language, degree and other funding conditions. Provider deadline 15 January, exact hour unconfirmed; conservative cutoff at start of 15 January WAT.",
+    "deadline": "2027-01-15",
+    "deadlineWAT": "00:00",
+    "sourceUrl": "https://www.euroculturemaster.eu/application-procedure/",
+    "applicationUrl": "https://www.euroculturemaster.eu/application-procedure/"
+  },
+  {
+    "id": "imesc-emjm-2027",
+    "title": "i-MESC Erasmus Mundus Scholarship 2027",
+    "organisation": "i-MESC consortium",
+    "category": "scholarship",
+    "eligibility": "Applicants to the international master's in materials for energy storage and conversion with relevant academic qualifications and English proficiency. Programme application also considers eligible scholarship applicants. Provider lists 26 January noon Paris time as indicative; recheck before applying.",
+    "deadline": "2027-01-26",
+    "deadlineWAT": "12:00",
+    "sourceUrl": "https://i-mesc.eu/application/student",
+    "applicationUrl": "https://i-mesc.eu/application/student"
+  },
+  {
+    "id": "greenano-emjm-2027",
+    "title": "GREENANO Erasmus Mundus Scholarship 2027",
+    "organisation": "GREENANO consortium",
+    "category": "scholarship",
+    "eligibility": "Applicants with a qualifying relevant bachelor's degree and required English proficiency; final-year candidates may apply if they graduate before the programme starts. Competitive full and partial awards have different coverage. Provider date 6 January, exact hour unconfirmed; conservative cutoff at start of 6 January WAT.",
+    "deadline": "2027-01-06",
+    "deadlineWAT": "00:00",
+    "sourceUrl": "https://www.greenanomaster.eu/fees-and-scholarships",
+    "applicationUrl": "https://www.greenanomaster.eu/application-and-selection"
+  },
+  {
+    "id": "mundus-journalism-2027",
+    "title": "Mundus Journalism Erasmus Mundus Scholarship 2027–2029",
+    "organisation": "Mundus Journalism consortium",
+    "category": "scholarship",
+    "eligibility": "International applicants with a bachelor's degree by programme start, foundational journalism experience and required language evidence. Scholarship considered with admission; limited awards and provider funding terms apply. IT support ends 8 January; apply early.",
+    "deadline": "2027-01-10",
+    "deadlineWAT": "13:00",
+    "sourceUrl": "https://mundusjournalism.com/admissions/admission-requirements",
+    "applicationUrl": "https://mundusjournalism.com/admissions/application-process"
+  },
+  {
+    "id": "fortune-merit-2026",
+    "title": "Fortune University Proprietor's Merit Scholarship 2026/27",
+    "organisation": "Fortune University",
+    "category": "scholarship",
+    "eligibility": "Prospective Nigerian undergraduate students applying for the pioneer intake. Provider announces first-year tuition support for qualifying UTME scores, including 300+ full tuition and 270–299 half tuition; verify the programme, accreditation, actual charges and conditions before accepting admission. Admission date 19 December, time not confirmed; apply early. Guardian guidance for minors.",
+    "deadline": "2026-12-19",
+    "deadlineWAT": "",
+    "sourceUrl": "https://fortuneuniversity.edu.ng/",
+    "applicationUrl": "https://fortuneuniversity.edu.ng/admissions"
+  },
+  {
+    "id": "cuhk-entrance-2027",
+    "title": "CUHK International Undergraduate Admission Scholarships 2027",
+    "organisation": "Chinese University of Hong Kong",
+    "category": "scholarship",
+    "eligibility": "Outstanding non-local applicants meeting international undergraduate entry and language requirements. Eligible full-time admitted applicants are considered for entrance awards; amount and award are not guaranteed. Regular admission round closes 7 January Hong Kong time; exact hour unconfirmed, conservative cutoff at start of 7 January WAT. Check fees and immigration requirements; guardian guidance for minors.",
+    "deadline": "2027-01-07",
+    "deadlineWAT": "00:00",
+    "sourceUrl": "https://admission.cuhk.edu.hk/application/overseas-other-qualifications-non-local-international-team/faq/",
+    "applicationUrl": "https://admission.cuhk.edu.hk/application/overseas-other-qualifications-non-local-international-team/faq/"
+  },
+  {
+    "id": "europubhealth-2027",
+    "title": "Europubhealth+ Erasmus Mundus Excellence Scholarship 2027–2029",
+    "organisation": "Europubhealth+ consortium",
+    "category": "scholarship",
+    "eligibility": "Applicants with suitable first higher-education degree and required language/documentation for the two-year public health master's. Limited competitive Erasmus Mundus funding; use the scholarship application round and check study-track conditions. Deadline 8 January 13:00 CET (WAT).",
+    "deadline": "2027-01-08",
+    "deadlineWAT": "13:00",
+    "sourceUrl": "https://www.europubhealth.org/application-procedure/",
+    "applicationUrl": "https://emundus.izp.cm-uj.krakow.pl/21-non-categorise/1041-apply"
   }
 ];
