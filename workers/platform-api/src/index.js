@@ -4,6 +4,7 @@ import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
+import { createPublicMediaCache } from "./public-media-cache.js";
 import { linkFacilitatorSchool } from "./facilitator-school.js";
 import { programmeMaterialsRoute } from "./programme-materials.js";
 import { programmeReportsRoute } from "./programme-reports.js";
@@ -587,13 +588,20 @@ async function runTransaction(env, operation, maxAttempts = 4) {
     });
     const transaction = started.transaction;
     const writes = [];
+    let mediaChanged = false;
+    const enqueue = (path, write) => {
+      if (/^(tvEpisodes|tvShows|tvAudio|homepageVideos)\/[^/]+$/.test(path)) mediaChanged = true;
+      return writes.push(write);
+    };
     try {
       const result = await operation({
         get: path => getDocument(env, path, transaction),
-        set: (path, data) => writes.push(documentWrite(env, path, data)),
-        patch: (path, data) => writes.push(documentPatch(env, path, data)),
-        delete: path => writes.push(documentDelete(env, path))
+        set: (path, data) => enqueue(path, documentWrite(env, path, data)),
+        patch: (path, data) => enqueue(path, documentPatch(env, path, data)),
+        delete: path => enqueue(path, documentDelete(env, path))
       });
+      // Publish, edit, hide and delete atomically invalidate both public media bundles.
+      if (mediaChanged) writes.push(documentWrite(env, "publicMediaSettings/revision", { revision: crypto.randomUUID() }));
       await firestoreRequest(env, `${databaseUrl(env)}/documents:commit`, {
         method: "POST",
         body: JSON.stringify({ writes, transaction })
@@ -4175,7 +4183,9 @@ async function activateSchoolAdmin(request, env, data) {
 }
 
 const trafficReportCache = new Map();
-async function queryTrafficLogins(env, window, limit=10001) {
+const TRAFFIC_REPORT_LIMIT = 2000;
+const TRAFFIC_REPORT_CACHE_MS = 300000;
+async function queryTrafficLogins(env, window, limit=TRAFFIC_REPORT_LIMIT+1) {
   const rows=await firestoreRequest(env, `${databaseUrl(env)}/documents:runQuery`, {
     method:"POST", body:JSON.stringify({structuredQuery:{from:[{collectionId:"trafficSignIns"}],where:{compositeFilter:{op:"AND",filters:[
       {fieldFilter:{field:{fieldPath:"authenticatedAt"},op:"GREATER_THAN_OR_EQUAL",value:{stringValue:window.start}}},
@@ -4203,11 +4213,11 @@ async function adminTrafficReport(env,user,data) {
   if(cached&&cached.until>Date.now())return cached.report;
   const [mindcheck,logins]=await Promise.all([
     mindCheckSummary(env,window),
-    queryTrafficLogins(env,window).then(rows=>loginSummary(rows.slice(0,10000),rows.length>10000)).catch(()=>({status:"unavailable",signIns:null,accounts:null,daily:[]}))
+    queryTrafficLogins(env,window).then(rows=>loginSummary(rows.slice(0,TRAFFIC_REPORT_LIMIT),rows.length>TRAFFIC_REPORT_LIMIT)).catch(()=>({status:"unavailable",signIns:null,accounts:null,daily:[]}))
   ]);
   const report={window,mindcheck,logins,updatedAt:new Date().toISOString()};
   if(trafficReportCache.size>=20)trafficReportCache.clear();
-  trafficReportCache.set(key,{until:Date.now()+60000,report});return report;
+  trafficReportCache.set(key,{until:Date.now()+TRAFFIC_REPORT_CACHE_MS,report});return report;
 }
 async function cleanupTrafficLogins(env,now=Date.now()) {
   const cutoff=new Date(now-31*86400000).toISOString();
@@ -4435,6 +4445,7 @@ async function volunteerPauseAI(env,user,data) {
 
 // Public-only, short-lived per-isolate cache; never store private student data.
 const publicCourseCatalogCache = new Map();
+const readPublicMedia = createPublicMediaCache();
 async function route(request, env, path, data) {
   if (path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/")) {
     const publicListing = path === "/v1/public/student-opportunities";
@@ -4468,14 +4479,18 @@ async function route(request, env, path, data) {
     });
   }
   if (path === "/v1/media/tv") {
-    return json(await publicTvBundle(env), 200, {
-      "cache-control": "public, max-age=60, s-maxage=180",
+    const revision = await getDocument(env, "publicMediaSettings/revision");
+    const cached = await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"tv",revision:clean(revision?.revision)||"initial",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicTvBundle(env)});
+    return json(cached.data, 200, {
+      "cache-control": "no-cache, must-revalidate",
       "x-content-type-options": "nosniff"
     });
   }
   if (path === "/v1/media/audio") {
-    return json(await publicAudioBundle(env), 200, {
-      "cache-control": "public, max-age=60, s-maxage=180",
+    const revision = await getDocument(env, "publicMediaSettings/revision");
+    const cached = await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"audio",revision:clean(revision?.revision)||"initial",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicAudioBundle(env)});
+    return json(cached.data, 200, {
+      "cache-control": "no-cache, must-revalidate",
       "x-content-type-options": "nosniff"
     });
   }
@@ -5726,22 +5741,11 @@ async function route(request, env, path, data) {
 
 export default {
   async scheduled(controller, env, ctx) {
+    // No automated discovery or source ingestion. Manual editorial tools remain available.
+    // Retain only daily privacy retention and essential stored YouTube metadata maintenance.
     ctx.waitUntil(cleanupTrafficLogins(env).catch(()=>console.error("Traffic retention cleanup unavailable.")));
-    ctx.waitUntil((async()=>{
-      const scheduledTime = Number(controller?.scheduledTime) || Date.now();
-      const hour = new Date(scheduledTime).getUTCHours();
-      const tick = Math.floor(scheduledTime / 3_600_000);
-
-      if (hour % 6 === 0) {
-        await syncAllCuratorSources(env, "cloudflare-cron", "", tick * SOURCE_SYNC_BATCH_SIZE, { wrap:true });
-        return;
-      }
-      if (hour % 6 === 3) {
-        await refreshStoredYouTubeMetadata(env, "cloudflare-cron", METADATA_REFRESH_BATCH_SIZE);
-        return;
-      }
-      await syncAllCuratorDiscoveries(env, "cloudflare-cron", "", tick * DISCOVERY_SYNC_BATCH_SIZE, { wrap:true, bootstrap:true });
-    })().catch(error => console.error("TV curator scheduled sync:", error)));
+    ctx.waitUntil(refreshStoredYouTubeMetadata(env, "maintenance-cron", METADATA_REFRESH_BATCH_SIZE)
+      .catch(()=>console.error("TV metadata maintenance unavailable.")));
   },
   async fetch(request, env) {
     const headers = corsHeaders(request, env);

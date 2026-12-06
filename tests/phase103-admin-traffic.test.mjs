@@ -44,7 +44,7 @@ test('provider outages, authorization failures and malformed counts stay unavail
 function harness(){
  let reads=0,writes=0;const stored=new Map();
  const context={Date,Map,trafficWindow,signInReceipt,loginSummary,mindCheckSummary:async()=>({status:'not_configured',visits:null,pages:[]}),requireAdmin:user=>{if(!['admin','super_admin'].includes(user.role))throw Object.assign(Error('Forbidden'),{status:403})},verifiedIdentity:async()=>({uid:'u',authTime:Math.floor(Date.now()/1000)}),runTransaction:async(_env,fn)=>fn({get:async path=>stored.get(path),set:(path,data)=>{writes++;stored.set(path,data)}}),firestoreRequest:async()=>{reads++;return []},databaseUrl:()=>'',decodeFields:f=>f};
- vm.createContext(context);vm.runInContext(source.slice(source.indexOf('const trafficReportCache ='),source.indexOf('async function route('))+'\nglobalThis.report=adminTrafficReport;globalThis.record=recordTrafficSignIn;',context);
+ vm.createContext(context);vm.runInContext(source.slice(source.indexOf('const trafficReportCache ='),source.indexOf('// Public-only, short-lived per-isolate cache'))+'\nglobalThis.report=adminTrafficReport;globalThis.record=recordTrafficSignIn;',context);
  return {context,reads:()=>reads,writes:()=>writes};
 }
 test('only organisation admins may read reports, including when a cached report exists',async()=>{

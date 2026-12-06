@@ -93,7 +93,7 @@ test("curator refreshes stored YouTube metadata before the 30-day policy window"
   assert.match(worker,/metadataExpired[^\n]+30\*24\*60\*60\*1000/u);
   assert.match(worker,/status: "unavailable"/u);
   assert.match(worker,/status: "hidden"/u);
-  assert.deepEqual(production.triggers.crons,["17 * * * *"]);
+  assert.deepEqual(production.triggers.crons,["17 2 * * *"]);
 });
 
 test("curator refresh preserves editor-owned display metadata after TV Studio edits",()=>{
@@ -143,7 +143,7 @@ test("global YouTube discovery is bounded, embeddable and review-only",()=>{
   assert.match(worker,/DISCOVERY_SYNC_BATCH_SIZE = 3/u);
   assert.match(worker,/SOURCE_SYNC_BATCH_SIZE = 2/u);
   assert.match(worker,/METADATA_REFRESH_BATCH_SIZE = 25/u);
-  assert.match(worker,/syncAllCuratorDiscoveries\(env, "cloudflare-cron", "", tick \* DISCOVERY_SYNC_BATCH_SIZE/u);
+  assert.doesNotMatch(worker.slice(worker.indexOf("  async scheduled(controller")),/syncAllCuratorDiscoveries\(|syncAllCuratorSources\(/u);
 });
 
 test("curator dashboard reads state without running migrations in the request",()=>{
@@ -170,8 +170,7 @@ test("curator stays within free-plan subrequest budget by batching and reusing F
   assert.match(worker,/METADATA_REFRESH_BATCH_SIZE = 25/u);
   assert.match(worker,/hasMore/u);
   assert.match(worker,/nextCursor/u);
-  assert.match(worker,/hour % 6 === 0/u);
-  assert.match(worker,/hour % 6 === 3/u);
+  assert.match(worker,/refreshStoredYouTubeMetadata\(env, "maintenance-cron", METADATA_REFRESH_BATCH_SIZE\)/u);
   assert.match(client,/syncTvCuratorDiscovery: \(id = "", cursor = 0\)/u);
   assert.match(client,/syncTvCurator: \(id = "", cursor = 0\)/u);
   assert.match(admin,/while\(true\)/u);
@@ -287,7 +286,8 @@ test("Discover renders starter content immediately and media loading is bounded"
   const workerCache=read("tv-sw.js");
   assert.match(data,/MEDIA_REQUEST_TIMEOUT_MS=7000/u);
   assert.match(data,/controller\.abort\(\)/u);
-  assert.match(data,/withTimeout\(getDocs/u);
+  assert.doesNotMatch(data,/getDocs|firebase-firestore|firestorePublic/u);
+  assert.match(data,/cache:"default"/u);
   assert.match(search,/items=\[\.\.\.shows,\.\.\.episodes\];\s*render\(\);/u);
   assert.match(search,/Promise\.allSettled\(\[loadTvEpisodes\(\),loadTvAudio\(\),loadTvShows\(\)\]\)/u);
   assert.match(workerCache,/speakout-tv-v20/u);

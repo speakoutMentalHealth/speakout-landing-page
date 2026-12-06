@@ -108,7 +108,10 @@ test("homepage CMS writes use the whitelisted admin Worker API", () => {
   assert.match(worker, /\/v1\/admin\/content\/upsert/u);
   assert.match(worker, /\/v1\/admin\/content\/status/u);
   assert.match(worker, /\/v1\/admin\/content\/delete/u);
-  assert.match(worker, /delete: path => writes\.push\(documentDelete\(env, path\)\)/u);
+  assert.match(worker, /delete: path => enqueue\(path, documentDelete\(env, path\)\)/u);
+  assert.match(worker, /const enqueue = \(path, write\) => \{[\s\S]*?return writes\.push\(write\);/u);
+  assert.match(worker, /if \(mediaChanged\) writes\.push\(documentWrite\(env, "publicMediaSettings\/revision"/u);
+  assert.match(worker, /body: JSON\.stringify\(\{ writes, transaction \}\)/u);
   assert.match(client, /upsertContent:/u);
   assert.match(client, /setContentStatus:/u);
   assert.match(client, /deleteContent:/u);
@@ -873,9 +876,9 @@ test("TV media surfaces load backend-published content through one resilient pub
   }
   assert.match(data,/\/v1\/media\/tv/u);
   assert.match(data,/\/v1\/media\/audio/u);
-  assert.match(data,/where\("status","==","published"\)/u);
-  assert.match(data,/where\("status","==","active"\)/u);
-  assert.doesNotMatch(data,/where\("status","in"/u);
+  assert.doesNotMatch(data,/getDocs|firebase-firestore|firestorePublic/u);
+  assert.match(data,/cache:"default"/u);
+  assert.match(read("workers/platform-api/src/index.js"),/filter\(publicMediaStatus\)/u);
 });
 
 test("Platform API exposes only public TV media and restores legacy published YouTube entries", () => {
