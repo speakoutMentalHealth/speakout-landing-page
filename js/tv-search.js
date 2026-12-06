@@ -267,7 +267,7 @@ $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
  $("#tvSearch").focus({preventScroll:true});
 }));
 
-$(".search-kind-tabs").addEventListener("keydown",event=>{
+$(".search-kind-tabs")?.addEventListener("keydown",event=>{
  const tabs=$("[data-filter]"),index=tabs.indexOf(document.activeElement);
  if(index<0)return;
  const next=event.key==="ArrowRight"?(index+1)%tabs.length:event.key==="ArrowLeft"?(index+tabs.length-1)%tabs.length:event.key==="Home"?0:event.key==="End"?tabs.length-1:-1;
