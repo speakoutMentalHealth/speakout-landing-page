@@ -54,8 +54,9 @@ section{padding:36px 0}
 @media(max-width:700px){.nav-inner{flex-direction:column;align-items:flex-start;padding:12px 0}.nav-links{width:100%}.nav-links a,.nav-links button{width:100%;border-radius:14px}.g4,.g3{grid-template-columns:1fr}.item{flex-direction:column}.hero{padding:42px 0}}
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-learning-foundation.css">
+</head>
+<body class="so-learning-workspace"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
 <a class="brand" href="student-dashboard.html"><img alt="SpeakOut" decoding="async" fetchpriority="high" loading="eager" src="images/logo.png"/><div>SpeakOut<small>My Progress</small></div></a>
@@ -64,7 +65,7 @@ section{padding:36px 0}
 <a class="btn soft" href="e-library.html">E-Library</a>
 <a class="btn soft" href="speakhub.html">SpeakHub</a>
 <a class="btn soft" href="kiddies.html">Kiddies</a>
-<button class="btn dark" id="logoutBtn">Logout</button>
+<button class="btn dark" id="logoutBtn" data-logout type="button">Logout</button>
 </nav>
 </div>
 </header>
@@ -73,20 +74,22 @@ section{padding:36px 0}
 <div class="container">
 <span class="kicker">Student Activity</span>
 <h1>My Progress</h1>
-<p>Track what you have opened, started, downloaded and completed inside the SpeakOut learning portal.</p>
+<p>Review historical activity records. For current course progress, completed lessons and recent certificates, open your learning activity.</p>
+<div class="actions"><a class="btn primary" href="student-activity.html">Current learning activity</a><a class="btn soft" href="my-courses.html">My courses</a></div>
 </div>
 </section>
+<section><div class="container"><p class="notice" id="statusBox" role="status" aria-live="polite">Checking account and activity records…</p><div class="so-workspace-actions"><button class="btn soft" id="refreshProgress" type="button" hidden>Refresh records</button></div></div></section>
 <section>
-<div class="container grid g4">
-<div class="card metric"><strong id="booksOpened">0</strong><span>Books Opened</span></div>
-<div class="card metric"><strong id="booksDownloaded">0</strong><span>Downloads</span></div>
-<div class="card metric"><strong id="coursesStarted">0</strong><span>Courses Started</span></div>
-<div class="card metric"><strong id="coursesCompleted">0</strong><span>Courses Completed</span></div>
+<div class="container grid g4" id="legacyMetrics" aria-label="Historical activity totals">
+<div class="card metric"><strong id="booksOpened">—</strong><span>Books Opened</span></div>
+<div class="card metric"><strong id="booksDownloaded">—</strong><span>Downloads</span></div>
+<div class="card metric"><strong id="coursesStarted">—</strong><span>Courses Started</span></div>
+<div class="card metric"><strong id="coursesCompleted">—</strong><span>Courses Completed</span></div>
 </div>
 </section>
 <section>
 <div class="container">
-<div class="title"><span class="label">Activity History</span><h2>Your learning records</h2><p>These records update when tracking is connected to E-Library and SpeakHub buttons.</p></div>
+<div class="title"><span class="label">Activity History</span><h2>Your learning records</h2><p>This view contains historical records only. It may not include your current course or reading progress.</p></div>
 <div class="grid g3">
 <div class="panel">
 <h3>Books &amp; Resources</h3>
@@ -98,7 +101,7 @@ section{padding:36px 0}
 </div>
 <div class="panel">
 <h3>Next Best Action</h3>
-<div class="empty">Do not just click around. Pick one course, complete it, then request a certificate if eligible.</div>
+<div class="empty">Choose a course, complete its lessons and assessments, and check your eligibility for a certificate.</div>
 <p><a class="btn primary" href="speakhub.html">Continue Learning</a></p>
 </div>
 </div>
@@ -106,50 +109,7 @@ section{padding:36px 0}
 </section>
 </main>
 <footer class="footer"><div class="container">SpeakOut Student Progress • <a href="https://speakoutmentalhealth.org/">Main Website</a></div></footer>
-<script src="auth-guard.js" type="module"></script>
-<script type="module">
-import { auth, db } from "./firebase-config.js";
-import { signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
-import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
-
-document.getElementById("logoutBtn").onclick = async()=>{ await signOut(auth); location.href="login.html"; };
-
-function set(id,val){ document.getElementById(id).textContent = Number(val || 0).toLocaleString(); }
-function safe(v){ return v || "—"; }
-
-function renderList(id, rows){
-  const box = document.getElementById(id);
-  if(!rows.length){
-    box.innerHTML = `<div class="empty">No activity yet.</div>`;
-    return;
-  }
-  box.innerHTML = rows.map(r => `
-    <div class="item">
-      <div><strong>${safe(r.title)}</strong><span>${safe(r.category)} • ${safe(r.audience)}</span></div>
-      <span class="badge ${r.status}">${safe(r.status)}</span>
-    </div>
-  `).join("");
-}
-
-onAuthStateChanged(auth, async user => {
-  if(!user) return;
-  const q = query(collection(db, "userProgress"), where("userId", "==", user.uid));
-  const snap = await getDocs(q);
-  const rows = [];
-  snap.forEach(d => rows.push({ id:d.id, ...d.data() }));
-
-  const books = rows.filter(r => r.type === "book");
-  const courses = rows.filter(r => r.type === "course");
-
-  set("booksOpened", books.filter(r => r.status === "opened" || r.status === "downloaded").length);
-  set("booksDownloaded", books.filter(r => r.status === "downloaded").length);
-  set("coursesStarted", courses.filter(r => r.status === "started" || r.status === "completed").length);
-  set("coursesCompleted", courses.filter(r => r.status === "completed").length);
-
-  renderList("bookList", books);
-  renderList("courseList", courses);
-});
-</script>
+<script type="module" src="js/learner/student-legacy-progress.js"></script>
 <script defer="" src="portal-ui.js"></script>
 <script type="module" src="js/account-controls.js"></script>
 </body>
