@@ -1,7 +1,7 @@
 const ALLOWED_TAGS = new Set([
-  "A", "BLOCKQUOTE", "BR", "CODE", "DIV", "EM", "H2", "H3", "H4",
-  "HR", "IMG", "LI", "OL", "P", "PRE", "SPAN", "STRONG", "TABLE",
-  "TBODY", "TD", "TH", "THEAD", "TR", "UL"
+  "A", "ARTICLE", "BLOCKQUOTE", "BR", "CAPTION", "CODE", "DD", "DIV", "DL", "DT", "EM",
+  "FIGCAPTION", "FIGURE", "H1", "H2", "H3", "H4", "H5", "H6", "HR", "IMG", "LI",
+  "OL", "P", "PRE", "SECTION", "SPAN", "STRONG", "TABLE", "TBODY", "TD", "TFOOT", "TH", "THEAD", "TR", "UL"
 ]);
 const ALLOWED_ATTRIBUTES = new Set(["alt", "class", "colspan", "height", "href", "rel", "rowspan", "src", "target", "title", "width"]);
 

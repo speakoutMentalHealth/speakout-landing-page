@@ -60,7 +60,7 @@ h1,h2,h3{color:var(--navy);line-height:1.08}
 }
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/reading-prose.css?v=20261206"></head>
 <body><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="header">
 <div class="inner">
@@ -114,6 +114,8 @@ h1,h2,h3{color:var(--navy);line-height:1.08}
 </footer>
 <script type="module">
 import { auth, db } from "./firebase-config.js";
+import { sanitizeRichHtml } from "./js/safe-dom.js";
+import { formatReadingHtml } from "./js/reading-format.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import {
   doc,
@@ -135,7 +137,7 @@ let completed = new Set();
 let currentUser = null;
 let currentProfile = null;
 
-function safe(v){return v || "—";}
+function safe(v){return String(v || "—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function normalize(v){return (v || "").toString().toLowerCase().trim();}
 
 function dashboardFor(profile){
@@ -211,10 +213,10 @@ function render(){
     <hr>
 
     <h2>${safe(lesson.title)}</h2>
-    ${lesson.contentHtml || lesson.content || "<p>No lesson content yet.</p>"}
+    <div class="reading-prose">${formatReadingHtml(sanitizeRichHtml(lesson.contentHtml || lesson.content || "<p>No lesson content yet.</p>"))}</div>
 
-    ${lesson.activity ? `<div class="card"><h3>Activity</h3><p>${lesson.activity}</p></div>` : ""}
-    ${lesson.quizPrompt ? `<div class="card"><h3>Knowledge Check</h3><p>${lesson.quizPrompt}</p></div>` : ""}
+    ${lesson.activity ? `<div class="card"><h3>Activity</h3><p>${safe(lesson.activity)}</p></div>` : ""}
+    ${lesson.quizPrompt ? `<div class="card"><h3>Knowledge Check</h3><p>${safe(lesson.quizPrompt)}</p></div>` : ""}
   `;
 
   status.style.display = "none";

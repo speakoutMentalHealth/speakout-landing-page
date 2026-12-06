@@ -15,7 +15,7 @@ async function check(name,fn){
  try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
  catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.message);}
 }
-const core=["pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
+const core=["book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
 const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
 const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
 assert.equal(new Set(coursePaths).size,30);
@@ -118,6 +118,35 @@ try{
  await check("Opportunity Hub accessible heading",async()=>{
   await visit("pages/student-opportunities.html");
   assert.equal(await page.locator("#opportunities-title").textContent(),"Verified listings");await fit();
+ });
+ await check("real book and lesson structure survives safe rendering at phone widths",async()=>{
+  const books=JSON.parse((await read("firestore-seed/priority-library-books.json")).toString("utf8"));
+  const book=books.find(b=>b.id==="anxiety-management");
+  const chapter=book.chapters.find(c=>c.content.includes("Case Study: From Avoidance to Action"));
+  assert.ok(chapter);
+  const courses=JSON.parse((await read("firestore-seed/priority-courses.json")).toString("utf8"));
+  const lesson=courses[0].modules[0].lessons[0];
+  assert.ok(typeof lesson.content==="string");
+  for(const [path,markup] of [["book-reader.html",chapter.content],["course-player.html",lesson.content],["course-viewer.html",lesson.content]]){
+   await page.goto(origin+"/"+path,{waitUntil:"domcontentloaded"});
+   const data=await page.evaluate(async markup=>{
+    const {sanitizeRichHtml}=await import("/js/safe-dom.js");
+    const {formatReadingHtml}=await import("/js/reading-format.js");
+    const before=new DOMParser().parseFromString(markup,"text/html").body;
+    const sanitized=sanitizeRichHtml(markup);
+    const formatted=formatReadingHtml(sanitized);
+    document.body.innerHTML='<main style="padding:16px"><div class="slide-body"><article class="reading-prose"></article></div></main>';
+    const prose=document.querySelector(".reading-prose");prose.innerHTML=formatted;
+    const attack=document.createElement("div");attack.innerHTML=sanitizeRichHtml('<section><h3>Safe</h3><p onclick="alert(1)">Text</p><a href="javascript:alert(1)">Link</a><script>alert(1)<\/script></section>');
+    return {sameWords:before.textContent.replace(/\s+/g," ").trim()===prose.textContent.replace(/\s+/g," ").trim(),paragraphs:prose.querySelectorAll("p").length,originalParagraphs:before.querySelectorAll("p").length,sections:prose.querySelectorAll("section").length,headings:prose.querySelectorAll("h3").length,activities:prose.querySelectorAll(".reader-activity").length,margin:parseFloat(getComputedStyle(prose.querySelector("p")).marginBottom),unsafe:!!attack.querySelector("script,[onclick],[href^=javascript]")};
+   },markup);
+   assert.equal(data.sameWords,true,path);assert.ok(data.paragraphs>=data.originalParagraphs,path);assert.ok(data.margin>0,path);assert.equal(data.unsafe,false);
+   if(path==="book-reader.html"){assert.ok(data.sections>0&&data.headings>0&&data.activities>0);}
+   for(const width of [320,390,1280]){await page.setViewportSize({width,height:844});await fit();}
+   await page.setViewportSize({width:390,height:844});
+   await page.screenshot({path:evidence+"/"+path.replace(".html","-reading-mobile.png"),fullPage:false});
+  }
+  return "Original chapter and course fixture, structural preservation, safe links, spacing, three viewport widths; no database access";
  });
  await page.goto(origin+"/pages/student-learning.html",{waitUntil:"domcontentloaded"});
  await page.screenshot({path:evidence+"/learning-mobile.png",fullPage:true});
