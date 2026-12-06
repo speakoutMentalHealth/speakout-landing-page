@@ -1050,11 +1050,11 @@ async function loadLinkedParentCount(){
       return;
     }
 
-    linkedParentCount.textContent = "0";
+    linkedParentCount.textContent = snap ? "0" : "—";
 
   }catch(error){
     console.warn("Linked parent count failed:",error);
-    linkedParentCount.textContent = "0";
+    linkedParentCount.textContent = "—";
   }
 
 }
@@ -1106,6 +1106,9 @@ async function loadSchoolUsers(){
     );
   }
 
+  if(!usersSnap && !currentSchool.schoolCode){
+    throw Error("School roster unavailable.");
+  }
   let teachers = 0;
   let parents = 0;
   let students = 0;
@@ -1136,11 +1139,11 @@ async function loadSchoolUsers(){
 }
 
 
-async function loadLearningActivity(){
+async function loadLearningActivity(overviewPromise){
 
   try{
 
-    const overview = await roleApi.overview();
+    const overview = await overviewPromise;
     const relevant = (overview.progress || []).filter(isCourseProgress);
 
     const distinctLearners = new Set(
@@ -1234,6 +1237,7 @@ async function loadLearningActivity(){
   }catch(error){
 
     console.error("Learning activity load failed:",error);
+    courseActivityCount.textContent="—";
 
     learningList.innerHTML = `
       <div class="notice bad">
@@ -1297,7 +1301,7 @@ async function loadActiveCourses(){
   }catch(error){
 
     console.warn("Course count failed:",error);
-    activeCourseCount.textContent = "0";
+    activeCourseCount.textContent = "—";
 
   }
 
@@ -1374,7 +1378,7 @@ async function loadWorkshops(){
 
     console.warn("Workshop load failed:",error);
 
-    workshopCount.textContent = "0";
+    workshopCount.textContent = "—";
 
     workshopList.innerHTML = `
       <div class="notice warn">
@@ -1464,11 +1468,11 @@ async function loadAnnouncements(){
 }
 
 
-async function loadCertificates(){
+async function loadCertificates(overviewPromise){
 
   try{
 
-    const overview = await roleApi.overview();
+    const overview = await overviewPromise;
     const relevant = overview.certificates || [];
 
     certificateCount.textContent =
@@ -1496,7 +1500,7 @@ async function loadCertificates(){
 
     console.warn("Certificate load failed:",error);
 
-    certificateCount.textContent = "0";
+    certificateCount.textContent = "—";
 
     certificateList.innerHTML = `
       <div class="notice warn">
@@ -1673,18 +1677,21 @@ async function loadSchoolDashboard(profile){
 
   await loadSchoolUsers();
 
+  // Share one authorized school overview within this dashboard load only.
+  const overviewPromise=roleApi.overview();
   await Promise.all([
     loadLinkedParentCount(),
     loadActiveCourses(),
-    loadLearningActivity(),
+    loadLearningActivity(overviewPromise),
     loadWorkshops(),
     loadAnnouncements(),
-    loadCertificates()
+    loadCertificates(overviewPromise)
   ]);
 
   show(
-    "School dashboard loaded.",
-    "ok"
+    [teacherCount,parentCount,studentCount,pendingCount,linkedParentCount,activeCourseCount,courseActivityCount,certificateCount,workshopCount].some(metric=>metric.textContent==="—")
+      ?"Some school records are unavailable. Reload to retry.":"School dashboard loaded.",
+    [teacherCount,parentCount,studentCount,pendingCount,linkedParentCount,activeCourseCount,courseActivityCount,certificateCount,workshopCount].some(metric=>metric.textContent==="—")?"warn":"ok"
   );
 }
 

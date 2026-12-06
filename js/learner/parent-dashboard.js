@@ -715,6 +715,7 @@ async function loadChildren(){
   }catch(error){
 
     console.error("Linked children load failed:",error);
+    for(const metric of [childrenCountBox,approvedChildrenBox,pendingChildrenBox])metric.textContent="—";
 
     childrenBox.innerHTML = `
       <div class="notice bad">
@@ -762,6 +763,7 @@ async function loadParentProgress(){
   }catch(error){
 
     console.error("Parent progress load failed:",error);
+    for(const metric of [parentCourseStartedBox,parentCourseCompletedBox])metric.textContent="—";
 
     parentProgressList.innerHTML=`
       <div class="notice bad">
@@ -988,7 +990,7 @@ async function loadCertificates(){
     console.error("Certificate load failed:",error);
 
     certificateCountBox.textContent =
-      "0";
+      "—";
 
     certificateList.innerHTML = `
       <div class="notice bad">
@@ -1291,8 +1293,9 @@ requireRoles(
     ]);
 
     show(
-      "Dashboard loaded.",
-      "ok"
+      [childrenCountBox,approvedChildrenBox,pendingChildrenBox,certificateCountBox,parentCourseStartedBox,parentCourseCompletedBox].some(metric=>metric.textContent==="—")
+        ?"Some dashboard records are unavailable. Reload to retry.":"Dashboard loaded.",
+      [childrenCountBox,approvedChildrenBox,pendingChildrenBox,certificateCountBox,parentCourseStartedBox,parentCourseCompletedBox].some(metric=>metric.textContent==="—")?"warn":"ok"
     );
     } catch (error) {
       console.error("Parent dashboard failed to load:", error);

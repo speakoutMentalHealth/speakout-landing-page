@@ -786,6 +786,7 @@ async function loadCertificates(){
       "Certificate load failed:",
       error
     );
+    certificateCount.textContent="—";
 
 
     certificateList.innerHTML = `
@@ -838,6 +839,7 @@ async function loadProgress(){
   }catch(error){
 
     console.error("Progress load failed:",error);
+    for(const metric of [courseStartedCount,courseCompletedCount,externalCourseCount])metric.textContent="—";
 
     progressList.innerHTML=`<div class="notice bad">Could not load course progress.</div>`;
     completedList.innerHTML=`<div class="notice bad">Could not load completed learning.</div>`;
@@ -924,7 +926,7 @@ async function loadStudents(){
 
 
     studentCount.textContent =
-      "0";
+      "—";
 
   }
 
@@ -1061,7 +1063,7 @@ async function loadWorkshops(){
 
 
     workshopCount.textContent =
-      "0";
+      "—";
 
 
     workshopList.innerHTML = `
@@ -1298,8 +1300,9 @@ requireRoles(
 
 
     show(
-      "Dashboard loaded.",
-      "ok"
+      [certificateCount,studentCount,courseStartedCount,courseCompletedCount,externalCourseCount,workshopCount].some(metric=>metric.textContent==="—")
+        ?"Some dashboard records are unavailable. Reload to retry.":"Dashboard loaded.",
+      [certificateCount,studentCount,courseStartedCount,courseCompletedCount,externalCourseCount,workshopCount].some(metric=>metric.textContent==="—")?"warn":"ok"
     );
     } catch (error) {
       console.error("Teacher dashboard failed to load:", error);
