@@ -325,3 +325,5 @@ export const programmeReportsApi = {
   supervisor: (programmeId,supervisorId,action) =>
     platformRequest("/v1/programme-reports/supervisor",{programmeId,supervisorId,action})
 };
+
+export const studentVolunteeringApi=(action,payload={})=>platformRequest("/v1/student-volunteering/"+action,payload);
