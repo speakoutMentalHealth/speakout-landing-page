@@ -24,7 +24,10 @@ document.querySelectorAll(".drop > button").forEach((btn) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     document.body.classList.remove("menu-open");
-    document.querySelectorAll(".drop.open").forEach((drop) => drop.classList.remove("open"));
+    document.querySelectorAll(".drop.open").forEach((drop) => {
+      drop.classList.remove("open");
+      drop.querySelector("button")?.setAttribute("aria-expanded","false");
+    });
     if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
   }
 });
