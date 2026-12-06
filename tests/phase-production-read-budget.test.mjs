@@ -7,9 +7,10 @@ test("public media cache shares fresh sanitized data across warm requests and ed
  const edge={match:async k=>map.get(k)?.clone(),put:async(k,v)=>map.set(k,v.clone())};
  const opts={project:"production",kind:"tv",origin:"https://example.test",edge,load:async()=>({episodes:[++reads]})};
  const a=createPublicMediaCache({now:()=>time}),b=createPublicMediaCache({now:()=>time});
- assert.deepEqual(await a(opts),{episodes:[1]});assert.deepEqual(await a(opts),{episodes:[1]});assert.deepEqual(await b(opts),{episodes:[1]});
- assert.deepEqual(await a({...opts,project:"staging"}),{episodes:[2]});
- time+=60001;assert.deepEqual(await b(opts),{episodes:[3]});
+ assert.deepEqual(await a(opts),{data:{episodes:[1]},maxAge:60});assert.deepEqual((await a(opts)).data,{episodes:[1]});assert.deepEqual((await b(opts)).data,{episodes:[1]});
+ assert.deepEqual((await a({...opts,project:"staging"})).data,{episodes:[2]});
+ time+=59000;assert.equal((await b(opts)).maxAge,1);
+ time+=1001;assert.deepEqual((await b(opts)).data,{episodes:[3]});
 });
 test("media quota failure is not cached as data and never serves expired entries",async()=>{
  let time=0,reads=0;const a=createPublicMediaCache({now:()=>time});

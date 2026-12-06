@@ -4470,14 +4470,16 @@ async function route(request, env, path, data) {
     });
   }
   if (path === "/v1/media/tv") {
-    return json(await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"tv",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicTvBundle(env)}), 200, {
-      "cache-control": "public, max-age=60, s-maxage=60, must-revalidate",
+    const cached = await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"tv",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicTvBundle(env)});
+    return json(cached.data, 200, {
+      "cache-control": `public, max-age=${cached.maxAge}, s-maxage=${cached.maxAge}, must-revalidate`,
       "x-content-type-options": "nosniff"
     });
   }
   if (path === "/v1/media/audio") {
-    return json(await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"audio",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicAudioBundle(env)}), 200, {
-      "cache-control": "public, max-age=60, s-maxage=60, must-revalidate",
+    const cached = await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"audio",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicAudioBundle(env)});
+    return json(cached.data, 200, {
+      "cache-control": `public, max-age=${cached.maxAge}, s-maxage=${cached.maxAge}, must-revalidate`,
       "x-content-type-options": "nosniff"
     });
   }

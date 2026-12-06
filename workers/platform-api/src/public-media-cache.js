@@ -2,12 +2,12 @@
 export function createPublicMediaCache({now=Date.now, ttl=60000}={}){
  const entries=new Map();
  return async function read({project,kind,origin,load,edge}){
-  if(!["tv","audio"].includes(kind)||!project)return load();
+  if(!["tv","audio"].includes(kind)||!project)return {data:await load(),maxAge:0};
   const key=project+":"+kind;
   const cached=entries.get(key);
   if(cached?.expires>now()){
    if(cached.capacity)throw Object.assign(new Error("Media capacity temporarily unavailable."),{firestoreStatus:"RESOURCE_EXHAUSTED"});
-   return cached.data;
+   return {data:cached.data,maxAge:Math.max(0,Math.floor((cached.expires-now())/1000))};
   }
   entries.delete(key);
   // Fixed path, no request query, credentials, cookies or origin-specific headers.
@@ -18,7 +18,7 @@ export function createPublicMediaCache({now=Date.now, ttl=60000}={}){
     if(hit?.ok){
      const stored=await hit.json();
      if(Number.isFinite(stored.expires)&&stored.expires>now()&&stored.expires<=now()+ttl&&stored.data){
-      entries.set(key,stored);return stored.data;
+      entries.set(key,stored);return {data:stored.data,maxAge:Math.max(0,Math.floor((stored.expires-now())/1000))};
      }
     }
    }catch{/* Cache availability is not required for a valid fresh response. */}
@@ -36,6 +36,6 @@ export function createPublicMediaCache({now=Date.now, ttl=60000}={}){
    try{await edge.put(url,new Response(JSON.stringify(stored),{headers:{"content-type":"application/json","cache-control":"public, max-age="+Math.ceil(ttl/1000)}}));}
    catch{/* A fresh validated response is still usable. */}
   }
-  return data;
+  return {data,maxAge:Math.max(0,Math.floor((stored.expires-now())/1000))};
  };
 }
