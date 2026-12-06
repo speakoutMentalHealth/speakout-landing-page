@@ -16,7 +16,7 @@ import {
   query,
   where
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
-import { learningApi } from "../platform-api.js";
+import { learningApi, roleApi } from "../platform-api.js";
 import { escapeHtml, formatDisplayDate as formatDate, normalize, prettyLabel as pretty, setFieldValue as setVal, statusPill as pill } from "./ui-utils.js";
 
 
@@ -717,41 +717,8 @@ async function loadCertificates(){
 
   try{
 
-    let snap =
-      await getDocs(
-        query(
-          collection(
-            db,
-            "certificates"
-          ),
-          where(
-            "recipientId",
-            "==",
-            currentUser.uid
-          )
-        )
-      );
-
-
-    if(snap.empty){
-
-      snap =
-        await getDocs(
-          query(
-            collection(
-              db,
-              "certificates"
-            ),
-            where(
-              "userId",
-              "==",
-              currentUser.uid
-            )
-          )
-        );
-
-    }
-
+    // Firestore ownership rules authorize certificate queries on userId.
+    const snap=await getDocs(query(collection(db,"certificates"),where("userId","==",currentUser.uid)));
 
     const docs =
       snap.docs;
@@ -786,6 +753,7 @@ async function loadCertificates(){
       "Certificate load failed:",
       error
     );
+    certificateCount.textContent="—";
 
 
     certificateList.innerHTML = `
@@ -838,6 +806,7 @@ async function loadProgress(){
   }catch(error){
 
     console.error("Progress load failed:",error);
+    for(const metric of [courseStartedCount,courseCompletedCount,externalCourseCount])metric.textContent="—";
 
     progressList.innerHTML=`<div class="notice bad">Could not load course progress.</div>`;
     completedList.innerHTML=`<div class="notice bad">Could not load completed learning.</div>`;
@@ -851,69 +820,10 @@ async function loadStudents(){
 
   try{
 
-    /*
-      Primary compatibility path:
-      teacher-student records linked directly by teacherId.
-    */
-
-    let snap =
-      await getDocs(
-        query(
-          collection(
-            db,
-            "teacherStudents"
-          ),
-          where(
-            "teacherId",
-            "==",
-            currentUser.uid
-          )
-        )
-      );
-
-
-    /*
-      Fallback:
-      if teacherStudents is not used, count approved students in same school.
-    */
-
-    if(
-      snap.empty &&
-      profile?.schoolCode
-    ){
-
-      const schoolStudents =
-        await getDocs(
-          query(
-            collection(
-              db,
-              "users"
-            ),
-            where(
-              "schoolCode",
-              "==",
-              profile.schoolCode
-            ),
-            where(
-              "role",
-              "==",
-              "student"
-            )
-          )
-        );
-
-
-      studentCount.textContent =
-        schoolStudents.size;
-
-      return;
-
-    }
-
-
-    studentCount.textContent =
-      snap.size;
-
+    // The secure role overview supplies the same bounded roster as teacher-students.
+    // Do not query other users' profiles directly.
+    const overview=await roleApi.overview();
+    studentCount.textContent=(overview.subjects||[]).length;
 
   }catch(error){
 
@@ -924,7 +834,7 @@ async function loadStudents(){
 
 
     studentCount.textContent =
-      "0";
+      "—";
 
   }
 
@@ -938,13 +848,12 @@ async function loadWorkshops(){
     let all = [];
 
 
-    const snap =
-      await getDocs(
-        collection(
-          db,
-          "workshops"
-        )
-      );
+    if(!profile?.schoolId){
+      workshopCount.textContent="N/A";
+      workshopList.innerHTML='<div class="notice warn">School-linked workshops require a school affiliation. See Workshops for available public activities.</div>';
+      return;
+    }
+    const snap=await getDocs(query(collection(db,"workshops"),where("schoolId","==",profile.schoolId)));
 
 
     snap.forEach(
@@ -1061,7 +970,7 @@ async function loadWorkshops(){
 
 
     workshopCount.textContent =
-      "0";
+      "—";
 
 
     workshopList.innerHTML = `
@@ -1298,8 +1207,9 @@ requireRoles(
 
 
     show(
-      "Dashboard loaded.",
-      "ok"
+      [certificateCount,studentCount,courseStartedCount,courseCompletedCount,externalCourseCount,workshopCount].some(metric=>metric.textContent==="—")
+        ?"Some dashboard records are unavailable. Reload to retry.":"Dashboard loaded.",
+      [certificateCount,studentCount,courseStartedCount,courseCompletedCount,externalCourseCount,workshopCount].some(metric=>metric.textContent==="—")?"warn":"ok"
     );
     } catch (error) {
       console.error("Teacher dashboard failed to load:", error);

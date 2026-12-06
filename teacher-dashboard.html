@@ -12,8 +12,9 @@
 <link href="css/learner-portal.css" rel="stylesheet">
 <link href="css/pages/role-dashboard.css" rel="stylesheet">
 <script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/>
+<link rel="stylesheet" href="css/pages/institutional-experience.css">
 </head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<body class="so-role-workspace so-role-dashboard"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
 <a class="brand" href="teacher-dashboard.html">
@@ -45,13 +46,15 @@
 </section>
 <section>
 <div class="container">
-<div class="notice" id="statusBox">
+<div class="notice" id="statusBox" role="status" aria-live="polite">
       Loading dashboard...
     </div>
 <div class="notice warn hidden" id="profileWarning">
       Please complete your professional profile information.
     </div>
-<div class="grid g4 mb-18">
+<nav class="so-role-shortcuts" aria-label="Dashboard shortcuts"><a href="programmes.html"><strong>My programmes</strong><small>Manage assigned activities</small><span aria-hidden="true">›</span></a><a href="teacher-students.html"><strong>Students</strong><small>View linked learners</small><span aria-hidden="true">›</span></a><a href="teacher-learning-toolkit.html"><strong>Lesson planner</strong><small>Prepare classroom activities</small><span aria-hidden="true">›</span></a><a href="#role-profile"><strong>My profile</strong><small>Update your details</small><span aria-hidden="true">›</span></a></nav>
+<h2 class="so-role-section-title">Your overview</h2>
+<div class="grid g4 mb-18 so-role-metrics">
 <div class="card stat">
 <strong id="nameBox">—</strong>
 <span>Name</span>
@@ -61,76 +64,40 @@
 <span>School / Access</span>
 </div>
 <div class="card stat">
-<strong id="certificateCount">0</strong>
+<strong id="certificateCount">—</strong>
 <span>Certificates</span>
 </div>
 <div class="card stat">
-<strong id="studentCount">0</strong>
-<span>Linked Students</span>
+<strong id="studentCount">—</strong>
+<span>Students in authorized overview</span>
 </div>
 </div>
-<div class="grid g4 mb-18">
+<div class="grid g4 mb-18 so-role-metrics">
 <div class="card stat">
-<strong id="courseStartedCount">0</strong>
+<strong id="courseStartedCount">—</strong>
 <span>Courses Started</span>
 </div>
 <div class="card stat">
-<strong id="courseCompletedCount">0</strong>
+<strong id="courseCompletedCount">—</strong>
 <span>Courses Completed</span>
 </div>
 <div class="card stat">
-<strong id="externalCourseCount">0</strong>
+<strong id="externalCourseCount">—</strong>
 <span>External Learning</span>
 </div>
 <div class="card stat">
-<strong id="workshopCount">0</strong>
+<strong id="workshopCount">—</strong>
 <span>Upcoming Workshops</span>
 </div>
 </div>
-<div class="grid g2">
-<div class="panel">
-<span class="label">
-          My Profile
-        </span>
-<h2>
-          Professional Profile
-        </h2>
-<p>
-          Update your details, teaching focus and profile picture.
-        </p>
-<div class="photo-row">
-<img alt="Profile photo" class="avatar" decoding="async" height="1254" id="profilePhotoPreview" loading="lazy" src="logo.png" width="1254"/>
-<div>
-<input accept="image/*" id="profilePhoto" type="file"/>
-<div class="photo-help">
-              Upload a clear photo. It will be compressed before saving to Firestore.
-            </div>
-</div>
-</div>
-<form id="profileForm">
-<div class="profile-grid">
-<input id="firstName" placeholder="First Name"/>
-<input id="lastName" placeholder="Last Name"/>
-<input id="phone" placeholder="Phone"/>
-<input id="country" placeholder="Country"/>
-<input id="state" placeholder="State"/>
-<input id="city" placeholder="City"/>
-<input id="occupation" placeholder="Subjects / Department"/>
-</div>
-<textarea id="bio" placeholder="Short bio, teaching focus, student support interests or workshop experience"></textarea>
-<button class="btn primary" type="submit">
-            Update Profile
-          </button>
-</form>
-</div>
-<div class="panel">
+<section class="panel so-destinations-panel" aria-label="Available workspace tools">
 <span class="label">
           Quick Actions
         </span>
 <h2>
           What you can do
         </h2>
-<div class="grid">
+<div class="grid so-role-destinations">
 <a class="card" href="programmes.html">
 <h3>Programs</h3>
 <p>Create or manage flexible school clubs, courses, workshops and projects assigned to you.</p>
@@ -215,8 +182,7 @@
             </span>
 </a>
 </div>
-</div>
-</div>
+</section>
 <div class="grid g2 mt-18">
 <div class="panel">
 <div class="section-head">
@@ -285,6 +251,41 @@
 </div>
 </div>
 </div>
+<section class="panel so-profile-panel" id="role-profile" aria-label="Profile settings">
+<span class="label">
+          My Profile
+        </span>
+<h2>
+          Professional Profile
+        </h2>
+<p>
+          Update your details, teaching focus and profile picture.
+        </p>
+<div class="photo-row">
+<img alt="Profile photo" class="avatar" decoding="async" height="1254" id="profilePhotoPreview" loading="lazy" src="logo.png" width="1254"/>
+<div>
+<input accept="image/*" id="profilePhoto" aria-label="Upload profile photo" type="file"/>
+<div class="photo-help">
+              Upload a clear photo. It will be compressed before saving to Firestore.
+            </div>
+</div>
+</div>
+<form id="profileForm">
+<div class="profile-grid">
+<label for="firstName">First name<input id="firstName" placeholder="First Name"/></label>
+<label for="lastName">Last name<input id="lastName" placeholder="Last Name"/></label>
+<label for="phone">Phone<input id="phone" placeholder="Phone"/></label>
+<label for="country">Country<input id="country" placeholder="Country"/></label>
+<label for="state">State<input id="state" placeholder="State"/></label>
+<label for="city">City<input id="city" placeholder="City"/></label>
+<label for="occupation">Subjects / department<input id="occupation" placeholder="Subjects / Department"/></label>
+</div>
+<label for="bio">About you<textarea id="bio" placeholder="Short bio, teaching focus, student support interests or workshop experience"></textarea></label>
+<button class="btn primary" type="submit">
+            Update Profile
+          </button>
+</form>
+</section>
 </div>
 </section>
 </main>

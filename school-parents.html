@@ -7,7 +7,7 @@
 <title>School Parents | SpeakOut</title>
 <meta content="School parent management for SpeakOut school administrators, including parent records, linked children, approval status, family access and parent learning activity." name="description"/>
 <link href="logo.png" rel="icon"/>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+
 <style>
 :root{
   --navy:#07152b;
@@ -353,8 +353,9 @@ input:focus,textarea:focus,select:focus{
 }
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/institutional-experience.css">
+</head>
+<body class="so-role-workspace so-school-members"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
 <a class="brand" href="school-dashboard.html">
@@ -384,24 +385,24 @@ input:focus,textarea:focus,select:focus{
 </section>
 <section>
 <div class="container">
-<div class="notice" id="statusBox">
+<div class="notice" id="statusBox" role="status" aria-live="polite">
       Checking school access...
     </div>
 <div class="grid g4" style="margin-bottom:18px">
 <div class="card stat">
-<strong id="totalCount">0</strong>
+<strong id="totalCount">—</strong>
 <span>Total Parents</span>
 </div>
 <div class="card stat">
-<strong id="approvedCount">0</strong>
+<strong id="approvedCount">—</strong>
 <span>Approved</span>
 </div>
 <div class="card stat">
-<strong id="pendingCount">0</strong>
+<strong id="pendingCount">—</strong>
 <span>Pending</span>
 </div>
 <div class="card stat">
-<strong id="linkedCount">0</strong>
+<strong id="linkedCount">—</strong>
 <span>Parents With Child Links</span>
 </div>
 </div>

@@ -46,7 +46,11 @@ test("parent and school dashboards do not query protected learner records direct
   assert.doesNotMatch(parent, /collection\(db,"userProgress"\)/u);
   assert.match(parent, /const dashboard = await learningApi\.dashboard\(\)/u);
   assert.doesNotMatch(parent, /collection\(db,"certificates"\)/u);
-  assert.ok((school.match(/const overview = await roleApi\.overview\(\)/gu) || []).length >= 2);
+  assert.equal((school.match(/roleApi\.overview\(\)/gu) || []).length, 1);
+  assert.match(school, /const overviewPromise=roleApi\.overview\(\)/u);
+  assert.match(school, /loadLearningActivity\(overviewPromise\)/u);
+  assert.match(school, /loadCertificates\(overviewPromise\)/u);
+  assert.equal((school.match(/const overview = await overviewPromise;/gu) || []).length, 2);
   assert.doesNotMatch(school, /collection\(db,"(?:userProgress|certificates)"\)/u);
 });
 

@@ -15,7 +15,7 @@ async function check(name,fn){
  try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
  catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.message);}
 }
-const core=["css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
+const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
 const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
 const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
 assert.equal(new Set(coursePaths).size,30);
@@ -99,6 +99,23 @@ try{
   await page.evaluate(()=>document.documentElement.dataset.learnerAppearance="dark");
   assert.equal(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--so-ink").trim()),"#edf4ff");
   return "21 static page/viewport checks and academic dark palette; no protected data or real exam attempt.";
+ });
+ await check("institutional and volunteer shared design and dashboard shortcuts",async()=>{
+  for(const width of [390,1280]){
+   await page.setViewportSize({width,height:844});
+   for(const path of ["teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html"]){
+    const response=await page.goto(origin+"/"+path,{waitUntil:"domcontentloaded",timeout:30000});assert.ok(response?.ok(),path);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--so-radius-card").trim()),"22px",path);
+    const shortcut=page.locator(".so-role-shortcuts");
+    if(await shortcut.count()){
+     assert.equal(await shortcut.locator("a").count(),4,path);
+     const hrefs=await shortcut.locator("a").evaluateAll(links=>links.map(a=>a.getAttribute("href")));
+     for(const href of hrefs.filter(h=>h.startsWith("#")))assert.equal(await page.locator(href).count(),1,path+" "+href);
+    }
+    await fit();
+   }
+  }
+  return "16 static page/viewport checks; shortcut targets and shared visual tokens. Protected data access is not exercised.";
  });
  await page.setViewportSize({width:390,height:844});
  await check("reading directory stage, topic and reset",async()=>{

@@ -8,7 +8,7 @@
 <meta content="SpeakOut school dashboard for students, teachers, parents, workshops, learning activity, certificates, announcements and school wellbeing management." name="description"/>
 <meta name="robots" content="noindex,nofollow">
 <link href="logo.png" rel="icon"/>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+
 <style>
 :root{
   --navy:#07152b;
@@ -382,8 +382,9 @@ section{padding:36px 0}
 }
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/institutional-experience.css">
+</head>
+<body class="so-role-workspace so-role-dashboard"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
 <a class="brand" href="school-dashboard.html">
@@ -420,46 +421,47 @@ section{padding:36px 0}
 </section>
 <section>
 <div class="container">
-<div class="notice" id="statusBox">
+<div class="notice" id="statusBox" role="status" aria-live="polite">
       Checking school access...
     </div>
-<div class="grid g5">
+<nav class="so-role-shortcuts" aria-label="Dashboard shortcuts"><a href="school-users.html"><strong>School users</strong><small>Manage accounts and approvals</small><span aria-hidden="true">›</span></a><a href="school-students.html"><strong>Student roster</strong><small>Review learner records</small><span aria-hidden="true">›</span></a><a href="school-results.html"><strong>Academic results</strong><small>Publish authorized records</small><span aria-hidden="true">›</span></a><a href="programmes.html"><strong>School programmes</strong><small>Manage activities</small><span aria-hidden="true">›</span></a></nav><h2 class="so-role-section-title">School overview</h2>
+<div class="grid g5 so-role-metrics">
 <div class="card stat">
-<strong id="teacherCount">0</strong>
+<strong id="teacherCount">—</strong>
 <span>Teachers</span>
 </div>
 <div class="card stat">
-<strong id="parentCount">0</strong>
+<strong id="parentCount">—</strong>
 <span>Parents</span>
 </div>
 <div class="card stat">
-<strong id="studentCount">0</strong>
+<strong id="studentCount">—</strong>
 <span>Students</span>
 </div>
 <div class="card stat">
-<strong id="pendingCount">0</strong>
+<strong id="pendingCount">—</strong>
 <span>Pending Users</span>
 </div>
 <div class="card stat">
-<strong id="linkedParentCount">0</strong>
+<strong id="linkedParentCount">—</strong>
 <span>Approved Parent Links</span>
 </div>
 </div>
 <div class="grid g4" style="margin-top:18px">
 <div class="card stat">
-<strong id="activeCourseCount">0</strong>
+<strong id="activeCourseCount">—</strong>
 <span>Active Courses</span>
 </div>
 <div class="card stat">
-<strong id="courseActivityCount">0</strong>
+<strong id="courseActivityCount">—</strong>
 <span>Course Learners</span>
 </div>
 <div class="card stat">
-<strong id="certificateCount">0</strong>
+<strong id="certificateCount">—</strong>
 <span>School Certificates</span>
 </div>
 <div class="card stat">
-<strong id="workshopCount">0</strong>
+<strong id="workshopCount">—</strong>
 <span>Upcoming Workshops</span>
 </div>
 </div>
@@ -1012,98 +1014,19 @@ function announcementCard(item){
 
 
 async function loadLinkedParentCount(){
-
   try{
-
-    let snap;
-
-    try{
-      snap = await getDocs(
-        query(
-          collection(db,"parentStudentLinks"),
-          where("schoolId","==",currentSchool.id),
-          where("status","==","approved")
-        )
-      );
-    }catch{
-      snap = null;
-    }
-
-    if(snap && !snap.empty){
-      linkedParentCount.textContent = snap.size;
-      return;
-    }
-
-    if(currentSchool.schoolCode){
-
-      const byCode = await getDocs(
-        query(
-          collection(db,"parentStudentLinks"),
-          where("schoolCode","==",currentSchool.schoolCode),
-          where("status","==","approved")
-        )
-      );
-
-      linkedParentCount.textContent = byCode.size;
-      return;
-    }
-
-    linkedParentCount.textContent = "0";
-
+    const snap=await getDocs(query(collection(db,"parentStudentLinks"),where("schoolId","==",currentSchool.id),where("status","==","approved")));
+    linkedParentCount.textContent=snap.size;
   }catch(error){
     console.warn("Linked parent count failed:",error);
-    linkedParentCount.textContent = "0";
+    linkedParentCount.textContent="—";
   }
-
 }
 
-
 async function loadSchoolUsers(){
-
-  let usersSnap;
-
-  try{
-    usersSnap = await getDocs(
-      query(
-        collection(db,"users"),
-        where("schoolId","==",currentSchool.id)
-      )
-    );
-  }catch{
-    usersSnap = null;
-  }
-
-  schoolUsers = [];
-
-  if(usersSnap){
-    schoolUsers = usersSnap.docs.map(
-      document=>({
-        id:document.id,
-        ...document.data()
-      })
-    );
-  }
-
-  if(
-    !schoolUsers.length &&
-    currentSchool.schoolCode
-  ){
-
-    const byCodeSnap = await getDocs(
-      query(
-        collection(db,"users"),
-        where("schoolCode","==",currentSchool.schoolCode)
-      )
-    );
-
-    schoolUsers = byCodeSnap.docs.map(
-      document=>({
-        id:document.id,
-        ...document.data()
-      })
-    );
-  }
-
+  // Scope roster queries to the school ID used by the authorization rule.
+  const usersSnap=await getDocs(query(collection(db,"users"),where("schoolId","==",currentSchool.id)));
+  schoolUsers=usersSnap.docs.map(document=>({id:document.id,...document.data()}));
   let teachers = 0;
   let parents = 0;
   let students = 0;
@@ -1134,11 +1057,11 @@ async function loadSchoolUsers(){
 }
 
 
-async function loadLearningActivity(){
+async function loadLearningActivity(overviewPromise){
 
   try{
 
-    const overview = await roleApi.overview();
+    const overview = await overviewPromise;
     const relevant = (overview.progress || []).filter(isCourseProgress);
 
     const distinctLearners = new Set(
@@ -1232,6 +1155,7 @@ async function loadLearningActivity(){
   }catch(error){
 
     console.error("Learning activity load failed:",error);
+    courseActivityCount.textContent="—";
 
     learningList.innerHTML = `
       <div class="notice bad">
@@ -1295,7 +1219,7 @@ async function loadActiveCourses(){
   }catch(error){
 
     console.warn("Course count failed:",error);
-    activeCourseCount.textContent = "0";
+    activeCourseCount.textContent = "—";
 
   }
 
@@ -1306,9 +1230,7 @@ async function loadWorkshops(){
 
   try{
 
-    const snap = await getDocs(
-      collection(db,"workshops")
-    );
+    const snap=await getDocs(query(collection(db,"workshops"),where("schoolId","==",currentSchool.id)));
 
     const items = [];
 
@@ -1372,7 +1294,7 @@ async function loadWorkshops(){
 
     console.warn("Workshop load failed:",error);
 
-    workshopCount.textContent = "0";
+    workshopCount.textContent = "—";
 
     workshopList.innerHTML = `
       <div class="notice warn">
@@ -1462,11 +1384,11 @@ async function loadAnnouncements(){
 }
 
 
-async function loadCertificates(){
+async function loadCertificates(overviewPromise){
 
   try{
 
-    const overview = await roleApi.overview();
+    const overview = await overviewPromise;
     const relevant = overview.certificates || [];
 
     certificateCount.textContent =
@@ -1494,7 +1416,7 @@ async function loadCertificates(){
 
     console.warn("Certificate load failed:",error);
 
-    certificateCount.textContent = "0";
+    certificateCount.textContent = "—";
 
     certificateList.innerHTML = `
       <div class="notice warn">
@@ -1671,18 +1593,21 @@ async function loadSchoolDashboard(profile){
 
   await loadSchoolUsers();
 
+  // Share one authorized school overview within this dashboard load only.
+  const overviewPromise=roleApi.overview();
   await Promise.all([
     loadLinkedParentCount(),
     loadActiveCourses(),
-    loadLearningActivity(),
+    loadLearningActivity(overviewPromise),
     loadWorkshops(),
     loadAnnouncements(),
-    loadCertificates()
+    loadCertificates(overviewPromise)
   ]);
 
   show(
-    "School dashboard loaded.",
-    "ok"
+    [teacherCount,parentCount,studentCount,pendingCount,linkedParentCount,activeCourseCount,courseActivityCount,certificateCount,workshopCount].some(metric=>metric.textContent==="—")
+      ?"Some school records are unavailable. Reload to retry.":"School dashboard loaded.",
+    [teacherCount,parentCount,studentCount,pendingCount,linkedParentCount,activeCourseCount,courseActivityCount,certificateCount,workshopCount].some(metric=>metric.textContent==="—")?"warn":"ok"
   );
 }
 

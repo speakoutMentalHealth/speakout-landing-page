@@ -44,7 +44,7 @@ test("Summary displays bio, interests, availability and opt-in via textContent o
 test("Volunteer has a single logout and unauthorized content does not flash on mobile", () => {
   const page = read("volunteer-dashboard.html");
   const js = read("js/volunteer-onboarding.js");
-  assert.match(page, /<body class="volunteer-auth-pending">/);
+  assert.match(page, /<body\b[^>]*class="(?:[^"]*\s)?volunteer-auth-pending(?:\s[^"]*)?"/);
   assert.match(page, /\.volunteer-auth-pending \.hero,\.volunteer-auth-pending main\{visibility:hidden\}/);
   assert.match(js, /document\.body\.classList\.remove\("volunteer-auth-pending"\)/);
   assert.match(js, /document\.getElementById\("logoutBtn"\)\?\.remove\(\)/);
