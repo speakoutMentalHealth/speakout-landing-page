@@ -59,7 +59,23 @@ section{padding:34px 0}
 .mini-item h3{margin:0 0 6px;font-size:1rem}
 .mini-item p{margin:0;color:var(--muted);font-size:.9rem}
 .footer{background:#061126;color:rgba(255,255,255,.75);padding:34px 0;margin-top:30px}
-@media(max-width:1100px){.g6,.g5,.g4,.g3,.g2{grid-template-columns:1fr}.links{display:none}.btn{width:100%;border-radius:14px}.actions{flex-direction:column}}
+/* Keep every destination, including sign-out, reachable on small screens. */
+.nav-inner{flex-wrap:wrap;padding:12px 0;gap:10px}
+.links{display:flex;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:4px 4px 8px;scroll-padding:4px;overscroll-behavior-inline:contain}
+.links .btn{flex:0 0 auto;white-space:nowrap;min-height:44px;border-radius:14px}
+.links .btn[aria-current="page"]{background:var(--navy);color:#fff}
+.hero{width:min(1220px,92%);margin:20px auto 0;border-radius:28px}
+.hero .container{padding:clamp(22px,4vw,42px) 0}
+.hero h1{font-size:clamp(1.85rem,4vw,3.4rem);letter-spacing:-.04em}
+.card,.panel{min-width:0;overflow-wrap:anywhere}
+a.card{display:flex;flex-direction:column;align-items:flex-start}
+a.card .btn{margin-top:auto}
+.stat strong{font-size:clamp(1.5rem,3vw,2.1rem)}
+a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3px}
+.hero a:focus-visible,.footer a:focus-visible{outline-color:#fff}
+@media(max-width:1100px){.g6,.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.actions{flex-wrap:wrap}}
+@media(max-width:560px){.nav{position:static}.g3,.g2,.g4:not(.stats-grid){grid-template-columns:1fr}.card,.panel{padding:14px;border-radius:20px}section{padding:22px 0}.hero{margin-top:12px}.hero .container{width:88%}.stat span{font-size:.85rem}.links .btn{width:auto}.stat{min-height:88px}}
+@media(prefers-reduced-motion:reduce){.links{scroll-behavior:auto}}
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
 <link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
@@ -73,8 +89,8 @@ section{padding:34px 0}
 <p>Admin Command Center</p>
 </div>
 </a>
-<nav class="links">
-<a class="btn dark" href="admin-dashboard.html">Dashboard</a>
+<nav class="links" aria-label="Admin destinations">
+<a class="btn dark" href="admin-dashboard.html" aria-current="page">Dashboard</a>
 <a class="btn soft" href="admin-schools.html">Schools</a>
 <a class="btn soft" href="facilitator-materials.html">Programme Materials</a>
 <a class="btn soft" href="admin-users.html">Users</a>
@@ -101,16 +117,17 @@ section{padding:34px 0}
 </section>
 <section>
 <div class="container">
-<div class="notice" id="statusBox">Checking admin access...</div>
+<div class="notice" id="statusBox" role="status" aria-live="polite">Checking admin access...</div>
+<p class="metric-help">A dash (—) means a count is loading or unavailable; zero means the query succeeded with no matching records.</p>
 <div class="grid g6">
-<div class="card stat"><strong id="schoolCount">0</strong><span>Schools</span></div>
-<div class="card stat"><strong id="userCount">0</strong><span>Users</span></div>
-<div class="card stat"><strong id="bookCount">0</strong><span>Books</span></div>
-<div class="card stat"><strong id="courseCount">0</strong><span>Courses</span></div>
-<div class="card stat"><strong id="certCount">0</strong><span>Certificates</span></div>
-<div class="card stat"><strong id="workshopCount">0</strong><span>Workshops</span></div>
-<div class="card stat"><strong id="externalCertCount">0</strong><span>External Certs Pending</span></div>
-<div class="card stat"><strong id="bookSubmissionCount">0</strong><span>Book Submissions Pending</span></div>
+<div class="card stat"><strong id="schoolCount">—</strong><span>Schools</span></div>
+<div class="card stat"><strong id="userCount">—</strong><span>Users</span></div>
+<div class="card stat"><strong id="bookCount">—</strong><span>Books</span></div>
+<div class="card stat"><strong id="courseCount">—</strong><span>Courses</span></div>
+<div class="card stat"><strong id="certCount">—</strong><span>Certificates</span></div>
+<div class="card stat"><strong id="workshopCount">—</strong><span>Workshops</span></div>
+<div class="card stat"><strong id="externalCertCount">—</strong><span>External Certs Pending</span></div>
+<div class="card stat"><strong id="bookSubmissionCount">—</strong><span>Book Submissions Pending</span></div>
 </div>
 <div class="grid g4" style="margin-top:18px">
 <a class="card" href="admin-mindcheck-access.html"><h3>MindCheck AI Pilot</h3><p>Review adult eligibility separately from volunteer approval and revoke AI access.</p><span class="btn soft">Review AI Access</span></a>
@@ -244,7 +261,8 @@ function safe(value){
 }
 
 function pill(value){
-  return `<span class="pill ${(value || "").toLowerCase()}">${safe(value)}</span>`;
+  const status = String(value || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  return `<span class="pill ${status}">${safe(value)}</span>`;
 }
 
 function itemCard(title, meta, tags = ""){
@@ -262,7 +280,7 @@ async function countCollection(name){
     const snap = await getDocs(collection(db, name));
     return snap.size || 0;
   }catch(error){
-    return 0;
+    return "—";
   }
 }
 
@@ -277,7 +295,7 @@ async function countPendingExternalCerts(){
     );
     return snap.size || 0;
   }catch(error){
-    return 0;
+    return "—";
   }
 }
 
@@ -288,7 +306,7 @@ async function countPendingBookSubmissions(){
     );
     return snap.size || 0;
   }catch(error){
-    return 0;
+    return "—";
   }
 }
 
@@ -450,7 +468,9 @@ requireAdmin(async () => {
   await loadPayments();
   await loadContributors();
   await loadRecentContent();
-  show("Admin dashboard loaded.", "ok");
+  const counts = document.querySelectorAll(".stat strong");
+  const unavailable = Array.from(counts).some(el => el.textContent === "—");
+  show(unavailable ? "Admin dashboard loaded. Some counts are unavailable." : "Admin dashboard loaded.", unavailable ? "warn" : "ok");
 });
 </script>
 <script defer="" src="portal-ui.js"></script>
