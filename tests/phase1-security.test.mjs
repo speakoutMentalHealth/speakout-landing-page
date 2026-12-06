@@ -430,7 +430,11 @@ test("SpeakOut TV only activates scheduled featured and daily placements in thei
 test("TV discovery searches editorial metadata and updates all filter tabs safely", () => {
   const script=read("js/tv-search.js");
   assert.match(script,/x\.contentPillar,x\.audience/u);
-  assert.ok((script.match(/\$\$\("\[data-filter\]"\)\.forEach/gu)||[]).length >= 2);
+  assert.match(script,/function syncKindFilters\(\)\{\s*\$\$\("\[data-filter\]"\)\.forEach/u);
+  assert.match(script,/function syncTopicFilters\(selected=null\)\{\$\$\("\[data-topic\]"\)\.forEach/u);
+  assert.ok((script.match(/syncKindFilters\(\)/gu)||[]).length >= 4);
+  assert.match(script,/setAttribute\("aria-selected",String\(active\)\)/u);
+  assert.doesNotMatch(script,/(?<!\$)\$\("\[data-topic\]"\)\.forEach/u);
   assert.doesNotMatch(script,/(?<!\$)\$\("\[data-filter\]"\)\.forEach/u);
 });
 
