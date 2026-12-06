@@ -545,7 +545,7 @@ document.addEventListener("click",e=>{
  const save=e.target.closest("[data-save-id]");if(save){e.preventDefault();e.stopPropagation();const saved=toggleSaved(save.dataset.saveId);save.classList.toggle("is-saved",saved);save.textContent=saved?"✓":"＋";save.setAttribute("aria-label",saved?"Remove from saved":"Save for later");return}
  const open=e.target.closest("[data-episode-open]");if(open){const item=regularEpisodes.find(x=>x.id===open.dataset.episodeOpen);if(item)playEpisode(item,true);return}
  const ep=e.target.closest(".ios-episode-card[data-episode-id]");if(ep){const item=regularEpisodes.find(x=>x.id===ep.dataset.episodeId);if(item)playEpisode(item,true);return}
- const mood=e.target.closest(".mood-chip");if(mood){$(".mood-chip").forEach(x=>{x.classList.toggle("active",x===mood);x.setAttribute("aria-pressed",String(x===mood))});renderForYou(mood.dataset.topic||"all");$("#for-you")?.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});return}
+ const mood=e.target.closest(".mood-chip");if(mood){$$(".mood-chip").forEach(x=>{x.classList.toggle("active",x===mood);x.setAttribute("aria-pressed",String(x===mood))});renderForYou(mood.dataset.topic||"all");$("#for-you")?.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});return}
  const pick=e.target.closest("#pickForMe");if(pick){pickSomething();return}
  const reset=e.target.closest("[data-reset]");if(reset){startReset(reset.dataset.reset);return}
  const resetNext=e.target.closest("[data-reset-next]");if(resetNext){advanceReset(resetNext.dataset.resetNext);return}

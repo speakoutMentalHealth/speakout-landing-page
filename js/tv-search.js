@@ -81,8 +81,8 @@ const defaultSeries=[
 const supportedFilters=new Set(["all","series","video","audio","live"]);
 const requestedFilter=new URLSearchParams(location.search).get("filter");
 let items=[],filter=supportedFilters.has(requestedFilter)?requestedFilter:"all";
-function syncKindFilters(){ $("[data-filter]").forEach(button=>{const active=button.dataset.filter===filter;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));button.tabIndex=active?0:-1;}); }
-function syncTopicFilters(selected=null){$("[data-topic]").forEach(button=>{const active=button===selected;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});}
+function syncKindFilters(){ $$("[data-filter]").forEach(button=>{const active=button.dataset.filter===filter;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));button.tabIndex=active?0:-1;}); }
+function syncTopicFilters(selected=null){$$("[data-topic]").forEach(button=>{const active=button===selected;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});}
 
 function searchable(x){
  return norm([x.title,x.show,x.description,x.presenter,x.guest,x.guestRole,x.tags,x.audioType,x.category,x.host,x.contentPillar,x.audience,x.learningType,x.learningCategory,x.regionFocus,x.bookRights].flat().join(" "));
@@ -268,7 +268,7 @@ $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
 }));
 
 $(".search-kind-tabs")?.addEventListener("keydown",event=>{
- const tabs=$("[data-filter]"),index=tabs.indexOf(document.activeElement);
+ const tabs=$$("[data-filter]"),index=tabs.indexOf(document.activeElement);
  if(index<0)return;
  const next=event.key==="ArrowRight"?(index+1)%tabs.length:event.key==="ArrowLeft"?(index+tabs.length-1)%tabs.length:event.key==="Home"?0:event.key==="End"?tabs.length-1:-1;
  if(next<0)return;
