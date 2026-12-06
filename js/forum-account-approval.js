@@ -1,4 +1,5 @@
 import {db} from '../firebase-config.js';
+import {adminApi} from './platform-api.js';
 import {doc,collection,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js';
 // Called only by the administrator's single account review. No self-service grants.
 export async function approveAccount(uid,actorUid,adultConfirmed){
@@ -15,4 +16,6 @@ export async function approveAccount(uid,actorUid,adultConfirmed){
   tx.set(grantRef,next);
   tx.set(auditRef,{uid,actorUid,previousActive:old?.active||false,nextActive:true,version,changedAt:serverTimestamp(),reason});
  });
+ // Notify only after the existing atomic approval and optional forum grant committed.
+ return adminApi.notifyAccount(uid,"approved").then(r=>r.email).catch(()=>({status:"unavailable"}));
 }

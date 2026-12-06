@@ -347,7 +347,7 @@ async function browserRegister(page) {
     await page.waitForFunction(() => {
       const message = document.getElementById("regMsg");
       return message && (message.classList.contains("bad") ||
-        message.textContent.trim() === "Account created successfully. Your application is now pending approval.");
+        message.textContent.trim() === "Account created successfully. Your application is now pending approval. Your registration is saved even if the confirmation email is delayed.");
     }, null, { timeout: 30000 });
     const failed = await page.locator("#regMsg").evaluate(element => element.classList.contains("bad"));
     if (failed) throw new Error("Registration reported an error.");
@@ -360,7 +360,7 @@ async function browserRegister(page) {
         : element.classList.contains("ok") ? "success" : "other",
       // Only allow known application messages into CI evidence.
       knownMessage: [
-        "Account created successfully. Your application is now pending approval.",
+        "Account created successfully. Your application is now pending approval. Your registration is saved even if the confirmation email is delayed.",
         "An account already exists with this email address.",
         "Registration failed."
       ].includes(element.textContent.trim()) ? element.textContent.trim() : "unrecognized"

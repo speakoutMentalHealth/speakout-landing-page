@@ -1,6 +1,7 @@
 
 import { db } from "./firebase-config.js";
-import { collection, getDocs, query, where, doc, updateDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+import { roleApi } from "./platform-api.js";
 import { schoolId, badge, fmtDate } from "./school-dashboard.js";
 
 const tbody = document.getElementById("peopleTable");
@@ -45,12 +46,12 @@ document.addEventListener("click", async e => {
   const suspend = e.target.closest("[data-suspend]");
 
   if(approve){
-    await updateDoc(doc(db, "users", approve.dataset.approve), {approved:true,status:"approved",updatedAt:new Date()});
+    await roleApi.updateSchoolUserStatus(approve.dataset.approve,"approved");
     await load();
   }
 
   if(suspend){
-    await updateDoc(doc(db, "users", suspend.dataset.suspend), {approved:false,status:"suspended",updatedAt:new Date()});
+    await roleApi.updateSchoolUserStatus(suspend.dataset.suspend,"suspended");
     await load();
   }
 });

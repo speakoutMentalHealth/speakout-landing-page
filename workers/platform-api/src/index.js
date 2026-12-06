@@ -5,6 +5,7 @@ import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
 import { createPublicMediaCache } from "./public-media-cache.js";
+import { notifyAccount, sendAccountEmail } from "./account-email.js";
 import { linkFacilitatorSchool } from "./facilitator-school.js";
 import { programmeMaterialsRoute } from "./programme-materials.js";
 import { programmeReportsRoute } from "./programme-reports.js";
@@ -3828,7 +3829,7 @@ async function onboardSchoolUser(request, env, data) {
     ? await sha256Key(`${school.id}:${staffId}`)
     : "";
 
-  return runTransaction(env, async tx => {
+  const created = await runTransaction(env, async tx => {
     if (await tx.get(`users/${identity.uid}`)) {
       throw Object.assign(new Error("A SpeakOut profile already exists for this account."), { status: 409 });
     }
@@ -3924,6 +3925,8 @@ async function onboardSchoolUser(request, env, data) {
     }
     return { ok: true, school: publicSchool(school), status: "pending_school_verification" };
   });
+  created.email=await accountEmail(env,identity.uid,"pending",{identityEmail:identity.email,authorize:()=>{}}).catch(()=>({status:"unavailable"}));
+  return created;
 }
 
 async function uniqueSchoolCode(env, school) {
@@ -4446,7 +4449,26 @@ async function volunteerPauseAI(env,user,data) {
 // Public-only, short-lived per-isolate cache; never store private student data.
 const publicCourseCatalogCache = new Map();
 const readPublicMedia = createPublicMediaCache();
+async function accountEmail(env,uid,kind,options={}){
+ try{
+  return await notifyAccount({uid,kind,...options,enabled:env.ACCOUNT_EMAIL_ENABLED==="true"&&env.FIREBASE_PROJECT_ID==="speaakout-portal",
+   transaction:fn=>runTransaction(env,fn),send:message=>sendAccountEmail(env,message)});
+ }catch(error){
+  // Authorization failures still fail closed. Provider/ledger failure cannot undo a committed account decision.
+  if(error.status===403||error.status===404)throw error;
+  return {status:"unavailable"};
+ }
+}
 async function route(request, env, path, data) {
+  if(path==="/v1/onboarding/account-email"){
+    const identity=await verifiedIdentity(request,env);
+    return {email:await accountEmail(env,safeId(identity.uid),"pending",{identityEmail:identity.email,authorize:()=>{}})};
+  }
+  if(path==="/v1/admin/users/account-email"){
+    const reviewer=await authenticatedUser(request,env);
+    requireAdmin(reviewer);
+    return {email:await accountEmail(env,safeId(data.userId),data.kind,{authorize:()=>{},confirmLegacy:data.confirmLegacyRecipient===true})};
+  }
   if (path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/")) {
     const publicListing = path === "/v1/public/student-opportunities";
     const user = publicListing ? null : await authenticatedUser(request, env);
@@ -5020,7 +5042,7 @@ async function route(request, env, path, data) {
     if (!["approved", "pending_school_approval", "rejected", "suspended"].includes(status)) {
       throw Object.assign(new Error("Invalid account status."), { status: 400 });
     }
-    return runTransaction(env, async tx => {
+    const decision = await runTransaction(env, async tx => {
       const target = await tx.get(`users/${targetUserId}`);
       if (!target) throw Object.assign(new Error("User account not found."), { status: 404 });
       if (!["admin", "super_admin"].includes(normalized(user.profile.role)) && !sameSchool(user.profile, target)) {
@@ -5118,6 +5140,13 @@ async function route(request, env, path, data) {
       }
       return { ok: true, userId: targetUserId, status, schoolVerificationStatus: verificationStatus };
     });
+    if(status==="approved") decision.email=await accountEmail(env,targetUserId,"approved",{
+      authorize:profile=>{
+        if(!["admin","super_admin"].includes(normalized(user.profile.role))&&!sameSchool(user.profile,profile))
+          throw Object.assign(Error("School account scope changed."),{status:403});
+      }
+    }).catch(()=>({status:"unavailable"}));
+    return decision;
   }
 
   if (path === "/v1/credentials/list") {
@@ -5751,7 +5780,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);

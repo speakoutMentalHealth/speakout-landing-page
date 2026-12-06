@@ -852,10 +852,10 @@ function render(){
 
             button.disabled = true;
 
-            await roleApi.updateSchoolUserStatus(button.dataset.id,button.dataset.status);
+            const result=await roleApi.updateSchoolUserStatus(button.dataset.id,button.dataset.status);
 
             show(
-              `Teacher status updated to ${pretty(button.dataset.status)}.`,
+              `Teacher status updated to ${pretty(button.dataset.status)}.`+(button.dataset.status==="approved"?(result.email?.status==="accepted"?" Approval email accepted for sending.":" Approval saved; email not confirmed. Contact SpeakOut admin to retry."):""),
               "ok"
             );
 
