@@ -1,0 +1,51 @@
+@import url("./student-design-foundation.css");
+/* Academy and student academic workspaces. Preserve feature-owned controls, print and access. */
+@media screen{
+body.so-learning-workspace{--lp-bg:var(--so-canvas);--lp-ink:var(--so-ink);--lp-muted:var(--so-muted);--lp-line:var(--so-line);--lp-surface:var(--so-surface);--lp-surface-soft:var(--so-surface-soft);--lp-shadow:var(--so-shadow);--lp-radius:var(--so-radius-card);--lp-radius-lg:var(--so-radius-hero);--sp-canvas:var(--so-canvas);--sp-ink:var(--so-ink);--sp-muted:var(--so-muted);--sp-line:var(--so-line);--sp-surface:var(--so-surface);--sp-shadow:var(--so-shadow);--sp-radius:var(--so-radius-card);--sp-max:var(--so-content);font-family:var(--so-font)!important;background:var(--so-canvas)!important;color:var(--so-ink)!important}
+.so-learning-workspace :is(button,input,select,textarea){font-family:var(--so-font)!important}
+.so-learning-workspace .hero{width:min(var(--so-content),calc(100% - 28px));margin:14px auto 0;border-radius:var(--so-radius-hero);background:var(--so-hero)!important;color:white!important;overflow:hidden}
+.so-learning-workspace .hero .container{padding-block:clamp(22px,4vw,40px)}
+.so-learning-workspace .hero h1{font-size:clamp(1.8rem,4.5vw,3.2rem);line-height:1.12;letter-spacing:-.045em;color:#fff}
+.so-learning-workspace .hero p{color:#eaf2ff;max-width:65ch}
+.so-learning-workspace .hero p a{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.so-learning-workspace :is(.card,.panel,.stat,.learning-card,.learning-empty,.portfolio-panel,.portfolio-metric,.course-layout .panel,.modal-box){border-radius:var(--so-radius-card)!important;box-shadow:var(--so-shadow);min-width:0;overflow-wrap:anywhere}
+.so-learning-workspace :is(.btn,.learning-shortcuts a,.learning-tabs button,.stage-choice,.catalog-toolbar button,.menu){min-height:var(--so-tap);border-radius:var(--so-radius-control)!important}
+.so-learning-workspace :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea){min-height:var(--so-tap);font-size:16px}
+.so-learning-workspace :is(.controls,.searchbar,.catalog-toolbar){min-width:0}
+.so-learning-workspace .pathway-card{border-radius:var(--so-radius-card);min-width:0}
+.so-learning-workspace .so-workspace-note{color:var(--so-muted);font-size:.92rem;line-height:1.6}
+.so-workspace-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 18px}
+.so-learning-workspace .so-link-card{display:grid;gap:10px;padding:18px;background:var(--so-surface);color:var(--so-ink);border:1px solid var(--so-line)}
+.so-link-card h3{font-size:1.25rem;line-height:1.3;margin:0}
+.so-link-card dl{display:grid;gap:5px;margin:0}.so-link-card dt{font-size:.78rem;font-weight:700;color:var(--so-muted)}.so-link-card dd{margin:0 0 6px;overflow-wrap:anywhere}
+.so-link-card .so-workspace-actions{margin:0}
+.so-learning-workspace .stage-choice{min-height:52px;border-color:var(--so-control-line)}
+.so-learning-workspace .learning-card{padding:clamp(14px,2vw,22px);gap:10px}
+.so-learning-workspace .learning-card p{line-height:1.55}
+.so-learning-workspace .learning-tabs{background:var(--so-surface-soft);border:1px solid var(--so-line);padding:5px;border-radius:18px}
+.so-learning-workspace .learning-tabs button[aria-pressed=true]{background:#174f98;color:#fff}
+.so-learning-workspace.course-player-page{--cp-ink:var(--so-ink);--cp-muted:var(--so-muted);--cp-line:var(--so-line);--cp-canvas:var(--so-canvas);--cp-soft:var(--so-surface-soft);--cp-radius:var(--so-radius-card)}
+.so-learning-workspace.course-player-page .course-hero-card{border-radius:var(--so-radius-hero);background:var(--so-hero);box-shadow:var(--so-shadow-hover)}
+.so-learning-workspace.course-player-page .course-topbar{background:var(--so-glass);border-color:var(--so-line)}
+.so-learning-workspace.course-player-page .course-topbar-link{color:var(--so-muted)}
+.so-learning-workspace.course-player-page :is(.course-hero-copy h1,.lesson-workspace-header h1,.btn){font-family:var(--so-font)!important}
+.so-learning-workspace.course-player-page :is(.mobile-module-button,.btn-row .btn){min-height:var(--so-tap);border-radius:var(--so-radius-control)!important}
+.so-learning-workspace.course-player-page .lesson-reading-controls select{border-color:var(--so-control-line)}
+.so-academic-workspace{background:var(--so-canvas);color:var(--so-ink);font-family:var(--so-font);--border:var(--so-line)}
+.so-academic-workspace main{max-width:var(--so-content)}
+.so-academic-workspace .talent-hero{background:var(--so-hero);border-radius:var(--so-radius-hero);box-shadow:var(--so-shadow-hover)}
+.so-academic-workspace :is(article,#detail,.talent-journey,.talent-countdown,.practice-library){border-radius:var(--so-radius-card);box-shadow:var(--so-shadow);overflow-wrap:anywhere}
+.so-academic-workspace :is(button,input:not([type=radio],[type=checkbox]),select,textarea){min-height:var(--so-tap);border-radius:var(--so-radius-control)}
+.so-academic-workspace :is(.choice,.practice-library fieldset label){border-radius:var(--so-radius-control);min-width:0}
+.so-academic-workspace .practice-library #practice-explanation{background:var(--so-surface-soft);color:var(--so-ink)}
+.so-academic-workspace .practice-progress{color:var(--so-muted)}
+.so-academic-workspace .timer{border-radius:var(--so-radius-control);z-index:2}
+html[data-learner-appearance="dark"] .so-academic-workspace .practice-library fieldset label{background:var(--so-surface-soft);color:var(--so-ink);border-color:var(--so-line)}
+html[data-learner-appearance="dark"] .so-academic-workspace .practice-library fieldset label:has(input:checked){background:var(--so-accent-soft);color:var(--so-accent-ink);border-color:var(--so-control-line)}
+html[data-learner-appearance="dark"] .so-academic-workspace .practice-library fieldset label:has(input:checked) *{color:var(--so-accent-ink)}
+html[data-learner-appearance="dark"] .so-academic-workspace .talent-hero h1{color:white}
+.so-learning-workspace :focus-visible,.so-academic-workspace :focus-visible{outline:3px solid var(--so-focus)!important;outline-offset:3px!important}
+@media(max-width:760px){.so-learning-workspace .hero{margin-top:10px;border-radius:24px}.so-learning-workspace .hero .container{padding-block:20px}.so-learning-workspace .so-workspace-actions .btn{width:auto;flex:1 1 130px}.so-learning-workspace .so-link-card{padding:14px}.so-learning-workspace .learning-card{padding:16px}.so-learning-workspace .catalog-toolbar{gap:8px}.so-academic-workspace .talent-hero{border-radius:24px}}
+@media(prefers-reduced-transparency:reduce){.so-learning-workspace.course-player-page .course-topbar{background:var(--so-surface);backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){:is(.so-learning-workspace,.so-academic-workspace) *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+}

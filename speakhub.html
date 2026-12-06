@@ -261,9 +261,10 @@ h1{font-size:clamp(2.5rem,6vw,5.1rem);line-height:1.05;font-weight:900}
 </style>
 <link rel="stylesheet" href="css/speakhub-ad-placement.css">
 <script defer src="js/speakhub-ad-placement.js"></script>
+<link rel="stylesheet" href="css/pages/student-learning-foundation.css">
 </head>
 
-<body>
+<body class="so-learning-workspace">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
   <div class="container nav-inner">
@@ -275,7 +276,7 @@ h1{font-size:clamp(2.5rem,6vw,5.1rem);line-height:1.05;font-weight:900}
       </div>
     </a>
 
-    <button class="menu" type="button" onclick="document.body.classList.toggle('menu-open')">☰</button>
+    <button class="menu" id="academyMenu" type="button" aria-controls="roleNav" aria-expanded="false" aria-label="Open navigation">☰ Menu</button>
 
     <nav class="nav-links" id="roleNav">
       <a href="index.html">Home</a>
@@ -297,7 +298,7 @@ h1{font-size:clamp(2.5rem,6vw,5.1rem);line-height:1.05;font-weight:900}
     <div class="actions">
       <a href="#courses" class="btn primary">Browse Courses</a>
       <a href="#filters" class="btn light">Search Courses</a>
-      <a href="certificate-center.html" class="btn gold">My Certificates</a>
+      <a href="certificate-center.html" class="btn gold">My Certificates</a><a href="my-courses.html" class="btn light">My courses</a>
     </div>
 
     <div class="trust">
@@ -587,6 +588,11 @@ const featuredGrid = document.getElementById("featuredGrid");
 const healthCertificateGrid = document.getElementById("healthCertificateGrid");
 const showAllHealthBtn = document.getElementById("showAllHealthBtn");
 const loading = document.getElementById("loading");
+const academyMenu=document.getElementById("academyMenu");
+function setAcademyMenu(open){document.body.classList.toggle("menu-open",open);academyMenu.setAttribute("aria-expanded",String(open));academyMenu.setAttribute("aria-label",open?"Close navigation":"Open navigation");}
+academyMenu.addEventListener("click",()=>setAcademyMenu(academyMenu.getAttribute("aria-expanded")!=="true"));
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&academyMenu.getAttribute("aria-expanded")==="true"){setAcademyMenu(false);academyMenu.focus();}});
+document.getElementById("roleNav").addEventListener("click",event=>{if(event.target.closest("a"))setAcademyMenu(false);});
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 const audienceFilter = document.getElementById("audienceFilter");
