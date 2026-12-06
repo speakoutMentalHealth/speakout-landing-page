@@ -212,6 +212,7 @@ export const roleApi = {
 };
 
 export const onboardingApi = {
+  notifyRegistration: () => platformRequest("/v1/onboarding/account-email"),
   resolveSchool: schoolCode =>
     publicPlatformRequest("/v1/public/schools/resolve-code", { schoolCode }),
   registerSchool: payload =>
@@ -228,6 +229,8 @@ export const onboardingApi = {
 };
 
 export const adminApi = {
+  notifyAccount: (userId,kind,confirmLegacyRecipient=false) =>
+    platformRequest("/v1/admin/users/account-email",{userId,kind,confirmLegacyRecipient}),
   linkFacilitatorSchool: payload => platformRequest("/v1/admin/users/link-facilitator-school", payload),
   trafficSummary: period => platformRequest("/v1/admin/traffic/summary", { period }),
   retrieveEvidence,

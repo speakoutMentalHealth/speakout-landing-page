@@ -343,12 +343,17 @@ async function handleRegister(event){
       });
       profileCreated=true;
     }
+    // The profile is already committed. An email failure never deletes the account.
+    const notification=await onboardingApi.notifyRegistration().catch(()=>({email:{status:"unavailable"}}));
+    const emailNote=notification.email?.status==="accepted"
+      ?" A confirmation email was accepted for sending; check your inbox or spam folder."
+      :" Your registration is saved even if the confirmation email is delayed.";
     sessionStorage.setItem("speakoutManualLogout","true");
     await signOut(auth);
     showRegister(
-      schoolLinked
+      (schoolLinked
         ?"Account created. Your school must verify your details before institutional access is approved."
-        :"Account created successfully. Your application is now pending approval.",
+        :"Account created successfully. Your application is now pending approval.")+emailNote,
       "success"
     );
     if(byId("registrationNextSteps")) byId("registrationNextSteps").hidden=false;

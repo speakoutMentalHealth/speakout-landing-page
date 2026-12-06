@@ -221,6 +221,7 @@ function render(){
           <div class="actions">
             <button class="btn gold" data-view="${item.id}">View</button>
             <button class="btn success" data-id="${item.id}" data-status="approved">Approve</button>
+            ${["approved","pending","pending_school_approval"].includes(normalize(item.status))?'<button class="btn soft" data-account-email="'+safe(item.id)+'">Email / retry</button>':""}
             <button class="btn danger" data-id="${item.id}" data-status="rejected">Reject</button>
             <button class="btn soft" data-id="${item.id}" data-status="pending">Pending</button>
             <button class="btn dark" data-id="${item.id}" data-status="suspended">Suspend</button>
@@ -237,19 +238,34 @@ function render(){
       if (btn.disabled) return;
       btn.disabled=true;
       try {
+        let emailStatus="";
         if(btn.dataset.status==="approved"){
           if(!confirm("Approve this account?"))return;
           const adult=confirm("Have you verified this person is 18 or older? OK: approve account with adult forum access. Cancel: approve account only; existing forum eligibility is unchanged.");
-          await approveAccount(btn.dataset.id,adminActorUid,adult);
+          const notification=await approveAccount(btn.dataset.id,adminActorUid,adult);
+          emailStatus=notification?.status==="accepted"?" Approval email accepted for sending.":" Approval saved; email not confirmed. Use Email / retry.";
         } else {
           await updateDoc(doc(db,"users",btn.dataset.id),{status:btn.dataset.status,updatedAt:serverTimestamp()});
         }
-        show("Account decision saved. Adult forum eligibility follows the recorded review; private rooms require membership.","ok");
+        show("Account decision saved. Adult forum eligibility follows the recorded review; private rooms require membership."+emailStatus,"ok");
       }catch{show("Could not save the account decision. No partial approval or forum grant was committed. Try again.","bad");}
       finally{btn.disabled=false;}
     };
   });
 
+  rows.querySelectorAll("[data-account-email]").forEach(btn=>btn.onclick=async()=>{
+    const item=ITEMS.find(x=>x.id===btn.dataset.accountEmail);
+    if(!item||btn.disabled)return;
+    const kind=normalize(item.status)==="approved"?"approved":"pending";
+    if(!confirm("Send or retry the "+kind+" email to the saved address "+item.email+"? Confirm the address belongs to this account."))return;
+    btn.disabled=true;
+    try{
+      const result=await adminApi.notifyAccount(item.id,kind,true);
+      const labels={accepted:"Email accepted by provider (not proof of inbox delivery).",retry_later:"Retry available after cooldown.",in_progress:"Email sending is in progress.",review_required:"Check provider history before retrying; delivery is uncertain.",recipient_mismatch:"Saved email does not match the bound account. Review before sending.",invalid_recipient:"Invalid account email.",not_applicable:"Account status changed; refresh.",disabled:"Email sending disabled."};
+      show(labels[result.email?.status]||"Email not confirmed; retry later.",result.email?.status==="accepted"?"ok":"bad");
+    }catch{show("Could not verify email sending status. Account decision is unchanged.","bad");}
+    finally{btn.disabled=false;}
+  });
   rows.querySelectorAll("[data-view]").forEach(btn=>{
     btn.onclick = ()=>{
       const user = ITEMS.find(x=>x.id===btn.dataset.view);
@@ -334,9 +350,9 @@ document.getElementById("approveAccounts").onclick=async()=>{
  const adult=confirm("Have you independently verified EVERY selected person is 18 or older? OK: approve accounts with adult forum access. Cancel: approve accounts ONLY; adult forum access remains unchanged.");
  bulkBusy=true;
  const controls=[searchInput,statusFilter,roleFilter,document.getElementById("selectAccounts"),document.getElementById("clearAccounts"),document.getElementById("approveAccounts")];controls.forEach(x=>x.disabled=true);render();
- let done=0,failed=0;
- try{for(const uid of ids){try{await approveAccount(uid,adminActorUid,adult);done++;selectedAccounts.delete(uid);}catch{failed++;}document.getElementById("accountSelection").textContent=done+" approved · "+failed+" failed";}}
- finally{bulkBusy=false;controls.forEach(x=>x.disabled=false);render();show(done+" accounts approved; "+failed+" failed. Failed selections remain selected for retry.",failed?"bad":"ok");}
+ let done=0,failed=0,emailAccepted=0;
+ try{for(const uid of ids){try{const notice=await approveAccount(uid,adminActorUid,adult);done++;if(notice?.status==="accepted")emailAccepted++;selectedAccounts.delete(uid);}catch{failed++;}document.getElementById("accountSelection").textContent=done+" approved · "+failed+" failed · "+emailAccepted+" emails accepted";}}
+ finally{bulkBusy=false;controls.forEach(x=>x.disabled=false);render();show(done+" accounts approved; "+failed+" failed; "+emailAccepted+" emails accepted. Use Email / retry for unconfirmed notifications. Failed approval selections remain selected.",failed?"bad":"ok");}
 };
 function clearFilteredSelection(){if(bulkBusy)return;selectedAccounts.clear();document.getElementById("accountSelection").textContent="0 selected";render();}
 searchInput.addEventListener("input",clearFilteredSelection);
