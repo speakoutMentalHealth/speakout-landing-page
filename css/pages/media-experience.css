@@ -1,0 +1,49 @@
+@import url("./student-design-foundation.css");
+/* Dashboard-aligned spacing and controls; keep media's distinct cinema palettes. */
+.so-media-workspace :is(button,a,input,select):focus-visible{outline:3px solid #ffca83!important;outline-offset:3px!important}
+.so-media-workspace .so-media-notice{margin:12px 0 0;padding:12px 14px;border:1px solid #647a96;border-radius:var(--so-radius-control);background:#1d2b40;color:#e3edfb!important;font-size:.86rem;line-height:1.55}
+body.so-media-workspace.tv-clean .youth-welcome{padding:24px 20px 16px;margin-block:14px 6px;border:1px solid #40526a;border-radius:var(--so-radius-hero);background:linear-gradient(135deg,#18283d,#101b2c)}
+body.so-media-workspace.tv-clean .youth-welcome h1{font-family:var(--so-font);font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.13;letter-spacing:-.045em}
+body.so-media-workspace.tv-clean .youth-section-head h2{letter-spacing:-.035em}
+body.so-media-workspace.tv-clean :is(.mood-chip,.learning-topic-links a,.ios-icon-btn,.search-kind-tabs button,.search-topic-rail button){min-height:var(--so-tap)}
+body.so-media-workspace.tv-clean .topic-journey-card{border-radius:var(--so-radius-card)}
+body.so-media-workspace.tv-clean .ios-tabbar a.active{border-radius:var(--so-radius-control);background:#25364c}
+body.so-media-workspace.tv-clean .ios-tabbar a:focus-visible{outline-offset:-3px!important}
+body.so-media-workspace.tv-clean .search-topic-rail button[aria-pressed=true]{background:#d7e8ff;color:#0d1b30;border-color:#d7e8ff}
+body.so-media-workspace.kiddies-premium :is(.hero,.age-path,.parent-guide,.watch-shell){border-radius:var(--so-radius-hero)}
+body.so-media-workspace.kiddies-premium :is(.tile,.watch-stage){border-radius:var(--so-radius-card)}
+body.so-media-workspace.kiddies-premium :is(.age-choice,.primary,.secondary,.clear-filters,.parent-link,.secondary-watch,.close-player){min-height:var(--so-tap);border-radius:var(--so-radius-control)}
+body.so-media-workspace.kiddies-premium .age-choice{white-space:normal}
+.so-catalogue-recovery{margin:12px 0 24px;text-align:center}
+.so-catalogue-recovery[hidden]{display:none}
+.so-catalogue-recovery button{cursor:pointer;padding:12px 18px}
+@media(max-width:600px){body.so-media-workspace.tv-clean .youth-welcome{padding:18px 14px 14px;border-radius:24px}body.so-media-workspace.kiddies-premium .age-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body.so-media-workspace.kiddies-premium .age-choice{width:100%;min-width:0;padding:10px;font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){.so-media-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(prefers-reduced-transparency:reduce){body.so-media-workspace.tv-clean :is(.ios-topbar,.ios-tabbar){background:#0c121d!important;backdrop-filter:none!important}}
+/* MindCheck's SpeakOut account gateway only; no external application or eligibility change. */
+.so-mindcheck-gateway{box-sizing:border-box;margin:0;min-height:100vh;background:var(--so-canvas);color:var(--so-ink);font:16px/1.55 var(--so-font)}
+.so-mindcheck-gateway *{box-sizing:border-box}
+.so-mindcheck-gateway main{width:min(520px,calc(100% - 28px));margin:24px auto;padding-bottom:30px}
+.so-mindcheck-gateway [hidden]{display:none!important}
+.so-mindcheck-back{display:inline-flex;align-items:center;min-height:44px;color:var(--so-accent);font-weight:650;text-decoration:none}
+.so-mindcheck-intro{background:var(--so-hero);color:#fff;padding:24px;border-radius:var(--so-radius-hero);margin:10px 0 14px}
+.so-mindcheck-intro span{font-size:.75rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:#ffca83}
+.so-mindcheck-intro h1{font-size:clamp(1.7rem,5vw,2.35rem);line-height:1.16;letter-spacing:-.04em;margin:9px 0}
+.so-mindcheck-intro p{margin:0;color:#eaf2ff;font-size:.95rem}
+.so-mindcheck-card{background:var(--so-surface);padding:clamp(16px,4vw,24px);border:1px solid var(--so-line);border-radius:var(--so-radius-card);box-shadow:var(--so-shadow)}
+.so-mindcheck-card h2{font-size:1.25rem;margin:0 0 12px;letter-spacing:-.025em}
+.so-mindcheck-card :is(button,input:not([type=checkbox])){font:inherit;min-height:var(--so-tap);width:100%;border-radius:var(--so-radius-control);padding:12px;margin:6px 0}
+.so-mindcheck-card input:not([type=checkbox]){background:var(--so-surface-soft);color:var(--so-ink);border:1px solid var(--so-control-line);font-size:16px}
+.so-mindcheck-card button{background:#174f98;color:white;border:1px solid #174f98;cursor:pointer;font-weight:700}
+.so-mindcheck-card button:disabled{opacity:.6;cursor:wait}
+.so-mindcheck-card .so-secondary{background:var(--so-surface-soft);color:var(--so-accent);border-color:var(--so-control-line)}
+.so-mindcheck-card form label{display:block;margin-top:10px;font-size:.88rem;font-weight:650}
+.so-signin-divider{display:flex;align-items:center;gap:10px;color:var(--so-muted);font-size:.8rem;margin:10px 0}
+.so-signin-divider::before,.so-signin-divider::after{content:"";height:1px;background:var(--so-line);flex:1}
+.so-consent-card{border-radius:var(--so-radius-control);padding:14px;background:var(--so-surface-soft);border:1px solid var(--so-line);margin:14px 0}
+.so-consent-card label{display:flex;gap:12px;align-items:flex-start;font-size:.9rem;cursor:pointer}
+.so-consent-card input{width:20px;height:20px;flex:none;margin:3px 0}
+.so-access-status{background:var(--so-accent-soft);color:var(--so-accent-ink);padding:10px 12px;border-radius:12px;font-size:.88rem;margin:0 0 14px;overflow-wrap:anywhere}
+.so-access-status:empty{display:none}
+.so-mindcheck-help{font-size:.85rem;color:var(--so-muted);overflow-wrap:anywhere}
+.so-mindcheck-card #account{overflow-wrap:anywhere}

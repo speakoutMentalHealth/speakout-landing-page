@@ -31,8 +31,9 @@
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"SpeakOut TV","url":"https://speakoutmentalhealth.org/tv.html","description":"Youth mental health conversations, real stories, podcasts, live programmes and practical wellbeing content.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://speakoutmentalhealth.org/tv-search.html?q={search_term_string}"},"query-input":"required name=search_term_string"},"publisher":{"@type":"Organization","name":"SpeakOut Mental Health Outreach","url":"https://speakoutmentalhealth.org/","logo":{"@type":"ImageObject","url":"https://speakoutmentalhealth.org/images/logo.png"}}}</script>
 <script defer src="js/marketing-foundation.js"></script>
+<link rel="stylesheet" href="css/pages/media-experience.css">
 </head>
-<body class="tv-ios youth-tv tv-clean">
+<body class="tv-ios youth-tv tv-clean so-learning-workspace so-media-workspace">
 <a class="tv-skip-link" href="#mainContent">Skip to content</a>
 <header class="ios-topbar youth-topbar">
   <div class="tv-container ios-topbar-inner">
@@ -56,15 +57,15 @@
     <h1>Videos for <em>real life.</em></h1>
     <p>Watch conversations, student voices and ideas worth sharing.</p>
   </div>
-  <div class="mood-rail" id="moodRail" aria-label="Choose what you want to explore">
-    <button type="button" class="mood-chip active" data-topic="all">All</button>
-    <button type="button" class="mood-chip" data-topic="stress">Stressed</button>
-    <button type="button" class="mood-chip" data-topic="overthinking">Overthinking</button>
-    <button type="button" class="mood-chip" data-topic="motivation">Motivation</button>
-    <button type="button" class="mood-chip" data-topic="adhd">ADHD</button>
-    <button type="button" class="mood-chip" data-topic="school">Student life</button>
-    <button type="button" class="mood-chip" data-topic="relationships">Relationships</button>
-    <button type="button" class="mood-chip" data-topic="men">Men’s health</button>
+  <div class="mood-rail" id="moodRail" role="group" aria-label="Choose what you want to explore">
+    <button type="button" class="mood-chip active" aria-pressed="true" data-topic="all">All</button>
+    <button type="button" class="mood-chip" aria-pressed="false" data-topic="stress">Stressed</button>
+    <button type="button" class="mood-chip" aria-pressed="false" data-topic="overthinking">Overthinking</button>
+    <button type="button" class="mood-chip" aria-pressed="false" data-topic="motivation">Motivation</button>
+    <button type="button" class="mood-chip" aria-pressed="false" data-topic="adhd">ADHD</button>
+    <button type="button" class="mood-chip" aria-pressed="false" data-topic="school">Student life</button>
+    <button type="button" class="mood-chip" aria-pressed="false" data-topic="relationships">Relationships</button>
+    <button type="button" class="mood-chip" aria-pressed="false" data-topic="men">Men’s health</button>
   </div>
 </section>
 
@@ -73,7 +74,7 @@
     <div><span>DISCOVER</span><h2>Recommended videos</h2><p id="forYouSub">Videos selected for discovery and everyday life.</p></div>
     <a href="tv-search.html">Browse all</a>
   </div>
-  <div class="content-rail" id="forYouRail"></div>
+  <div class="content-rail" id="forYouRail"></div><p id="tvCatalogueNotice" class="so-media-notice" role="status" hidden></p>
 </section>
 
 <section class="tv-container youth-section home-only" id="tell-my-story" aria-labelledby="tmsHomeTitle">
@@ -410,7 +411,7 @@ html.tv-immersive-active,body.tv-immersive-active{overflow:hidden!important;over
 #liveCinemaShell.tv-immersive #livePlayer iframe{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;border:0!important}
 #liveCinemaShell.tv-immersive .live-info-card{display:none!important}
 </style>
-<script type="module" src="js/speakout-tv.js?v=17"></script>
+<script type="module" src="js/speakout-tv.js?v=18"></script>
 <script>
 (function(){
 const shell=document.getElementById("liveCinemaShell"),theater=document.getElementById("liveTheaterButton"),full=document.getElementById("liveFullscreenButton");

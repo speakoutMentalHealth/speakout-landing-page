@@ -78,7 +78,11 @@ const defaultSeries=[
 {title:"SpeakOut Special",slug:"speakout-special",category:"Special",description:"Events, campaigns and special coverage."}
 ];
 
-let items=[],filter="all";
+const supportedFilters=new Set(["all","series","video","audio","live"]);
+const requestedFilter=new URLSearchParams(location.search).get("filter");
+let items=[],filter=supportedFilters.has(requestedFilter)?requestedFilter:"all";
+function syncKindFilters(){ $("[data-filter]").forEach(button=>{const active=button.dataset.filter===filter;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));button.tabIndex=active?0:-1;}); }
+function syncTopicFilters(selected=null){$("[data-topic]").forEach(button=>{const active=button===selected;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});}
 
 function searchable(x){
  return norm([x.title,x.show,x.description,x.presenter,x.guest,x.guestRole,x.tags,x.audioType,x.category,x.host,x.contentPillar,x.audience,x.learningType,x.learningCategory,x.regionFocus,x.bookRights].flat().join(" "));
@@ -198,6 +202,7 @@ function render(){
  $("#clearSearch").hidden=!q;
  const url=new URL(location.href);
  if(q)url.searchParams.set("q",q);else url.searchParams.delete("q");
+ if(filter==="all")url.searchParams.delete("filter");else url.searchParams.set("filter",filter);
  history.replaceState(null,"",url.pathname+url.search);
  requestAnimationFrame(updateDiscoveryRailControls);
 }
@@ -205,7 +210,7 @@ function render(){
 async function load(){
  const initial=new URLSearchParams(location.search).get("q")||"";
  if(initial)$("#tvSearch").value=initial;
- $$("[data-filter]").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.filter==="all")));
+ syncKindFilters();
  installDiscoveryRailControls();
 
  let episodes=starterEpisodes.map(x=>({...x,mediaType:"video"}));
@@ -232,19 +237,24 @@ async function load(){
  items=[...shows,...episodes,...audio];
  render();
 
+ const catalogueNotice=$("#discoveryCatalogueNotice");
+ if(catalogueNotice){
+  catalogueNotice.hidden=loaded.every(result=>result.status==="fulfilled");
+  catalogueNotice.textContent=catalogueNotice.hidden?"":"Some catalogue sections could not be loaded. Results may be incomplete; refresh the page to try again.";
+ }
  if(loaded.every(result=>result.status==="rejected")){
   $("#resultEyebrow").textContent="AVAILABLE NOW";
  }
 }
 
-$("#tvSearch").addEventListener("input",()=>{resetDiscoveryLimits();$$("#topicRail button").forEach(b=>b.classList.remove("active"));render()});
-$("#clearSearch").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";$$("[data-topic]").forEach(b=>b.classList.remove("active"));$("#tvSearch").focus();render()});
-$("#showEverything").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";filter="all";$$("[data-filter]").forEach(b=>{const active=b.dataset.filter==="all";b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active))});$$("[data-topic]").forEach(b=>b.classList.remove("active"));render();window.scrollTo({top:0,behavior:preferredScrollBehavior()})});
+$("#tvSearch").addEventListener("input",()=>{resetDiscoveryLimits();syncTopicFilters();render()});
+$("#clearSearch").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";syncTopicFilters();$("#tvSearch").focus();render()});
+$("#showEverything").addEventListener("click",()=>{resetDiscoveryLimits();$("#tvSearch").value="";filter="all";syncKindFilters();syncTopicFilters();render();window.scrollTo({top:0,behavior:preferredScrollBehavior()})});
 
 $$("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
  resetDiscoveryLimits();
  filter=button.dataset.filter||"all";
- $$("[data-filter]").forEach(x=>{const active=x===button;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active))});
+ syncKindFilters();
  render();
 }));
 
@@ -252,14 +262,21 @@ $$("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
  resetDiscoveryLimits();
  const topic=button.dataset.topic||"";
  $("#tvSearch").value=topic;
- $$("[data-topic]").forEach(x=>x.classList.toggle("active",x===button));
+ syncTopicFilters(button);
  render();
  $("#tvSearch").focus({preventScroll:true});
 }));
 
+$(".search-kind-tabs").addEventListener("keydown",event=>{
+ const tabs=$("[data-filter]"),index=tabs.indexOf(document.activeElement);
+ if(index<0)return;
+ const next=event.key==="ArrowRight"?(index+1)%tabs.length:event.key==="ArrowLeft"?(index+tabs.length-1)%tabs.length:event.key==="Home"?0:event.key==="End"?tabs.length-1:-1;
+ if(next<0)return;
+ event.preventDefault();tabs[next].focus();tabs[next].click();
+});
 addEventListener("keydown",e=>{
  if(e.key==="/"&&document.activeElement!==$("#tvSearch")){e.preventDefault();$("#tvSearch").focus()}
- if(e.key==="Escape"&&document.activeElement===$("#tvSearch")){resetDiscoveryLimits();$("#tvSearch").value="";$$("[data-topic]").forEach(b=>b.classList.remove("active"));render();$("#tvSearch").blur()}
+ if(e.key==="Escape"&&document.activeElement===$("#tvSearch")){resetDiscoveryLimits();$("#tvSearch").value="";syncTopicFilters();render();$("#tvSearch").blur()}
 });
 
 load();

@@ -25,6 +25,7 @@ const player=byId('player'),frame=byId('player-frame'),title=byId('player-title'
 const hero=document.querySelector('.hero'),heroImage=byId('hero-image'),heroArtwork=byId('hero-artwork'),heroTitle=byId('hero-title'),heroCategory=byId('hero-category'),heroDescription=byId('hero-description'),featureButton=byId('surprise-video'),featureNext=byId('hero-next'),featureCount=byId('hero-feature-count');
 const ageShortcuts=byId('age-shortcuts'),clearFilters=byId('clear-filters');
 let videos=[],subject='',lastTrigger=null,featured=null,spotlight=[],spotlightIndex=0;
+let catalogueState='loading';
 const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const approved=v=>v&&v.approved===true&&typeof v.title==='string'&&v.title.length<=160&&/^[A-Za-z0-9_-]{11}$/.test(v.youtubeId||'')&&groups.some(g=>g[0]===v.category)&&Array.isArray(v.ages)&&v.ages.length>0&&v.ages.every(a=>validAges.includes(a));
 const filtered=()=>{const query=search.value.trim().toLowerCase(),targetAge=age.value;return videos.filter(v=>(!subject||v.category===subject)&&(!targetAge||v.ages.includes(targetAge))&&(!query||(v.title+' '+(v.description||'')+' '+(v.source||'')+' '+v.category).toLowerCase().includes(query)));};
@@ -152,16 +153,18 @@ function draw(){
  catalog.replaceChildren(fragment);
  const caregiverSelected=age.value==='0-2';
  caregiverStatus.hidden=!caregiverSelected;
- const teenCollectionPending=!caregiverSelected&&age.value==='13-17'&&!videos.some(v=>v.ages.includes('13-17'));
+ const teenCollectionPending=catalogueState==='ready'&&!caregiverSelected&&age.value==='13-17'&&!videos.some(v=>v.ages.includes('13-17'));
  teenStatus.hidden=!teenCollectionPending;
- const pendingSubject=!caregiverSelected&&matches.length===0&&Boolean(subject)&&!search.value.trim();
+ const pendingSubject=catalogueState==='ready'&&!caregiverSelected&&matches.length===0&&Boolean(subject)&&!search.value.trim();
  subjectStatus.hidden=!pendingSubject;
  if(pendingSubject){
   byId('subject-review-title').textContent=subject+' · New lessons in review';
   byId('subject-review-description').textContent='We are checking age suitability, accuracy, captions and mobile playback before publishing new lessons in this subject.';
  }
- empty.hidden=matches.length>0||teenCollectionPending||pendingSubject||caregiverSelected;
- counter.textContent=matches.length+' learning video'+(matches.length===1?'':'s');
+ empty.hidden=catalogueState==='loading'||(catalogueState==='ready'&&(matches.length>0||teenCollectionPending||pendingSubject||caregiverSelected));
+ empty.textContent=catalogueState==='error'?'The learning library is temporarily unavailable. Please try again later.':'Nothing found yet. Try another subject, search or age group.';
+ counter.textContent=catalogueState==='loading'?'Loading the collection…':catalogueState==='error'?'Collection unavailable':matches.length+' learning video'+(matches.length===1?'':'s');
+ const recovery=byId('catalogue-recovery');if(recovery)recovery.hidden=catalogueState!=='error';
  paintHero(matches);
 }
 function watch(video,trigger){
@@ -208,7 +211,16 @@ const requestedAge=new URLSearchParams(location.search).get('age');
 if(requestedAge==='0-2'||validAges.includes(requestedAge))age.value=requestedAge;
 syncAgeChoices();
 renderChips();featureButton.disabled=true;
-import('./kiddies-tv-data.js').then(({loadKiddiesTvCatalogue})=>loadKiddiesTvCatalogue())
- .then(data=>{videos=Array.isArray(data)?data.filter(approved):[];renderChips();draw();})
- .catch(()=>{videos=[];renderChips();draw();empty.hidden=false;empty.textContent='The learning library is temporarily unavailable. Please try again later.';});
+async function loadCatalogue(){
+ catalogueState='loading';videos=[];draw();
+ const retry=byId('retry-catalogue');if(retry)retry.disabled=true;
+ try{
+  const {loadKiddiesTvCatalogue}=await import('./kiddies-tv-data.js');
+  const data=await loadKiddiesTvCatalogue();
+  videos=Array.isArray(data)?data.filter(approved):[];catalogueState='ready';
+ }catch{videos=[];catalogueState='error';}
+ finally{if(retry)retry.disabled=false;renderChips();draw();}
+}
+byId('retry-catalogue')?.addEventListener('click',()=>{if(catalogueState==='error')void loadCatalogue();});
+void loadCatalogue();
 })();

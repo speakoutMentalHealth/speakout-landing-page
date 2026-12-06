@@ -27,8 +27,9 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Discover | SpeakOut TV"><meta name="twitter:description" content="Search and discover published SpeakOut TV videos, series, audio, live programmes and youth wellbeing topics."><meta name="twitter:image" content="https://speakoutmentalhealth.org/images/logo.png">
 <meta name="theme-color" content="#0c121d"><link rel="manifest" href="tv.webmanifest"><link rel="apple-touch-icon" href="images/logo.png">
 <script defer src="js/marketing-foundation.js"></script>
+<link rel="stylesheet" href="css/pages/media-experience.css">
 </head>
-<body class="tv-ios youth-search-page tv-clean tv-video-subpage">
+<body class="tv-ios youth-search-page tv-clean tv-video-subpage so-learning-workspace so-media-workspace">
 <a class="tv-skip-link" href="#mainContent">Skip to content</a>
 <header class="ios-topbar youth-topbar">
   <div class="tv-container ios-topbar-inner">
@@ -46,27 +47,27 @@
   <label class="discovery-search-box">
     <span class="sr-only">Search SpeakOut TV</span>
     <span class="search-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.5 15.5 4 4"/></svg></span>
-    <input id="tvSearch" type="search" placeholder="Try “medicine”, “AI”, “programming”, “audiobook”…" autocomplete="off" enterkeyhint="search">
+    <input id="tvSearch" aria-label="Search videos, audio and series" type="search" placeholder="Try “medicine”, “AI”, “programming”, “audiobook”…" autocomplete="off" enterkeyhint="search">
     <button id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
   </label>
 
   <div class="search-topic-rail" id="topicRail" aria-label="Explore by topic">
-    <button type="button" data-topic="">Everything</button>
-    <button type="button" data-topic="adhd">ADHD</button>
-    <button type="button" data-topic="stress pressure">Stress & pressure</button>
-    <button type="button" data-topic="student campus school">Student life</button>
-    <button type="button" data-topic="relationships family">Relationships</button>
-    <button type="button" data-topic="motivation confidence">Motivation</button>
-    <button type="button" data-topic="stories youth">Real stories</button>
-    <button type="button" data-topic="medicine health">Medicine</button>
-    <button type="button" data-topic="nursing public health">Nursing & Public Health</button>
-    <button type="button" data-topic="artificial intelligence machine learning">AI & ML</button>
-    <button type="button" data-topic="ICT programming coding">ICT & Coding</button>
-    <button type="button" data-topic="business entrepreneurship">Business</button>
-    <button type="button" data-topic="research academic">Research</button>
-    <button type="button" data-topic="career leadership communication">Career Skills</button>
-    <button type="button" data-topic="audiobook personal development">Books</button>
-    <button type="button" data-topic="nigeria africa">Nigeria & Africa</button>
+    <button type="button" aria-pressed="false" data-topic="">Everything</button>
+    <button type="button" aria-pressed="false" data-topic="adhd">ADHD</button>
+    <button type="button" aria-pressed="false" data-topic="stress pressure">Stress & pressure</button>
+    <button type="button" aria-pressed="false" data-topic="student campus school">Student life</button>
+    <button type="button" aria-pressed="false" data-topic="relationships family">Relationships</button>
+    <button type="button" aria-pressed="false" data-topic="motivation confidence">Motivation</button>
+    <button type="button" aria-pressed="false" data-topic="stories youth">Real stories</button>
+    <button type="button" aria-pressed="false" data-topic="medicine health">Medicine</button>
+    <button type="button" aria-pressed="false" data-topic="nursing public health">Nursing & Public Health</button>
+    <button type="button" aria-pressed="false" data-topic="artificial intelligence machine learning">AI & ML</button>
+    <button type="button" aria-pressed="false" data-topic="ICT programming coding">ICT & Coding</button>
+    <button type="button" aria-pressed="false" data-topic="business entrepreneurship">Business</button>
+    <button type="button" aria-pressed="false" data-topic="research academic">Research</button>
+    <button type="button" aria-pressed="false" data-topic="career leadership communication">Career Skills</button>
+    <button type="button" aria-pressed="false" data-topic="audiobook personal development">Books</button>
+    <button type="button" aria-pressed="false" data-topic="nigeria africa">Nigeria & Africa</button>
   </div>
 
   <div class="search-kind-tabs" role="tablist" aria-label="Filter results">
@@ -84,6 +85,7 @@
     <span id="resultCount" aria-live="polite">Loading…</span>
   </div>
 
+  <p class="so-media-notice" id="discoveryCatalogueNotice" role="status" hidden></p>
   <div id="discoveryGroups">
     <section class="discovery-group" id="seriesGroup" hidden>
       <div class="discovery-group-title"><h3>Series</h3><span>Enter a SpeakOut original</span></div>
