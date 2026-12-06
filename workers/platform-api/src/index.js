@@ -4176,7 +4176,9 @@ async function activateSchoolAdmin(request, env, data) {
 }
 
 const trafficReportCache = new Map();
-async function queryTrafficLogins(env, window, limit=10001) {
+const TRAFFIC_REPORT_LIMIT = 2000;
+const TRAFFIC_REPORT_CACHE_MS = 300000;
+async function queryTrafficLogins(env, window, limit=TRAFFIC_REPORT_LIMIT+1) {
   const rows=await firestoreRequest(env, `${databaseUrl(env)}/documents:runQuery`, {
     method:"POST", body:JSON.stringify({structuredQuery:{from:[{collectionId:"trafficSignIns"}],where:{compositeFilter:{op:"AND",filters:[
       {fieldFilter:{field:{fieldPath:"authenticatedAt"},op:"GREATER_THAN_OR_EQUAL",value:{stringValue:window.start}}},
@@ -4204,11 +4206,11 @@ async function adminTrafficReport(env,user,data) {
   if(cached&&cached.until>Date.now())return cached.report;
   const [mindcheck,logins]=await Promise.all([
     mindCheckSummary(env,window),
-    queryTrafficLogins(env,window).then(rows=>loginSummary(rows.slice(0,10000),rows.length>10000)).catch(()=>({status:"unavailable",signIns:null,accounts:null,daily:[]}))
+    queryTrafficLogins(env,window).then(rows=>loginSummary(rows.slice(0,TRAFFIC_REPORT_LIMIT),rows.length>TRAFFIC_REPORT_LIMIT)).catch(()=>({status:"unavailable",signIns:null,accounts:null,daily:[]}))
   ]);
   const report={window,mindcheck,logins,updatedAt:new Date().toISOString()};
   if(trafficReportCache.size>=20)trafficReportCache.clear();
-  trafficReportCache.set(key,{until:Date.now()+60000,report});return report;
+  trafficReportCache.set(key,{until:Date.now()+TRAFFIC_REPORT_CACHE_MS,report});return report;
 }
 async function cleanupTrafficLogins(env,now=Date.now()) {
   const cutoff=new Date(now-31*86400000).toISOString();

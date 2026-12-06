@@ -27,3 +27,13 @@ test("automatic TV discovery removed, manual endpoints retained, daily safety ma
  assert.match(w,/\/v1\/admin\/tv-curator\/sync/);
  for(const env of ["production","staging"]){const c=JSON.parse(readFileSync(new URL("../workers/platform-api/wrangler."+env+".jsonc",import.meta.url),"utf8"));assert.deepEqual(c.triggers.crons,["17 2 * * *"]);}
 });
+
+test("nonessential traffic reports have an explicit bounded read cap and five-minute cache",()=>{
+ const w=readFileSync(new URL("../workers/platform-api/src/index.js",import.meta.url),"utf8");
+ const ui=readFileSync(new URL("../js/admin-traffic-ui.js",import.meta.url),"utf8");
+ assert.match(w,/TRAFFIC_REPORT_LIMIT = 2000/);
+ assert.match(w,/TRAFFIC_REPORT_CACHE_MS = 300000/);
+ assert.match(w,/queryTrafficLogins\(env, window, limit=TRAFFIC_REPORT_LIMIT\+1\)/);
+ assert.match(w,/rows\.length>TRAFFIC_REPORT_LIMIT/);
+ assert.match(ui,/Portal totals shown are partial/);
+});
