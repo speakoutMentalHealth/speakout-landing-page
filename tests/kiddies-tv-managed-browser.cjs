@@ -18,9 +18,12 @@ const mkfields=v=>Object.fromEntries(Object.entries(v).map(([k,val])=>[k,Array.i
     catch{route.fulfill({status:404,body:''});}
    });
    await page.route('https://i.ytimg.com/**',route=>route.abort());
+   let unavailable=failure;
+   let catalogueRequests=0;
    await page.route('https://firestore.googleapis.com/**',route=>{
+    catalogueRequests++;
     const u=route.request().url();
-    if(failure)return route.fulfill({status:403,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:'{}'});
+    if(unavailable)return route.fulfill({status:403,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:'{}'});
     if(u.includes('/kiddiesTvConfig/live'))return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({fields:mkfields({mode:'overlay',hiddenLegacyIds:['xg4_gWt8N_Q']})})});
     const video={youtubeId:'G0F2PiVP_FI',title:'African Countries Song',category:'Geography & Culture',description:'A verified educational song about African countries.',source:'Bino and Fino',ages:['6-9'],status:'published',approved:true,reviewConfirmed:true};
     return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify([{document:{fields:mkfields(video)}}])});
@@ -30,6 +33,19 @@ const mkfields=v=>Object.fromEntries(Object.entries(v).map(([k,val])=>[k,Array.i
    if(failure){
     assert.equal(await page.locator('.tile').count(),0,'Firestore outage must not resurrect hidden legacy clips');
     assert.match(await page.locator('#empty').textContent(),/temporarily unavailable/);
+    assert.equal(await page.locator('#video-count').textContent(),'Collection unavailable');
+    await page.locator('[data-age-choice="13-17"]').click();
+    assert.equal(await page.locator('.tile').count(),0);
+    assert.match(await page.locator('#empty').textContent(),/temporarily unavailable/);
+    assert.equal(await page.locator('#teen-review-status').isVisible(),false);
+    const before=catalogueRequests;
+    unavailable=false;
+    await page.locator('#retry-catalogue').click();
+    await page.waitForFunction(()=>document.querySelector('#catalogue-recovery').hidden&&document.querySelector('#video-count').textContent.includes('learning video'));
+    assert.ok(catalogueRequests>before,'explicit retry fetches the approved catalogue');
+    await page.locator('[data-age-choice=""]').click();
+    assert.equal(await page.locator('.tile').count(),30);
+    assert.equal(await page.locator('[data-report-video="xg4_gWt8N_Q"]').count(),0);
    }else{
     assert.equal(await page.locator('.tile').count(),30,'replace one archived legacy with one newly reviewed video');
     assert.equal(await page.locator('[data-report-video="xg4_gWt8N_Q"]').count(),0,'hidden legacy video must not reappear');

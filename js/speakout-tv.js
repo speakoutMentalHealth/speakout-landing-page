@@ -490,7 +490,8 @@ function showView(view,{push=false}={}){
 
 async function load(){
  let episodes=[];
- try{episodes=await loadTvEpisodes()}catch{}
+ let catalogueIncomplete=false;
+ try{episodes=await loadTvEpisodes()}catch{catalogueIncomplete=true}
  const known=new Set(episodes.map(x=>ytId(x.url||x.videoUrl)).filter(Boolean));
  starterEpisodes.forEach(x=>{const id=ytId(x.url);if(!known.has(id))episodes.push(x)});
  episodes.sort((a,b)=>dateValue(b)-dateValue(a)||order(a,b));
@@ -514,11 +515,11 @@ async function load(){
    $("#introPlay")?.addEventListener("click",()=>playEpisode(featured,true));
  }
  $("#latestRail").innerHTML=regularEpisodes.map(episodeCard).join("")||'<div class="ios-audio-empty">Published TV episodes will appear here.</div>';
- renderForYou();
+ renderForYou(document.querySelector(".mood-chip.active")?.dataset.topic||"all");
  renderShelf();
  $("#storiesRail").innerHTML=homeEpisodes.filter(x=>normalize(x.show).includes("stories")||x.archive).slice(0,10).map(contentCard).join("")||homeEpisodes.slice(0,5).map(contentCard).join("");
  let seriesItems=[];
- try{seriesItems=await loadTvShows()}catch{}
+ try{seriesItems=await loadTvShows()}catch{catalogueIncomplete=true}
  const knownSeries=new Set(seriesItems.map(x=>normalize(x.slug||x.title).replace(/ /g,"-")));
  defaultSeries.forEach(x=>{if(!knownSeries.has(x.slug))seriesItems.push(x)});
  seriesItems.sort((a,b)=>order(a,b)||String(a.title||"").localeCompare(String(b.title||"")));
@@ -526,7 +527,9 @@ async function load(){
  $("#introSeries")?.addEventListener("click",()=>location.href="tv-search.html");
 
  let audio=[];
- try{audio=await loadTvAudio()}catch{}
+ try{audio=await loadTvAudio()}catch{catalogueIncomplete=true}
+ const catalogueNotice=$("#tvCatalogueNotice");
+ if(catalogueNotice){catalogueNotice.hidden=!catalogueIncomplete;catalogueNotice.textContent=catalogueIncomplete?"Some catalogue sections are temporarily unavailable. Showing available selections. Refresh the page to try again.":"";}
  audio.sort((a,b)=>dateValue(b)-dateValue(a)||order(a,b));
  const spotifyAudio=audio.filter(x=>x.source==="spotify"||spotifyEmbed(x.url||x.sourceUrl||""));
  $("#audioRail").innerHTML=spotifyAudio.length?spotifyAudio.map(audioCard).join(""):'<div class="ios-audio-empty">Published audio episodes will appear here.</div>';
@@ -542,7 +545,7 @@ document.addEventListener("click",e=>{
  const save=e.target.closest("[data-save-id]");if(save){e.preventDefault();e.stopPropagation();const saved=toggleSaved(save.dataset.saveId);save.classList.toggle("is-saved",saved);save.textContent=saved?"✓":"＋";save.setAttribute("aria-label",saved?"Remove from saved":"Save for later");return}
  const open=e.target.closest("[data-episode-open]");if(open){const item=regularEpisodes.find(x=>x.id===open.dataset.episodeOpen);if(item)playEpisode(item,true);return}
  const ep=e.target.closest(".ios-episode-card[data-episode-id]");if(ep){const item=regularEpisodes.find(x=>x.id===ep.dataset.episodeId);if(item)playEpisode(item,true);return}
- const mood=e.target.closest(".mood-chip");if(mood){$$(".mood-chip").forEach(x=>x.classList.toggle("active",x===mood));renderForYou(mood.dataset.topic||"all");$("#for-you")?.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});return}
+ const mood=e.target.closest(".mood-chip");if(mood){$$(".mood-chip").forEach(x=>{x.classList.toggle("active",x===mood);x.setAttribute("aria-pressed",String(x===mood))});renderForYou(mood.dataset.topic||"all");$("#for-you")?.scrollIntoView({behavior:preferredScrollBehavior(),block:"start"});return}
  const pick=e.target.closest("#pickForMe");if(pick){pickSomething();return}
  const reset=e.target.closest("[data-reset]");if(reset){startReset(reset.dataset.reset);return}
  const resetNext=e.target.closest("[data-reset-next]");if(resetNext){advanceReset(resetNext.dataset.resetNext);return}

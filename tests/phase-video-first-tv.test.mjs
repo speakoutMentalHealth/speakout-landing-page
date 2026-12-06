@@ -5,7 +5,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
 test("SpeakOut TV uses a real search form, video-first recommendations and channel navigation",()=>{
   const html=read("tv.html");
-  assert.match(html,/class="tv-ios youth-tv tv-clean"/);
+  assert.match(html,/class="tv-ios youth-tv tv-clean(?:\s[^"]*)?"/);
   assert.match(html,/class="tv-search-form" role="search" method="get" action="tv-search\.html"/);
   assert.match(html,/name="q"/);
   assert.match(html,/id="for-you"/);

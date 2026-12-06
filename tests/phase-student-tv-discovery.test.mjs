@@ -2,19 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
-function simulate(source){
+function simulate(source,search=""){
  const node=()=>({hidden:false,value:"",textContent:"",children:[],classList:{toggle(){},remove(){}},events:{},addEventListener(name,fn){this.events[name]=fn},setAttribute(name,value){this[name]=value},focus(){this.focused=true},blur(){},querySelector(){return null},appendChild(){},insertAdjacentHTML(position,html){this.children.push(...[...html.matchAll(/<a class="discovery-(?:media|series)-card/g)].map(()=>node()))},set innerHTML(html){this.children=[];this.insertAdjacentHTML("beforeend",html)}});
  const nodes=Object.fromEntries(["tvSearch","emptyResults","resultCount","resultTitle","resultEyebrow","clearSearch","showEverything","seriesGroup","videoGroup","audioGroup","liveGroup","seriesResults","videoResults","audioResults","liveResults"].map(id=>[id,node()]));
  for(const name of ["series","video","audio","live"]){const group=nodes[name+"Group"];group.more=node();group.querySelector=()=>group.more}
  const filterButtons=["all","video","series","audio","live"].map(filter=>Object.assign(node(),{dataset:{filter}}));
  const topic=Object.assign(node(),{dataset:{topic:"student campus school"}});
  const document={querySelector:sel=>nodes[sel.slice(1)],querySelectorAll:sel=>sel==="[data-filter]"?filterButtons:sel==="[data-topic]"||sel==="#topicRail button"?[topic]:[]};
- const location={href:"https://example.test/tv-search.html",search:""};
+ const location={href:"https://example.test/tv-search.html"+search,search};
  class MockUrl{constructor(value){if(!value)throw Error("empty URL");this.pathname="/tv-search.html";this.search="";this.searchParams={set(){},delete(){}};}}
  const fixtures=Array.from({length:43},(_,i)=>({id:"fixture-"+i,title:"Campus story "+i,description:"Example",mediaType:"video",status:"published"}));
  fixtures.push({id:"ai-1",title:"Machine learning basics",mediaType:"video",status:"published"},{id:"other",title:"A cooking demonstration",mediaType:"video",status:"published"});
  const cleaned=source.replace(/^import .*;\n/gm,"").replace(/\nload\(\);\s*$/,"");
- const api=new Function("document","location","history","requestAnimationFrame","addEventListener","artClass","artFallback","artOverlay","fixtures","URL","window","matchMedia",cleaned+"\nitems=fixtures;render();return {matchesQuery,render};")(document,location,{replaceState(){}},()=>{},()=>{},()=>"",()=>"",()=>"",fixtures,MockUrl,{scrollTo(){}},()=>({matches:false}));
+ const api=new Function("document","location","history","requestAnimationFrame","addEventListener","artClass","artFallback","artOverlay","fixtures","URL","window","matchMedia",cleaned+"\nitems=fixtures;syncKindFilters();render();return {matchesQuery,render};")(document,location,{replaceState(){}},()=>{},()=>{},()=>"",()=>"",()=>"",fixtures,MockUrl,{scrollTo(){}},()=>({matches:false}));
  return {nodes,filterButtons,topic,api};
 }
 function checks(source,assert){
@@ -38,4 +38,12 @@ test("TV discovery controls are wired to all four groups and preserve older cach
  assert.ok(css.includes(".discovery-more[hidden]{display:none!important}"));
  assert.ok(source.includes('if(!more){more=document.createElement("button")'));
  assert.ok(read("pages/student-media.html").includes("tv-search.html?q=student%20campus%20school"));
+});
+
+test("deep-linked TV filters initialize the actual selected view and reject unknown filter values",()=>{
+ const source=read("js/tv-search.js");
+ const video=simulate(source,"?filter=video");assert.equal(video.filterButtons[1]["aria-selected"],"true");assert.equal(video.nodes.videoResults.children.length,18);
+ const audio=simulate(source,"?filter=audio");assert.equal(audio.filterButtons[3]["aria-selected"],"true");assert.equal(audio.nodes.videoResults.children.length,0);assert.equal(audio.nodes.emptyResults.hidden,false);
+ const invalid=simulate(source,"?filter=invalid");assert.equal(invalid.filterButtons[0]["aria-selected"],"true");
+ video.topic.events.click();assert.equal(video.topic["aria-pressed"],"true");video.nodes.tvSearch.events.input();assert.equal(video.topic["aria-pressed"],"false");
 });
