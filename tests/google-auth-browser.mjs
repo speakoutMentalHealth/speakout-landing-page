@@ -28,13 +28,14 @@ export function serverTimestamp(){return "server-time";}
 export async function runTransaction(db,callback){await callback({get:async()=>window.testState.raceProfile?{exists:()=>true,data:()=>window.testState.raceProfile}:snapshot(),set:(ref,data)=>{window.testState.writes.push(data);window.testState.profile=data;}});}`;
 const apiModule=`export const onboardingApi={
 resolveSchool:async()=>({school:{schoolCode:"TEST",schoolId:"school-test",schoolName:"Test School"}}),
-joinSchool:async data=>{window.testState.schoolRequests.push(data);window.testState.profile={...data,uid:window.testState.user.uid,email:window.testState.user.email,status:"pending_school_approval",approved:false};}
+joinSchool:async data=>{window.testState.schoolRequests.push(data);window.testState.profile={...data,uid:window.testState.user.uid,email:window.testState.user.email,status:"pending_school_approval",approved:false};return {email:{status:"accepted"}};},
+notifyRegistration:async()=>{const s=window.testState;if(s.profile?.status!=="pending"||s.writes.length!==1)throw Error("Receipt requested before profile commit");s.receiptRequests++;return {email:{status:"failed"}};}
 };`;
 
 async function setup(route,options={}){
  const context=await browser.newContext();
  await context.addInitScript(({user,options})=>{
-   window.testState={user,profile:null,error:null,writes:[],schoolRequests:[],signouts:0,deletes:0,popupCalls:0,...options};
+   window.testState={user,profile:null,error:null,writes:[],schoolRequests:[],receiptRequests:0,signouts:0,deletes:0,popupCalls:0,...options};
    window.authMock={currentUser:options.resume?user:null};
  },{user,options});
  await context.route("**/js/firebase-config.js",r=>r.fulfill({contentType:"application/javascript",body:"export const auth=window.authMock;export const db={};"}));
@@ -75,8 +76,8 @@ try{
    assert.equal(await page.locator("#email").getAttribute("readonly"),"");
    await page.locator("#role").selectOption("student");await continueRegistration(page);await continueRegistration(page);await page.locator("#terms").check();
    await page.getByRole("button",{name:"Submit application",exact:true}).click();
-   await page.locator("#regMsg").getByText("Account created successfully. Your application is now pending approval.",{exact:true}).waitFor();
-   const s=await state(page);assert.equal(s.writes.length,1);assert.equal(s.writes[0].email,user.email);assert.equal(s.writes[0].status,"pending");assert.equal(s.writes[0].approved,false);assert.equal(s.deletes,0);assert.equal(s.persistence,"session");
+   await page.locator("#regMsg").getByText("Account created successfully. Your application is now pending approval. Your registration is saved even if the confirmation email is delayed.",{exact:true}).waitFor();
+   const s=await state(page);assert.equal(s.receiptRequests,1);assert.equal(s.writes.length,1);assert.equal(s.writes[0].email,user.email);assert.equal(s.writes[0].status,"pending");assert.equal(s.writes[0].approved,false);assert.equal(s.deletes,0);assert.equal(s.persistence,"session");
    await context.close();
   }
   {
@@ -85,8 +86,8 @@ try{
    await page.locator("#role").selectOption("student");await continueRegistration(page);await page.locator("#schoolCode").fill("TEST");await page.locator("#verifySchoolBtn").click();
    await page.locator("#registrationNumber").fill("STU-01");await continueRegistration(page);await page.locator("#terms").check();
    await page.getByRole("button",{name:"Submit application",exact:true}).click();
-   await page.locator("#regMsg").getByText("Account created. Your school must verify your details before institutional access is approved.",{exact:true}).waitFor();
-   const s=await state(page);assert.equal(s.writes.length,0);assert.equal(s.schoolRequests.length,1);assert.equal(s.schoolRequests[0].registrationNumber,"STU-01");assert.equal(s.profile.approved,false);await context.close();
+   await page.locator("#regMsg").getByText("Account created. Your school must verify your details before institutional access is approved. A confirmation email was accepted for sending; check your inbox or spam folder.",{exact:true}).waitFor();
+   const s=await state(page);assert.equal(s.receiptRequests,0);assert.equal(s.writes.length,0);assert.equal(s.schoolRequests.length,1);assert.equal(s.schoolRequests[0].registrationNumber,"STU-01");assert.equal(s.profile.approved,false);await context.close();
   }
   {
    const {page,context}=await setup(route);
