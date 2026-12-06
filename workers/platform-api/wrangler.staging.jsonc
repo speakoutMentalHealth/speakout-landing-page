@@ -24,7 +24,7 @@
     "SPOTIFY_RSS_URL": "https://anchor.fm/s/f8d8cfa4/podcast/rss"
   },
   "triggers": {
-    "crons": ["17 * * * *"]
+    "crons": ["17 2 * * *"]
   },
   "observability": {
     "enabled": true,

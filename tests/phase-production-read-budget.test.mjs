@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createPublicMediaCache} from "../workers/platform-api/src/public-media-cache.js";
+test("public media cache shares fresh sanitized data across warm requests and edge instances, with bounded expiry and project isolation",async()=>{
+ let time=1000,reads=0;const map=new Map();
+ const edge={match:async k=>map.get(k)?.clone(),put:async(k,v)=>map.set(k,v.clone())};
+ const opts={project:"production",kind:"tv",origin:"https://example.test",edge,load:async()=>({episodes:[++reads]})};
+ const a=createPublicMediaCache({now:()=>time}),b=createPublicMediaCache({now:()=>time});
+ assert.deepEqual(await a(opts),{episodes:[1]});assert.deepEqual(await a(opts),{episodes:[1]});assert.deepEqual(await b(opts),{episodes:[1]});
+ assert.deepEqual(await a({...opts,project:"staging"}),{episodes:[2]});
+ time+=60001;assert.deepEqual(await b(opts),{episodes:[3]});
+});
+test("media quota failure is not cached as data and never serves expired entries",async()=>{
+ let time=0,reads=0;const a=createPublicMediaCache({now:()=>time});
+ const opts={project:"production",kind:"audio",origin:"https://example.test",load:async()=>{reads++;if(reads===1)return {items:[1]};throw Object.assign(Error("quota"),{firestoreStatus:"RESOURCE_EXHAUSTED"});}};
+ await a(opts);time=60001;
+ await assert.rejects(a(opts),/quota/);await assert.rejects(a(opts),/capacity/);assert.equal(reads,2);
+ time+=60001;await assert.rejects(a(opts),/quota/);assert.equal(reads,3);
+});
+test("automatic TV discovery removed, manual endpoints retained, daily safety maintenance only",()=>{
+ const w=readFileSync(new URL("../workers/platform-api/src/index.js",import.meta.url),"utf8");
+ const scheduled=w.slice(w.indexOf("  async scheduled(controller"),w.indexOf("  async fetch(request"));
+ assert.doesNotMatch(scheduled,/syncAllCurator(?:Discoveries|Sources)/);
+ assert.match(scheduled,/cleanupTrafficLogins/);assert.match(scheduled,/refreshStoredYouTubeMetadata/);
+ assert.match(w,/\/v1\/admin\/tv-curator\/sync/);
+ for(const env of ["production","staging"]){const c=JSON.parse(readFileSync(new URL("../workers/platform-api/wrangler."+env+".jsonc",import.meta.url),"utf8"));assert.deepEqual(c.triggers.crons,["17 2 * * *"]);}
+});

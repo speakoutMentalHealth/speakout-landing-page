@@ -4,6 +4,7 @@ import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
+import { createPublicMediaCache } from "./public-media-cache.js";
 import { linkFacilitatorSchool } from "./facilitator-school.js";
 import { programmeMaterialsRoute } from "./programme-materials.js";
 import { programmeReportsRoute } from "./programme-reports.js";
@@ -4435,6 +4436,7 @@ async function volunteerPauseAI(env,user,data) {
 
 // Public-only, short-lived per-isolate cache; never store private student data.
 const publicCourseCatalogCache = new Map();
+const readPublicMedia = createPublicMediaCache();
 async function route(request, env, path, data) {
   if (path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/")) {
     const publicListing = path === "/v1/public/student-opportunities";
@@ -4468,14 +4470,14 @@ async function route(request, env, path, data) {
     });
   }
   if (path === "/v1/media/tv") {
-    return json(await publicTvBundle(env), 200, {
-      "cache-control": "public, max-age=60, s-maxage=180",
+    return json(await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"tv",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicTvBundle(env)}), 200, {
+      "cache-control": "public, max-age=60, s-maxage=60, must-revalidate",
       "x-content-type-options": "nosniff"
     });
   }
   if (path === "/v1/media/audio") {
-    return json(await publicAudioBundle(env), 200, {
-      "cache-control": "public, max-age=60, s-maxage=180",
+    return json(await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"audio",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicAudioBundle(env)}), 200, {
+      "cache-control": "public, max-age=60, s-maxage=60, must-revalidate",
       "x-content-type-options": "nosniff"
     });
   }
@@ -5726,22 +5728,11 @@ async function route(request, env, path, data) {
 
 export default {
   async scheduled(controller, env, ctx) {
+    // No automated discovery or source ingestion. Manual editorial tools remain available.
+    // Retain only daily privacy retention and essential stored YouTube metadata maintenance.
     ctx.waitUntil(cleanupTrafficLogins(env).catch(()=>console.error("Traffic retention cleanup unavailable.")));
-    ctx.waitUntil((async()=>{
-      const scheduledTime = Number(controller?.scheduledTime) || Date.now();
-      const hour = new Date(scheduledTime).getUTCHours();
-      const tick = Math.floor(scheduledTime / 3_600_000);
-
-      if (hour % 6 === 0) {
-        await syncAllCuratorSources(env, "cloudflare-cron", "", tick * SOURCE_SYNC_BATCH_SIZE, { wrap:true });
-        return;
-      }
-      if (hour % 6 === 3) {
-        await refreshStoredYouTubeMetadata(env, "cloudflare-cron", METADATA_REFRESH_BATCH_SIZE);
-        return;
-      }
-      await syncAllCuratorDiscoveries(env, "cloudflare-cron", "", tick * DISCOVERY_SYNC_BATCH_SIZE, { wrap:true, bootstrap:true });
-    })().catch(error => console.error("TV curator scheduled sync:", error)));
+    ctx.waitUntil(refreshStoredYouTubeMetadata(env, "maintenance-cron", METADATA_REFRESH_BATCH_SIZE)
+      .catch(()=>console.error("TV metadata maintenance unavailable.")));
   },
   async fetch(request, env) {
     const headers = corsHeaders(request, env);
