@@ -74,8 +74,13 @@ test("parent-child linking is mediated by the secure API and can be verified by 
   assert.doesNotMatch(parentPage,/addDoc\(\s*collection\(\s*db,\s*"parentStudentLinks"/u);
   assert.doesNotMatch(parentPage,/updateDoc\(\s*doc\(\s*db,\s*"parentStudentLinks"/u);
 
-  assert.match(studentPage,/roleApi\.updateParentStudentLink/u);
-  assert.doesNotMatch(studentPage,/updateDoc\(doc\(db,"parentStudentLinks"/u);
+  const studentController = read("js/learner/student-link-requests.js");
+  assert.match(studentPage,/<script type="module" src="js\/learner\/student-link-requests\.js"><\/script>/u);
+  assert.match(studentController,/roleApi\.updateParentStudentLink\(link\.id,status\)/u);
+  assert.match(studentController,/requireRoles\(\["student"\]/u);
+  for (const source of [studentPage,studentController]) {
+    assert.doesNotMatch(source,/\b(?:updateDoc|setDoc|addDoc|deleteDoc|writeBatch|runTransaction)\s*\(/u);
+  }
 
   assert.match(schoolParents,/data-link-id/u);
   assert.match(schoolParents,/roleApi\.updateParentStudentLink/u);
