@@ -60,14 +60,14 @@
 }
 
 /* Student dashboard only: native-inspired discovery and grouped settings. */
-.student-native-dashboard {--lp-bg:#f2f5fa;--lp-shadow:0 6px 24px #1427440a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-weight:500;}
+.student-native-dashboard {--lp-bg:var(--so-canvas,#f2f5fa);--lp-shadow:var(--so-shadow,0 6px 24px #1427440a);font-family:var(--so-font,system-ui);font-weight:500;}
 .student-native-dashboard .hero {margin:16px auto 0;width:min(1180px,calc(100% - 28px));border-radius:28px;background:linear-gradient(135deg,#142744,#234b75);}
 .student-native-dashboard .hero .container {padding:clamp(22px,4vw,44px) 0;}
 .student-native-dashboard .hero h1 {font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.045em;}
 .student-native-dashboard .hero p a {text-decoration:underline;text-underline-offset:4px;}
 .student-native-dashboard .student-section-title {font-size:1.45rem;letter-spacing:-.035em;margin:24px 0 12px;}
 .student-native-dashboard .student-discovery {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
-.student-native-dashboard .student-discovery a {display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:18px;background:#fff;border:1px solid var(--lp-line);border-radius:22px;box-shadow:var(--lp-shadow);overflow-wrap:anywhere;}
+.student-native-dashboard .student-discovery a {display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:18px;background:var(--so-surface,var(--lp-surface));border:1px solid var(--lp-line);border-radius:var(--so-radius-card,22px);box-shadow:var(--lp-shadow);overflow-wrap:anywhere;}
 .student-native-dashboard .student-discovery strong {font-size:1rem;color:var(--lp-navy);}
 .student-native-dashboard .student-discovery small {color:var(--lp-muted);font-weight:500;}
 .student-native-dashboard .student-tile-icon {display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#eaf1fc;color:#285db1;}
@@ -98,12 +98,12 @@
 .student-native-dashboard .student-discovery a:active{transform:scale(.97);}
 .student-native-dashboard .student-discovery a:nth-child(5) .student-tile-icon{background:#eee4ff;color:#7044a3;}
 .student-native-dashboard .student-discovery a:nth-child(6) .student-tile-icon{background:#e0e9fb;color:#345d9c;}
-.student-native-dashboard .hero{background:radial-gradient(ellipse at 100% 0%,#517cb9,transparent 65%),linear-gradient(125deg,#102b59,#245ca8);}
-.student-native-dashboard .student-dock{display:flex;position:sticky;bottom:12px;z-index:20;width:min(540px,calc(100% - 24px));margin:16px auto;padding:6px;border:1px solid #b8c8dd;border-radius:28px;background:#fff;box-shadow:0 8px 28px #142a4825;gap:3px;}
+.student-native-dashboard .hero{background:var(--so-hero,linear-gradient(125deg,#102b59,#245ca8));}
+.student-native-dashboard .student-dock{display:flex;position:sticky;bottom:12px;z-index:20;width:min(540px,calc(100% - 24px));margin:16px auto;padding:6px;border:1px solid #b8c8dd;border-radius:var(--so-radius-dock,28px);background:var(--so-surface,#fff);box-shadow:var(--so-dock-shadow,0 8px 28px #142a4825);gap:3px;}
 .student-native-dashboard .student-dock a{display:flex;flex:1;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:21px;color:#344964;font-size:.72rem;font-weight:650;text-decoration:none;transition:background .2s,color .2s,transform .2s;}
-.student-native-dashboard .student-dock a[aria-current]{background:#e0ebfc;color:#174c98;}
+.student-native-dashboard .student-dock a[aria-current]{background:var(--so-accent-soft,#e0ebfc);color:var(--so-accent-ink,#174c98);}
 .student-native-dashboard .student-dock a:active{transform:scale(.95);}
-@supports(backdrop-filter:blur(20px)){.student-native-dashboard .student-dock{background:#ffffffdf;backdrop-filter:blur(20px) saturate(150%);}}
+@supports(backdrop-filter:blur(20px)){.student-native-dashboard .student-dock{background:var(--so-glass,#ffffffdf);backdrop-filter:blur(16px) saturate(135%);}}
 @media(hover:hover){.student-native-dashboard .student-discovery a:hover{transform:translateY(-3px);box-shadow:0 10px 26px #14274418;}}
 @media(max-width:760px){.student-native-dashboard .student-discovery{grid-template-columns:repeat(2,minmax(0,1fr));}.student-native-dashboard .student-dock{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);margin:0;}.student-native-dashboard{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));}.student-native-dashboard :is([id],input,textarea,button,a){scroll-margin-bottom:100px;scroll-margin-top:90px;}}
 @media(prefers-reduced-transparency:reduce){.student-native-dashboard .student-dock{background:#fff;backdrop-filter:none;}}
@@ -111,7 +111,7 @@
 
 html[data-learner-appearance="dark"] .student-native-dashboard{--lp-bg:#111b2b;--lp-shadow:0 6px 24px #0002;background:var(--lp-bg);}
 html[data-learner-appearance="dark"] .student-native-dashboard :is(.student-discovery a,.student-dock,.nav){background:var(--lp-surface);border-color:var(--lp-line);}
-@supports(backdrop-filter:blur(20px)){html[data-learner-appearance="dark"] .student-native-dashboard .student-dock{background:#1d2b40ed;}}
+@supports(backdrop-filter:blur(20px)){html[data-learner-appearance="dark"] .student-native-dashboard .student-dock{background:var(--so-glass,#1d2b40ed);}}
 @media(max-width:760px){.student-native-dashboard .hero{margin-top:10px;border-radius:24px;}.student-native-dashboard .hero .container{padding:18px 0!important;}.student-native-dashboard .student-section-title{margin:16px 0 10px;font-size:1.25rem;}.student-native-dashboard .student-discovery{gap:10px;}.student-native-dashboard .student-discovery a{min-height:112px;padding:12px;gap:5px;}.student-native-dashboard .student-tile-icon{width:38px;height:38px;border-radius:12px;}.student-native-dashboard .student-discovery strong{font-size:.88rem;}.student-native-dashboard .student-discovery small{font-size:.76rem;}}
 
 .student-native-dashboard .stat.learner-metric-loading strong{position:relative;color:transparent!important;user-select:none;}

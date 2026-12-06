@@ -1,13 +1,14 @@
+@import url("./student-design-foundation.css");
 /* Student library, details and reader share the student visual language.
    Scoped overrides preserve the existing entitlement and reading engine. */
-body:is(.student-library-experience,.library-book-details,.library-book-reader){font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:#f2f6fb;--line:#dce5f0;--muted:#50637b;--shadow:0 12px 32px #14274414;--shadowSoft:0 6px 20px #1427440a}
+body:is(.student-library-experience,.library-book-details,.library-book-reader){font-family:var(--so-font);background:var(--so-canvas);--line:var(--so-line);--muted:var(--so-muted);--shadow:var(--so-shadow-hover);--shadowSoft:var(--so-shadow)}
 body:is(.student-library-experience,.library-book-details,.library-book-reader) .nav-inner{min-height:60px;gap:8px;flex-wrap:wrap}
 body:is(.student-library-experience,.library-book-details,.library-book-reader) .brand{min-width:0}
 body:is(.student-library-experience,.library-book-details,.library-book-reader) .brand img{width:36px;height:36px}
 .library-account-slot{margin-left:auto;min-width:0}
 .library-account-slot .speakout-account{width:auto;padding:0;background:transparent;border:0;gap:4px}
 .library-account-slot .speakout-account-action{min-height:44px;padding:8px 12px;font-size:.82rem;border-radius:14px}
-body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero{width:min(1180px,calc(100% - 28px));margin:14px auto 0;border-radius:24px;background:linear-gradient(135deg,#142744,#24517e);padding:0}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero{width:min(1180px,calc(100% - 28px));margin:14px auto 0;border-radius:var(--so-radius-hero);background:var(--so-hero)!important;padding:0}
 body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero .container{padding:22px 0}
 body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero h1{font-size:clamp(1.75rem,5vw,3rem);line-height:1.12;letter-spacing:-.04em;overflow-wrap:anywhere;margin:10px 0}
 body:is(.student-library-experience,.library-book-details,.library-book-reader) .hero p{font-size:.95rem;line-height:1.55;margin:8px 0}
@@ -74,3 +75,9 @@ body:is(.student-library-experience,.library-book-details,.library-book-reader) 
 @media(prefers-reduced-motion:reduce){body:is(.student-library-experience,.library-book-details,.library-book-reader) *,body:is(.student-library-experience,.library-book-details,.library-book-reader) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(prefers-reduced-transparency:reduce){body:is(.student-library-experience,.library-book-details,.library-book-reader) .nav,.library-book-reader .mobile-reader-tools,.library-book-reader .slide-actions{background:#fff;backdrop-filter:none}}
 @media print{.library-book-reader .mobile-reader-tools,.library-account-slot{display:none!important}}
+
+/* Keep reading typography and controls intact; unify the legacy library shell. */
+body:is(.student-library-experience,.library-book-details,.library-book-reader){--sp-canvas:var(--so-canvas);--sp-surface:var(--so-surface);--sp-ink:var(--so-ink);--sp-muted:var(--so-muted);--sp-line:var(--so-line);--sp-blue:var(--so-accent);--sp-shadow:var(--so-shadow);--sp-max:var(--so-content)}
+body:is(.student-library-experience,.library-book-details,.library-book-reader),body:is(.student-library-experience,.library-book-details,.library-book-reader) :is(button,input,select,textarea){font-family:var(--so-font)!important}
+.student-library-experience :is(.library-filter-panel,.library-featured,.resource-card){border-radius:var(--so-radius-card)}
+body:is(.student-library-experience,.library-book-details,.library-book-reader) .btn{border-radius:var(--so-radius-control);min-height:var(--so-tap)}
