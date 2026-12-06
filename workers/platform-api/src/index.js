@@ -588,13 +588,20 @@ async function runTransaction(env, operation, maxAttempts = 4) {
     });
     const transaction = started.transaction;
     const writes = [];
+    let mediaChanged = false;
+    const enqueue = (path, write) => {
+      if (/^(tvEpisodes|tvShows|tvAudio|homepageVideos)\/[^/]+$/.test(path)) mediaChanged = true;
+      return writes.push(write);
+    };
     try {
       const result = await operation({
         get: path => getDocument(env, path, transaction),
-        set: (path, data) => writes.push(documentWrite(env, path, data)),
-        patch: (path, data) => writes.push(documentPatch(env, path, data)),
-        delete: path => writes.push(documentDelete(env, path))
+        set: (path, data) => enqueue(path, documentWrite(env, path, data)),
+        patch: (path, data) => enqueue(path, documentPatch(env, path, data)),
+        delete: path => enqueue(path, documentDelete(env, path))
       });
+      // Publish, edit, hide and delete atomically invalidate both public media bundles.
+      if (mediaChanged) writes.push(documentWrite(env, "publicMediaSettings/revision", { revision: crypto.randomUUID() }));
       await firestoreRequest(env, `${databaseUrl(env)}/documents:commit`, {
         method: "POST",
         body: JSON.stringify({ writes, transaction })
@@ -4472,16 +4479,18 @@ async function route(request, env, path, data) {
     });
   }
   if (path === "/v1/media/tv") {
-    const cached = await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"tv",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicTvBundle(env)});
+    const revision = await getDocument(env, "publicMediaSettings/revision");
+    const cached = await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"tv",revision:clean(revision?.revision)||"initial",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicTvBundle(env)});
     return json(cached.data, 200, {
-      "cache-control": `public, max-age=${cached.maxAge}, s-maxage=${cached.maxAge}, must-revalidate`,
+      "cache-control": "no-cache, must-revalidate",
       "x-content-type-options": "nosniff"
     });
   }
   if (path === "/v1/media/audio") {
-    const cached = await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"audio",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicAudioBundle(env)});
+    const revision = await getDocument(env, "publicMediaSettings/revision");
+    const cached = await readPublicMedia({project:clean(env.FIREBASE_PROJECT_ID),kind:"audio",revision:clean(revision?.revision)||"initial",origin:new URL(request.url).origin,edge:globalThis.caches?.default,load:()=>publicAudioBundle(env)});
     return json(cached.data, 200, {
-      "cache-control": `public, max-age=${cached.maxAge}, s-maxage=${cached.maxAge}, must-revalidate`,
+      "cache-control": "no-cache, must-revalidate",
       "x-content-type-options": "nosniff"
     });
   }

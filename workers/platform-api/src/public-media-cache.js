@@ -1,9 +1,11 @@
 // Only sanitized public media responses may enter this cache. No stale-on-error.
 export function createPublicMediaCache({now=Date.now, ttl=60000}={}){
  const entries=new Map();
- return async function read({project,kind,origin,load,edge}){
+ return async function read({project,kind,revision="initial",origin,load,edge}){
   if(!["tv","audio"].includes(kind)||!project)return {data:await load(),maxAge:0};
-  const key=project+":"+kind;
+  const key=project+":"+kind+":"+revision;
+  // Bound per-isolate cache memory across editorial revisions.
+  if(entries.size>=32&&!entries.has(key))entries.clear();
   const cached=entries.get(key);
   if(cached?.expires>now()){
    if(cached.capacity)throw Object.assign(new Error("Media capacity temporarily unavailable."),{firestoreStatus:"RESOURCE_EXHAUSTED"});
@@ -11,7 +13,7 @@ export function createPublicMediaCache({now=Date.now, ttl=60000}={}){
   }
   entries.delete(key);
   // Fixed path, no request query, credentials, cookies or origin-specific headers.
-  const url=new URL("/__public_media_cache_v1/"+encodeURIComponent(project)+"/"+kind,origin).href;
+  const url=new URL("/__public_media_cache_v1/"+encodeURIComponent(project)+"/"+kind+"/"+encodeURIComponent(revision),origin).href;
   if(edge){
    try{
     const hit=await edge.match(url);

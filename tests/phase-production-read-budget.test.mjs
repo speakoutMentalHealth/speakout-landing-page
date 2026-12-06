@@ -37,3 +37,16 @@ test("nonessential traffic reports have an explicit bounded read cap and five-mi
  assert.match(w,/rows\.length>TRAFFIC_REPORT_LIMIT/);
  assert.match(ui,/Portal totals shown are partial/);
 });
+
+test("editorial revision immediately invalidates cached public media across cache instances",async()=>{
+ let reads=0;const map=new Map();const edge={match:async k=>map.get(k)?.clone(),put:async(k,v)=>map.set(k,v.clone())};
+ const opts={project:"production",kind:"tv",origin:"https://example.test",edge,load:async()=>({episodes:[++reads]})};
+ const a=createPublicMediaCache(),b=createPublicMediaCache();
+ assert.deepEqual((await a({...opts,revision:"first"})).data,{episodes:[1]});
+ assert.deepEqual((await b({...opts,revision:"first"})).data,{episodes:[1]});
+ assert.deepEqual((await b({...opts,revision:"second"})).data,{episodes:[2]});
+ assert.deepEqual((await a({...opts,revision:"second"})).data,{episodes:[2]});
+ const w=readFileSync(new URL("../workers/platform-api/src/index.js",import.meta.url),"utf8");
+ assert.match(w,/if \(mediaChanged\) writes.push\(documentWrite\(env, "publicMediaSettings\/revision"/);
+ assert.equal((w.match(/await getDocument\(env, "publicMediaSettings\/revision"\)/g)||[]).length,2);
+});

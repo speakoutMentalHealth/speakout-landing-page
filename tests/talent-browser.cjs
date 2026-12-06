@@ -223,7 +223,7 @@ async function run() {
     assert.equal(await page.locator("[data-plan]").count(),1);
     await studyPlan.getByLabel("I took my first step").check();
     await studyPlan.getByText("1 of 3 steps marked complete.",{exact:false}).waitFor();
-    assert.equal(await studyPlan.getByRole("link",{name:"Open MindCheck"}).getAttribute("href"),"student-wellbeing.html");
+    assert.equal(await studyPlan.getByRole("link",{name:"Student wellbeing options"}).getAttribute("href"),"student-wellbeing.html");
     await studyPlan.getByRole("link",{name:"Find learning resources"}).waitFor();
     await studyPlan.getByLabel("Follow-up date").waitFor();
     await page.getByRole("link",{name:"All support topics",exact:false}).click();
@@ -298,7 +298,7 @@ async function run() {
       assert.equal(await page.locator('main a[href="../kiddies-tv.html?age='+age+'"]').count(),1);
     }
     await page.goto(origin + "/pages/student-wellbeing.html");
-    assert.equal(await page.getByRole("link",{name:"Visit MindCheck",exact:true}).getAttribute("rel"),"noreferrer");
+    assert.equal(await page.getByRole("link",{name:"Visit MindCheck (18+)",exact:true}).getAttribute("rel"),"noreferrer");
     assert.equal(await page.locator("main form,main iframe").count(),0);
     await page.setViewportSize({width:320,height:700});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
