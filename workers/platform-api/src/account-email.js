@@ -1,7 +1,7 @@
 // One event per account lifecycle stage. No polling or collection scans.
 const HOUR=3600000, RETRY_WINDOW=23*HOUR, COOLDOWN=300000, LEASE=30000;
 const email=value=>String(value||"").trim().toLowerCase();
-const validEmail=value=>value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value);
+const validEmail=value=>value.length<=254&&/^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/u.test(value);
 const roles={
  student:"Explore your e-library, courses, scholarship opportunities, CBT practice and student support.",
  teacher:"Open your teacher dashboard to explore learning resources and school tools.",

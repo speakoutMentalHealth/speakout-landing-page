@@ -316,13 +316,14 @@ async function handleRegister(event){
 
   let credential=null;
   let profileCreated=false;
+  let notification={email:{status:"unavailable"}};
   sessionStorage.setItem("speakoutOnboarding","true");
   try{
     showRegister(schoolLinked?"Creating your account and linking your school...":"Creating your account...");
     credential=usingGoogle?{user:googleUser}:await createUserWithEmailAndPassword(auth,email,password);
     if(usingGoogle&&await getUserProfile(credential.user.uid)) throw new Error("A SpeakOut profile already exists. Sign in to continue.");
     if(schoolLinked){
-      await onboardingApi.joinSchool({
+      notification=await onboardingApi.joinSchool({
         firstName,lastName,fullName,phone,role,schoolCode,
         registrationNumber,
         staffId,
@@ -344,7 +345,7 @@ async function handleRegister(event){
       profileCreated=true;
     }
     // The profile is already committed. An email failure never deletes the account.
-    const notification=await onboardingApi.notifyRegistration().catch(()=>({email:{status:"unavailable"}}));
+    if(!schoolLinked)notification=await onboardingApi.notifyRegistration().catch(()=>({email:{status:"unavailable"}}));
     const emailNote=notification.email?.status==="accepted"
       ?" A confirmation email was accepted for sending; check your inbox or spam folder."
       :" Your registration is saved even if the confirmation email is delayed.";

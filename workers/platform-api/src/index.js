@@ -3829,7 +3829,7 @@ async function onboardSchoolUser(request, env, data) {
     ? await sha256Key(`${school.id}:${staffId}`)
     : "";
 
-  return runTransaction(env, async tx => {
+  const created = await runTransaction(env, async tx => {
     if (await tx.get(`users/${identity.uid}`)) {
       throw Object.assign(new Error("A SpeakOut profile already exists for this account."), { status: 409 });
     }
@@ -3925,6 +3925,8 @@ async function onboardSchoolUser(request, env, data) {
     }
     return { ok: true, school: publicSchool(school), status: "pending_school_verification" };
   });
+  created.email=await accountEmail(env,identity.uid,"pending",{identityEmail:identity.email,authorize:()=>{}}).catch(()=>({status:"unavailable"}));
+  return created;
 }
 
 async function uniqueSchoolCode(env, school) {
