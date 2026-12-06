@@ -1,3 +1,4 @@
+@import url("./student-design-foundation.css");
 /* Authenticated student workspace: compact home, focused profile and activity. */
 .student-dashboard-experience .nav .nav-inner{gap:8px;align-items:center}
 .student-dashboard-experience .student-account-slot{min-width:0;flex:none}
@@ -33,3 +34,19 @@
 }
 @media(max-width:350px){.student-dashboard-experience .student-dock a{font-size:.62rem}.student-dashboard-experience .student-account-slot .speakout-account-action{padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){.student-dashboard-experience *{scroll-behavior:auto!important}}
+
+.student-dashboard-experience{--lp-bg:var(--so-canvas);--lp-surface:var(--so-surface);--lp-ink:var(--so-ink);--lp-muted:var(--so-muted);--lp-line:var(--so-line);--lp-shadow:var(--so-shadow);font-family:var(--so-font)}
+.student-dashboard-experience .student-quick-links a{border-radius:var(--so-radius-control);box-shadow:var(--so-shadow)}
+.student-dashboard-experience .student-section-title{font-weight:800;letter-spacing:-.035em}
+.student-dashboard-experience .student-discovery a{position:relative}
+.student-dashboard-experience .student-discovery a::after{content:"›";position:absolute;top:14px;right:14px;color:var(--so-muted);font-size:1.4rem;line-height:1}
+.student-dashboard-experience .student-discovery a strong{line-height:1.25}
+.student-dashboard-experience .student-discovery a small{line-height:1.4}
+.student-dashboard-experience .student-dock a:focus-visible{outline-offset:-3px}
+.student-dashboard-experience .student-next-action{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:start}
+.student-dashboard-experience .student-next-action :is(.label,h3,p){grid-column:1}
+.student-dashboard-experience .student-next-action .btn{grid-column:2;grid-row:1/4;align-self:center;white-space:normal;text-align:center}
+.student-dashboard-experience .student-next-action p{margin-bottom:0}
+@media(max-width:760px){.student-dashboard-experience .student-next-action{grid-template-columns:minmax(0,1fr)}.student-dashboard-experience .student-next-action .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:14px}.student-dashboard-experience .student-discovery a::after{top:12px;right:12px}}
+@media(prefers-reduced-transparency:reduce){.student-dashboard-experience .student-dock{background:var(--so-surface);backdrop-filter:none}}
+.student-dashboard-experience .student-explore-intro{margin:-6px 0 14px;color:var(--so-muted);font-size:.88rem;line-height:1.5}

@@ -1,7 +1,8 @@
+@import url("./student-design-foundation.css");
 /* Student-only shell. Existing admin, library, Academy and exam styles are not overridden. */
-.sa-experience{--paper:#f4f7fb;--ink:#142744;--muted:#50637b;--line:#dce5f0;--gold:#ffbc72;background:radial-gradient(ellipse at 15% 0%,#e2ecfb 0,transparent 45%),var(--paper);min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
-.sa-experience .sa-wrap{width:min(1100px,calc(100% - 40px))}
-.sa-experience .sa-header{background:rgba(247,250,255,.96);border-color:var(--line)}
+.sa-experience{--paper:var(--so-canvas);--ink:var(--so-ink);--muted:var(--so-muted);--line:var(--so-line);--gold:var(--so-gold);--white:var(--so-surface);background:radial-gradient(ellipse at 15% 0%,#e2ecfb 0,transparent 45%),var(--paper);min-height:100vh;font-family:var(--so-font)}
+.sa-experience .sa-wrap{width:min(var(--so-content),calc(100% - 40px))}
+.sa-experience .sa-header{background:var(--so-glass);border-color:var(--line)}
 .sa-experience .sa-header .sa-top{min-height:64px;flex-wrap:nowrap;gap:10px}
 .sa-experience .sa-brand{min-width:0;font-size:1rem}
 .sa-experience .sa-brand img{flex:none}
@@ -11,8 +12,8 @@
 .sa-experience .sa-account-slot .speakout-account-action{font-family:inherit;font-size:.82rem;font-weight:700;line-height:1.2;min-height:44px;padding:8px 13px;border-radius:14px;white-space:nowrap}
 .sa-experience .sa-account-slot .speakout-account-status{font-size:.73rem}
 .sa-experience .sa-main{padding-block:20px 28px;min-height:calc(100vh - 160px)}
-.sa-experience .sa-home-welcome{display:grid;grid-template-columns:1.3fr 1fr;align-items:stretch;overflow:hidden;background:#142744;color:white;border-radius:26px;box-shadow:0 12px 30px #14274419}
-.sa-home-welcome>div{padding:clamp(20px,3.4vw,40px);background:linear-gradient(145deg,#142744,#20486d)}
+.sa-experience .sa-home-welcome{display:grid;grid-template-columns:1.3fr 1fr;align-items:stretch;overflow:hidden;background:#142744;color:white;border-radius:var(--so-radius-hero);box-shadow:var(--so-shadow)}
+.sa-home-welcome>div{padding:clamp(20px,3.4vw,40px);background:var(--so-hero)}
 .sa-home-welcome .sa-eyebrow{color:#ffd19a}
 .sa-home-welcome h1{font-size:clamp(2rem,5.5vw,4.5rem);line-height:.99;letter-spacing:-.065em;margin:10px 0 12px}
 .sa-home-welcome p:not(.sa-eyebrow){color:#e2edf9;max-width:42ch;font-size:1rem;margin-bottom:18px}
@@ -22,10 +23,10 @@
 .sa-heading-row h2{font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.04em}
 .sa-heading-row>span{color:var(--muted);font-size:.8rem}
 .sa-destination-grid,.sa-home-secondary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.sa-destination{display:flex;align-items:center;gap:12px;min-width:0;min-height:112px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:21px;text-decoration:none;box-shadow:0 5px 14px #14274409;transition:transform .15s,box-shadow .15s}
-.sa-destination:hover{box-shadow:0 8px 24px #14274416;transform:translateY(-2px)}
+.sa-destination{display:flex;align-items:center;gap:12px;min-width:0;min-height:112px;padding:16px;background:var(--so-surface);border:1px solid var(--line);border-radius:var(--so-radius-card);text-decoration:none;box-shadow:var(--so-shadow);transition:transform .15s,box-shadow .15s}
+.sa-destination:hover{box-shadow:var(--so-shadow-hover);transform:translateY(-2px)}
 .sa-destination:active{transform:scale(.985)}
-.sa-destination-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:15px;background:#e4edfc;color:#245c9d}
+.sa-destination-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:15px;background:var(--so-accent-soft);color:var(--so-accent-ink)}
 .sa-destination-learn .sa-destination-icon,.sa-destination-library .sa-destination-icon{background:#e3f3ec;color:#206b52}
 .sa-destination-talent .sa-destination-icon{background:#fcebd5;color:#87551b}
 .sa-destination-support .sa-destination-icon,.sa-destination-mind .sa-destination-icon{background:#f3e8fa;color:#76519a}
@@ -42,9 +43,9 @@
 .sa-page-intro>p:last-child{color:var(--muted);max-width:65ch}
 .sa-experience .sa-section{margin:0 0 16px}
 .sa-experience .sa-section-heading h2{font-size:clamp(1.35rem,3vw,2rem)}
-.sa-experience .sa-dock{grid-template-columns:repeat(5,minmax(0,1fr));width:min(1100px,calc(100% - 40px));margin:0 auto 24px;border:1px solid var(--line);box-shadow:0 8px 28px #14274414}
-.sa-experience .sa-dock a{font-size:.8rem;min-height:52px;gap:5px;border-radius:17px;color:#53667d}
-.sa-experience .sa-dock a[aria-current=page]{background:#e4edfc;color:#184e8e;font-weight:800}
+.sa-experience .sa-dock{grid-template-columns:repeat(5,minmax(0,1fr));width:min(540px,calc(100% - 40px));margin:0 auto 24px;border:1px solid var(--line);border-radius:var(--so-radius-dock);box-shadow:var(--so-dock-shadow);background:var(--so-glass)}
+.sa-experience .sa-dock a{font-size:.8rem;min-height:52px;gap:5px;border-radius:17px;color:var(--so-muted)}
+.sa-experience .sa-dock a:is([aria-current=page],[aria-current=location]){background:var(--so-accent-soft);color:var(--so-accent-ink);font-weight:800}
 .sa-experience .sa-footer .sa-top{min-height:64px;font-size:.82rem}
 .sa-experience .sa-footer small{color:var(--muted)}
 .sa-experience .sa-directory{padding:16px}
@@ -80,14 +81,14 @@
  .sa-experience .sa-page-intro>p:last-child{font-size:.92rem}
 }
 @media(max-width:350px){.sa-experience .sa-home-welcome{grid-template-columns:1fr 82px}.sa-home-welcome>div{padding:16px 12px}.sa-home-welcome h1{font-size:1.85rem}.sa-experience .sa-dock a{font-size:.62rem}.sa-destination{padding:11px}.sa-experience .sa-account-slot .speakout-account-action{padding-inline:9px}}
-@media(min-width:781px){.sa-experience .sa-dock{position:sticky;bottom:12px;z-index:3;background:#fff}}
+@media(min-width:781px){.sa-experience .sa-dock{position:sticky;bottom:12px;z-index:3;background:var(--so-glass)}}
 @media(prefers-reduced-motion:reduce){.sa-destination{transition:none;transform:none!important}}
-@media(prefers-reduced-transparency:reduce){.sa-experience .sa-header,.sa-experience .sa-dock{background:#fff;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.sa-experience .sa-header,.sa-experience .sa-dock{background:var(--so-surface);backdrop-filter:none}}
 @media print{.sa-experience .sa-dock,.sa-experience .sa-header,.sa-experience .sa-legacy-links{display:none!important}}
 
 /* Student learning launchpad: concise next action and separate destinations. */
 .sa-learning-feature{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);overflow:hidden;border-radius:24px;background:#142744;color:white;box-shadow:0 12px 30px #14274419}
-.sa-learning-feature>div{padding:clamp(18px,4vw,32px);background:linear-gradient(135deg,#142744,#20486d)}
+.sa-learning-feature>div{padding:clamp(18px,4vw,32px);background:var(--so-hero)}
 .sa-learning-feature .sa-eyebrow{color:#ffd19a}
 .sa-learning-feature h2{font-size:clamp(1.55rem,4vw,2.55rem);letter-spacing:-.045em;margin:8px 0}
 .sa-learning-feature p:not(.sa-eyebrow){color:#e2edf9;margin-bottom:14px;font-size:.9rem}
@@ -98,7 +99,7 @@
 @media(max-width:350px){.sa-learning-feature{grid-template-columns:minmax(0,1fr) 76px}}
 
 /* Talent launchpad: academic identity, no implied exam admission. */
-.sa-talent-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,24%);gap:14px;align-items:center;background:linear-gradient(135deg,#142744,#234b75);color:#fff;border-radius:24px;padding:clamp(18px,4vw,32px)}
+.sa-talent-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,24%);gap:14px;align-items:center;background:var(--so-hero);color:#fff;border-radius:24px;padding:clamp(18px,4vw,32px)}
 .sa-talent-feature .sa-eyebrow{color:#ffd19a}
 .sa-talent-feature h2{font-size:clamp(1.5rem,4vw,2.6rem);line-height:1.13;letter-spacing:-.04em;margin:8px 0}
 .sa-talent-feature p:not(.sa-eyebrow){color:#e2edf9;margin:10px 0 16px}
@@ -115,15 +116,28 @@
 @media(max-width:780px){.sa-talent-feature{grid-template-columns:minmax(0,1fr);gap:8px}.sa-talent-feature>svg{display:none}.sa-talent-feature .sa-actions{gap:8px}.sa-talent-route{min-height:150px}.sa-talent-categories{grid-template-columns:1fr}.sa-talent-categories article{padding:12px 16px}}
 
 @media screen {
-html[data-learner-appearance="dark"] .sa-experience{--paper:#111b2b;--white:#1d2b40;--ink:#edf4ff;--muted:#c3d3e6;--line:#506780;background:#111b2b;color:var(--ink);color-scheme:dark}
+html[data-learner-appearance="dark"] .sa-experience{--paper:var(--so-canvas);--white:var(--so-surface);--ink:var(--so-ink);--muted:var(--so-muted);--line:var(--so-line);background:var(--so-canvas);color:var(--ink);color-scheme:dark}
 html[data-learner-appearance="dark"] .sa-experience :is(.sa-header,.sa-dock,.sa-destination,.sa-talent-categories article,.sa-talent-adult,.sa-directory,.sa-panel,.sa-listing,.sa-section-nav,.sa-footer){background:var(--white);color:var(--ink);border-color:var(--line)}
 html[data-learner-appearance="dark"] .sa-experience :is(.sa-eyebrow,.sa-destination-arrow,.sa-destination-copy small,.sa-talent-categories small){color:#9bc7ff}
 html[data-learner-appearance="dark"] .sa-experience :is(.sa-home-welcome,.sa-learning-feature,.sa-talent-feature) .sa-eyebrow{color:#ffd19a}
 html[data-learner-appearance="dark"] .sa-experience :is(input:not([type=radio],[type=checkbox]),select,textarea){background:#111b2b;color:var(--ink);border-color:#8099b6}
 html[data-learner-appearance="dark"] .sa-experience :is(input,textarea)::placeholder{color:#b9c8db;opacity:1}
 html[data-learner-appearance="dark"] .sa-experience .sa-dock a{color:#c3d3e6}
-html[data-learner-appearance="dark"] .sa-experience .sa-dock a[aria-current=page]{background:#dceaff;color:#142b4a}
+html[data-learner-appearance="dark"] .sa-experience .sa-dock a:is([aria-current=page],[aria-current=location]){background:var(--so-accent-soft);color:var(--so-accent-ink)}
 html[data-learner-appearance="dark"] .sa-experience .sa-outline{color:#edf4ff;border-color:#8099b6}
 html[data-learner-appearance="dark"] .sa-experience .sa-primary{color:#182138;background:#ffbc72}
 }
 @media(max-width:780px){html:has(body.sa-experience){scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.sa-experience .sa-main{padding-bottom:36px}}
+
+/* Shared dashboard hierarchy on discovery, learning, support and event pages. */
+.sa-experience .sa-page-intro{margin-bottom:8px}
+.sa-experience .sa-page-intro h1{font-weight:800;letter-spacing:-.045em}
+.sa-experience :is(.sa-directory,.sa-panel,.sa-support-plan,.sa-listing){border-radius:var(--so-radius-card);box-shadow:var(--so-shadow)}
+.sa-experience :is(.sa-button,.sa-action-check){min-height:var(--so-tap);border-radius:var(--so-radius-control)}
+.sa-experience .sa-section-nav a:focus-visible{outline-offset:-3px}
+.sa-experience .sa-dock a:hover{background:var(--so-accent-soft);color:var(--so-accent-ink)}
+.sa-experience .sa-dock a[aria-current]{background:var(--so-accent-soft);color:var(--so-accent-ink);font-weight:800}
+.sa-experience .sa-destination:focus-visible{outline:3px solid var(--so-focus);outline-offset:3px}
+@supports(backdrop-filter:blur(16px)){.sa-experience .sa-dock{background:var(--so-glass);backdrop-filter:blur(16px) saturate(135%)}}
+@media(prefers-reduced-transparency:reduce){.sa-experience .sa-dock{background:var(--so-surface);backdrop-filter:none}}
+@media screen{html[data-learner-appearance="dark"] .sa-experience :is(.sa-support-urgent,.sa-focused-plan .sa-plan-steps>div,.sa-focused-plan .sa-action-check,.short-course-check,.short-course-complete,.event-card,.event-summary){background:var(--so-surface);color:var(--so-ink);border-color:var(--so-line)}html[data-learner-appearance="dark"] .sa-experience :is(.sa-support-back,.short-course-back){color:var(--so-accent)}}

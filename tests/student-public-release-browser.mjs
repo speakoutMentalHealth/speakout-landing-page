@@ -15,7 +15,7 @@ async function check(name,fn){
  try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
  catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.message);}
 }
-const core=["book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
+const core=["css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
 const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
 const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
 assert.equal(new Set(coursePaths).size,30);
@@ -63,6 +63,28 @@ try{
    }
   }
   return "18 page/viewport checks; no auth or media playback";
+ });
+ await check("shared student foundation, active dock and light/dark readability",async()=>{
+  const samples=["pages/student-advantage.html","pages/student-learning.html","pages/student-support-money.html","pages/student-course-academic-presentations.html","student-dashboard.html","student-library.html","student-volunteering.html"];
+  for(const width of [390,1280]){
+   await page.setViewportSize({width,height:844});
+   for(const path of samples){
+    const response=await page.goto(origin+"/"+path,{waitUntil:"domcontentloaded",timeout:30000});assert.ok(response?.ok(),path);
+    const data=await page.evaluate(()=>{
+     const style=getComputedStyle(document.body);const token=style.getPropertyValue("--so-radius-card").trim();
+     const dock=document.querySelector(".sa-dock [aria-current],.student-dock [aria-current]");
+     const read=()=>getComputedStyle(document.body).getPropertyValue("--so-ink").trim();
+     document.documentElement.dataset.learnerAppearance="light";const light=read();
+     document.documentElement.dataset.learnerAppearance="dark";const dark=read();
+     document.documentElement.dataset.learnerAppearance="light";
+     return {token,light,dark,dock:dock?getComputedStyle(dock).backgroundColor:null};
+    });
+    assert.equal(data.token,"22px",path);assert.equal(data.light,"#142744",path);assert.equal(data.dark,"#edf4ff",path);
+    if(data.dock!==null)assert.equal(data.dock,"rgb(228, 237, 252)",path+" active dock");
+    await fit();
+   }
+  }
+  return "14 static page/viewport checks; shared tokens, theme palette, active dock; no authenticated data access";
  });
  await page.setViewportSize({width:390,height:844});
  await check("reading directory stage, topic and reset",async()=>{
