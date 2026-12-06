@@ -6,6 +6,7 @@ import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
 import { createPublicMediaCache } from "./public-media-cache.js";
 import { notifyAccount, sendAccountEmail } from "./account-email.js";
+import { studentVolunteerRoute } from "./student-volunteering.js";
 import { linkFacilitatorSchool } from "./facilitator-school.js";
 import { programmeMaterialsRoute } from "./programme-materials.js";
 import { programmeReportsRoute } from "./programme-reports.js";
@@ -4460,6 +4461,16 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if(path.startsWith("/v1/student-volunteering/")){
+    const user=await authenticatedUser(request,env);
+    return studentVolunteerRoute({action:path.slice("/v1/student-volunteering/".length),user,data,
+      transaction:fn=>runTransaction(env,fn),get:path=>getDocument(env,path),
+      list:(collection,limit,cursor)=>listDocuments(env,collection,limit,cursor),
+      query:(collection,field,value,limit)=>queryDocumentsByField(env,collection,field,value,limit),
+      resolveSchool:code=>schoolByCode(env,code),
+      mailEnabled:env.ACCOUNT_EMAIL_ENABLED==="true"&&env.FIREBASE_PROJECT_ID==="speaakout-portal",
+      send:message=>sendAccountEmail(env,message)});
+  }
   if(path==="/v1/onboarding/account-email"){
     const identity=await verifiedIdentity(request,env);
     return {email:await accountEmail(env,safeId(identity.uid),"pending",{identityEmail:identity.email,authorize:()=>{}})};
@@ -5780,7 +5791,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);
