@@ -1,7 +1,7 @@
 /* SpeakOut student product foundation.
    Scoped tokens shared by the approved dashboard, Student Advantage and library shells.
    Feature styles retain ownership of layout and interactions; no global page resets. */
-:where(.student-native-dashboard,.sa-experience,.student-library-experience,.library-book-details,.library-book-reader){
+:where(.student-native-dashboard,.sa-experience,.student-library-experience,.library-book-details,.library-book-reader,.so-learning-workspace,.so-academic-workspace){
   --so-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --so-canvas:#f2f5fa;
   --so-surface:#fff;
@@ -29,12 +29,12 @@
   --so-content:1180px;
 }
 @media screen{
- html[data-learner-appearance="dark"] :where(.student-native-dashboard,.sa-experience,.student-library-experience,.library-book-details,.library-book-reader){
+ html[data-learner-appearance="dark"] :where(.student-native-dashboard,.sa-experience,.student-library-experience,.library-book-details,.library-book-reader,.so-learning-workspace,.so-academic-workspace){
    --so-canvas:#111b2b;--so-surface:#1d2b40;--so-surface-soft:#24344b;--so-ink:#edf4ff;--so-muted:#c3d3e6;--so-line:#506780;--so-control-line:#8099b6;--so-accent:#9bc7ff;--so-accent-soft:#dceaff;--so-accent-ink:#142b4a;--so-focus:#9bc7ff;--so-shadow:0 6px 24px #0002;--so-shadow-hover:0 12px 28px #0004;--so-dock-shadow:0 8px 28px #0005;--so-glass:rgba(29,43,64,.94);
  }
 }
 /* Shared state patterns, without inventing new buttons or replacing existing controls. */
-:where(.student-native-dashboard,.sa-experience,.student-library-experience,.library-book-details,.library-book-reader) :focus-visible{outline:3px solid var(--so-focus);outline-offset:3px}
+:where(.student-native-dashboard,.sa-experience,.student-library-experience,.library-book-details,.library-book-reader,.so-learning-workspace,.so-academic-workspace) :focus-visible{outline:3px solid var(--so-focus);outline-offset:3px}
 :where(.student-native-dashboard,.sa-experience) :is(.student-discovery a,.sa-destination,.student-quick-links a){-webkit-tap-highlight-color:transparent}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  :where(.student-native-dashboard,.sa-experience) :is(.student-discovery a,.sa-destination,.student-quick-links a):hover{box-shadow:var(--so-shadow-hover)}
@@ -43,5 +43,5 @@
  :where(.student-native-dashboard,.sa-experience){--so-glass:var(--so-surface)}
 }
 @media print{
- :where(.student-native-dashboard,.sa-experience,.student-library-experience,.library-book-details,.library-book-reader){--so-shadow:none;--so-dock-shadow:none}
+ :where(.student-native-dashboard,.sa-experience,.student-library-experience,.library-book-details,.library-book-reader,.so-learning-workspace,.so-academic-workspace){--so-shadow:none;--so-dock-shadow:none}
 }
