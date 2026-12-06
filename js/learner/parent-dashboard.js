@@ -1010,13 +1010,11 @@ async function loadWorkshops(){
 
   try{
 
-    const snap =
-      await getDocs(
-        collection(
-          db,
-          "workshops"
-        )
-      );
+    if(!profile?.schoolId){
+      workshopList.innerHTML='<div class="notice warn">School-linked workshops require a school affiliation. See Workshops for available public activities.</div>';
+      return;
+    }
+    const snap=await getDocs(query(collection(db,"workshops"),where("schoolId","==",profile.schoolId)));
 
     const items = [];
 
