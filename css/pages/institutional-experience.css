@@ -1,0 +1,39 @@
+@import url("./student-design-foundation.css");
+/* Shared institutional and volunteer surfaces. Feature styles own data and controls. */
+@media screen{
+body.so-role-workspace{--lp-bg:var(--so-canvas);--lp-ink:var(--so-ink);--lp-surface:var(--so-surface);--lp-muted:var(--so-muted);--lp-line:var(--so-line);--lp-shadow:var(--so-shadow);--lp-radius:var(--so-radius-card);--lp-radius-lg:var(--so-radius-hero);--sp-canvas:var(--so-canvas);--sp-ink:var(--so-ink);--sp-muted:var(--so-muted);--sp-line:var(--so-line);--sp-surface:var(--so-surface);--sp-shadow:var(--so-shadow);--sp-radius:var(--so-radius-card);--sp-max:var(--so-content);font-family:var(--so-font)!important;background:var(--so-canvas)!important;color:var(--so-ink)!important}
+.so-role-workspace :is(button,input,select,textarea){font-family:var(--so-font)!important}
+.so-role-workspace .hero{width:min(var(--so-content),calc(100% - 28px));margin:14px auto 0;border-radius:var(--so-radius-hero);background:var(--so-hero)!important;color:white!important;overflow:hidden}
+.so-role-dashboard .hero .container{padding-block:clamp(20px,4vw,36px)}
+.so-role-workspace .hero h1{font-size:clamp(1.8rem,4.5vw,3.2rem);line-height:1.12;letter-spacing:-.04em;color:white}
+.so-role-workspace .hero p{max-width:66ch;color:#eaf2ff}.so-role-workspace .hero p a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.so-role-workspace :is(.card,.panel,.stat,.mini-item,.info-item){min-width:0;overflow-wrap:anywhere;border-radius:var(--so-radius-card);box-shadow:var(--so-shadow)}
+.so-role-workspace :is(.btn,.btn-link,.notice-read,.hero-notifications){min-height:var(--so-tap);border-radius:var(--so-radius-control)}
+.so-role-workspace :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea){font-size:16px;min-width:0;min-height:var(--so-tap)}
+.so-role-workspace :focus-visible{outline:3px solid var(--so-focus)!important;outline-offset:3px!important}
+.so-role-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 24px}
+.so-role-shortcuts a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-content:center;min-height:86px;padding:14px;border:1px solid var(--so-line);border-radius:var(--so-radius-card);background:var(--so-surface);color:var(--so-ink);box-shadow:var(--so-shadow);text-decoration:none;overflow-wrap:anywhere}
+.so-role-shortcuts a strong{font-size:1rem;line-height:1.25}.so-role-shortcuts a small{font-size:.78rem;color:var(--so-muted);line-height:1.35;grid-column:1}.so-role-shortcuts a span{grid-column:2;grid-row:1/3;align-self:center;color:var(--so-accent);font-size:1.45rem}
+.so-role-shortcuts a:hover{box-shadow:var(--so-shadow-hover);border-color:var(--so-control-line)}
+.so-role-section-title{font-size:clamp(1.25rem,2.6vw,1.6rem);letter-spacing:-.035em;margin:20px 0 12px}
+.so-role-metrics .stat{padding:14px;min-height:88px}.so-role-metrics .stat strong{font-size:clamp(1rem,2.5vw,1.45rem);line-height:1.2}.so-role-metrics .stat span{font-size:.79rem;line-height:1.35}
+.so-role-destinations{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:12px}
+.so-role-destinations>a.card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;text-decoration:none;background:var(--so-surface);color:var(--so-ink)}
+.so-role-destinations h3{font-size:1.05rem;margin:0;line-height:1.3}.so-role-destinations p{font-size:.85rem;margin:0;line-height:1.5;color:var(--so-muted)}.so-role-destinations .btn{margin-top:auto;align-self:flex-start;font-size:.8rem;white-space:normal;text-align:center}
+.so-profile-panel{margin-top:18px;scroll-margin-top:100px}.so-profile-panel label{display:grid;gap:5px;font-size:.86rem;font-weight:650}.so-profile-panel .profile-grid{gap:12px}.so-profile-panel form>label{margin:12px 0}
+#role-children{scroll-margin-top:100px}
+.so-role-dashboard #affiliationReviews{width:min(var(--so-content),calc(100% - 28px));margin:14px auto;padding:16px}.so-role-dashboard #affiliationReviewList li{margin:12px 0}.so-role-dashboard #affiliationReviewList button{margin:4px}
+.so-school-members :is(.grid,.controls)>*{min-width:0}.so-school-members :is(.table-wrap,.table-scroll){max-width:100%;overflow:auto}
+.so-volunteer-workspace{--paper:var(--so-canvas);--ink:var(--so-ink);--muted:var(--so-muted);--line:var(--so-line)}
+.so-volunteer-workspace .hero{padding:28px 0}.so-volunteer-workspace .container{width:min(var(--so-content),calc(100% - 28px))}.so-volunteer-workspace main section{margin:18px auto}
+.so-volunteer-workspace .card{background:var(--so-surface);border-color:var(--so-line);padding:clamp(16px,3vw,24px)}
+.so-volunteer-workspace .journey-start{border-top:4px solid var(--so-gold)}
+.so-volunteer-workspace :is(#intakeDisclosure,.profile-summary .profile-field,.notice-item){border-radius:var(--so-radius-control);background:var(--so-surface-soft)}
+.so-volunteer-workspace :is(#intakeDisclosure summary,.notice-read,#roleNav .btn){min-height:var(--so-tap)}
+.so-volunteer-workspace :is(#intakeForm input:not([type=checkbox]),#intakeForm select,#intakeForm textarea){border-radius:var(--so-radius-control);border-color:var(--so-control-line)}
+.so-volunteer-workspace #notificationList .notice-item.is-unread{border-left:4px solid #174f98}
+@media(max-width:760px){.so-role-workspace .hero{margin-top:10px;border-radius:24px}.so-role-dashboard .hero .container{padding-block:20px}.so-role-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.so-role-shortcuts a{padding:12px}.so-role-destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.so-role-destinations>a.card{padding:12px}.so-role-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.so-profile-panel .profile-grid{grid-template-columns:1fr}.so-role-workspace .nav-inner{flex-wrap:wrap}.so-role-workspace .brand{min-width:0!important}}
+@media(max-width:350px){.so-role-destinations{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.so-role-workspace *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(prefers-reduced-transparency:reduce){.so-role-workspace .nav{backdrop-filter:none!important;background:var(--so-surface)!important}}
+}

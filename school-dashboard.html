@@ -8,7 +8,7 @@
 <meta content="SpeakOut school dashboard for students, teachers, parents, workshops, learning activity, certificates, announcements and school wellbeing management." name="description"/>
 <meta name="robots" content="noindex,nofollow">
 <link href="logo.png" rel="icon"/>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+
 <style>
 :root{
   --navy:#07152b;
@@ -382,8 +382,9 @@ section{padding:36px 0}
 }
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
-<body><a class="skip-link" href="#main-content">Skip to main content</a>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/institutional-experience.css">
+</head>
+<body class="so-role-workspace so-role-dashboard"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
 <a class="brand" href="school-dashboard.html">
@@ -420,46 +421,47 @@ section{padding:36px 0}
 </section>
 <section>
 <div class="container">
-<div class="notice" id="statusBox">
+<div class="notice" id="statusBox" role="status" aria-live="polite">
       Checking school access...
     </div>
-<div class="grid g5">
+<nav class="so-role-shortcuts" aria-label="Dashboard shortcuts"><a href="school-users.html"><strong>School users</strong><small>Manage accounts and approvals</small><span aria-hidden="true">›</span></a><a href="school-students.html"><strong>Student roster</strong><small>Review learner records</small><span aria-hidden="true">›</span></a><a href="school-results.html"><strong>Academic results</strong><small>Publish authorized records</small><span aria-hidden="true">›</span></a><a href="programmes.html"><strong>School programmes</strong><small>Manage activities</small><span aria-hidden="true">›</span></a></nav><h2 class="so-role-section-title">School overview</h2>
+<div class="grid g5 so-role-metrics">
 <div class="card stat">
-<strong id="teacherCount">0</strong>
+<strong id="teacherCount">—</strong>
 <span>Teachers</span>
 </div>
 <div class="card stat">
-<strong id="parentCount">0</strong>
+<strong id="parentCount">—</strong>
 <span>Parents</span>
 </div>
 <div class="card stat">
-<strong id="studentCount">0</strong>
+<strong id="studentCount">—</strong>
 <span>Students</span>
 </div>
 <div class="card stat">
-<strong id="pendingCount">0</strong>
+<strong id="pendingCount">—</strong>
 <span>Pending Users</span>
 </div>
 <div class="card stat">
-<strong id="linkedParentCount">0</strong>
+<strong id="linkedParentCount">—</strong>
 <span>Approved Parent Links</span>
 </div>
 </div>
 <div class="grid g4" style="margin-top:18px">
 <div class="card stat">
-<strong id="activeCourseCount">0</strong>
+<strong id="activeCourseCount">—</strong>
 <span>Active Courses</span>
 </div>
 <div class="card stat">
-<strong id="courseActivityCount">0</strong>
+<strong id="courseActivityCount">—</strong>
 <span>Course Learners</span>
 </div>
 <div class="card stat">
-<strong id="certificateCount">0</strong>
+<strong id="certificateCount">—</strong>
 <span>School Certificates</span>
 </div>
 <div class="card stat">
-<strong id="workshopCount">0</strong>
+<strong id="workshopCount">—</strong>
 <span>Upcoming Workshops</span>
 </div>
 </div>
