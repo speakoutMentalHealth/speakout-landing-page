@@ -92,7 +92,7 @@ body{background:#f4f7fb}
 <link href="css/portal-ui.css" rel="stylesheet"/>
 <link href="css/production-ready.css" rel="stylesheet"/>
 <link href="css/course-player-premium.css" rel="stylesheet"/>
-<link href="css/pages/course-learning-experience.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/></head>
+<link href="css/pages/course-learning-experience.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/reading-prose.css?v=20261206"></head>
 <body class="course-player-page"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="course-topbar" aria-label="SpeakHub course navigation">
 <a class="course-topbar-brand" href="speakhub.html">
@@ -175,7 +175,7 @@ body{background:#f4f7fb}
 <div class="slide-body">
 <div class="notice" id="courseNotice" style="display:none"></div>
 <div class="lesson-snapshot" id="lessonSnapshot" style="display:none"></div>
-<div class="lesson-content" id="lessonContent"></div>
+<div class="lesson-content reading-prose" id="lessonContent"></div>
 <div class="reflection-card" id="reflectionCard" style="display:none"></div>
 <div id="assessmentArea"></div>
 <div class="btn-row" id="navigationRow">
@@ -194,6 +194,7 @@ import { doc,getDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { learningApi } from "./js/platform-api.js";
 import { sanitizeRichHtml } from "./js/safe-dom.js";
+import { formatReadingHtml } from "./js/reading-format.js";
 import { isPublicCourse, hasPublicStatus, courseReadiness } from "./js/content-visibility.js";
 
 const params=new URLSearchParams(location.search);
@@ -526,7 +527,7 @@ function renderLesson(){
  const visualAlt=heroVisual?.alt||`Illustration for ${l.title}`;
  const icon=lessonIcon(`${course.title} ${m.title} ${l.title}`);
  lessonCover.innerHTML=visual?`<img src="${esc(visual)}" alt="${esc(visualAlt)}" decoding="async">`:`<div class="cover-art theme-${courseTheme()}" aria-hidden="true"><span class="cover-art-icon">${icon}</span><div class="cover-art-copy"><small>Module ${l.moduleIndex+1}</small><strong>${esc(m.title)}</strong></div></div>`;
- lessonContent.innerHTML=sanitizeRichHtml(l.content||"<p>No lesson content yet.</p>");
+ lessonContent.innerHTML=formatReadingHtml(sanitizeRichHtml(l.content||"<p>No lesson content yet.</p>"));
  assessmentArea.className="";
  const supportingVisuals=heroVisual?lessonVisuals.filter(v=>v!==heroVisual):lessonVisuals;
  if(supportingVisuals.length){

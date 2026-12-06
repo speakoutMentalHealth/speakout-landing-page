@@ -27,7 +27,7 @@
 @media(max-width:620px){.listen-controls{display:grid;grid-template-columns:1fr auto auto}.listen-controls .btn{width:100%}.listen-rate{max-width:90px}.listen-status{grid-column:1/-1}.slide-body>p:first-of-type{font-size:1.06rem}.slide-actions{display:grid;grid-template-columns:1fr 1fr}.slide-actions .btn{width:100%}.slide-actions #completeBtn{grid-column:1/-1}.slide-actions #printBtn,.slide-actions #exitLink{display:none}}
 @media(prefers-reduced-motion:reduce){.side{transition:none}.fade-up,.zoom-in,.fade-left{animation:none}}
 </style>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"></head>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"><link rel="stylesheet" href="css/reading-prose.css?v=20261206"></head>
 <body class="library-book-reader"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
@@ -114,6 +114,7 @@ import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/fi
 import { trackBookOpen } from "./progress-tracker.js";
 import { isPublicBook } from "./js/content-visibility.js";
 import { sanitizeRichHtml } from "./js/safe-dom.js";
+import { formatReadingHtml } from "./js/reading-format.js";
 import { libraryCoverUrl, libraryChapterSlides } from "./js/library-content.js";
 
 const params = new URLSearchParams(location.search);
@@ -517,7 +518,7 @@ function renderSlide(){
 
     <div class="slide-body ${escapeHtml(animation)}">
       ${completionBanner}
-      ${sanitizeRichHtml(slide.body || slide.contentHtml || slide.content || "<p>No content yet.</p>")}
+      <div class="reading-prose">${formatReadingHtml(sanitizeRichHtml(slide.body || slide.contentHtml || slide.content || "<p>No content yet.</p>"))}</div>
 
       ${slide.activity ? `
         <div class="activity">
@@ -564,7 +565,7 @@ function renderPrintableGuide(){
     ${slides.map((slide,index)=>`
       <article>
         <h2>${index + 1}. ${escapeHtml(slide.title || `Section ${index + 1}`)}</h2>
-        ${sanitizeRichHtml(slide.body || slide.contentHtml || slide.content || "")}
+        <div class="reading-prose">${formatReadingHtml(sanitizeRichHtml(slide.body || slide.contentHtml || slide.content || ""))}</div>
       </article>
     `).join("")}
   `;
