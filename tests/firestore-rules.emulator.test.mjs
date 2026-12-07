@@ -913,3 +913,22 @@ test("talent programme activations and private child records are server-only",as
     await assertFails(setDoc(doc(db,root+"/candidates/other"),{synthetic:false}));
   }
 });
+
+test("passkey challenge, credential and rate-limit records deny every Firebase client role",async()=>{
+ const collections=["passkeyChallenges","passkeyCredentials","passkeyRateLimits"];
+ for(const name of collections)await seed(name+"/sample",{uid:"passkey-student",marker:"synthetic"});
+ const clients=[testEnv.unauthenticatedContext().firestore()];
+ for(const role of ["student","parent","teacher","school_admin","admin","super_admin"]){
+   const uid="passkey-"+role;
+   await seed("users/"+uid,profile(uid,role));
+   clients.push(testEnv.authenticatedContext(uid).firestore());
+ }
+ for(const db of clients)for(const name of collections){
+   const record=doc(db,name+"/sample");
+   await assertFails(getDoc(record));
+   await assertFails(getDocs(collection(db,name)));
+   await assertFails(updateDoc(record,{uid:"other"}));
+   await assertFails(deleteDoc(record));
+   await assertFails(setDoc(doc(db,name+"/new"),{uid:"forged"}));
+ }
+});
