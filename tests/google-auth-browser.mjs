@@ -47,7 +47,8 @@ async function setup(route,options={}){
  await context.route("**/student-dashboard.html",r=>r.fulfill({contentType:"text/html",body:"<h1>Student dashboard</h1>"}));
  const page=await context.newPage();
  await page.goto(`${base}/${route}`);
- await page.waitForFunction(()=>Boolean(window.authCallback));
+ // Restored approved users may navigate before the gateway callback is observable.
+ await page.waitForFunction(()=>Boolean(window.authCallback)||location.pathname.endsWith("/student-dashboard.html"));
  return {page,context};
 }
 async function connect(page){await page.locator("#loginPanel [data-google-signin]").click();}
