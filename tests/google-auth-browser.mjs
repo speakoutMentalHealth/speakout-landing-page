@@ -37,6 +37,8 @@ async function setup(route,options={}){
  await context.addInitScript(({user,options})=>{
    window.testState={user,profile:null,error:null,writes:[],schoolRequests:[],receiptRequests:0,signouts:0,deletes:0,popupCalls:0,...options};
    window.authMock={currentUser:options.resume?user:null};
+   if(options.staleOnboarding)sessionStorage.setItem("speakoutOnboarding","true");
+   if(options.staleLogout)sessionStorage.setItem("speakoutManualLogout","true");
  },{user,options});
  await context.route("**/js/firebase-config.js",r=>r.fulfill({contentType:"application/javascript",body:"export const auth=window.authMock;export const db={};"}));
  await context.route("**/firebase-auth.js",r=>r.fulfill({contentType:"application/javascript",body:authModule}));
@@ -45,7 +47,8 @@ async function setup(route,options={}){
  await context.route("**/student-dashboard.html",r=>r.fulfill({contentType:"text/html",body:"<h1>Student dashboard</h1>"}));
  const page=await context.newPage();
  await page.goto(`${base}/${route}`);
- await page.waitForFunction(()=>Boolean(window.authCallback));
+ // Restored approved users may navigate before the gateway callback is observable.
+ await page.waitForFunction(()=>Boolean(window.authCallback)||location.pathname.endsWith("/student-dashboard.html"));
  return {page,context};
 }
 async function connect(page){await page.locator("#loginPanel [data-google-signin]").click();}
@@ -66,6 +69,17 @@ try{
   {
    const {page,context}=await setup(route,{profile:{uid:user.uid,role:"student",status:"approved",approved:false}});
    await connect(page);await page.waitForURL("**/student-dashboard.html");await context.close();
+  }
+  {
+   const {page,context}=await setup(route,{profile:{uid:user.uid,role:"student",status:"approved"}});
+   await page.locator("#joinTab").click();
+   await page.locator("#privateDevice").check();
+   await page.locator("#joinPanel [data-google-signin]").click();
+   await page.waitForURL("**/student-dashboard.html");await context.close();
+  }
+  {
+   const {page,context}=await setup(route,{resume:true,staleOnboarding:true,staleLogout:true,profile:{uid:user.uid,role:"student",status:"approved"}});
+   await page.waitForURL("**/student-dashboard.html");await context.close();
   }
   {
    const {page,context}=await setup(route);

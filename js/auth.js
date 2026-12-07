@@ -75,11 +75,26 @@ function beginGoogleProfile(user){
 }
 
 async function applyDevicePersistence(){
-  const privateDevice=Boolean(byId("privateDevice")?.checked);
-  await setPersistence(auth,privateDevice?browserLocalPersistence:browserSessionPersistence);
-  if(privateDevice) localStorage.setItem("speakoutDeviceMode","private");
-  else localStorage.removeItem("speakoutDeviceMode");
-  sessionStorage.setItem("speakoutDeviceMode",privateDevice?"private":"shared");
+  let privateDevice=Boolean(byId("privateDevice")?.checked);
+  // A durable private-device marker must exist before the role guard can
+  // preserve local Firebase persistence. Do not silently downgrade a requested
+  // private session or claim it will survive a browser restart.
+  try {
+    if(privateDevice) localStorage.setItem("speakoutDeviceMode","private");
+    else localStorage.removeItem("speakoutDeviceMode");
+    sessionStorage.setItem("speakoutDeviceMode",privateDevice?"private":"shared");
+  } catch(error) {
+    if(privateDevice) throw new Error("Private-device storage is unavailable. Enable browser site storage or uncheck the private-device option.");
+    // Cannot safely clear a previously persisted private marker.
+    throw new Error("Browser storage is unavailable. Enable site storage before signing in.");
+  }
+  try {
+    await setPersistence(auth,privateDevice?browserLocalPersistence:browserSessionPersistence);
+  } catch(error) {
+    localStorage.removeItem("speakoutDeviceMode");
+    sessionStorage.removeItem("speakoutDeviceMode");
+    throw error;
+  }
   return privateDevice;
 }
 
@@ -88,6 +103,7 @@ async function handleGoogleSignIn(){
   authActionInProgress=true;
   sessionStorage.setItem("speakoutOnboarding","true");
   sessionStorage.removeItem("speakoutManualLogout");
+  let connectedUser=null;
   const buttons=document.querySelectorAll("[data-google-signin]");
   buttons.forEach(button=>button.disabled=true);
   const message=byId("joinPanel")?.classList.contains("active")?showRegister:showLogin;
@@ -98,6 +114,7 @@ async function handleGoogleSignIn(){
     provider.setCustomParameters({prompt:"select_account"});
     const credential=await signInWithPopup(auth,provider);
     if(!credential.user.email) throw new Error("Google did not provide an email address.");
+    connectedUser=credential.user;
     const profile=await getUserProfile(credential.user.uid);
     if(profile){
       sessionStorage.removeItem("speakoutOnboarding");
@@ -106,6 +123,12 @@ async function handleGoogleSignIn(){
       await redirectByUserRole(credential.user);
     }else beginGoogleProfile(credential.user);
   }catch(error){
+    if(connectedUser && auth.currentUser?.uid===connectedUser.uid){
+      sessionStorage.removeItem("speakoutOnboarding");
+      selectPanel("loginPanel");
+      showLogin("Google sign-in is still active, but we could not verify your account. Check your connection and reload this page.","warning");
+      return;
+    }
     const messages={
       "auth/popup-closed-by-user":"Google sign-in was cancelled. You can try again.",
       "auth/cancelled-popup-request":"Another Google sign-in is already open.",
@@ -115,7 +138,7 @@ async function handleGoogleSignIn(){
       "auth/account-exists-with-different-credential":"This email already uses another sign-in method. Sign in using that method; contact SpeakOut if you need help.",
       "auth/network-request-failed":"Google sign-in could not connect. Check your internet connection and try again."
     };
-    message(messages[error?.code]||"Google sign-in could not be completed. Please try again.","error");
+    message(messages[error?.code]||(error?.message?.includes("storage")?error.message:"Google sign-in could not be completed. Please try again."),"error");
     sessionStorage.removeItem("speakoutOnboarding");
     sessionStorage.setItem("speakoutManualLogout","true");
     try{await signOut(auth);}catch{}
@@ -148,7 +171,13 @@ async function getUserProfile(uid){
 }
 
 async function redirectByUserRole(user){
-  const profile=await getUserProfile(user.uid);
+  let profile;
+  try { profile=await getUserProfile(user.uid); }
+  catch(error) {
+    selectPanel("loginPanel");
+    showLogin("Your sign-in is still active, but we could not verify your account. Check your connection and reload this page.","warning");
+    return;
+  }
   if(!profile){
     if(user.providerData?.some(provider=>provider.providerId==="google.com")){
       beginGoogleProfile(user);
@@ -191,7 +220,7 @@ async function handleLogin(event){
     await redirectByUserRole(credential.user);
   }catch(error){
     console.error("Login error:",error);
-    showLogin(error?.code==="auth/invalid-credential"?"Incorrect email or password.":"Login failed. Please check your details and try again.","error");
+    showLogin(error?.code==="auth/invalid-credential"?"Incorrect email or password.":error?.message?.includes("storage")?error.message:"Login failed. Please check your details and try again.","error");
   }finally{
     authActionInProgress=false;
   }
@@ -317,6 +346,7 @@ async function handleRegister(event){
   let credential=null;
   let profileCreated=false;
   let notification={email:{status:"unavailable"}};
+  authActionInProgress=true;
   sessionStorage.setItem("speakoutOnboarding","true");
   try{
     showRegister(schoolLinked?"Creating your account and linking your school...":"Creating your account...");
@@ -375,6 +405,7 @@ async function handleRegister(event){
       :error?.message||"Registration failed.";
     showRegister(message,"error");
   }finally{
+    authActionInProgress=false;
     if(!googleUser) sessionStorage.removeItem("speakoutOnboarding");
   }
 }
@@ -422,6 +453,7 @@ async function handleSchoolAdminActivation(event){
   if(password.length<6){showSchoolAdmin("Password must contain at least 6 characters.","error");return;}
   if(password!==confirm){showSchoolAdmin("Your passwords do not match.","error");return;}
   let credential=null;
+  authActionInProgress=true;
   sessionStorage.setItem("speakoutOnboarding","true");
   try{
     localStorage.removeItem("speakoutDeviceMode");
@@ -437,7 +469,7 @@ async function handleSchoolAdminActivation(event){
     console.error("School admin activation error:",error);
     if(credential?.user){try{await deleteUser(credential.user);}catch{}}
     showSchoolAdmin(error?.code==="auth/email-already-in-use"?"An account already exists with this email address.":error.message||"Activation failed.","error");
-  }finally{sessionStorage.removeItem("speakoutOnboarding");}
+  }finally{authActionInProgress=false;sessionStorage.removeItem("speakoutOnboarding");}
 }
 
 async function handleLogout(event){
@@ -508,22 +540,27 @@ if(document.body?.dataset?.authPage==="auth"){
     const sessionExpired=params.get("sessionExpired")==="1";
     const manualLogout=sessionStorage.getItem("speakoutManualLogout")==="true";
     const onboarding=sessionStorage.getItem("speakoutOnboarding")==="true";
-    if(onboarding){
-      if(user?.providerData?.some(provider=>provider.providerId==="google.com")&&!googleUser){
-        try{await redirectByUserRole(user);}catch{showRegister("Your account could not be loaded. Please try again.","error");}
-      }
+    // An active, verified Firebase session takes precedence over stale
+    // navigation markers from an earlier visit. Never use storage as identity.
+    if(user){
+      if(onboarding && googleUser?.uid===user.uid) return;
+      sessionStorage.removeItem("speakoutManualLogout");
+      sessionStorage.removeItem("speakoutOnboarding");
+      selectPanel("loginPanel");
+      showLogin("Restoring your existing SpeakOut account...");
+      await redirectByUserRole(user);
       return;
     }
+    sessionStorage.removeItem("speakoutOnboarding");
     if(urlLoggedOut||sessionExpired||manualLogout){
       sessionStorage.removeItem("speakoutManualLogout");
+      selectPanel("loginPanel");
       if(sessionExpired){
         showLogin("For shared-device safety, you were signed out after a period of inactivity. Sign in again to continue.","warning");
       }else if(urlLoggedOut){
         showLogin("You have been logged out successfully.","success");
       }
-      return;
     }
-    if(user) await redirectByUserRole(user);
   });
 }
 
