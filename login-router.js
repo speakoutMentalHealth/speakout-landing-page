@@ -28,17 +28,28 @@ export async function routeUserAfterLogin(user){
   const params = new URLSearchParams(window.location.search);
   const next = params.get("next");
 
-  if(next && !next.startsWith("admin-")){
-    window.location.href = next;
-    return;
+  if(next){
+    // Legacy return links must not send a restored authenticated session to
+    // another origin, a script URL, an admin page or another login gateway.
+    try {
+      const target=new URL(next,window.location.href);
+      const page=target.pathname.split("/").pop();
+      if(target.origin===window.location.origin && /^https?:$/.test(target.protocol) &&
+         !target.username && !target.password &&
+         !/^(?:admin(?:-|\.)|auth\.html$|login\.html$|register\.html$)/i.test(page) &&
+         /\.html$/i.test(page)){
+        window.location.href=target.href;
+        return;
+      }
+    }catch{}
   }
 
-  if(role === "admin"){
+  if(role === "admin" || role === "super_admin"){
     window.location.href = "admin-dashboard.html";
     return;
   }
 
-  if(role === "school"){
+  if(role === "school" || role === "school_admin"){
     window.location.href = "school-dashboard.html";
     return;
   }
@@ -58,5 +69,7 @@ export async function routeUserAfterLogin(user){
     return;
   }
 
+  if(role === "volunteer"){window.location.href="volunteer-dashboard.html";return;}
+  if(role === "contributor"){window.location.href="contributor.html";return;}
   window.location.href = "student-dashboard.html";
 }

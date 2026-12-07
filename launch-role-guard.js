@@ -285,16 +285,18 @@ let sharedDeviceIdleStarted = false;
 let sharedDeviceIdleTimer = null;
 
 function privateDeviceEnabled(){
-  return localStorage.getItem("speakoutDeviceMode") === "private";
+  try {
+    return localStorage.getItem("speakoutDeviceMode") === "private";
+  } catch { return false; }
 }
 
 async function enforceSafeDevicePersistence(){
   if(privateDeviceEnabled()){
-    sessionStorage.setItem("speakoutDeviceMode","private");
+    try { sessionStorage.setItem("speakoutDeviceMode","private"); } catch {}
     return "private";
   }
 
-  sessionStorage.setItem("speakoutDeviceMode","shared");
+  try { sessionStorage.setItem("speakoutDeviceMode","shared"); } catch {}
 
   try{
     await setPersistence(auth,browserSessionPersistence);
@@ -315,11 +317,11 @@ function startSharedDeviceIdleGuard(){
   const reset = () => {
     clearTimeout(sharedDeviceIdleTimer);
     sharedDeviceIdleTimer = setTimeout(async () => {
+      if(privateDeviceEnabled()) return;
       try{
         window.__speakoutSharedDeviceExpiring = true;
-        sessionStorage.setItem("speakoutManualLogout","true");
-        sessionStorage.removeItem("speakoutDeviceMode");
-        localStorage.removeItem("speakoutDeviceMode");
+        try { sessionStorage.setItem("speakoutManualLogout","true"); sessionStorage.removeItem("speakoutDeviceMode"); } catch {}
+        try { localStorage.removeItem("speakoutDeviceMode"); } catch {}
         await signOut(auth);
       }catch(error){
         console.warn("Shared-device timeout sign out failed:",error);

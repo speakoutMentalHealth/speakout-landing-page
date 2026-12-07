@@ -195,6 +195,7 @@ input:focus{
 <form class="form" id="loginForm">
 <input autocomplete="email" id="email" placeholder="Email address" required="" type="email"/>
 <input autocomplete="current-password" id="password" placeholder="Password" required="" type="password"/>
+<label style="display:flex;align-items:flex-start;gap:10px"><input id="privateDevice" type="checkbox" style="width:20px;min-height:20px;flex:none;margin-top:4px"/><span>Keep me signed in on this private device. Leave unchecked on shared or school computers.</span></label>
 <button class="btn primary" id="loginBtn" type="submit">Login</button>
 </form>
 <div class="status" id="statusBox"></div>
@@ -207,12 +208,13 @@ input:focus{
 </main>
 <script type="module">
 import { auth } from "./firebase-config.js";
-import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+import { signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { routeUserAfterLogin } from "./login-router.js";
 
 const form = document.getElementById("loginForm");
 const statusBox = document.getElementById("statusBox");
 const loginBtn = document.getElementById("loginBtn");
+let signingIn=false;
 
 function showStatus(message, type="error"){
   statusBox.textContent = message;
@@ -226,10 +228,20 @@ form.addEventListener("submit", async (e) => {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
+  if(signingIn)return;
+  signingIn=true;
   loginBtn.disabled = true;
   loginBtn.textContent = "Checking...";
 
   try{
+    const privateDevice=document.getElementById("privateDevice").checked;
+    if(privateDevice)localStorage.setItem("speakoutDeviceMode","private");
+    else localStorage.removeItem("speakoutDeviceMode");
+    sessionStorage.setItem("speakoutDeviceMode",privateDevice?"private":"shared");
+    sessionStorage.removeItem("speakoutManualLogout");
+    sessionStorage.removeItem("speakoutOnboarding");
+    try { await setPersistence(auth,privateDevice?browserLocalPersistence:browserSessionPersistence); }
+    catch(error){localStorage.removeItem("speakoutDeviceMode");sessionStorage.removeItem("speakoutDeviceMode");throw error;}
     const result = await signInWithEmailAndPassword(auth, email, password);
     showStatus("Login successful. Redirecting...", "success");
     await routeUserAfterLogin(result.user);
@@ -241,9 +253,15 @@ form.addEventListener("submit", async (e) => {
     if(error.code === "auth/invalid-credential") msg = "Invalid login details.";
     showStatus(msg, "error");
   }finally{
+    signingIn=false;
     loginBtn.disabled = false;
     loginBtn.textContent = "Login";
   }
+});
+onAuthStateChanged(auth,async user=>{
+  if(!user||signingIn)return;
+  try{await routeUserAfterLogin(user);}
+  catch(error){showStatus("Your session is active, but account verification is unavailable. Reload to try again.");}
 });
 </script>
 </body>
