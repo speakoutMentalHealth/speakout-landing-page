@@ -41,7 +41,7 @@ function episodeCard(x,index){
 }
 
 let meta=defaults[slug]||[slug.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase()),"Original","SpeakOut TV original programming."];
-let showImage="";
+let showImage="",catalogueIncomplete=false;
 
 try{
  const shows=await loadTvShows();
@@ -52,7 +52,7 @@ try{
      if(x.host){$("#showHost").textContent="Hosted by "+x.host;$("#showHost").hidden=false}
    }
  });
-}catch{}
+}catch{catalogueIncomplete=true}
 
 $("#showTitle").textContent=meta[0];
 $("#showLabel").textContent=(meta[1]||"SpeakOut Original").toUpperCase()+" · SPEAKOUT ORIGINAL";
@@ -65,7 +65,7 @@ let episodes=[];
 try{
  const all=await loadTvEpisodes();
  episodes=all.filter(x=>norm(x.show)===slug&&String(x.format||x.type||"").toLowerCase()!=="live");
-}catch{}
+}catch{catalogueIncomplete=true}
 
 const videoIds=new Set(episodes.map(x=>ytId(x.url||x.videoUrl)).filter(Boolean));
 starterEpisodes.forEach(x=>{
@@ -74,14 +74,15 @@ starterEpisodes.forEach(x=>{
 });
 episodes.sort((a,b)=>dateValue(b)-dateValue(a)||order(a,b));
 
-$("#episodeCount").textContent=episodes.length+(episodes.length===1?" episode":" episodes");
-$("#episodeGrid").innerHTML=episodes.length?episodes.map(episodeCard).join(""):'<div class="show-empty"><strong>No published episodes yet</strong><p>New episodes will appear here when they are published.</p><a href="tv-search.html">Explore other SpeakOut originals →</a></div>';
+$("#episodeCount").textContent=episodes.length+(episodes.length===1?" episode":" episodes")+(catalogueIncomplete?" · Catalogue incomplete":"");
+$("#episodeGrid").innerHTML=episodes.length?episodes.map(episodeCard).join(""):(catalogueIncomplete?'<div class="show-empty"><strong>Episode catalogue unavailable</strong><p>Check your connection and reload to try again.</p><a href="tv-search.html">Explore other SpeakOut originals →</a></div>':'<div class="show-empty"><strong>No published episodes yet</strong><p>New episodes will appear here when they are published.</p><a href="tv-search.html">Explore other SpeakOut originals →</a></div>');
 
 const first=episodes[0];
 const showArtItem={slug,title:meta[0],category:meta[1],show:meta[0]};
 const artwork=$("#showArtwork");
 artClass(showArtItem,"series").split(" ").forEach(cls=>artwork.classList.add(cls));
 if(first){
+ $("#startWatching").disabled=false;
  $("#startWatching").addEventListener("click",()=>location.href=watchHref(first));
  const heroImg=showImage||imageFor(first);
  if(heroImg){artwork.style.backgroundImage='url("'+heroImg.replace(/"/g,"%22")+'")';artwork.classList.add("has-image");artwork.innerHTML=artOverlay(showArtItem,"series");setMeta("og:image",heroImg,true);setMeta("twitter:image",heroImg)}

@@ -7,19 +7,19 @@ const $$=s=>[...document.querySelectorAll(s)];
 const preferredScrollBehavior=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const shelfKey="speakout-listen-shelf-v2";
-let items=[],filter="all",current=null;
+let items=[],filter="all",current=null,catalogueFailed=false;
 
 function spotifyEmbed(raw){
  try{
   const u=new URL(raw),host=u.hostname.replace(/^www\./,"");
-  if(host!=="open.spotify.com")return null;
+  if(u.protocol!=="https:"||u.username||u.password||u.port||host!=="open.spotify.com")return null;
   const path=u.pathname.replace(/^\/embed/,"");
-  if(/^\/(episode|show|track)\//.test(path))return "https://open.spotify.com/embed"+path+"?theme=0";
+  if(/^\/(episode|show|track)\/[A-Za-z0-9]+\/?$/.test(path))return "https://open.spotify.com/embed"+path+"?theme=0";
  }catch{}
  return null;
 }
 function safeAudio(raw){
- try{const u=new URL(raw,location.href);return["https:","http:"].includes(u.protocol)?u.href:null}catch{return null}
+ try{if(typeof raw!=="string"||!raw.trim())return null;const u=new URL(raw,location.href);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}
 }
 function dateValue(x){return Date.parse(x?.publishDate||x?.publishedAt||0)||0}
 function readShelf(){
@@ -66,6 +66,7 @@ function card(x,{compact=false}={}){
 
 function renderLibrary(){
  const out=$("#audioGrid");
+ if(catalogueFailed){out.innerHTML='<div class="listen-empty"><strong>Audio catalogue unavailable.</strong><p>Check your connection and reload this page to try again.</p></div>';return}
  const list=filter==="all"?items:items.filter(x=>String(x.audioType||"").toLowerCase()===filter.toLowerCase());
  out.innerHTML=list.length?list.map(x=>card(x)).join(""):'<div class="listen-empty"><strong>No published audio in this category yet.</strong><p>Try another filter or check back later.</p></div>';
 }
@@ -95,6 +96,11 @@ function setArtwork(x){
 }
 function openAudio(x,{autoplay=false,scroll=true}={}){
  if(!x)return;
+ const player=$("#persistentAudio");
+ player.pause();
+ player.removeAttribute("src");
+ player.load();
+ $("#miniPlayer").hidden=true;
  current=x;
  const spotify=spotifyEmbed(x.url||x.sourceUrl||""),direct=safeAudio(x.audioUrl||x.url||"");
  $("#listenType").textContent=(x.audioType||"SPEAKOUT AUDIO").toUpperCase();
@@ -124,12 +130,12 @@ function openAudio(x,{autoplay=false,scroll=true}={}){
 }
 function playDirect(x){
  const direct=safeAudio(x?.audioUrl||x?.url||"");
- if(!direct)return;
+ if(!direct){$("#listenStatus").textContent="This audio source is unavailable.";return}
  const player=$("#persistentAudio");
  if(player.src!==direct)player.src=direct;
  $("#miniTitle").textContent=x.title||"SpeakOut Audio";
  $("#miniPlayer").hidden=false;
- player.play().catch(()=>{});
+ player.play().catch(()=>{$("#listenStatus").textContent="Playback did not start. Use the player controls to try again.";});
 }
 async function shareCurrent(){
  if(!current)return;
@@ -148,19 +154,23 @@ async function shareCurrent(){
 }
 
 async function load(){
- try{items=await loadTvAudio()}catch{items=[]}
+ try{items=await loadTvAudio()}catch{items=[];catalogueFailed=true}
+ const status=$("#audioLibraryStatus");
+ status.hidden=!catalogueFailed;
+ if(catalogueFailed)status.textContent="The published audio library could not be loaded. The featured podcast may still be available through Spotify.";
  items.sort((a,b)=>(Number(a.order)||999)-(Number(b.order)||999)||dateValue(b)-dateValue(a));
  renderLibrary();
  renderShelf();
 
  const selectedId=new URLSearchParams(location.search).get("audio");
- const selected=items.find(x=>x.id===selectedId)||items[0]||null;
+ const selected=selectedId?items.find(x=>x.id===selectedId):items[0];
+ if(selectedId&&!selected&&!catalogueFailed){$("#audioLibraryStatus").hidden=false;$("#audioLibraryStatus").textContent="The requested audio is unavailable. Choose an item from the library.";}
  if(selected)openAudio(selected,{autoplay:false,scroll:false});
 }
 
 $$("[data-audio-filter]").forEach(button=>button.addEventListener("click",()=>{
  filter=button.dataset.audioFilter||"all";
- $$("[data-audio-filter]").forEach(x=>x.classList.toggle("active",x===button));
+ $("[data-audio-filter]").forEach(x=>{x.classList.toggle("active",x===button);x.setAttribute("aria-pressed",String(x===button));});
  renderLibrary();
 }));
 
@@ -183,6 +193,7 @@ $("#saveCurrentAudio").addEventListener("click",()=>{
  $("#listenStatus").textContent=saved?"Saved on this device.":"Removed from saved.";
 });
 $("#shareCurrentAudio").addEventListener("click",shareCurrent);
+$("#persistentAudio").addEventListener("error",()=>{if(!$("#miniPlayer").hidden)$("#listenStatus").textContent="Audio could not be played. Try again or select another item.";});
 $("#closeMiniPlayer").addEventListener("click",()=>{
  $("#persistentAudio").pause();
  $("#miniPlayer").hidden=true;

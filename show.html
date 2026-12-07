@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/tv/dark-readable.css?v=19">
 <link rel="stylesheet" href="css/account-controls.css?v=19">
 <link rel="stylesheet" href="css/tv/card-clarity.css?v=20">
+<link rel="stylesheet" href="css/pages/media-experience.css?v=21">
 <link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://i.ytimg.com">
 <link rel="canonical" href="https://speakoutmentalhealth.org/show.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SpeakOut TV">
@@ -28,7 +29,7 @@
 <meta name="theme-color" content="#0c121d"><link rel="manifest" href="tv.webmanifest"><link rel="apple-touch-icon" href="images/logo.png">
 <script defer src="js/marketing-foundation.js"></script>
 </head>
-<body class="tv-ios youth-show-page tv-clean tv-video-subpage">
+<body class="tv-ios youth-show-page tv-clean tv-video-subpage so-learning-workspace so-media-workspace so-playback-workspace">
 <a class="tv-skip-link" href="#mainContent">Skip to content</a>
 <header class="ios-topbar youth-topbar">
   <div class="tv-container ios-topbar-inner">
@@ -48,10 +49,10 @@
     <p id="showDescription">Stories, conversations and perspectives from SpeakOut TV.</p>
     <div class="show-world-meta">
       <span id="showHost" hidden></span>
-      <span id="episodeCount">Loading episodes…</span>
+      <span id="episodeCount" role="status">Loading episodes…</span>
     </div>
     <div class="show-world-actions">
-      <button type="button" class="tv-action-btn primary" id="startWatching">▶ Start watching</button>
+      <button type="button" class="tv-action-btn primary" id="startWatching" disabled>▶ Start watching</button>
       <a class="tv-action-btn secondary show-search-link" href="tv-search.html">Search TV</a>
     </div>
   </div>

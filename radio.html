@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/tv/dark-readable.css?v=19">
 <link rel="stylesheet" href="css/account-controls.css?v=19">
 <link rel="stylesheet" href="css/tv/card-clarity.css?v=20">
+<link rel="stylesheet" href="css/pages/media-experience.css?v=21">
 <link rel="preconnect" href="https://open.spotify.com">
 <link rel="canonical" href="https://speakoutmentalhealth.org/radio.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="SpeakOut TV">
@@ -30,7 +31,7 @@
 
 <script defer src="js/marketing-foundation.js"></script>
 </head>
-<body class="tv-ios youth-listen-page tv-clean tv-video-subpage">
+<body class="tv-ios youth-listen-page tv-clean tv-video-subpage so-learning-workspace so-media-workspace so-playback-workspace">
 <a class="tv-skip-link" href="#mainContent">Skip to content</a>
 <header class="ios-topbar youth-topbar">
   <div class="tv-container ios-topbar-inner">
@@ -42,7 +43,8 @@
 <main id="mainContent">
 <section class="tv-container listen-hero listen-hero-compact">
   <span class="youth-eyebrow">SPEAKOUT TV</span>
-  <h1>Audio</h1>
+  <h1>Listen &amp; unwind</h1>
+  <p>Podcasts, spoken word, interviews and conversations from SpeakOut.</p>
 </section>
 
 <section class="tv-container listen-now-section" id="nowPlaying">
@@ -87,14 +89,15 @@
   </div>
 
   <div class="listen-filter-rail" aria-label="Filter audio">
-    <button class="active" type="button" data-audio-filter="all">All</button>
-    <button type="button" data-audio-filter="Podcast">Podcasts</button>
-    <button type="button" data-audio-filter="Spoken Word">Spoken Word</button>
-    <button type="button" data-audio-filter="Interview">Interviews</button>
-    <button type="button" data-audio-filter="Music">Music</button>
-    <button type="button" data-audio-filter="Radio">Radio</button>
+    <button class="active" type="button" data-audio-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-audio-filter="Podcast" aria-pressed="false">Podcasts</button>
+    <button type="button" data-audio-filter="Spoken Word" aria-pressed="false">Spoken Word</button>
+    <button type="button" data-audio-filter="Interview" aria-pressed="false">Interviews</button>
+    <button type="button" data-audio-filter="Music" aria-pressed="false">Music</button>
+    <button type="button" data-audio-filter="Radio" aria-pressed="false">Radio</button>
   </div>
 
+  <p id="audioLibraryStatus" class="so-media-notice" role="status" hidden></p>
   <div class="listen-library-grid" id="audioGrid">
     <p class="empty-note">Loading published audio…</p>
   </div>
