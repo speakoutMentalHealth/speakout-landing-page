@@ -52,7 +52,7 @@ test("all video routes load card clarity after the base and dark theme",()=>{
 
 test("TV service worker caches card stylesheet without claiming other applications",()=>{
   const sw=read("tv-sw.js");
-  assert.match(sw,/speakout-tv-v20/);
+  assert.match(sw,/speakout-tv-v21/);
   assert.match(sw,/\.\/css\/tv\/card-clarity\.css/);
   assert.match(sw,/TV_PATHS\.has\(url\.pathname\)/);
   assert.match(sw,/key\.startsWith\("speakout-tv-"\)/);

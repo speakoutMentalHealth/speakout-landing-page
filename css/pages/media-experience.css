@@ -47,3 +47,16 @@ body.so-media-workspace.kiddies-premium .age-choice{white-space:normal}
 .so-access-status:empty{display:none}
 .so-mindcheck-help{font-size:.85rem;color:var(--so-muted);overflow-wrap:anywhere}
 .so-mindcheck-card #account{overflow-wrap:anywhere}
+
+/* Shared playback workspace: keep the existing cinema palettes. */
+body.so-playback-workspace .watch-player-shell{border-radius:var(--so-radius-card);overflow:hidden}
+body.so-playback-workspace :is(.watch-details,.listen-now-card,.up-next-card,.show-world-footer){border-radius:var(--so-radius-card);min-width:0;overflow-wrap:anywhere}
+body.so-playback-workspace :is(.watch-action,.listen-action,.listen-filter-rail button,.tv-action-btn,.listen-direct-play,.watch-back,.show-back){min-height:var(--so-tap);border-radius:var(--so-radius-control)}
+body.so-playback-workspace :is(.watch-back,.show-back){display:inline-flex;align-items:center}
+body.so-playback-workspace :is(.listen-card,.show-episode-art,.watch-related-art){border-radius:var(--so-radius-control)}
+body.so-playback-workspace :is(.watch-action,.tv-action-btn):disabled{opacity:.55;cursor:not-allowed}
+body.so-playback-workspace .listen-filter-rail button[aria-pressed="true"]{background:#d7e8ff!important;color:#0d1b30!important;border-color:#d7e8ff!important}
+body.so-playback-workspace .listen-hero p{line-height:1.55;max-width:46rem}
+body.so-playback-workspace .listen-card-save{min-width:44px;min-height:44px}
+body.so-playback-workspace [hidden]{display:none!important}
+@media(max-width:600px){body.so-playback-workspace .watch-actions{display:flex;flex-wrap:wrap;gap:8px}body.so-playback-workspace .watch-action{flex:1 1 120px}body.so-playback-workspace .listen-now-copy{min-width:0;overflow-wrap:anywhere}body.so-playback-workspace .listen-mini-player audio{min-width:0;max-width:100%}}

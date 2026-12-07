@@ -21,18 +21,22 @@ const starterEpisodes=[
 function youtubeId(raw){
  try{
   const u=new URL(raw),h=u.hostname.replace(/^www\./,"");
-  if(h==="youtu.be")return u.pathname.split("/").filter(Boolean)[0]||"";
-  if(h.endsWith("youtube.com"))return u.searchParams.get("v")||u.pathname.match(/\/(?:embed|live|shorts)\/([^/?]+)/)?.[1]||"";
+  if(u.protocol!=="https:"||u.username||u.password||u.port)return "";
+  let candidate="";
+  if(h==="youtu.be")candidate=u.pathname.split("/").filter(Boolean)[0]||"";
+  if(["youtube.com","m.youtube.com","youtube-nocookie.com"].includes(h))candidate=u.searchParams.get("v")||u.pathname.match(/\/(?:embed|live|shorts)\/([^/?]+)/)?.[1]||"";
+  return /^[A-Za-z0-9_-]{11}$/.test(candidate)?candidate:"";
  }catch{}
  return "";
 }
 function embed(raw){
  try{
   const u=new URL(raw),h=u.hostname.replace(/^www\./,""),y=youtubeId(raw);
+  if(u.protocol!=="https:"||u.username||u.password||u.port)return null;
   if(y)return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(y)+"?rel=0&playsinline=1";
-  if(h==="player.vimeo.com")return raw;
-  if(h==="vimeo.com"){const v=u.pathname.split("/").filter(Boolean)[0];if(v)return "https://player.vimeo.com/video/"+encodeURIComponent(v)}
-  if(h.endsWith("twitch.tv")){const ch=u.pathname.split("/").filter(Boolean)[0];if(ch)return "https://player.twitch.tv/?channel="+encodeURIComponent(ch)+"&parent="+encodeURIComponent(location.hostname)}
+  if(h==="player.vimeo.com"&&/^\/video\/\d+\/?$/.test(u.pathname))return u.href;
+  if(h==="vimeo.com"){const v=u.pathname.split("/").filter(Boolean)[0];if(/^\d+$/.test(v||""))return "https://player.vimeo.com/video/"+v}
+  if(h==="twitch.tv"){const ch=u.pathname.split("/").filter(Boolean)[0];if(/^[A-Za-z0-9_]{1,25}$/.test(ch||""))return "https://player.twitch.tv/?channel="+encodeURIComponent(ch)+"&parent="+encodeURIComponent(location.hostname)}
  }catch{}
  return null;
 }
@@ -119,9 +123,10 @@ function applySeo(x,playerUrl){
  const node=document.createElement("script");node.type="application/ld+json";node.id="videoStructuredData";node.textContent=JSON.stringify(schema);document.head.appendChild(node);
 }
 
+let catalogueIncomplete=false;
 async function loadAllEpisodes(){
  let episodes=[];
- try{episodes=await loadTvEpisodes()}catch{}
+ try{episodes=await loadTvEpisodes()}catch{catalogueIncomplete=true}
  const videoIds=new Set(episodes.map(x=>youtubeId(x.url||x.videoUrl)).filter(Boolean));
  for(const x of starterEpisodes){const y=youtubeId(x.url);if(!videoIds.has(y))episodes.push(x)}
  return episodes.filter(x=>String(x.format||x.type||"").toLowerCase()!=="live");
@@ -194,8 +199,11 @@ async function shareEpisode(){
 async function init(){
  if(!id){$("#watchPlayer").innerHTML='<div class="watch-unavailable"><strong>No episode selected.</strong><p>Choose something to watch from SpeakOut TV.</p><a href="tv.html#watch">Browse episodes →</a></div>';return}
  const all=await loadAllEpisodes(),current=await loadCurrent(all);
- if(!current){$("#watchPlayer").innerHTML='<div class="watch-unavailable"><strong>Episode not found or not published.</strong><p>It may have been moved or is not currently available.</p><a href="tv.html#discover">Discover something else →</a></div>';return}
+ if(!current){$("#watchPlayer").innerHTML=catalogueIncomplete?'<div class="watch-unavailable"><strong>Could not load the episode catalogue.</strong><p>Check your connection and reload, or browse the archive.</p><a href="tv.html#watch">Browse episodes →</a></div>':'<div class="watch-unavailable"><strong>Episode not found or not published.</strong><p>It may have been moved or is not currently available.</p><a href="tv-search.html">Discover something else →</a></div>';return}
  renderCurrent(current,all);
+ $("#shareEpisode").disabled=false;
+ $("#saveEpisode").disabled=false;
+ if(catalogueIncomplete)$("#shareStatus").textContent="Showing the available archive. Related episodes may be incomplete.";
  $("#shareEpisode")?.addEventListener("click",shareEpisode);
  $("#saveEpisode")?.addEventListener("click",()=>toggleSave(current.id));
 }

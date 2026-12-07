@@ -10,3 +10,20 @@ test("TV collection handlers never iterate a single element",()=>{
  assert.match(home,/if\(mood\)\{\$\$\("\.mood-chip"\)\.forEach/);
  for(const source of [search,home])assert.doesNotMatch(source,/(?<!\$)\$\([^;\n]*?\)\.forEach/);
 });
+
+test("watch listen and series share scoped playback styles and accessible initial states",()=>{
+ for(const p of ["watch.html","radio.html","show.html"]){const html=read(p);assert.ok(html.includes("so-playback-workspace"));assert.ok(html.includes("css/pages/media-experience.css"));}
+ assert.match(read("watch.html"),/id="shareEpisode" type="button" disabled/);
+ assert.match(read("show.html"),/id="startWatching" disabled/);
+ assert.match(read("radio.html"),/data-audio-filter="all" aria-pressed="true"/);
+});
+test("playback pages disclose catalogue errors and avoid stale audio",()=>{
+ const radio=read("js/speakout-radio.js"),watch=read("js/tv-watch.js"),show=read("js/tv-show.js");
+ assert.match(radio,/catalogueFailed=true/);assert.match(radio,/Audio catalogue unavailable/);
+ assert.match(radio,/player.pause\(\);\s*player.removeAttribute\("src"\);\s*player.load\(\);/);
+ assert.match(radio,/Playback did not start/);assert.match(radio,/setAttribute\("aria-pressed",String\(x===button\)\)/);
+ assert.match(watch,/Could not load the episode catalogue/);
+ assert.match(show,/Catalogue incomplete/);assert.match(show,/Episode catalogue unavailable/);
+ for(const code of [watch,radio])assert.ok(code.includes('u.protocol!=="https:"'));
+ assert.doesNotMatch(watch,/h.endsWith\("(youtube.com|twitch.tv)"\)/);
+});
