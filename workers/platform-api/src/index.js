@@ -1,3 +1,4 @@
+import {handleBookstoreWebhook,readWebhookBody,reconcileTestRefund} from "./bookstore-reconciliation.js";
 import { authorRoute, requireAuthorPilot } from "./bookstore-authors.js";
 import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
 import { studentOpportunityRoute } from "./student-opportunities.js";
@@ -4463,6 +4464,11 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if(path==="/v1/bookstore/test/admin-reconcile-refund"){
+    requireBookstorePilot(env);
+    const user=await authenticatedUser(request,env);
+    return reconcileTestRefund({user,data,get:path=>getDocument(env,path),transaction:fn=>runTransaction(env,fn),provider:makePaystackTestClient(env.BOOKSTORE_PAYSTACK_SECRET)});
+  }
   if (path.startsWith("/v1/bookstore/author-test/")) {
     requireAuthorPilot(env);
     const action=path.slice("/v1/bookstore/author-test/".length);
@@ -5830,6 +5836,13 @@ export default {
       if (path.startsWith("/v1/talent/") && !isTalentSetupAction(path.slice("/v1/talent/".length)) &&
           (env.SPEAKOUT_TALENT_ENABLED !== "true" || env.SPEAKOUT_EXAMS_ENABLED !== "true")) {
         return json({error:"Talent Discovery is not available on this deployment."},503,headers);
+      }
+      if(path==="/v1/bookstore/test/webhook"){
+        requireBookstorePilot(env);
+        if(env.BOOKSTORE_WEBHOOK_TEST_ENABLED!=="true"||!env.BOOKSTORE_WEBHOOK_TEST_SECRET)return json({error:"Test webhook unavailable."},503,headers);
+        const raw=await readWebhookBody(request);
+        const result=await handleBookstoreWebhook({raw,signature:request.headers.get("x-paystack-signature"),secret:env.BOOKSTORE_WEBHOOK_TEST_SECRET,get:path=>getDocument(env,path),transaction:fn=>runTransaction(env,fn),provider:makePaystackTestClient(env.BOOKSTORE_PAYSTACK_SECRET)});
+        return json(result,200,headers);
       }
       const type = request.headers.get("content-type") || "";
       let data = {};
