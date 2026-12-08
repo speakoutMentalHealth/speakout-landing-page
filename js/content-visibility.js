@@ -1,3 +1,5 @@
+import { libraryCoverUrl, libraryWebUrl } from "./library-content.js";
+
 const normalize = value => String(value ?? "").trim().toLowerCase();
 const hasText = value => typeof value === "string" && value.trim().length > 0;
 
@@ -98,6 +100,15 @@ export function bookReadiness(item = {}) {
 
   const hasAuthor = hasText(item.author) || hasText(item.authorName);
   const hasCover = hasSafeAssetPath(item.coverUrl) || hasSafeAssetPath(item.coverImage);
+  // External paid listings are reviewed catalogue entries, not hosted manuscripts.
+  // Their private full text remains with the seller; never require it in a public record.
+  if (normalize(item.accessType) === "paid" && hasText(item.purchaseUrl)) {
+    if (!hasAuthor) reasons.push("Add an author");
+    if (!libraryCoverUrl(item.coverUrl) && !libraryCoverUrl(item.coverImage)) reasons.push("Add a safe cover image");
+    if (!libraryWebUrl(item.purchaseUrl).startsWith("https://")) reasons.push("Add a secure purchase link");
+    if (!Number.isFinite(Number(item.price)) || Number(item.price) <= 0) reasons.push("Add a positive price");
+    return { ready: reasons.length === 0, reasons, wordCount: countWords([item.shortDescription, item.description]), minimumWords: 0, kind: "external-paid-book" };
+  }
   const chapterList = Array.isArray(item.chapters) ? item.chapters : [];
   const hasStructuredChapters = chapterList.length >= 3 && chapterList.every(chapter => hasText(chapter?.title));
   const hasChapterBodies = hasStructuredChapters && chapterList.every(chapter => hasText(chapter.content) || hasText(chapter.body));
