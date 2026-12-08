@@ -1310,7 +1310,7 @@ function renderBook(book){
 
 
   const purchaseUrl =
-    libraryWebUrl(book.purchaseUrl);
+    libraryWebUrl(book.purchaseUrl).startsWith("https://") ? libraryWebUrl(book.purchaseUrl) : "";
 
   const hasReaderContent = hasLibraryReaderContent(book);
   const readingUrl = allowed ? libraryReadingUrl(book) : "";
@@ -1328,7 +1328,7 @@ function renderBook(book){
         target="_blank"
         rel="noopener noreferrer"
       >
-        🛒 Get this Book${book.purchasePlatform ? ` on ${escapeHtml(book.purchasePlatform)}` : ""}
+        Buy from seller${book.purchasePlatform ? ` on ${escapeHtml(book.purchasePlatform)}` : ""}
       </a>
     `
     : downloadOnlyUrl
@@ -1385,7 +1385,7 @@ function renderBook(book){
         rel="noopener noreferrer"
         id="purchaseBookButton"
       >
-        🛒 Get this Book${book.purchasePlatform ? ` on ${escapeHtml(book.purchasePlatform)}` : ""}
+        Buy from seller${book.purchasePlatform ? ` on ${escapeHtml(book.purchasePlatform)}` : ""}
       </a>
 
       <button
