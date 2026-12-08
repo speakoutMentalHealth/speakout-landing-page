@@ -24,3 +24,15 @@ test("release capacity check precedes staging deployment", () => {
   const deploy = source.indexOf("Deploy branch Firestore rules to staging");
   assert.ok(preflight >= 0 && deploy > preflight);
 });
+
+test("school staging cleanup tracks deterministic fixture IDs before writes and retains fallback discovery", () => {
+  const source = read("./school-management-browser.mjs");
+  const membership = source.indexOf("cleanupPaths.add(`programmeMemberships/${programmeId}__${student.localId}`)");
+  const submission = source.indexOf("cleanupPaths.add(`programmeSubmissions/${assignmentId}__${student.localId}`)");
+  assert.ok(membership >= 0 && membership < source.indexOf('await page.locator("#memberForm button'));
+  assert.ok(submission >= 0 && submission < source.indexOf('await page.locator("#onBehalfForm button'));
+  assert.match(source, /knownCleanupCollections\.add\("programmeSubmissions"\)/);
+  assert.match(source, /if \(knownCleanupCollections\.has\(name\)\) continue;/);
+  assert.match(source, /await queryCleanupRecords\(name, filters\)/);
+  assert.match(source, /await runCleanup\(tasks, artifactsDir\)/);
+});
