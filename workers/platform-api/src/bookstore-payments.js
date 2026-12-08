@@ -9,6 +9,16 @@ const validReference = value => {
   if (typeof value !== "string" || !/^sotest-[a-f0-9]{32}$/.test(value)) fail("Invalid purchase reference.");
   return value;
 };
+function manifest(listing) {
+  const chapters = listing.chapters;
+  if (!Array.isArray(chapters) || chapters.length < 1 || chapters.length > 150) fail("Book is not ready for test purchase.",409);
+  const ids = new Set();
+  return chapters.map(ch => {
+    const id = validId(ch?.id);
+    if (ids.has(id) || typeof ch.title !== "string" || !ch.title.trim() || ch.title.length > 200) fail("Invalid chapter index.",409);
+    ids.add(id); return {id,title:ch.title.trim()};
+  });
+}
 const amountValid = value => Number.isSafeInteger(value) && value >= 100 && value <= 100000000;
 
 export function requireBookstorePilot(env) {
@@ -58,6 +68,14 @@ function orderProjection(order) {
 
 export async function bookstorePaymentRoute({action,user,data,transaction,get,provider,makeReference = () => "sotest-" + crypto.randomUUID().replaceAll("-",""),now = () => new Date().toISOString()}) {
   const uid = validId(user?.uid);
+  if (action === "recover") {
+    const bookId = validId(data?.bookId);
+    const lock = await get(`bookstoreOrders/lock-${uid}/books/${bookId}`);
+    if (!lock) return {status:"not_started",bookId};
+    const order = await get("bookstoreOrders/" + validReference(lock.reference));
+    if (!order || order.userId !== uid || order.bookId !== bookId || order.mode !== "test") fail("Purchase not found.",404);
+    return orderProjection(order);
+  }
   if (action === "initialize") {
     const bookId = validId(data?.bookId);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email || "")) fail("A valid account email is required.");
@@ -78,7 +96,7 @@ export async function bookstorePaymentRoute({action,user,data,transaction,get,pr
       if (!listing || listing.status !== "published" || listing.testCheckoutEnabled !== true ||
           listing.currency !== "NGN" || !amountValid(listing.priceMinor)) fail("This title is not available for test purchase.",409);
       const order = {reference,bookId,userId:uid,amountMinor:listing.priceMinor,currency:"NGN",
-        mode:"test",status:"initializing",createdAt:now()};
+        mode:"test",status:"initializing",title:String(listing.title || "Untitled book").slice(0,200),chapters:manifest(listing),createdAt:now()};
       tx.set("bookstoreOrders/" + reference,order);
       tx.set(lockPath,{reference});
       return {order,fresh:true};
@@ -88,7 +106,7 @@ export async function bookstorePaymentRoute({action,user,data,transaction,get,pr
     const order = claim.order;
     // External calls must occur outside retriable Firestore transactions.
     const initialized = await provider.initialize({email:user.email,amount:order.amountMinor,currency:order.currency,
-      reference:order.reference,callback_url:"https://speakout-portal-staging.web.app/e-library.html"});
+      reference:order.reference,callback_url:"https://speakout-portal-staging.web.app/bookstore-pilot.html"});
     if (initialized.reference !== order.reference) fail("Provider reference mismatch.",502);
     const url = checkoutUrl(initialized.authorization_url);
     return transaction(async tx => {
@@ -126,7 +144,7 @@ export async function bookstorePaymentRoute({action,user,data,transaction,get,pr
       const paid = {...current,status:"paid",verifiedAt:now()};
       tx.set(path,paid);
       tx.set(eventPath,{reference,userId:uid,bookId:current.bookId,amountMinor:current.amountMinor,currency:current.currency,mode:"test",status:"verified"});
-      tx.set(entitlementPath,{bookId:current.bookId,userId:uid,status:"active",reference,mode:"test",grantedAt:now()});
+      tx.set(entitlementPath,{bookId:current.bookId,userId:uid,status:"active",reference,mode:"test",title:current.title,chapters:current.chapters,grantedAt:now()});
       return orderProjection(paid);
     });
   }
