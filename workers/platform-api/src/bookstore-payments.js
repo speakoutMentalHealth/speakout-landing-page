@@ -1,3 +1,4 @@
+import { testSaleLedger } from "./bookstore-authors.js";
 // Staging-only payment pilot. Never accept client prices or payment status.
 // Native live sales, royalties and refunds need separate release approval.
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
@@ -95,7 +96,14 @@ export async function bookstorePaymentRoute({action,user,data,transaction,get,pr
       const listing = await tx.get("bookstoreListings/" + bookId);
       if (!listing || listing.status !== "published" || listing.testCheckoutEnabled !== true ||
           listing.currency !== "NGN" || !amountValid(listing.priceMinor)) fail("This title is not available for test purchase.",409);
+      let commercialTerms;
+      if(listing.commercialTermsRequired === true){
+        const terms = await tx.get("bookstoreCommercialTerms/" + bookId);
+        if(!terms || terms.bookId!==bookId || terms.mode!=="test" || !Number.isSafeInteger(terms.commissionBps) || terms.commissionBps<0 || terms.commissionBps>10000 || !Number.isSafeInteger(terms.version))fail("Commercial terms unavailable.",409);
+        commercialTerms={authorId:validId(terms.authorId),commissionBps:terms.commissionBps,version:terms.version};
+      }
       const order = {reference,bookId,userId:uid,amountMinor:listing.priceMinor,currency:"NGN",
+        ...(commercialTerms?{commercialTerms}:{}),
         mode:"test",status:"initializing",title:String(listing.title || "Untitled book").slice(0,200),chapters:manifest(listing),createdAt:now()};
       tx.set("bookstoreOrders/" + reference,order);
       tx.set(lockPath,{reference});
@@ -141,6 +149,12 @@ export async function bookstorePaymentRoute({action,user,data,transaction,get,pr
       const event = await tx.get(eventPath);
       const entitlement = await tx.get(entitlementPath);
       if (event || entitlement?.status === "active" || entitlement?.status === "revoked") fail("Purchase requires reconciliation.",409);
+      const ledger = testSaleLedger(current,verified);
+      if(ledger){
+        const ledgerPath="bookstoreLedger/"+reference;
+        if(await tx.get(ledgerPath))fail("Purchase requires reconciliation.",409);
+        tx.set(ledgerPath,ledger);
+      }
       const paid = {...current,status:"paid",verifiedAt:now()};
       tx.set(path,paid);
       tx.set(eventPath,{reference,userId:uid,bookId:current.bookId,amountMinor:current.amountMinor,currency:current.currency,mode:"test",status:"verified"});

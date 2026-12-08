@@ -975,3 +975,17 @@ test("native bookstore public metadata and paid chapter entitlements are isolate
   await assertFails(getDoc(doc(anon,"bookstoreListings/book-a")));
   await assertSucceeds(getDoc(doc(buyer,"bookstoreContent/book-a/chapters/chapter-1")));
 });
+
+test("native author drafts and commercial terms cannot bypass the server",async()=>{
+  await seed("users/admin-a",profile("admin-a","admin"));
+  await seed("bookstoreAuthorDrafts/draft-a",{authorId:"author-a",status:"pending"});
+  await seed("bookstoreCommercialTerms/book-a",{authorId:"author-a",commissionBps:1000});
+  for(const db of [testEnv.unauthenticatedContext().firestore(),testEnv.authenticatedContext("author-a").firestore(),testEnv.authenticatedContext("admin-a").firestore()]){
+    for(const path of ["bookstoreAuthorDrafts/draft-a","bookstoreCommercialTerms/book-a"]){
+      await assertFails(getDoc(doc(db,path)));
+      await assertFails(updateDoc(doc(db,path),{status:"approved"}));
+      await assertFails(deleteDoc(doc(db,path)));
+    }
+    await assertFails(setDoc(doc(db,"bookstoreCommercialTerms/forged"),{commissionBps:0}));
+  }
+});
