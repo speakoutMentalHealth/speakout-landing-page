@@ -50,7 +50,8 @@ export function makePaystackTestClient(secret, fetcher = fetch) {
   }
   return {
     initialize: body => call("/transaction/initialize",body),
-    verify: reference => call("/transaction/verify/" + validReference(reference))
+    verify: reference => call("/transaction/verify/" + validReference(reference)),
+    fetchRefund: refundId => { if(!Number.isSafeInteger(refundId)||refundId<=0)fail("Invalid refund ID.");return call("/refund/"+refundId); }
   };
 }
 
@@ -132,7 +133,7 @@ export async function bookstorePaymentRoute({action,user,data,transaction,get,pr
     const path = "bookstoreOrders/" + reference;
     const order = await get(path);
     if (!order || order.userId !== uid || order.mode !== "test") fail("Purchase not found.",404);
-    if (order.status === "paid") return orderProjection(order);
+    if (["paid","refunded"].includes(order.status)) return orderProjection(order);
     if (!["initializing","awaiting_payment"].includes(order.status)) fail("Purchase requires review.",409);
     const verified = await provider.verify(reference);
     if (verified.status !== "success") return {reference,status:"not_confirmed"};

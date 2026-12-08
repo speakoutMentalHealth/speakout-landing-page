@@ -65,9 +65,11 @@ else{
  });
  $("refresh").addEventListener("click",mine);
  $("admin-load").addEventListener("click",()=>run("admin-list",{},r=>records("reviews",r.drafts,(el,x)=>el.append(make("h3",x.title),make("p",x.author+" · "+x.chapterCount+" chapters"),btn("Review manuscript",()=>inspect(x.id))))));
+ $("refund-review").addEventListener("submit",async event=>{event.preventDefault();if(!user||busy)return;const epoch=session;busy=true;status("Verifying existing test refund…");$("refund-result").textContent="";try{const result=await platformRequest("/v1/bookstore/test/admin-reconcile-refund",{reference:$("refund-reference").value.trim(),refundId:Number($("refund-id").value)});if(epoch===session){$("refund-result").textContent="Reconciled: "+money(result.refundedMinor)+(result.status==="refunded"?" · Book access revoked after full refund.":" · Partial refund; review required.")+(result.duplicate?" · Already recorded.":"");status("Test refund verified.");}}catch(error){if(epoch===session)status(error.message||"Refund could not be verified.");}finally{if(epoch===session)busy=false;}});
  $("admin-ledger").addEventListener("click",()=>run("admin-reconciliation",{},r=>ledger("ledger",r.entries)));
  onAuthStateChanged(auth,account=>{
   session++;user=account;busy=false;$("workspace").hidden=!account;
+  $("refund-review").reset();$("refund-result").textContent="";
   $("submission").reset();$("chapters").replaceChildren();chapter();
   for(const id of ["mine","earnings","reviews","inspect","ledger"])$(id).replaceChildren();
   status(account?"Signed in. Test-only author workspace.":"Sign in using the shared account controls.");
