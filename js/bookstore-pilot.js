@@ -1,0 +1,128 @@
+import {auth,db,app} from "../firebase-config.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+import {collection,doc,query,where,limit,getDocsFromServer,getDocFromServer} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+import {platformRequest} from "./platform-api.js";
+
+const $=id=>document.getElementById(id);
+const validId=value=>typeof value==="string"&&/^[A-Za-z0-9_-]{1,180}$/.test(value);
+const validReference=value=>typeof value==="string"&&/^sotest-[a-f0-9]{32}$/.test(value);
+const request=(action,data)=>platformRequest("/v1/bookstore/test/"+action,data);
+const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
+const button=(text,action)=>{const el=make("button",text);el.type="button";el.addEventListener("click",action);return el};
+const isStage=app.options.projectId==="speakout-portal-staging"&&["speakout-portal-staging.web.app","speakout-portal-staging.firebaseapp.com"].includes(location.hostname);
+let user=null,session=0,readerRequest=0,activeBook=null,busy=false;
+const current=(epoch,uid)=>epoch===session&&auth.currentUser?.uid===uid;
+function clearReader(){
+  readerRequest++;activeBook=null;$("reader").hidden=true;$("chapter").replaceChildren();
+  for(const id of ["chapter-body","chapter-title","chapter-status","reader-title"])$(id).textContent="";
+}
+function message(text){$("payment-status").textContent=text}
+function clearCheckout(){$("continue-checkout").hidden=true;$("continue-checkout").removeAttribute("href")}
+function paymentResult(result){
+  clearCheckout();
+  if(validReference(result.reference))$("reference").value=result.reference;
+  if(result.status==="paid"||result.status==="owned"){
+    message("Purchase verified. Open the book from My purchased books.");return;
+  }
+  if(result.status==="awaiting_payment"&&result.checkoutUrl){
+    const url=new URL(result.checkoutUrl);
+    if(url.origin!=="https://checkout.paystack.com"||url.username||url.password)throw Error("Invalid checkout destination.");
+    $("continue-checkout").href=url.href;$("continue-checkout").hidden=false;
+    message("Test checkout is ready. Continue to Paystack, then return to verify. Keep the purchase reference.");return;
+  }
+  if(result.status==="not_started"){message("No previous purchase found for this title.");return;}
+  if(result.status==="initializing"){message("The original checkout is not yet available. Keep this reference; do not start another payment.");return;}
+  message("Payment has not been confirmed. If you already paid, retry verification later. Do not pay again.");
+}
+async function payment(action,data){
+  if(!user){message("Sign in first with your SpeakOut test account.");return}
+  if(busy)return;
+  const epoch=session,uid=user.uid;busy=true;$("verify").disabled=true;clearCheckout();message("Checking purchase…");
+  try{const result=await request(action,data);if(!current(epoch,uid))return;
+    paymentResult(result);
+    if(["paid","owned"].includes(result.status))await loadShelf(epoch,uid);
+  }catch(error){if(current(epoch,uid))message(error.message||"Payment could not be confirmed. Keep your original reference.");}
+  finally{if(current(epoch,uid)){busy=false;$("verify").disabled=false;}}
+}
+async function loadCatalog(epoch){
+  const grid=$("catalog");grid.replaceChildren(make("p","Loading test books…"));
+  try{
+    const snapshot=await getDocsFromServer(query(collection(db,"bookstoreListings"),where("status","==","published"),limit(100)));
+    if(epoch!==session)return;grid.replaceChildren();
+    for(const row of snapshot.docs){
+      const data=row.data();if(!validId(row.id)||data.testCheckoutEnabled!==true||data.currency!=="NGN"||!Number.isSafeInteger(data.priceMinor)||data.priceMinor<100||data.priceMinor>100000000)continue;
+      const card=make("article");card.className="book";
+      card.append(make("h3",String(data.title||"Untitled book")),make("p",String(data.author||"SpeakOut")),make("p",String(data.description||"")),make("strong",new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100)),make("p","Test payment only"));
+      const buy=button("Start test checkout",()=>payment("initialize",{bookId:row.id}));
+      const recover=button("Recover purchase",()=>payment("recover",{bookId:row.id}));recover.className="secondary";
+      buy.disabled=!user;recover.disabled=!user;card.append(buy,document.createTextNode(" "),recover);grid.append(card);
+    }
+    if(!grid.children.length)grid.append(make("p","No test titles are available yet."));
+  }catch{if(epoch===session)grid.replaceChildren(make("p","Test catalogue unavailable. Try again later."));}
+}
+async function loadShelf(epoch,uid){
+  const shelf=$("shelf");shelf.replaceChildren(make("p","Loading purchased books…"));
+  try{
+    const snapshot=await getDocsFromServer(query(collection(db,"bookstoreEntitlements",uid,"books"),where("status","==","active"),limit(100)));
+    if(!current(epoch,uid))return;shelf.replaceChildren();
+    for(const row of snapshot.docs){
+      const entry=row.data();if(entry.mode!=="test"||!validId(row.id)||entry.bookId!==row.id||entry.userId!==uid)continue;
+      const card=make("article");card.className="book";
+      card.append(make("h3",String(entry.title||"Purchased book")),make("p","Verified test purchase"),button("Read book",()=>openBook(row.id)));shelf.append(card);
+    }
+    if(!shelf.children.length)shelf.append(make("p","No verified test purchases yet."));
+  }catch{if(current(epoch,uid))shelf.replaceChildren(make("p","Could not load purchases. Sign in again or retry."));}
+}
+async function openBook(bookId){
+  if(!user||!validId(bookId))return;
+  clearReader();const epoch=session,uid=user.uid,token=++readerRequest;
+  $("reader").hidden=false;$("reader-title").textContent="Opening book…";
+  try{
+    const snap=await getDocFromServer(doc(db,"bookstoreEntitlements",uid,"books",bookId));
+    if(!current(epoch,uid)||token!==readerRequest)return;
+    const item=snap.data();
+    if(!snap.exists()||item.status!=="active"||item.mode!=="test"||item.userId!==uid||item.bookId!==bookId)throw Error("No active purchase.");
+    const chapters=Array.isArray(item.chapters)?item.chapters.filter(ch=>validId(ch?.id)&&typeof ch.title==="string"):[];
+    if(!chapters.length)throw Error("Chapter index unavailable. Contact SpeakOut.");
+    activeBook={bookId,chapters};
+    $("reader-title").textContent=String(item.title||"Purchased book");
+    for(const ch of chapters){const option=make("option",ch.title);option.value=ch.id;$("chapter").append(option)}
+    $("reader-title").focus();await loadChapter();
+  }catch{if(current(epoch,uid)&&token===readerRequest){$("reader-title").textContent="Book unavailable";$("chapter-status").textContent="Access could not be confirmed. Sign in and try again.";}}
+}
+async function loadChapter(){
+  if(!user||!activeBook)return;
+  const epoch=session,uid=user.uid,token=++readerRequest,bookId=activeBook.bookId,chapterId=$("chapter").value;
+  if(!activeBook.chapters.some(ch=>ch.id===chapterId))return;
+  $("chapter-body").textContent="";$("chapter-title").textContent="";$("chapter-status").textContent="Loading chapter…";
+  $("previous").disabled=$("chapter").selectedIndex<=0;$("next").disabled=$("chapter").selectedIndex>=activeBook.chapters.length-1;
+  try{
+    const snap=await getDocFromServer(doc(db,"bookstoreContent",bookId,"chapters",chapterId));
+    if(!current(epoch,uid)||token!==readerRequest)return;
+    const ch=snap.data();if(!snap.exists()||ch.status!=="released"||typeof ch.body!=="string")throw Error();
+    $("chapter-title").textContent=activeBook.chapters.find(x=>x.id===chapterId).title;
+    // Plain text only: never execute uploaded HTML or embedded scripts.
+    $("chapter-body").textContent=ch.body;$("chapter-status").textContent="";
+  }catch{if(current(epoch,uid)&&token===readerRequest)$("chapter-status").textContent="Chapter unavailable or your access has changed.";}
+}
+if(!isStage){$("availability").textContent="The test bookstore is available only on the staging site. Use the public e-library to browse books.";}
+else{
+  $("availability").textContent="Test bookstore. Native production checkout is disabled.";$("pilot").hidden=false;
+  const params=new URLSearchParams(location.search);const returned=params.get("reference")||params.get("trxref");
+  if(validReference(returned))$("reference").value=returned;
+  if(params.has("reference")||params.has("trxref"))history.replaceState(null,"",location.pathname);
+  $("recovery").addEventListener("submit",event=>{event.preventDefault();const reference=$("reference").value.trim();if(validReference(reference))payment("verify",{reference});else message("Enter a valid test purchase reference.");});
+  $("close-reader").addEventListener("click",clearReader);
+  $("chapter").addEventListener("change",loadChapter);
+  $("previous").addEventListener("click",()=>{if(activeBook&&$("chapter").selectedIndex>0){$("chapter").selectedIndex--;loadChapter()}});
+  $("next").addEventListener("click",()=>{if(activeBook&&$("chapter").selectedIndex<activeBook.chapters.length-1){$("chapter").selectedIndex++;loadChapter()}});
+  $("text-size").addEventListener("change",()=>{$("chapter-body").className="reading "+$("text-size").value;});
+  onAuthStateChanged(auth,account=>{
+    session++;user=account;busy=false;clearReader();clearCheckout();message("");$("verify").disabled=!account;
+    $("identity").textContent=account?"Signed in with a test account.":"Sign in to start or recover a purchase.";
+    $("login").hidden=!!account;
+    $("shelf").replaceChildren(make("p",account?"Loading purchases…":"Sign in to see purchased books."));
+    loadCatalog(session);
+    if(account)loadShelf(session,account.uid);
+  });
+}
