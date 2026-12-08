@@ -4,7 +4,7 @@ import {requireBookstorePilot,makePaystackTestClient,bookstorePaymentRoute} from
 const reference = "sotest-" + "a".repeat(32);
 const user = {uid:"reader-a",email:"reader@example.test"};
 function fixture() {
-  const records = new Map([["bookstoreListings/book-a",{status:"published",testCheckoutEnabled:true,currency:"NGN",priceMinor:200000}]]);
+  const records = new Map([["bookstoreListings/book-a",{status:"published",testCheckoutEnabled:true,currency:"NGN",priceMinor:200000,title:"Test book",chapters:[{id:"chapter-1",title:"First chapter"}]}]]);
   let initializations = 0;
   let verification = {status:"success",domain:"test",reference,currency:"NGN",amount:200000};
   const provider = {initialize:async body=>{initializations++;assert.equal(body.amount,200000);return {reference,authorization_url:"https://checkout.paystack.com/example"}},verify:async()=>verification};
@@ -54,4 +54,23 @@ test("uncertain initialization is not retried blindly",async()=>{
   await assert.rejects(f.route("initialize",{bookId:"book-a"}));
   assert.equal((await f.route("initialize",{bookId:"book-a"})).status,"initializing");
   assert.equal(calls,1);
+});
+
+test("recovery is read-only and purchase snapshot supports delisted books",async()=>{
+  const f=fixture();
+  assert.equal((await f.route("recover",{bookId:"book-a"})).status,"not_started");
+  assert.equal(f.initializations(),0);
+  const first=await f.route("initialize",{bookId:"book-a"});
+  assert.deepEqual(await f.route("recover",{bookId:"book-a"}),first);
+  assert.equal((await f.route("recover",{bookId:"book-a"},{uid:"reader-b",email:"other@example.test"})).status,"not_started");
+  f.records.delete("bookstoreListings/book-a");
+  await f.route("verify",{reference});
+  assert.deepEqual(f.records.get("bookstoreEntitlements/reader-a/books/book-a").chapters,[{id:"chapter-1",title:"First chapter"}]);
+});
+test("reject duplicate or missing chapter indexes before payment",async()=>{
+  const f=fixture();
+  const listing=f.records.get("bookstoreListings/book-a");
+  listing.chapters=[{id:"one",title:"One"},{id:"one",title:"Duplicate"}];
+  await assert.rejects(f.route("initialize",{bookId:"book-a"}),{status:409});
+  assert.equal(f.initializations(),0);
 });
