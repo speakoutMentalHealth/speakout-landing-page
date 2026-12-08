@@ -1,3 +1,4 @@
+import { authorRoute, requireAuthorPilot } from "./bookstore-authors.js";
 import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
@@ -4462,6 +4463,15 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if (path.startsWith("/v1/bookstore/author-test/")) {
+    requireAuthorPilot(env);
+    const action=path.slice("/v1/bookstore/author-test/".length);
+    const user=action.startsWith("admin-")?await authenticatedUser(request,env):await verifiedIdentity(request,env);
+    return authorRoute({action,user,data,get:path=>getDocument(env,path),
+      transaction:fn=>runTransaction(env,fn),
+      query:(collection,field,value,limit)=>queryDocumentsByField(env,collection,field,value,limit),
+      list:(collection,limit)=>listDocuments(env,collection,limit)});
+  }
   if (path.startsWith("/v1/bookstore/test/")) {
     requireBookstorePilot(env);
     const user = await verifiedIdentity(request, env);
