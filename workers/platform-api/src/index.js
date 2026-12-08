@@ -1,3 +1,4 @@
+import { signedBookstoreWebhook, reconcileTestRefund } from "./bookstore-reconciliation.js";
 import { authorRoute, requireAuthorPilot } from "./bookstore-authors.js";
 import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
 import { studentOpportunityRoute } from "./student-opportunities.js";
@@ -4472,6 +4473,12 @@ async function route(request, env, path, data) {
       query:(collection,field,value,limit)=>queryDocumentsByField(env,collection,field,value,limit),
       list:(collection,limit)=>listDocuments(env,collection,limit)});
   }
+  if (path === "/v1/bookstore/test/reconcile-refund") {
+    requireBookstorePilot(env);
+    const user=await authenticatedUser(request,env);
+    return reconcileTestRefund({user,data,get:path=>getDocument(env,path),
+      transaction:fn=>runTransaction(env,fn),provider:makePaystackTestClient(env.BOOKSTORE_PAYSTACK_SECRET)});
+  }
   if (path.startsWith("/v1/bookstore/test/")) {
     requireBookstorePilot(env);
     const user = await verifiedIdentity(request, env);
@@ -5830,6 +5837,12 @@ export default {
       if (path.startsWith("/v1/talent/") && !isTalentSetupAction(path.slice("/v1/talent/".length)) &&
           (env.SPEAKOUT_TALENT_ENABLED !== "true" || env.SPEAKOUT_EXAMS_ENABLED !== "true")) {
         return json({error:"Talent Discovery is not available on this deployment."},503,headers);
+      }
+      if (path === "/v1/bookstore/test/paystack-webhook") {
+        requireBookstorePilot(env);
+        const result=await signedBookstoreWebhook({request,env,get:path=>getDocument(env,path),
+          transaction:fn=>runTransaction(env,fn),provider:makePaystackTestClient(env.BOOKSTORE_PAYSTACK_SECRET)});
+        return json(result,200,headers);
       }
       const type = request.headers.get("content-type") || "";
       let data = {};
