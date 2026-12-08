@@ -19,7 +19,7 @@
 <a class="btn dark" href="auth.html">Login</a>
 </nav></div></header>
 <main id="main-content">
-<section class="hero"><div class="container"><span class="kicker">Free &amp; Paid Books, Open to Everyone</span><h1>SpeakOut E-Library</h1><p>Read free interactive books, guides and workbooks with chapter navigation, activities and progress tracking &#x2014; or discover paid books from independent authors, with a direct link to buy on Selar, Amazon or elsewhere.</p><p><a class="btn primary" href="#books">Browse Books</a> <a class="btn gold" href="submit-book.html">Submit Your Book</a></p></div></section>
+<section class="hero"><div class="container"><span class="kicker">Free &amp; Paid Books, Open to Everyone</span><h1>SpeakOut E-Library</h1><p>Read free interactive books, guides and workbooks with chapter navigation, activities and progress tracking &#x2014; or discover paid books from independent authors, with a direct link to buy on Selar, Amazon or elsewhere.</p><p><a class="btn primary" href="#books">Browse Books</a> <a class="btn gold" href="submit-book.html">Submit Your Book</a> <a class="btn softBtn" id="bookstorePilotLink" href="bookstore-pilot.html" hidden>Test bookstore &amp; purchases</a></p></div></section>
 <aside class="catalog-jump" aria-label="Learning destinations"><div class="container"><div><strong>Choose how you want to learn</strong><p>Open a practical guide or move into a structured SpeakHub course.</p></div><div class="catalog-jump__links"><a href="speakhub.html">Browse courses</a><a aria-current="page" href="e-library.html">Open the library</a></div></div></aside>
 <section class="experience-strip" aria-label="Interactive reading features"><div class="container experience-grid">
 <div class="experience-card"><span class="experience-icon" aria-hidden="true">🔊</span><div><strong>Read or listen</strong><small>Let your device read interactive books aloud at your preferred speed.</small></div></div>
@@ -30,7 +30,8 @@
 <section id="books"><div class="container"><div class="catalog-section-heading"><div><span class="label">E-Library catalogue</span><h2>Books ready to read</h2><p>Browse published free books and reviewed paid listings. External sellers handle their own payment and delivery.</p></div></div><div class="loading" id="loading">Loading books...</div><div class="grid g3 catalog-grid" id="bookGrid"></div></div></section>
 </main><footer class="footer"><div class="container">SpeakOut Portal • <a href="portal.html">Back to Portal</a></div></footer>
 <script type="module">
-import { db } from "./firebase-config.js";
+import { db, app } from "./firebase-config.js";
+if(app.options.projectId==="speakout-portal-staging")document.getElementById("bookstorePilotLink").hidden=false;
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { isPublicBook } from "./js/content-visibility.js";
 import { libraryCoverUrl, libraryWebUrl } from "./js/library-content.js";
