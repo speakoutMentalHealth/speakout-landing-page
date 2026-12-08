@@ -27,33 +27,38 @@
 <div class="experience-card"><span class="experience-icon" aria-hidden="true">✓</span><div><strong>Continue where you stopped</strong><small>Signed-in readers can save progress and return later.</small></div></div>
 </div></section>
 <section class="controls" id="filters"><div class="container"><div class="panel"><span class="label" id="searchLabel">Find a resource</span><div class="controls-grid"><input aria-label="Search books by title, author or description" class="input" id="searchInput" placeholder="Search books..."/><select aria-label="Filter by category" class="select" id="categoryFilter"><option value="all">All Categories</option><option value="mental-health">Mental Health</option><option value="leadership">Leadership</option><option value="digital-skills">Digital Skills</option><option value="career">Career</option><option value="financial-literacy">Financial Literacy</option><option value="teacher-training">Teacher Training</option><option value="parent-training">Parent Training</option><option value="ambassador-training">Ambassador Training</option><option value="ngo-community">NGO &amp; Community</option><option value="public-speaking">Public Speaking</option><option value="general">General</option></select><select aria-label="Filter by access type" class="select" id="accessFilter"><option value="all">Free &amp; Premium</option><option value="free">Free</option><option value="paid">Premium</option></select><select aria-label="Sort books" class="select" id="sortFilter"><option value="featured">Featured</option><option value="newest">Newest</option><option value="title">Title A-Z</option></select></div><div class="catalog-toolbar"><p class="catalog-result-count" id="resultCount" aria-live="polite">Preparing books…</p><button class="catalog-reset" id="resetFilters" type="button">Clear filters</button></div><div class="notice empty" id="emptyState">No matching books found. Try clearing the filters.</div></div></div></section>
-<section id="books"><div class="container"><div class="catalog-section-heading"><div><span class="label">E-Library catalogue</span><h2>Books ready to read</h2><p>Only complete, published resources appear here.</p></div></div><div class="loading" id="loading">Loading books...</div><div class="grid g3 catalog-grid" id="bookGrid"></div></div></section>
+<section id="books"><div class="container"><div class="catalog-section-heading"><div><span class="label">E-Library catalogue</span><h2>Books ready to read</h2><p>Browse published free books and reviewed paid listings. External sellers handle their own payment and delivery.</p></div></div><div class="loading" id="loading">Loading books...</div><div class="grid g3 catalog-grid" id="bookGrid"></div></div></section>
 </main><footer class="footer"><div class="container">SpeakOut Portal • <a href="portal.html">Back to Portal</a></div></footer>
 <script type="module">
 import { db } from "./firebase-config.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { isPublicBook } from "./js/content-visibility.js";
+import { libraryCoverUrl, libraryWebUrl } from "./js/library-content.js";
 let books=[]; const grid=document.getElementById("bookGrid"), loading=document.getElementById("loading"), searchInput=document.getElementById("searchInput"), categoryFilter=document.getElementById("categoryFilter"), accessFilter=document.getElementById("accessFilter"), sortFilter=document.getElementById("sortFilter"), emptyState=document.getElementById("emptyState"), resultCount=document.getElementById("resultCount"), resetFilters=document.getElementById("resetFilters");
 const pretty=v=>(v||"—").toString().replaceAll("-"," ");
 const money=i=>(i.accessType||"free")==="free"?"Free":Number(i.price||0)?`${i.currency||"₦"}${Number(i.price||0).toLocaleString()}`:"Premium";
 const escapeHtml=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 function card(i){
- const c=i.coverUrl?`<img src="${escapeHtml(i.coverUrl)}" alt="${escapeHtml(i.title||"cover")}" onerror="this.remove()">`:"";
+ const cover=libraryCoverUrl(i.coverUrl)||libraryCoverUrl(i.coverImage);
+ const c=cover?`<img src="${escapeHtml(cover)}" alt="${escapeHtml(i.title||"cover")}" onerror="this.remove()">`:"";
  const a=i.accessType||"free";
- const external=!!i.purchaseUrl;
- const downloadable=!external&&!!i.downloadUrl;
+ const purchase=libraryWebUrl(i.purchaseUrl);
+ const external=purchase.startsWith("https://");
+ const download=libraryWebUrl(i.downloadUrl);
+ const downloadable=a==="free"&&!external&&!!download;
  const actions=external
-  ?`<a class="btn gold" href="${escapeHtml(i.purchaseUrl)}" target="_blank" rel="noopener noreferrer">🛒 Get this Book</a>
+  ?`<a class="btn gold" href="${escapeHtml(purchase)}" target="_blank" rel="noopener noreferrer">Buy from author / seller</a>
     <a class="btn softBtn" href="book-details.html?id=${encodeURIComponent(i.id)}">Details</a>`
   :downloadable
-  ?`<a class="btn gold" href="${escapeHtml(i.downloadUrl)}" target="_blank" rel="noopener noreferrer">📥 Read Free on Source Site</a>
+  ?`<a class="btn gold" href="${escapeHtml(download)}" target="_blank" rel="noopener noreferrer">📥 Read Free on Source Site</a>
     <a class="btn softBtn" href="book-details.html?id=${encodeURIComponent(i.id)}">Details</a>`
+  :a!=="free"
+  ?`<a class="btn softBtn" href="book-details.html?id=${encodeURIComponent(i.id)}">View access options</a>`
   :`<a class="btn primary" href="book-reader.html?id=${encodeURIComponent(i.id)}">📖 Read or Listen</a>
-    <a class="btn softBtn" href="book-details.html?id=${encodeURIComponent(i.id)}">Details</a>
-    ${a!=="free"?`<a class="btn gold" href="book-reader.html?id=${encodeURIComponent(i.id)}&preview=1">Preview</a>`:""}`;
+    <a class="btn softBtn" href="book-details.html?id=${encodeURIComponent(i.id)}">Details</a>`;
  return `<article class="card">
   <div class="cover">${c}<strong>${escapeHtml(i.title||"Untitled")}</strong></div>
-  <div class="pills"><span class="pill">${pretty(i.category)}</span><span class="pill ${a==="free"?"green":"gold"}">${money(i)}</span>${!external&&!downloadable?'<span class="pill">🔊 Listen</span>':""}${i.featured?'<span class="pill gold">Featured</span>':""}${i.source==="community"?'<span class="pill">Community</span>':""}</div>
+  <div class="pills"><span class="pill">${escapeHtml(pretty(i.category))}</span><span class="pill ${a==="free"?"green":"gold"}">${escapeHtml(money(i))}</span>${a==="free"&&!external&&!downloadable?'<span class="pill">🔊 Listen</span>':""}${i.featured?'<span class="pill gold">Featured</span>':""}${i.source==="community"?'<span class="pill">Community</span>':""}</div>
   <h3>${escapeHtml(i.title||"Untitled")}</h3>
   <p><strong>${escapeHtml(i.author||"SpeakOut")}</strong></p>
   <p>${escapeHtml(i.shortDescription||i.description||"")}</p>

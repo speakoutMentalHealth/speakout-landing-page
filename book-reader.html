@@ -115,7 +115,7 @@ import { trackBookOpen } from "./progress-tracker.js";
 import { isPublicBook } from "./js/content-visibility.js";
 import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { formatReadingHtml } from "./js/reading-format.js";
-import { libraryCoverUrl, libraryChapterSlides } from "./js/library-content.js";
+import { libraryCoverUrl, libraryChapterSlides, libraryWebUrl } from "./js/library-content.js";
 
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
@@ -591,6 +591,11 @@ async function loadItem(){
       return;
     }
 
+    // External purchases are fulfilled by the seller, not by portal premium status.
+    if(normalize(item.accessType) === "paid" && libraryWebUrl(item.purchaseUrl).startsWith("https://")){
+      location.replace(`book-details.html?id=${encodeURIComponent(item.id)}`);
+      return;
+    }
     const allowed = canAccess(item);
 
     if(normalize(item.accessType || "free") !== "free" && !allowed && !preview){

@@ -9,6 +9,8 @@ export function libraryWebUrl(value) {
 export function libraryCoverUrl(value) {
   if (typeof value !== "string") return "";
   const raw = value.trim();
+  // Author submission covers are compressed raster images, never SVG or HTML.
+  if (raw.length <= 500000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(raw)) return raw;
   if (!raw.includes("..") && /^(?:\.\/)?(?:images|assets)\/[a-z0-9/_\-.]+$/i.test(raw)) return raw;
   const url = libraryWebUrl(raw);
   return url.startsWith("https:") ? url : "";
