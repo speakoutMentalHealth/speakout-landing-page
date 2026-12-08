@@ -55,11 +55,10 @@ function card(i){
   :a!=="free"
   ?`<a class="btn softBtn" href="book-details.html?id=${encodeURIComponent(i.id)}">View access options</a>`
   :`<a class="btn primary" href="book-reader.html?id=${encodeURIComponent(i.id)}">📖 Read or Listen</a>
-    <a class="btn softBtn" href="book-details.html?id=${encodeURIComponent(i.id)}">Details</a>
-    ${a!=="free"?`<a class="btn gold" href="book-reader.html?id=${encodeURIComponent(i.id)}&preview=1">Preview</a>`:""}`;
+    <a class="btn softBtn" href="book-details.html?id=${encodeURIComponent(i.id)}">Details</a>`;
  return `<article class="card">
   <div class="cover">${c}<strong>${escapeHtml(i.title||"Untitled")}</strong></div>
-  <div class="pills"><span class="pill">${escapeHtml(pretty(i.category))}</span><span class="pill ${a==="free"?"green":"gold"}">${escapeHtml(money(i))}</span>${!external&&!downloadable?'<span class="pill">🔊 Listen</span>':""}${i.featured?'<span class="pill gold">Featured</span>':""}${i.source==="community"?'<span class="pill">Community</span>':""}</div>
+  <div class="pills"><span class="pill">${escapeHtml(pretty(i.category))}</span><span class="pill ${a==="free"?"green":"gold"}">${escapeHtml(money(i))}</span>${a==="free"&&!external&&!downloadable?'<span class="pill">🔊 Listen</span>':""}${i.featured?'<span class="pill gold">Featured</span>':""}${i.source==="community"?'<span class="pill">Community</span>':""}</div>
   <h3>${escapeHtml(i.title||"Untitled")}</h3>
   <p><strong>${escapeHtml(i.author||"SpeakOut")}</strong></p>
   <p>${escapeHtml(i.shortDescription||i.description||"")}</p>
