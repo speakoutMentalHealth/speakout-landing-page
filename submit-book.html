@@ -275,7 +275,7 @@ submissionForm.addEventListener("submit",async event=>{
     if(isPaid){
       if(!price||Number(price)<=0)throw new Error("Enter a price for a paid book.");
       if(!purchaseUrl)throw new Error("Enter the link where readers can buy your book.");
-      try{new URL(purchaseUrl)}catch{throw new Error("Enter a valid purchase link beginning with http:// or https://.");}
+      try{const url=new URL(purchaseUrl);if(url.protocol!=="https:"||url.username||url.password)throw new Error();}catch{throw new Error("Enter a secure HTTPS purchase link without embedded credentials.");}
     }
 
     let coverUrl="";
