@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>SpeakOut Author Workspace — Test</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="css/pages/bookstore-pilot.css"></head>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="wrap nav"><a class="brand" href="e-library.html"><img src="logo.png" alt="" width="42" height="42">SpeakOut Publishing</a><a href="bookstore-pilot.html">Test bookstore</a></div></header>
+<main id="main" class="wrap"><section class="hero"><p class="eyebrow">Author workspace</p><h1>Publish your work.</h1><p class="notice">Staging only. Submit test manuscripts. All sales and royalties shown are simulated and cannot be withdrawn.</p></section><p id="status" role="status">Checking availability…</p>
+<div id="workspace" hidden>
+<section class="panel"><h2>Submit a test book</h2><form id="submission" style="display:grid;gap:12px">
+<label>Title <input name="title" required maxlength="200"></label>
+<label>Author name <input name="author" required maxlength="160"></label>
+<label>Category <input name="category" required maxlength="80"></label>
+<label>Description <textarea name="description" required minlength="20" maxlength="2000" rows="4"></textarea></label>
+<label>Price (NGN) <input name="price" type="number" min="1" max="1000000" step=".01" required></label>
+<div id="chapters"></div><button type="button" class="secondary" id="add-chapter">Add chapter</button>
+<label><input name="rights" type="checkbox" required> I own or have permission to distribute this test manuscript.</label>
+<button type="submit">Submit for review</button></form></section>
+<section class="panel"><div class="section-head"><h2>My books and test earnings</h2><button id="refresh" type="button" class="secondary">Refresh</button></div><p>Amounts are unsettled test allocations, not real income or available balances.</p><div id="mine"></div><div id="earnings"></div></section>
+<section class="panel"><h2>Editorial review and reconciliation</h2><p>Authorized administrators only. A second reviewer must approve each submission.</p><button id="admin-load" type="button">Load pending reviews</button> <button id="admin-ledger" type="button" class="secondary">Load test ledger</button><div id="reviews"></div><div id="inspect"></div><div id="ledger"></div></section>
+</div></main><footer class="wrap">SpeakOut Mental Health Outreach · Test publishing workspace</footer>
+<script type="module" src="js/bookstore-author-pilot.js"></script><script type="module" src="js/account-controls.js"></script></body></html>
