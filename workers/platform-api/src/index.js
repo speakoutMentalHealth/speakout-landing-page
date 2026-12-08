@@ -1,3 +1,4 @@
+import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
@@ -4461,6 +4462,17 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if (path.startsWith("/v1/bookstore/test/")) {
+    requireBookstorePilot(env);
+    const user = await verifiedIdentity(request, env);
+    return bookstorePaymentRoute({
+      action: path.slice("/v1/bookstore/test/".length), user, data,
+      get: path => getDocument(env, path),
+      transaction: fn => runTransaction(env, fn),
+      provider: makePaystackTestClient(env.BOOKSTORE_PAYSTACK_SECRET)
+    });
+  }
+
   if(path.startsWith("/v1/student-volunteering/")){
     const user=await authenticatedUser(request,env);
     return studentVolunteerRoute({action:path.slice("/v1/student-volunteering/".length),user,data,
@@ -5791,7 +5803,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);
@@ -5840,6 +5852,10 @@ export default {
           return json({error:"The exam service is temporarily unavailable. Please try again."}, 503, headers);
         }
         return json({error:error.message}, error.status, headers);
+      }
+      if (path.startsWith("/v1/bookstore/")) {
+        const status = error.status || 500;
+        return json({error: status >= 500 ? "Bookstore test service unavailable. Recover using your existing purchase reference." : error.message},status,headers);
       }
       console.error(error);
       return json({ error: error.message || "Request failed.", ...(error.providerFailure ? {providerFailure:error.providerFailure} : {}) }, error.status || 500, headers);

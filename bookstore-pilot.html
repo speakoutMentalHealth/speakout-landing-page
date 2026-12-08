@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>SpeakOut Bookstore — Test pilot</title><link rel="icon" href="logo.png">
+<link rel="stylesheet" href="css/pages/bookstore-pilot.css">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="brand" href="e-library.html"><img src="logo.png" width="42" height="42" alt="">SpeakOut Library</a><a href="e-library.html">Free library</a></div></header>
+<main id="main" class="wrap">
+<section class="hero"><p class="eyebrow">SpeakOut publishing</p><h1>Your next chapter.</h1><p>Discover books, purchase a title and return to your personal reading shelf.</p><p class="notice">Staging test environment only. No real payments. Use only Paystack test payment details.</p></section>
+<p id="availability" role="status">Checking test environment…</p>
+<div id="pilot" hidden>
+<section class="panel"><div class="section-head"><h2>Reader account</h2><a href="auth.html" id="login">Sign in</a></div><p id="identity" role="status"></p></section>
+<section class="panel"><h2>Test bookstore</h2><p>Each purchase unlocks a single title. The server verifies the exact amount before issuing access.</p><div id="catalog" class="catalog" aria-live="polite"></div></section>
+<section class="panel"><h2>Payment recovery</h2><p>Already completed a test checkout? Enter your original purchase reference, then check its status. Do not pay again.</p><form id="recovery"><label for="reference">Purchase reference</label><input id="reference" name="reference" autocomplete="off" maxlength="39" pattern="sotest-[a-f0-9]{32}" required><button type="submit" id="verify">Verify payment</button></form><p id="payment-status" role="status" aria-live="polite"></p><a id="continue-checkout" hidden rel="noreferrer">Continue existing test checkout</a></section>
+<section class="panel"><h2>My purchased books</h2><p>Verified purchases appear here, even if a title is no longer for sale.</p><div id="shelf" class="catalog" aria-live="polite"></div></section>
+<section class="panel" id="reader" hidden aria-labelledby="reader-title"><div class="section-head"><h2 id="reader-title" tabindex="-1"></h2><button type="button" id="close-reader" class="secondary">Close book</button></div><label for="chapter">Chapter</label><select id="chapter"></select><div class="reader-actions"><button id="previous" type="button" class="secondary">Previous</button><button id="next" type="button" class="secondary">Next</button><label for="text-size">Text size</label><select id="text-size"><option value="normal">Standard</option><option value="large">Large</option><option value="extra">Extra large</option></select></div><h3 id="chapter-title"></h3><p id="chapter-status" role="status"></p><article id="chapter-body" class="reading" aria-label="Chapter text"></article></section>
+</div></main><footer class="wrap">SpeakOut Mental Health Outreach · Test bookstore</footer>
+<script type="module" src="js/bookstore-pilot.js"></script>
+<script type="module" src="js/account-controls.js"></script></body></html>

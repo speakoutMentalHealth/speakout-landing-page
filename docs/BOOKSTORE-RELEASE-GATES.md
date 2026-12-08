@@ -33,3 +33,15 @@ The public listing is a metadata projection, not a source of private content. Th
 - End-to-end staging and production smoke checks completed. Keep native checkout unavailable until all gates pass.
 
 The inaugural SpeakOut Original is a separate free-publication workflow; complete the outstanding editorial/clinical sign-off before releasing the final manuscript.
+
+## Staging payment pilot
+
+The next implementation adds POST /v1/bookstore/test/initialize (bookId) and /v1/bookstore/test/verify (reference), using Firebase ID-token authentication, server-side Paystack verification and atomic test entitlement issuance. No institutional approval is necessary for this pilot. Both endpoints are inaccessible unless the Firebase project is speakout-portal-staging, BOOKSTORE_TEST_ENABLED is true and BOOKSTORE_PAYSTACK_SECRET is a test-mode secret. Do not commit or share credentials; configure them through the Worker secret mechanism only. No configuration is enabled by this change.
+
+Use a staging-only published listing with testCheckoutEnabled: true, currency NGN and integer priceMinor in kobo. Only seed test manuscripts and test accounts. Initialize once, follow the returned checkoutUrl using Paystack test payment details, then submit the reference to verify. The callback returns to bookstore-pilot.html with a reference prefilled; the signed-in reader explicitly verifies it. Signed webhooks are not implemented. Repeating initialization returns the existing order rather than generating another charge. Uncertain initialization or terminal failures need administrator-assisted recovery; no automatic new reference is issued. Never delete a lock before verifying the original reference and reconciling any charge. Test records and entitlements must never be migrated to production.
+
+This pilot does not compute royalties, activate payouts or process refunds. The checkout interface is restricted to staging. Live checkout is prohibited by the backend gate. Complete the remaining release gates above before introducing a live implementation.
+
+### Staging reader interface
+
+Open /bookstore-pilot.html on the staging host. Published test listings require a bounded chapter index (chapters: [{id,title}]) and released private chapter documents with string body fields. The purchase snapshots chapter titles/IDs into the buyer's entitlement so delisting does not break access. The recover action accepts a bookId and reads an existing order without initializing another charge. The purchased shelf queries the authenticated user's active test entitlements, and each chapter is fetched from the server with the per-book rules. No offline private content cache or HTML execution. Sign-out clears visible chapter text. Manual verification, recovery, cancellation, account switching, accessibility and mobile browser checks remain required in staging. No real sales.
