@@ -33,3 +33,11 @@ The public listing is a metadata projection, not a source of private content. Th
 - End-to-end staging and production smoke checks completed. Keep native checkout unavailable until all gates pass.
 
 The inaugural SpeakOut Original is a separate free-publication workflow; complete the outstanding editorial/clinical sign-off before releasing the final manuscript.
+
+## Staging payment pilot
+
+The next implementation adds POST /v1/bookstore/test/initialize (bookId) and /v1/bookstore/test/verify (reference), using Firebase ID-token authentication, server-side Paystack verification and atomic test entitlement issuance. No institutional approval is necessary for this pilot. Both endpoints are inaccessible unless the Firebase project is speakout-portal-staging, BOOKSTORE_TEST_ENABLED is true and BOOKSTORE_PAYSTACK_SECRET is a test-mode secret. Do not commit or share credentials; configure them through the Worker secret mechanism only. No configuration is enabled by this change.
+
+Use a staging-only published listing with testCheckoutEnabled: true, currency NGN and integer priceMinor in kobo. Only seed test manuscripts and test accounts. Initialize once, follow the returned checkoutUrl using Paystack test payment details, then submit the reference to verify. The callback returns to the existing staging library; a dedicated callback UI and webhook recovery are not implemented. Repeating initialization returns the existing order rather than generating another charge. Uncertain initialization or terminal failures need administrator-assisted recovery; no automatic new reference is issued. Never delete a lock before verifying the original reference and reconciling any charge. Test records and entitlements must never be migrated to production.
+
+This pilot does not compute royalties, activate payouts, process refunds or introduce a public checkout button. Live checkout is prohibited by the backend gate. Complete the remaining release gates above before introducing a live implementation.
