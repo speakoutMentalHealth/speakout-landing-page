@@ -21,6 +21,7 @@ function clearCheckout(){$("continue-checkout").hidden=true;$("continue-checkout
 function paymentResult(result){
   clearCheckout();
   if(validReference(result.reference))$("reference").value=result.reference;
+  if(result.status==="refunded"){clearReader();message("This test order was fully refunded. Access has been revoked.");return;}
   if(result.status==="paid"||result.status==="owned"){
     message("Purchase verified. Open the book from My purchased books.");return;
   }
@@ -40,7 +41,7 @@ async function payment(action,data){
   const epoch=session,uid=user.uid;busy=true;$("verify").disabled=true;clearCheckout();message("Checking purchase…");
   try{const result=await request(action,data);if(!current(epoch,uid))return;
     paymentResult(result);
-    if(["paid","owned"].includes(result.status))await loadShelf(epoch,uid);
+    if(["paid","owned","refunded"].includes(result.status))await loadShelf(epoch,uid);
   }catch(error){if(current(epoch,uid))message(error.message||"Payment could not be confirmed. Keep your original reference.");}
   finally{if(current(epoch,uid)){busy=false;$("verify").disabled=false;}}
 }
