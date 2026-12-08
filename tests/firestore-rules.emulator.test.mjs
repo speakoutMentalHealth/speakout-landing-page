@@ -932,3 +932,46 @@ test("passkey challenge, credential and rate-limit records deny every Firebase c
    await assertFails(setDoc(doc(db,name+"/new"),{uid:"forged"}));
  }
 });
+
+
+test("native bookstore public metadata and paid chapter entitlements are isolated", async () => {
+  await seed("users/admin-a", profile("admin-a", "admin"));
+  await seed("bookstoreListings/book-a", {title:"Example",status:"published",priceMinor:200000,currency:"NGN"});
+  await seed("bookstoreListings/draft-a", {title:"Unpublished",status:"draft"});
+  await seed("bookstoreContent/book-a/chapters/chapter-1", {status:"released",body:"Private manuscript"});
+  await seed("bookstoreContent/book-a/chapters/chapter-2", {status:"draft",body:"Not released"});
+  await seed("bookstoreEntitlements/buyer-a/books/book-a", {status:"active"});
+  await seed("bookstoreEntitlements/buyer-b/books/book-a", {status:"revoked"});
+  await seed("bookstoreOrders/order-a", {userId:"buyer-a",status:"paid"});
+  const anon = testEnv.unauthenticatedContext().firestore();
+  const buyer = testEnv.authenticatedContext("buyer-a").firestore();
+  const revoked = testEnv.authenticatedContext("buyer-b").firestore();
+  const stranger = testEnv.authenticatedContext("stranger").firestore();
+  const admin = testEnv.authenticatedContext("admin-a").firestore();
+  await assertSucceeds(getDoc(doc(anon,"bookstoreListings/book-a")));
+  await assertSucceeds(getDocs(query(collection(anon,"bookstoreListings"),where("status","==","published"))));
+  await assertFails(getDocs(collection(anon,"bookstoreListings")));
+  await assertFails(getDoc(doc(anon,"bookstoreListings/draft-a")));
+  await assertSucceeds(getDoc(doc(buyer,"bookstoreContent/book-a/chapters/chapter-1")));
+  await assertFails(getDoc(doc(buyer,"bookstoreContent/book-a/chapters/chapter-2")));
+  await assertFails(getDocs(collection(buyer,"bookstoreContent/book-a/chapters")));
+  for (const db of [anon,revoked,stranger,admin]) {
+    await assertFails(getDoc(doc(db,"bookstoreContent/book-a/chapters/chapter-1")));
+  }
+  await assertSucceeds(getDocs(collection(buyer,"bookstoreEntitlements/buyer-a/books")));
+  await assertFails(getDoc(doc(stranger,"bookstoreEntitlements/buyer-a/books/book-a")));
+  await assertFails(setDoc(doc(stranger,"bookstoreEntitlements/stranger/books/book-a"),{status:"active"}));
+  await assertFails(updateDoc(doc(revoked,"bookstoreEntitlements/buyer-b/books/book-a"),{status:"active"}));
+  await assertFails(updateDoc(doc(admin,"bookstoreEntitlements/buyer-b/books/book-a"),{status:"active"}));
+  await assertFails(setDoc(doc(admin,"bookstoreListings/forged"),{status:"published"}));
+  await assertFails(updateDoc(doc(admin,"bookstoreContent/book-a/chapters/chapter-1"),{body:"Changed"}));
+  for (const db of [buyer,admin]) {
+    await assertFails(getDoc(doc(db,"bookstoreOrders/order-a")));
+    for (const path of ["bookstoreOrders/forged","bookstorePaymentEvents/forged","bookstoreLedger/forged","bookstorePayouts/forged"]) {
+      await assertFails(setDoc(doc(db,path),{status:"paid"}));
+    }
+  }
+  await seed("bookstoreListings/book-a", {title:"Example",status:"delisted"});
+  await assertFails(getDoc(doc(anon,"bookstoreListings/book-a")));
+  await assertSucceeds(getDoc(doc(buyer,"bookstoreContent/book-a/chapters/chapter-1")));
+});
