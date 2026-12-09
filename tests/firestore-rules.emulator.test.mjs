@@ -209,6 +209,31 @@ test("parent/student links cannot cross school tenancy", async () => {
   }));
 });
 
+
+test("parent cannot self-approve a link or forge review evidence", async () => {
+  await seed("users/parent-a", profile("parent-a", "parent"));
+  await seed("users/student-a", profile("student-a", "student"));
+  await seed("users/teacher-a", profile("teacher-a", "teacher"));
+  await seed("users/student-pending", {...profile("student-pending", "student"), status:"pending", approved:false});
+  await seed("users/parent-b", profile("parent-b", "parent"));
+  await seed("users/parent-unlinked", profile("parent-unlinked", "parent", ""));
+  await seed("users/student-unlinked", profile("student-unlinked", "student", ""));
+  const db = testEnv.authenticatedContext("parent-a").firestore();
+  const record = {parentId:"parent-a", studentId:"student-a", schoolId:"school-a", status:"pending"};
+  await assertSucceeds(setDoc(doc(db,"parentStudentLinks/legitimate"),record));
+  await assertFails(updateDoc(doc(db,"parentStudentLinks/legitimate"),{status:"approved"}));
+  await assertFails(setDoc(doc(db,"parentStudentLinks/forged-approved"),{...record,status:"approved"}));
+  await assertFails(setDoc(doc(db,"parentStudentLinks/forged-review"),{...record,reviewedBy:"admin",reviewSource:"school"}));
+  await assertFails(setDoc(doc(db,"parentStudentLinks/forged-time"),{...record,approvedAt:new Date()}));
+  await assertFails(setDoc(doc(db,"parentStudentLinks/other-parent"),{...record,parentId:"parent-b"}));
+  await assertFails(setDoc(doc(db,"parentStudentLinks/not-student"),{...record,studentId:"teacher-a"}));
+  await assertFails(setDoc(doc(db,"parentStudentLinks/pending-student"),{...record,studentId:"student-pending"}));
+  const unlinked = testEnv.authenticatedContext("parent-unlinked").firestore();
+  await assertFails(setDoc(doc(unlinked,"parentStudentLinks/no-school"),{
+    parentId:"parent-unlinked",studentId:"student-unlinked",schoolId:"",status:"pending"
+  }));
+});
+
 test("admin access does not weaken public verification privacy", async () => {
   await seed("users/admin-a", profile("admin-a", "admin"));
   const adminDb = testEnv.authenticatedContext("admin-a").firestore();
