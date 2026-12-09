@@ -393,9 +393,15 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         qualifier.status === "released" && review?.schoolId === schoolId && review.sealed && !review.hold &&
         !review.pendingAppeals && !review.pendingCorrections,"Wait for the school's reviewed qualifying results to be released.");
       await activeSchool(tx.get,editionId,source,schoolId);
+      const verifiedRows = await Promise.all(review.candidates.map(async row => {
+        if (!Object.hasOwn(stage.categories,row.category) || !Number.isInteger(row.validAttempts) ||
+          row.validAttempts < 1 || row.validAttempts > 2 || !Number.isFinite(row.composite) ||
+          row.composite < qualifier.minimumComposite || row.composite > 100) return null;
+        const member = await tx.get(participantPath(source,id(row.uid)));
+        return member?.schoolId === schoolId && member.category === row.category && !member.withdrawn ? row : null;
+      }));
       const choices = Object.entries(stage.categories).map(([category]) => {
-        const rows = review.candidates.filter(row => row.category === category &&
-          Number.isFinite(row.composite) && row.composite >= qualifier.minimumComposite)
+        const rows = verifiedRows.filter(row => row?.category === category)
           .sort((a,b) => b.composite - a.composite);
         if (rows.length < 2) return [category,{status:"insufficient",candidates:[]}];
         if (rows[1].composite === rows[2]?.composite) return [category,{status:"tied",candidates:[]}];
