@@ -7,6 +7,7 @@ import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
+import { isLibraryPublicReadPath, libraryPublicReadRoute } from "./library-public-read-route.js";
 import { isLibraryPublicationPath, libraryPublicationRoute } from "./library-publication-route.js";
 import { createPublicMediaCache } from "./public-media-cache.js";
 import { notifyAccount, sendAccountEmail } from "./account-email.js";
@@ -5833,6 +5834,11 @@ export default {
   async fetch(request, env) {
     const headers = corsHeaders(request, env);
     const path = new URL(request.url).pathname;
+    if (isLibraryPublicReadPath(path)) {
+      return libraryPublicReadRoute({ request, env, headers, firestore: {
+        databaseName, databaseUrl, firestoreRequest, decodeFields, getDocument, rollbackTransaction
+      } });
+    }
     if (isLibraryPublicationPath(path)) {
       return libraryPublicationRoute({ request, env, headers, verifyIdentity: verifiedIdentity,
         transact: (runtime, operation) => runTransaction(runtime, operation, 4, true) });

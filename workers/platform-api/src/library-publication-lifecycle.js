@@ -104,7 +104,8 @@ export function createLibraryPublicationLifecycle({ transact, policy = {}, now =
   }
   const urlPolicy = Object.freeze({
     coverUrls: Object.freeze(Array.isArray(policy.coverUrls) ? [...policy.coverUrls] : []),
-    sellerUrls: Object.freeze(Array.isArray(policy.sellerUrls) ? [...policy.sellerUrls] : [])
+    sellerUrls: Object.freeze(Array.isArray(policy.sellerUrls) ? [...policy.sellerUrls] : []),
+    sourceUrls: Object.freeze(Array.isArray(policy.sourceUrls) ? [...policy.sourceUrls] : [])
   });
 
   return async function applyLibraryPublication({ actorUid, command } = {}) {
@@ -175,7 +176,10 @@ export function createLibraryPublicationLifecycle({ transact, policy = {}, now =
         listing = projectPublicLibraryListing(projectionInput, urlPolicy);
         free = accessType === "free" ? projectPublicLibraryFreeContent(projectionInput) : null;
         const contentFits = free && new TextEncoder().encode(JSON.stringify(free)).byteLength <= MAX_CONTENT_BYTES;
-        if (!listing || (accessType === "free" && !contentFits) ||
+        const hasArtifact = Object.hasOwn(revision, "freeContent");
+        // An explicitly provided artifact must pass validation even when a
+        // source is approved. Omit the field for an external-only release.
+        if (!listing || (accessType === "free" && (hasArtifact ? !contentFits : !listing.sourceUrl)) ||
             (accessType === "paid" && (!listing.purchaseUrl || !listing.price || !listing.currency))) {
           throw failure("PUBLIC_PROJECTION_REJECTED", 409, "This revision is not ready for public reading or listing.");
         }
@@ -193,7 +197,7 @@ export function createLibraryPublicationLifecycle({ transact, policy = {}, now =
 
       // Firestore transactions require all reads before these first writes.
       // Replace projections, never merge any existing fields. Delete stale free
-      // content also when publishing a paid listing over a free release.
+      // content when replacing a free-text release with paid or external-only.
       tx.set(pointerPath, { bookId, revisionId, accessType, status: appliedState, version: appliedVersion, changedAt });
       if (listing) tx.set(listingPath, listing);
       else tx.delete(listingPath);

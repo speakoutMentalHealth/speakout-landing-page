@@ -143,3 +143,23 @@ test("free content is a separate structured plain-text projection", () => {
     assert.equal(projectPublicLibraryFreeContent(sample), null);
   }
 });
+
+test("source links require a current reviewed free revision and exact trusted approval", () => {
+  const sourceUrl = "https://reading.example.test/book/demo";
+  const input = fixture();
+  input.metadata.sourceUrl = sourceUrl;
+  const sourcePolicy = { sourceUrls: [sourceUrl] };
+  assert.equal(projectPublicLibraryListing(input, sourcePolicy).sourceUrl, sourceUrl);
+  assert.equal(Object.hasOwn(projectPublicLibraryListing(input, policy), "sourceUrl"), false);
+  for (const invalid of [sourceUrl + "?key=x", sourceUrl + "#page", sourceUrl + "\n",
+    "https://reading.example.test:443/book/demo", "//reading.example.test/book/demo"]) {
+    input.metadata.sourceUrl = invalid;
+    assert.equal(Object.hasOwn(projectPublicLibraryListing(input, {sourceUrls: [invalid]}), "sourceUrl"), false);
+  }
+  const paid = fixture("paid");
+  paid.metadata.sourceUrl = sourceUrl;
+  assert.equal(Object.hasOwn(projectPublicLibraryListing(paid, sourcePolicy), "sourceUrl"), false);
+  input.metadata.sourceUrl = sourceUrl;
+  input.review.revisionId = "stale-review";
+  assert.equal(projectPublicLibraryListing(input, sourcePolicy), null);
+});
