@@ -13,7 +13,7 @@ const listFields = {
   educationStages: [4, 16, new Set(["nursery", "primary", "secondary", "tertiary"])]
 };
 const listingKeys = new Set(["id", "title", "author", "accessType", ...Object.keys(textFields),
-  ...Object.keys(listFields), "contentTrack", "coverUrl", "featured", "price", "currency", "purchaseUrl"]);
+  ...Object.keys(listFields), "contentTrack", "coverUrl", "featured", "price", "currency", "purchaseUrl", "sourceUrl"]);
 const own = (value, field) => Object.hasOwn(value, field);
 const shape = (value, keys, required) => value !== null && typeof value === "object" &&
   [Object.prototype, null].includes(Object.getPrototypeOf(value)) &&
@@ -59,9 +59,9 @@ function listing(value, id) {
     copy.featured = true;
   }
   const paid = value.accessType === "paid";
-  for (const key of ["coverUrl", "purchaseUrl"]) {
+  for (const key of ["coverUrl", "purchaseUrl", "sourceUrl"]) {
     if (!own(value, key)) continue;
-    if ((key === "purchaseUrl" && !paid) || !httpsUrl(value[key])) return null;
+    if ((key === "purchaseUrl" && !paid) || (key === "sourceUrl" && paid) || !httpsUrl(value[key])) return null;
     copy[key] = value[key];
   }
   if (own(value, "price") || own(value, "currency")) {
@@ -74,6 +74,10 @@ function listing(value, id) {
   return copy;
 }
 
+const pageKeys = new Set(["items", "nextCursor"]);
+const pageOptions = new Set(["limit", "cursor"]);
+const validCursor = value => value === null ||
+  (typeof value === "string" && /^[A-Za-z0-9_-]{1,512}(?![\s\S])/.test(value));
 const contentKeys = new Set(["id", "chapters"]);
 const chapterKeys = new Set(["id", "title", "text"]);
 
@@ -118,19 +122,29 @@ export function createPublicLibraryAdapter({ transport } = {}) {
     return result ? available(result) : unavailable("invalid_payload");
   }
   return Object.freeze({
-    async list() {
-      const value = await request("list");
+    async list(options = {}) {
+      if (!shape(options, pageOptions, [])) return unavailable("invalid_page");
+      const limit = own(options, "limit") ? options.limit : 24;
+      const cursor = own(options, "cursor") ? options.cursor : null;
+      if (!Number.isInteger(limit) || limit < 1 || limit > 50 || !validCursor(cursor)) {
+        return unavailable("invalid_page");
+      }
+      const value = await request("list", { limit, cursor });
       if (value === unreachable) return unavailable("transport_unavailable");
-      if (!Array.isArray(value)) return unavailable("invalid_payload");
+      if (!shape(value, pageKeys, ["items", "nextCursor"]) || !Array.isArray(value.items) ||
+          value.items.length > limit || !validCursor(value.nextCursor) ||
+          (value.nextCursor !== null && (value.nextCursor === cursor || value.items.length === 0))) {
+        return unavailable("invalid_payload");
+      }
       const seen = new Set();
       const results = [];
-      for (const entry of value) {
+      for (const entry of value.items) {
         const result = listing(entry);
         if (!result || seen.has(result.id)) return unavailable("invalid_payload");
         seen.add(result.id);
         results.push(result);
       }
-      return available(results);
+      return available({ items: results, nextCursor: value.nextCursor });
     },
     details,
     async freeChapters(id) {
