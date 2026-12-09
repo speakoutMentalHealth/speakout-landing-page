@@ -201,7 +201,7 @@ async function loadBooks() {
   grid.replaceChildren();
   status.textContent = "Loading books…"; grid.setAttribute("aria-busy","true");
   try {
-    const projected = previewLibrary();
+    const projected = typeof location === "object" ? previewLibrary() : null;
     projectedMode = Boolean(projected);
     if (projected) {
       const response = await projected.catalogue();
