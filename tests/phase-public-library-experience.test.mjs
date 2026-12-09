@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { publicBookUrl, publicBookShareControls } from '../js/public-book-experience.js';
 import { readingLibraryHref } from '../js/library-navigation.js';
 import { isPublicBook } from '../js/content-visibility.js';
-import { libraryCoverUrl, libraryWebUrl } from '../js/library-content.js';
+import { libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent } from '../js/library-content.js';
 const html = readFileSync(new URL('../e-library.html', import.meta.url), 'utf8');
 const script = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
   .replace(/^import .*;\s*$/gm, '').replace(/\bimport\(/g, 'loadModule(')
@@ -25,7 +26,7 @@ function harness(rows, { offline = false } = {}) {
   for (const k of ['accessFilter','categoryFilter']) nodes[k].value='all';
   nodes.sortFilter.value='featured';
   const sandbox = {document:{getElementById:id=>nodes[id]}, Option:class { constructor(text,value){ Object.assign(this,{text,value}); } },
-    isPublicBook, libraryCoverUrl, libraryWebUrl, HTMLImageElement:class {}, loadModule: async url => url.includes('firebase-config') ?
+    isPublicBook, libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent, HTMLImageElement:class {}, loadModule: async url => url.includes('firebase-config') ?
       {db:{},app:{options:{projectId:'test-only'}}} : {collection:(_,key)=>key,getDocs:async key=>{assert.equal(key,'books');calls++;if(offline)throw Error('offline');return Object.entries(rows).map(([id,book])=>({id,data:()=>book}));}} };
   vm.runInNewContext(script,sandbox);
   return { nodes, ready:sandbox.ready, get calls(){return calls;}, get active(){return active;}, restore(){offline=false;} };
@@ -100,4 +101,52 @@ test('public return destination is preserved across the reader and details witho
     assert.match(source, /readingLibraryHref\(profile, fromPublic\)/);
   }
   assert.match(html, /book-details\.html\?id=[^\n]+&amp;from=public/);
+});
+
+test('share URL is fixed to the public book details route, without private state', () => {
+  const shared = new URL(publicBookUrl('chapter & ref=not-a-query'));
+  assert.equal(shared.origin, 'https://speakoutmentalhealth.org');
+  assert.equal(shared.pathname, '/book-details.html');
+  assert.equal(shared.searchParams.get('id'), 'chapter & ref=not-a-query');
+  assert.deepEqual([...shared.searchParams.keys()], ['id','from']);
+  assert.equal(shared.searchParams.get('from'), 'public');
+  assert.equal(publicBookUrl(null), '');
+  for (const file of ['book-details.html','book-reader.html']) {
+    const page = readFileSync(new URL('../'+file,import.meta.url),'utf8');
+    assert.match(page, /id="publicBookShare" hidden/);
+    assert.match(page, /readonly/);
+    assert.match(page, /showBookLoadIssue/);
+    assert.match(page, /shareBook\.setBook\(null\)/);
+  }
+});
+test('book share has a copy fallback and clears stale links', async () => {
+  const ids = ['publicBookShare','copyBookLink','bookLinkFallback','publicBookUrl','bookShareStatus'];
+  let selected=false, clicked;
+  const nodes=Object.fromEntries(ids.map(id=>[id,{addEventListener(_, fn){clicked=fn;}, focus(){}, select(){selected=true;}}]));
+  const widget = publicBookShareControls({getElementById:id=>nodes[id]}, {clipboard:{async writeText(){throw Error('blocked');}}});
+  widget.setBook('anxiety-management'); await clicked();
+  assert.equal(nodes.bookLinkFallback.hidden,false);
+  assert.equal(selected,true);
+  assert.match(nodes.publicBookUrl.value,/id=anxiety-management&from=public/);
+  widget.setBook(null);
+  assert.equal(nodes.publicBookShare.hidden,true);
+  assert.equal(nodes.publicBookUrl.value,'');
+});
+test('catalogue exposes supplied reading levels and leaves unknown levels blank', async () => {
+  const t = harness({one:{...free,difficulty:'Beginner'},two:{...free,title:'No grade specified'}});
+  await t.ready;
+  assert.equal((t.nodes.bookGrid.innerHTML.match(/>Beginner</g) || []).length,1);
+  t.nodes.searchInput.value='beginner';
+  t.nodes.searchInput.events.input();
+  assert.equal(t.nodes.resultCount.textContent,'1 book found');
+});
+
+test('prefer a native manuscript and validate alternate source URLs', async () => {
+  const source = {...free,title:'Free Source Edition', fileUrl:'https://books.example.com/source',chapters:[{title:'1'},{title:'2'},{title:'3'}], content:'practice '.repeat(2600)};
+  // A published record with a unified manuscript may be read natively; it must never accept unsafe URLs.
+  const t = harness({source});
+  await t.ready;
+  assert.match(t.nodes.bookGrid.innerHTML,/book-reader\.html\?id=source&amp;from=public/);
+  assert.equal(libraryReadingUrl({fileUrl:'https://books.example.com/original'}),'https://books.example.com/original');
+  assert.equal(libraryReadingUrl({fileUrl:'javascript:alert(1)'}),'');
 });
