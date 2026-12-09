@@ -15,7 +15,7 @@ async function check(name,fn){
  try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
  catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.message);}
 }
-const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
+const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
 const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
 const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
 assert.equal(new Set(coursePaths).size,30);
@@ -201,6 +201,102 @@ try{
   }
   return "Original chapter and course fixture, structural preservation, safe links, spacing, three viewport widths; no database access";
  });
+
+ // Exercise the real public pages with one reviewed fixture. Anonymous authentication
+ // and Firestore imports are intercepted locally; no live data is read or written.
+ await check("signed-out e-library search, details, reading and return on phone and desktop",async()=>{
+  const book={
+   id:"public-smoke-free", title:"Public Reading Smoke Book", author:"Acceptance Fixture",
+   category:"mental-health", status:"active", accessType:"free", coverUrl:"images/logo.png",
+   shortDescription:"A synthetic wellbeing workbook for browser acceptance.",
+   chapters:["First section","Second section","Last section"].map(title=>({title,content:"<p>"+("Reading fixture with practice prompts and clear printable words. ".repeat(115))+"</p>"}))
+  };
+  let unexpectedWrites=0;
+  const proxied=await browser.newContext({reducedMotion:"reduce"});
+  try{
+   await proxied.addInitScript(()=>{
+    class TestUtterance{constructor(text){this.text=text;}}
+    const control={spoken:0,speak(){this.spoken++;},cancel(){},pause(){},resume(){}};
+    Object.defineProperty(window,"speechSynthesis",{configurable:true,value:control});
+    Object.defineProperty(window,"SpeechSynthesisUtterance",{configurable:true,value:TestUtterance});
+   });
+   await proxied.route("**/*",async route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(!["GET","HEAD"].includes(req.method())){unexpectedWrites++;return route.abort();}
+    const js=body=>route.fulfill({status:200,contentType:"text/javascript",headers:{"access-control-allow-origin":origin},body});
+    if(url.origin===origin){
+     if(url.pathname==="/firebase-config.js")return js('export const auth={currentUser:null},db={},app={options:{projectId:"demo-library-acceptance"}};');
+     if(url.pathname==="/progress-tracker.js")return js("export function trackBookOpen(){throw new Error('Guest cannot save book progress');} export function trackBookDownload(){throw new Error('Guest cannot save downloads');}");
+     return route.continue();
+    }
+    if(url.origin!=="https://www.gstatic.com")return route.abort();
+    if(/\/firebasejs\/[^/]+\/firebase-auth\.js$/.test(url.pathname))return js("export function onAuthStateChanged(auth,callback){queueMicrotask(()=>callback(null));return ()=>{};}");
+    if(/\/firebasejs\/[^/]+\/firebase-firestore\.js$/.test(url.pathname))return js([
+     "const book="+JSON.stringify(book)+";",
+     "const snap={ id:book.id, data:()=>book, exists:()=>true };",
+     "export const doc=(_db,group,id)=>({group,id});",
+     "export const getDoc=async ref=>ref.group==='books'&&ref.id===book.id?snap:{exists:()=>false};",
+     "export const collection=(_db,group)=>({group});",
+     "export const query=collection=>collection; export const where=()=>({});",
+     "export const getDocs=async ref=>{const docs=ref.group==='books'?[snap]:[];return {docs,forEach:fn=>docs.forEach(fn)};};",
+     "export const setDoc=async()=>{window.__libraryWrites=(window.__libraryWrites||0)+1;throw Error('Guest cannot write');}; export const serverTimestamp=()=>0;"
+    ].join("\n"));
+    return route.abort();
+   });
+   const tab=await proxied.newPage();tab.setDefaultTimeout(12000);
+   const fitLibrary=async width=>assert.ok(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal overflow at "+width+"px: "+tab.url());
+   for(const width of [320,390,1280]){
+    await tab.setViewportSize({width,height:844});
+    const res=await tab.goto(origin+"/e-library.html",{waitUntil:"domcontentloaded"});
+    assert.ok(res?.ok(),"Public catalogue unavailable");
+    await tab.locator("#bookGrid article").first().waitFor();
+    const search=tab.getByRole("searchbox",{name:"Search books",exact:true});
+    await search.fill("not-a-fixture");
+    assert.equal(await tab.locator("#bookGrid article").count(),0);
+    await search.fill(book.title);
+    assert.equal(await tab.locator("#bookGrid article").count(),1);
+    await fitLibrary(width);
+    await tab.getByRole("link",{name:"View details for "+book.title,exact:true}).click();
+    await tab.locator("#bookArea").waitFor({state:"visible"});
+    assert.equal((await tab.locator("#heroTitle").textContent()).trim(),book.title);
+    await fitLibrary(width);
+    const read=tab.locator("#readOnlineButton");
+    await read.focus();await read.press("Enter");
+    await tab.locator("#stage").waitFor({state:"visible"});
+    assert.equal((await tab.locator("#heroTitle").textContent()).trim(),book.title);
+    await fitLibrary(width);
+    if(width<=390){
+     const drawer=tab.locator("#mobileSectionsButton");
+     await drawer.click();assert.equal(await drawer.getAttribute("aria-expanded"),"true");
+     await tab.keyboard.press("Escape");assert.equal(await drawer.getAttribute("aria-expanded"),"false");
+    }
+    const next=tab.locator("#nextBtn");await next.focus();await next.press("Enter");
+    await tab.locator("#stage").getByText("Second section",{exact:true}).waitFor();
+    const size=tab.locator("#readerFontButton");
+    const before=await tab.locator("#stage").evaluate(el=>getComputedStyle(el).getPropertyValue("--reader-text-size"));
+    await size.click();
+    const after=await tab.locator("#stage").evaluate(el=>getComputedStyle(el).getPropertyValue("--reader-text-size"));
+    assert.notEqual(after,before);
+    await tab.locator("#listenBtn").click();
+    assert.equal(await tab.evaluate(()=>speechSynthesis.spoken),1);
+    await tab.locator("#stopListenBtn").click();
+    assert.equal(await tab.evaluate(()=>window.__libraryWrites||0),0);
+    const back=tab.locator("#backLibraryLink");
+    assert.equal(new URL(await back.getAttribute("href"),tab.url()).pathname,"/e-library.html");
+    await back.click();await tab.waitForURL(url=>url.pathname==="/e-library.html");
+    await tab.locator("#bookGrid article").first().waitFor();
+    if(width!==320)await tab.screenshot({path:evidence+"/public-library-"+width+".png",fullPage:false});
+   }
+   const roleRoutes=await tab.evaluate(async()=>{
+    const {readingLibraryHref}=await import("/js/library-navigation.js");
+    return ["student","parent","teacher"].map(role=>[readingLibraryHref({role}),readingLibraryHref({role},true)]);
+   });
+   assert.deepEqual(roleRoutes,["student","parent","teacher"].map(role=>[role+"-library.html","e-library.html"]));
+   assert.equal(unexpectedWrites,0,"Guest issued an unexpected non-GET request");
+   return "320/390/1280px; real page markup and handlers, fixture catalogue and anonymous auth; read-aloud control exercised with a speech mock (no native audio or physical phones).";
+  }finally{await proxied.close();}
+ });
+
  await page.goto(origin+"/pages/student-learning.html",{waitUntil:"domcontentloaded"});
  await page.screenshot({path:evidence+"/learning-mobile.png",fullPage:true});
 }finally{await context?.close();await browser.close();}
