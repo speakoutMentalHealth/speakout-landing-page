@@ -1014,3 +1014,20 @@ test("native author drafts and commercial terms cannot bypass the server",async(
     await assertFails(setDoc(doc(db,"bookstoreCommercialTerms/forged"),{commissionBps:0}));
   }
 });
+
+
+test("Playground eligibility evidence is server-only including nested records", async () => {
+  await seed("users/admin-play", profile("admin-play", "super_admin"));
+  await seed("users/student-play", profile("student-play", "student"));
+  await seed("playgroundEligibility/student-play", {uid:"student-play", active:true});
+  await seed("playgroundEligibility/student-play/audits/event-a", {action:"review"});
+  for (const uid of ["admin-play","student-play"]) {
+    const db = testEnv.authenticatedContext(uid).firestore();
+    const existing = doc(db,"playgroundEligibility/student-play");
+    await assertFails(getDoc(existing));
+    await assertFails(updateDoc(existing,{active:false}));
+    await assertFails(deleteDoc(existing));
+    await assertFails(setDoc(doc(db,"playgroundEligibility/forged"),{active:true}));
+    await assertFails(getDoc(doc(db,"playgroundEligibility/student-play/audits/event-a")));
+  }
+});
