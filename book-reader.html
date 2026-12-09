@@ -37,7 +37,7 @@
 </a>
 <div class="library-account-slot" data-account-slot></div><nav class="nav-links" id="roleNav">
 <a class="btn softBtn" href="student-dashboard.html">Dashboard</a>
-<a class="btn softBtn" href="student-library.html">Library</a>
+<a class="btn softBtn" href="e-library.html">Library</a>
 <a class="btn softBtn" href="speakhub.html">SpeakHub</a>
 <a class="btn dark" href="auth.html">Login</a>
 </nav>
@@ -55,8 +55,8 @@
 <span id="accessMeta"></span>
 </div>
 <p>
-<a class="btn gold" href="student-library.html" id="detailsLink">Details</a>
-<a class="btn softBtn" href="student-library.html" id="backLibraryLink">Back to Library</a>
+<a class="btn gold" href="e-library.html" id="detailsLink">Details</a>
+<a class="btn softBtn" href="e-library.html" id="backLibraryLink">Back to Library</a>
 </p>
 </div>
 </section>
@@ -96,7 +96,7 @@
 
 <button class="btn gold" id="completeBtn" type="button">Mark Section Complete</button>
 <button class="btn softBtn" id="printBtn" type="button">Print / Save PDF</button>
-<a class="btn softBtn" href="student-library.html" id="exitLink">Exit</a>
+<a class="btn softBtn" href="e-library.html" id="exitLink">Exit</a>
 </div>
 <p class="reader-status" id="sectionAnnouncement" role="status" aria-live="polite" aria-atomic="true"></p>
 <p aria-live="polite" class="reader-status" id="readerStatus"></p>
@@ -116,10 +116,13 @@ import { isPublicBook } from "./js/content-visibility.js";
 import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { formatReadingHtml } from "./js/reading-format.js";
 import { libraryCoverUrl, libraryChapterSlides, libraryWebUrl } from "./js/library-content.js";
+import { readingLibraryHref } from "./js/library-navigation.js";
 
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
 const preview = params.get("preview") === "1";
+const fromPublic = params.get("from") === "public";
+const publicSuffix = fromPublic ? "&from=public" : "";
 
 let currentUser = null;
 let currentProfile = null;
@@ -244,10 +247,7 @@ function dashboardFor(profile){
 }
 
 function libraryFor(profile){
-  const role = normalize(profile?.role);
-  if(role === "parent") return "parent-library.html";
-  if(role === "teacher") return "teacher-library.html";
-  return "student-library.html";
+  return readingLibraryHref(profile, fromPublic);
 }
 
 function renderNav(profile){
@@ -593,7 +593,7 @@ async function loadItem(){
 
     // External purchases are fulfilled by the seller, not by portal premium status.
     if(normalize(item.accessType) === "paid" && libraryWebUrl(item.purchaseUrl).startsWith("https://")){
-      location.replace(`book-details.html?id=${encodeURIComponent(item.id)}`);
+      location.replace(`book-details.html?id=${encodeURIComponent(item.id)}${publicSuffix}`);
       return;
     }
     const allowed = canAccess(item);
@@ -605,7 +605,7 @@ async function loadItem(){
           You do not currently have access to the full reader.
           <br><br>
           <a class="btn gold" href="payment-history.html">Request Premium Access</a>
-          <a class="btn softBtn" href="book-reader.html?id=${encodeURIComponent(item.id)}&preview=1">Preview</a>
+          <a class="btn softBtn" href="book-reader.html?id=${encodeURIComponent(item.id)}&preview=1${publicSuffix}">Preview</a>
         </div>
       `;
       return;
@@ -620,7 +620,7 @@ async function loadItem(){
     readTimeMeta.textContent = `Read time: ${item.readingTime || item.readTime || item.estimatedRead || "Self-paced"}`;
     accessMeta.textContent = `Access: ${normalize(item.accessType || "free") === "free" ? "Free" : "Premium"}`;
     heroMeta.style.display = "flex";
-    detailsLink.href = `book-details.html?id=${encodeURIComponent(item.id)}`;
+    detailsLink.href = `book-details.html?id=${encodeURIComponent(item.id)}${publicSuffix}`;
 
     if(preview){
       previewNotice.style.display = "block";

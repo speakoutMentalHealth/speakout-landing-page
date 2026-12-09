@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { readingLibraryHref } from '../js/library-navigation.js';
 import { isPublicBook } from '../js/content-visibility.js';
 import { libraryCoverUrl, libraryWebUrl } from '../js/library-content.js';
 const html = readFileSync(new URL('../e-library.html', import.meta.url), 'utf8');
@@ -42,7 +43,7 @@ test('free books remain readable, paid items link to the seller, and hidden or u
   const t=harness({free:{...free,id:'not-a-document-id'},paid,draft:{...free,status:'draft',title:'Hidden Draft'},unsafe:{...paid,purchaseUrl:'javascript:alert(1)',title:'Unsafe Listing'}});
   await t.ready;
   const {bookGrid: grid, resultCount:status, searchInput:search, accessFilter:access, resetFilters:reset, browseFree:shortcut, emptyState:empty}=t.nodes;
-  assert.match(grid.innerHTML,/book-reader\.html\?id=free"/);
+  assert.match(grid.innerHTML,/book-reader\.html\?id=free&amp;from=public"/);
   assert.match(grid.innerHTML,/href="https:\/\/books\.example\.com\/listing" target="_blank" rel="noopener noreferrer"/);
   assert.match(grid.innerHTML,/₦1,500/);
   assert.doesNotMatch(grid.innerHTML,/book-reader\.html\?id=paid|Hidden Draft|Unsafe Listing|not-a-document-id/);
@@ -76,4 +77,27 @@ test('a failed catalogue load can be retried without changing access', async () 
   assert.equal(t.nodes.loadError.hidden,true);
   assert.equal(t.nodes.resultCount.textContent,'1 book found');
   assert.equal(t.calls,2);
+});
+
+test('public return destination is preserved across the reader and details without changing private role routes', () => {
+  assert.equal(readingLibraryHref(null), 'e-library.html');
+  assert.equal(readingLibraryHref({role:'user'}), 'e-library.html');
+  assert.equal(readingLibraryHref({role:'student'}), 'student-library.html');
+  assert.equal(readingLibraryHref({role:'parent'}), 'parent-library.html');
+  assert.equal(readingLibraryHref({role:'teacher'}), 'teacher-library.html');
+  for (const role of ['student','teacher','parent','admin']) {
+    assert.equal(readingLibraryHref({role}, true), 'e-library.html');
+  }
+  const reader = readFileSync(new URL('../book-reader.html', import.meta.url), 'utf8');
+  const details = readFileSync(new URL('../book-details.html', import.meta.url), 'utf8');
+  assert.match(reader, /id="backLibraryLink">Back to Library/);
+  assert.match(reader, /backLibraryLink\.href = library/);
+  assert.match(reader, /exitLink\.href = library/);
+  assert.match(details, /id="backButton" href="\$\{escapeHtml\(libraryFor\(currentProfile\)\)\}">Back to Library/);
+  assert.doesNotMatch(details, /history\.back\(/);
+  for (const source of [reader,details]) {
+    assert.match(source, /params\.get\("from"\) === "public"/);
+    assert.match(source, /readingLibraryHref\(profile, fromPublic\)/);
+  }
+  assert.match(html, /book-details\.html\?id=[^\n]+&amp;from=public/);
 });
