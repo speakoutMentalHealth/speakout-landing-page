@@ -1,0 +1,45 @@
+name: Staging Firestore Capacity Only
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never replace or cancel pending/active guarded release jobs.
+concurrency:
+  group: speakout-staging-capacity-only
+  cancel-in-progress: false
+
+jobs:
+  capacity-probe:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the approved workflow revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+
+      - name: Check exactly one bounded staging Firestore query
+        shell: bash
+        env:
+          STAGING_FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.STAGING_FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${STAGING_FIREBASE_SERVICE_ACCOUNT_JSON:-}" ]]; then
+            echo "::error::The staging Firestore credential is unavailable."
+            exit 1
+          fi
+          umask 077
+          credentials="$(mktemp "${RUNNER_TEMP}/firebase-staging-capacity.XXXXXX")"
+          trap 'rm -f -- "$credentials"' EXIT
+          printf '%s' "$STAGING_FIREBASE_SERVICE_ACCOUNT_JSON" > "$credentials"
+          unset STAGING_FIREBASE_SERVICE_ACCOUNT_JSON
+          FIREBASE_SERVICE_ACCOUNT_FILE="$credentials" node tests/staging-capacity-preflight.mjs
