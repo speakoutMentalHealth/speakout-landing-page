@@ -27,7 +27,7 @@
 @media(max-width:620px){.listen-controls{display:grid;grid-template-columns:1fr auto auto}.listen-controls .btn{width:100%}.listen-rate{max-width:90px}.listen-status{grid-column:1/-1}.slide-body>p:first-of-type{font-size:1.06rem}.slide-actions{display:grid;grid-template-columns:1fr 1fr}.slide-actions .btn{width:100%}.slide-actions #completeBtn{grid-column:1/-1}.slide-actions #printBtn,.slide-actions #exitLink{display:none}}
 @media(prefers-reduced-motion:reduce){.side{transition:none}.fade-up,.zoom-in,.fade-left{animation:none}}
 </style>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"><link rel="stylesheet" href="css/reading-prose.css?v=20261206"></head>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"><link rel="stylesheet" href="css/reading-prose.css?v=20261206"><link rel="stylesheet" href="css/pages/public-book-experience.css"></head>
 <body class="library-book-reader"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
@@ -47,22 +47,30 @@
 <section class="hero">
 <div class="container">
 <span class="kicker">Interactive Book Reader</span>
-<h1 id="heroTitle">Loading...</h1>
+<h1 id="heroTitle">Book reader</h1>
 <p id="heroDesc">Interactive slide-based learning with activities and progress tracking.</p>
 <div class="hero-meta" id="heroMeta" style="display:none">
 <span id="authorMeta"></span>
 <span id="readTimeMeta"></span>
 <span id="accessMeta"></span>
 </div>
-<p>
-<a class="btn gold" href="e-library.html" id="detailsLink">Details</a>
+<div class="public-book-main-actions">
+<a class="btn gold" href="e-library.html" id="detailsLink" hidden>Book details</a>
 <a class="btn softBtn" href="e-library.html" id="backLibraryLink">Back to Library</a>
-</p>
+</div>
+<div class="public-book-share" id="publicBookShare" hidden>
+  <button class="btn ghost" id="copyBookLink" type="button">Copy book link</button>
+  <div class="public-book-share-link" id="bookLinkFallback" hidden>
+    <label for="publicBookUrl">Shareable book link</label>
+    <input id="publicBookUrl" type="url" readonly>
+  </div>
+  <p id="bookShareStatus" role="status" aria-atomic="true"></p>
+</div>
 </div>
 </section>
 <section>
 <div class="container">
-<div class="loading" id="loading">Loading interactive content...</div>
+<div class="loading" id="loading" role="status">Loading book…</div>
 <div class="notice warn" id="previewNotice" style="display:none;margin-bottom:18px">Preview mode is active. Progress changes are disabled.</div>
 <div class="mobile-reader-tools" aria-label="Mobile reader navigation" hidden>
 <div class="mobile-reader-current"><small id="mobileSectionPosition">Current section</small><strong id="mobileSectionTitle">Section</strong></div>
@@ -117,6 +125,7 @@ import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { formatReadingHtml } from "./js/reading-format.js";
 import { libraryCoverUrl, libraryChapterSlides, libraryWebUrl } from "./js/library-content.js";
 import { readingLibraryHref } from "./js/library-navigation.js";
+import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
 
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
@@ -154,6 +163,8 @@ const nextBtn = document.getElementById("nextBtn");
 const completeBtn = document.getElementById("completeBtn");
 const printBtn = document.getElementById("printBtn");
 const readerStatus = document.getElementById("readerStatus");
+const shareBook = publicBookShareControls(document, navigator);
+const narrowReader = matchMedia("(max-width:900px)");
 const printGuide = document.getElementById("printGuide");
 const readerSidebar = document.getElementById("readerSidebar");
 const readerDrawerBackdrop = document.getElementById("readerDrawerBackdrop");
@@ -181,16 +192,24 @@ function closeReaderMenu({restoreFocus=false}={}){
   readerSidebar.classList.remove("open");
   readerDrawerBackdrop.classList.remove("open");
   document.body.classList.remove("reader-menu-open");
+  readerSidebar.inert = narrowReader.matches;
+  readerSidebar.removeAttribute("role");
+  readerSidebar.removeAttribute("aria-modal");
   mobileSectionsButton.setAttribute("aria-expanded","false");
   if(restoreFocus) mobileSectionsButton.focus();
 }
 function openReaderMenu(){
+  readerSidebar.inert = false;
+  readerSidebar.setAttribute("role","dialog");
+  readerSidebar.setAttribute("aria-modal","true");
   readerSidebar.classList.add("open");
   readerDrawerBackdrop.classList.add("open");
   document.body.classList.add("reader-menu-open");
   mobileSectionsButton.setAttribute("aria-expanded","true");
   setTimeout(()=>{readerSidebar.querySelector("button.active")?.scrollIntoView({block:"center"});readerDrawerClose.focus()},30);
 }
+narrowReader.addEventListener("change", () => closeReaderMenu());
+closeReaderMenu();
 function speechSupported(){return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window}
 function splitSpeechText(text,maxLength=220){
   const sentences=String(text||"").replace(/\s+/g," ").trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
@@ -573,7 +592,7 @@ function renderPrintableGuide(){
 
 async function loadItem(){
   if(!id){
-    loading.textContent = "No book ID was provided.";
+    showBookLoadIssue(loading, "This book link is incomplete.");
     return;
   }
 
@@ -581,13 +600,13 @@ async function loadItem(){
     const snap = await getDoc(doc(db,"books",id));
 
     if(!snap.exists()){
-      loading.textContent = "Resource not found.";
+      showBookLoadIssue(loading, "This book could not be found.");
       return;
     }
 
     item = {...snap.data(),id:snap.id};
     if(!isPublicBook(item)){
-      loading.textContent = "This resource is not published yet.";
+      showBookLoadIssue(loading, "This book is not available to read publicly.");
       return;
     }
 
@@ -620,6 +639,8 @@ async function loadItem(){
     readTimeMeta.textContent = `Read time: ${item.readingTime || item.readTime || item.estimatedRead || "Self-paced"}`;
     accessMeta.textContent = `Access: ${normalize(item.accessType || "free") === "free" ? "Free" : "Premium"}`;
     heroMeta.style.display = "flex";
+    detailsLink.hidden = false;
+    shareBook.setBook(item.id);
     detailsLink.href = `book-details.html?id=${encodeURIComponent(item.id)}${publicSuffix}`;
 
     if(preview){
@@ -643,7 +664,7 @@ async function loadItem(){
 
   }catch(error){
     console.error("Book reader error:", error);
-    loading.textContent = "Could not load this resource. Refresh the page to try again."
+    showBookLoadIssue(loading, "Could not load this book. Check your connection and try again.", loadItem);
   }
 }
 
@@ -752,7 +773,12 @@ onAuthStateChanged(auth,async user=>{
   shell.style.display = "none";
   document.querySelector(".mobile-reader-tools").hidden = true;
   loading.style.display = "block";
-  loading.textContent = "Loading resource…";
+  loading.textContent = "Loading book…";
+  detailsLink.hidden = true;
+  shareBook.setBook(null);
+  heroMeta.style.display = "none";
+  previewNotice.style.display = "none";
+  closeReaderMenu();
   stage.replaceChildren();
   printGuide.replaceChildren();
   completed = new Set();
@@ -763,7 +789,7 @@ onAuthStateChanged(auth,async user=>{
   currentProfile = await loadProfile(user);
   renderNav(currentProfile);
   await loadItem();
-  if(!currentUser && !preview) readerStatus.textContent = "Sign in to save your reading progress.";
+  readerStatus.textContent = !currentUser && !preview ? "You can read without an account. Sign in only if you want to save progress." : "";
 });
 
 if(!speechSupported()){
