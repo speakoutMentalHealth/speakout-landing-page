@@ -98,6 +98,10 @@ export function projectPublicLibraryListing(input, policy = {}) {
   if (coverUrl) listing.coverUrl = coverUrl;
   if (own(metadata, "featured") === true) listing.featured = true;
 
+  if (accessType === "free") {
+    const sourceUrl = approvedHttps(own(metadata, "sourceUrl"), own(policy, "sourceUrls"));
+    if (sourceUrl) listing.sourceUrl = sourceUrl;
+  }
   if (accessType === "paid") {
     const price = own(metadata, "price");
     const currency = own(metadata, "currency");

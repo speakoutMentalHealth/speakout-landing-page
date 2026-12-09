@@ -12,6 +12,7 @@ const revisions = id => root + "/revisions/" + id;
 const reviews = id => root + "/reviews/" + id;
 const fixedTime = "2026-01-02T03:04:05.000Z";
 const seller = "https://sales.example.test/title";
+const sourceUrl = "https://reading.example.test/book/demo";
 const cover = "https://covers.example.test/title.jpg";
 
 function fixture(id, { accessType = "free", clinical = false, text = "A synthetic chapter." } = {}) {
@@ -77,7 +78,7 @@ function setup() {
     return { revision, review };
   };
   const run = createLibraryPublicationLifecycle({
-    transact: db.transact, policy: { sellerUrls: [seller], coverUrls: [cover] },
+    transact: db.transact, policy: { sellerUrls: [seller], coverUrls: [cover], sourceUrls: [sourceUrl] },
     now: () => new Date(fixedTime)
   });
   return { ...db, put,
@@ -284,4 +285,53 @@ test("a withdrawal racing a stale replacement never allows both to commit", asyn
   assert.equal(replay.appliedState, "unpublished");
   assert.equal(db.records.has(catalogue), false);
   assert.equal(db.records.has(publicText), false);
+});
+
+test("external-only free release replaces existing free text in the same transaction", async () => {
+  const db = setup();
+  db.put("revision-one");
+  await db.apply(initial());
+  const { revision } = db.put("revision-two");
+  delete revision.freeContent;
+  revision.metadata.sourceUrl = sourceUrl;
+  await db.apply(initial({expectedVersion: 1, operationId: "swap-external",
+    revisionId: "revision-two", reason: "revision_update"}));
+  assert.equal(db.records.get(catalogue).id, bookId);
+  assert.equal(db.records.get(catalogue).sourceUrl, sourceUrl);
+  assert.equal(db.records.has(publicText), false);
+  assert.ok(db.history.at(-1).changes.some(change => change.path === publicText && change.remove));
+});
+
+test("an approved source does not mask a malformed chapter artifact", async () => {
+  for (const bad of [null, undefined, {chapters: []}, {format: "HTML"}]) {
+    const db = setup();
+    const { revision } = db.put("revision-one");
+    revision.metadata.sourceUrl = sourceUrl;
+    revision.freeContent = bad;
+    await assert.rejects(db.apply(initial()), { code: "PUBLIC_PROJECTION_REJECTED" });
+    assertNoPublication(db);
+  }
+});
+
+test("a missing approved source does not permit a free release without chapters", async () => {
+  const db = setup();
+  const { revision } = db.put("revision-one");
+  delete revision.freeContent;
+  revision.metadata.sourceUrl = sourceUrl + "-unapproved";
+  await assert.rejects(db.apply(initial()), { code: "PUBLIC_PROJECTION_REJECTED" });
+  assertNoPublication(db);
+});
+
+test("a rejected external replacement does not remove current text", async () => {
+  const db = setup();
+  db.put("revision-one");
+  await db.apply(initial());
+  const { revision } = db.put("revision-two");
+  revision.metadata.sourceUrl = sourceUrl;
+  revision.freeContent = null;
+  await assert.rejects(db.apply(initial({expectedVersion: 1, operationId: "invalid-external",
+    revisionId: "revision-two", reason: "revision_update"})), {code: "PUBLIC_PROJECTION_REJECTED"});
+  assert.equal(db.records.get(pointer).revisionId, "revision-one");
+  assert.equal(Object.hasOwn(db.records.get(catalogue), "sourceUrl"), false);
+  assert.equal(db.records.has(publicText), true);
 });
