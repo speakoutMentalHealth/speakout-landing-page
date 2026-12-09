@@ -248,8 +248,8 @@ export const adminApi = {
     platformRequest("/v1/admin/credentials/review", { recordId, decision, note }),
   repairCertificateNames: () => platformRequest("/v1/admin/certificates/repair-names"),
   publishRichCourse: course => platformRequest("/v1/admin/courses/publish-rich", { course }),
-  reviewBook: (submissionId, decision, note) =>
-    platformRequest("/v1/admin/book-submissions/review", { submissionId, decision, note }),
+  reviewBook: (submissionId, decision, note, review) =>
+    platformRequest("/v1/admin/book-submissions/review", { submissionId, decision, note, ...(review ? { rightsConfirmed: review.rightsConfirmed, editorialConfirmed: review.editorialConfirmed } : {}) }),
   reviewExternalCertificate: (recordId, decision, note) =>
     platformRequest("/v1/admin/external-learning/review", { recordId, decision, note }),
   upsertContent: (collection, id, record) =>

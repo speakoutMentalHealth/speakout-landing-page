@@ -767,9 +767,9 @@ exports.reviewExternalCertificate = onCall(async request => {
  *
  * Anyone signed in can submit a book (free or paid/external) into
  * /bookSubmissions via submit-book.html. This callable lets an approved
- * admin/super_admin approve or reject it. On approval it idempotently
- * creates the public /books document the E-Library reads from, reusing
- * the same document across re-approvals instead of duplicating it.
+ * admin/super_admin approve or reject it. A free approval stays private
+ * until a distinct publishing process. The legacy external paid-listing
+ * branch still reuses the public listing document across approvals.
  */
 const BOOK_REVIEW_DECISIONS = {
   approved: "approved",
@@ -803,10 +803,18 @@ exports.reviewBookSubmission = onCall(async request => {
       throw new HttpsError("failed-precondition", "Submission is missing a title.");
     }
 
+    const free = norm(submission.accessType) !== "paid";
+    const approveFree = free && decision === "approved";
+    if (free && norm(submission.status) !== "pending") {
+      throw new HttpsError("failed-precondition", "This submission has already been reviewed.");
+    }
+    if (approveFree && (submission.freeDistributionAttestation !== true || request.data?.rightsConfirmed !== true || request.data?.editorialConfirmed !== true)) {
+      throw new HttpsError("failed-precondition", "Free-book approval requires author permission, verified distribution rights, and completed editorial review.");
+    }
     let bookId = submission.bookId || null;
     let book = null;
 
-    if (decision === "approved") {
+    if (decision === "approved" && !free) {
       bookId = bookId || `${slugify(submission.title)}-${submissionId.slice(0, 6)}`;
       const bookRef = db.doc(`books/${bookId}`);
       const isPaid = norm(submission.accessType) === "paid";
@@ -843,7 +851,8 @@ exports.reviewBookSubmission = onCall(async request => {
 
     tx.set(submissionRef, {
       status: mappedStatus,
-      bookId: decision === "approved" ? bookId : (submission.bookId || null),
+      bookId: !free && decision === "approved" ? bookId : (submission.bookId || null),
+      ...(approveFree ? { publicationStatus: "not_published", freeBookReview: { rightsConfirmed: true, editorialConfirmed: true } } : {}),
       reviewerFeedback: note,
       reviewedBy: uid,
       reviewedByName: reviewer.fullName || reviewer.email || "SpeakOut Admin",
@@ -854,7 +863,8 @@ exports.reviewBookSubmission = onCall(async request => {
     return {
       ok: true,
       decision,
-      bookId: book ? book.id : null
+      bookId: book ? book.id : null,
+      ...(approveFree ? { publicationStatus: "not_published" } : {})
     };
   });
 });

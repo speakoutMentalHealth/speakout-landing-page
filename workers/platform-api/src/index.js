@@ -5604,9 +5604,16 @@ async function route(request, env, path, data) {
       if (!submission) throw Object.assign(new Error("Submission not found."), { status: 404 });
       if (normalized(submission.status) !== "pending") throw Object.assign(new Error("This submission has already been reviewed."), { status: 409 });
       const now = new Date().toISOString();
-      tx.set(`bookSubmissions/${submissionId}`, { ...submission, status: decision, reviewerFeedback: clean(data.note), reviewedBy: user.uid, reviewedAt: now, updatedAt: now });
+      const free = normalized(submission.accessType) !== "paid";
+      const approveFree = free && decision === "approved";
+      if (approveFree && (submission.freeDistributionAttestation !== true || data.rightsConfirmed !== true || data.editorialConfirmed !== true)) {
+        throw Object.assign(new Error("Free-book approval requires author permission, verified distribution rights, and completed editorial review."), { status: 409 });
+      }
+      const privateReview = approveFree ? { publicationStatus: "not_published", freeBookReview: { rightsConfirmed: true, editorialConfirmed: true } } : {};
+      tx.set(`bookSubmissions/${submissionId}`, { ...submission, status: decision, reviewerFeedback: clean(data.note), reviewedBy: user.uid, reviewedAt: now, updatedAt: now, ...privateReview });
       let bookId = null;
-      if (decision === "approved") {
+      // Free-book approval records a private review only. It never creates or updates a catalogue document.
+      if (decision === "approved" && !free) {
         bookId = safeId(clean(submission.bookId) || `submitted-${submissionId}`, "book identifier");
         tx.set(`books/${bookId}`, {
           title: submission.title || "Untitled resource", author: submission.authorName || "Independent contributor",
@@ -5619,7 +5626,7 @@ async function route(request, env, path, data) {
           createdAt: now, updatedAt: now
         });
       }
-      return { ok: true, decision, bookId };
+      return { ok: true, decision, bookId, ...(approveFree ? { publicationStatus: "not_published" } : {}) };
     });
   }
 
