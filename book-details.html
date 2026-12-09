@@ -505,7 +505,7 @@ section{padding:52px 0}
     </button>
 <div class="library-account-slot" data-account-slot></div><nav class="nav-links" id="roleNav">
 <a href="student-dashboard.html">Dashboard</a>
-<a href="student-library.html">Student Library</a>
+<a href="e-library.html">Library</a>
 <a href="speakhub.html">SpeakHub</a>
 <a href="certificate-center.html">Certificates</a>
 <a href="pages/privacy.html">Privacy &amp; Cookies</a>
@@ -694,6 +694,7 @@ section{padding:52px 0}
 </div>
 <div>
 <h4>Libraries</h4>
+<a href="e-library.html">Public E-Library</a>
 <a href="student-library.html">Student Library</a>
 <a href="parent-library.html">Parent Library</a>
 <a href="teacher-library.html">Teacher Library</a>
@@ -735,6 +736,7 @@ import {
 import { isPublicBook } from "./js/content-visibility.js";
 import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { libraryWebUrl, libraryCoverUrl, libraryReadingUrl, hasLibraryReaderContent } from "./js/library-content.js";
+import { readingLibraryHref } from "./js/library-navigation.js";
 
 
 const params =
@@ -747,6 +749,8 @@ const id =
 
 const preview =
   params.get("preview") === "1";
+const fromPublic = params.get("from") === "public";
+const publicSuffix = fromPublic ? "&from=public" : "";
 
 
 let currentBook = null;
@@ -978,21 +982,7 @@ function dashboardFor(profile){
 
 
 function libraryFor(profile){
-
-  const role =
-    normalize(
-      profile?.role
-    );
-
-  if(role === "parent"){
-    return "parent-library.html";
-  }
-
-  if(role === "teacher"){
-    return "teacher-library.html";
-  }
-
-  return "student-library.html";
+  return readingLibraryHref(profile, fromPublic);
 }
 
 
@@ -1346,7 +1336,7 @@ function renderBook(book){
     ? `
       <a
         class="btn primary"
-        href="book-reader.html?id=${bookId}"
+        href="book-reader.html?id=${bookId}${publicSuffix}"
       >
         Read Online
       </a>
@@ -1368,7 +1358,7 @@ function renderBook(book){
 
       <a
         class="btn light"
-        href="book-reader.html?id=${bookId}&preview=1"
+        href="book-reader.html?id=${bookId}&preview=1${publicSuffix}"
       >
         Preview
       </a>
@@ -1388,13 +1378,7 @@ function renderBook(book){
         Buy from seller${book.purchasePlatform ? ` on ${escapeHtml(book.purchasePlatform)}` : ""}
       </a>
 
-      <button
-        class="btn ghost"
-        type="button"
-        id="backButton"
-      >
-        Back
-      </button>
+      <a class="btn ghost" id="backButton" href="${escapeHtml(libraryFor(currentProfile))}">Back to Library</a>
     `
     : downloadOnlyUrl
     ? `
@@ -1408,19 +1392,13 @@ function renderBook(book){
         Read on Source Site
       </a>
 
-      <button
-        class="btn ghost"
-        type="button"
-        id="backButton"
-      >
-        Back
-      </button>
+      <a class="btn ghost" id="backButton" href="${escapeHtml(libraryFor(currentProfile))}">Back to Library</a>
     `
     : allowed
     ? `
       <a
         class="btn primary"
-        href="book-reader.html?id=${bookId}"
+        href="book-reader.html?id=${bookId}${publicSuffix}"
         id="readOnlineButton"
       >
         Read Online
@@ -1442,13 +1420,7 @@ function renderBook(book){
         : ""
       }
 
-      <button
-        class="btn ghost"
-        type="button"
-        id="backButton"
-      >
-        Back
-      </button>
+      <a class="btn ghost" id="backButton" href="${escapeHtml(libraryFor(currentProfile))}">Back to Library</a>
     `
     : `
       <a
@@ -1460,18 +1432,12 @@ function renderBook(book){
 
       <a
         class="btn softBtn"
-        href="book-reader.html?id=${bookId}&preview=1"
+        href="book-reader.html?id=${bookId}&preview=1${publicSuffix}"
       >
         Preview
       </a>
 
-      <button
-        class="btn ghost"
-        type="button"
-        id="backButton"
-      >
-        Back
-      </button>
+      <a class="btn ghost" id="backButton" href="${escapeHtml(libraryFor(currentProfile))}">Back to Library</a>
     `;
 
 
@@ -1553,18 +1519,6 @@ function renderBook(book){
 
   bookArea.style.display =
     "grid";
-
-
-  const backButton =
-    document.getElementById(
-      "backButton"
-    );
-
-
-  backButton?.addEventListener(
-    "click",
-    ()=>history.back()
-  );
 
 
   const downloadButton =
@@ -1673,7 +1627,7 @@ async function saveBookProgress(
 ){
   if(!currentBook || !canAccess(currentBook) || preview) return;
   if(hasLibraryReaderContent(currentBook)) {
-    location.href = `book-reader.html?id=${encodeURIComponent(id)}`;
+    location.href = `book-reader.html?id=${encodeURIComponent(id)}${publicSuffix}`;
     return;
   }
 

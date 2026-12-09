@@ -137,10 +137,10 @@ function card(book) {
     : download
     ? '<a class="btn primary" href="' + safe(download) + '" target="_blank" rel="noopener noreferrer" aria-label="Read ' + name + ' at the source (opens in a new tab)">Read at source ↗</a>'
     : internalFree
-    ? '<a class="btn primary" href="book-reader.html?id=' + id + '" aria-label="Read or listen to ' + name + '">Read or Listen</a>'
+    ? '<a class="btn primary" href="book-reader.html?id=' + id + '&amp;from=public" aria-label="Read or listen to ' + name + '">Read or Listen</a>'
     : '';
   const detailText = !primary ? 'View book details' : 'Details';
-  const details = '<a class="btn softBtn" href="book-details.html?id=' + id + '" aria-label="View details for ' + name + '">' + detailText + '</a>';
+  const details = '<a class="btn softBtn" href="book-details.html?id=' + id + '&amp;from=public" aria-label="View details for ' + name + '">' + detailText + '</a>';
   return '<article class="card"><div class="cover" aria-hidden="true"><span class="catalog-cover-symbol">▤</span>' +
     (cover ? '<img src="' + safe(cover) + '" alt="" loading="lazy" decoding="async">' : '') +
     '</div><div class="pills"><span class="pill">' + safe(topic(categoryOf(book))) + '</span><span class="pill ' +
