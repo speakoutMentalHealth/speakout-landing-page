@@ -7,10 +7,12 @@ const book = { id, title: "Synthetic guide", author: "QA Author", accessType: "f
   educationStages: ["primary"], coverUrl: "https://assets.example.test/synthetic.webp" };
 const body = { id, chapters: [{ id: "ch_01", title: "First", text: "Plain text.\n\nSecond paragraph." }] };
 
+const page = (items, nextCursor = null) => ({ items, nextCursor });
+
 function setup(overrides = {}) {
   const calls = [];
   const adapter = createPublicLibraryAdapter({ transport: {
-    list: async () => { calls.push(["list"]); return [book]; },
+    list: async options => { calls.push(["list", options]); return page([book]); },
     details: async key => { calls.push(["details", key]); return key === id ? book : null; },
     freeChapters: async key => { calls.push(["freeChapters", key]); return key === id ? body : null; },
     legacy: () => assert.fail("No alternate transport is allowed."),
@@ -28,13 +30,13 @@ test("requires an explicit configured transport", () => {
 test("lists and reads projected data, retaining historic exact IDs, chapter order and plain text", async () => {
   const { adapter, calls } = setup();
   const all = await adapter.list();
-  assert.deepEqual(all, { ok: true, data: [book] });
-  all.data[0].educationStages.push("secondary");
+  assert.deepEqual(all, { ok: true, data: page([book]) });
+  all.data.items[0].educationStages.push("secondary");
   assert.deepEqual(await adapter.details(id), { ok: true, data: book });
   assert.deepEqual(book.educationStages, ["primary"]);
   assert.deepEqual(await adapter.freeChapters(id), { ok: true, data: body });
-  assert.deepEqual(calls, [["list"], ["details", id], ["details", id], ["freeChapters", id]]);
-  assert.deepEqual(await setup({ list: () => [] }).adapter.list(), { ok: true, data: [] });
+  assert.deepEqual(calls, [["list", { limit: 24, cursor: null }], ["details", id], ["details", id], ["freeChapters", id]]);
+  assert.deepEqual(await setup({ list: () => page([]) }).adapter.list(), { ok: true, data: page([]) });
 });
 
 test("rejects invalid IDs before transport and never substitutes other IDs on a miss", async () => {
@@ -57,12 +59,12 @@ test("rejects malformed and unexpected listing fields as a whole", async () => {
     { coverUrl: "https://assets.example.test/synthetic.webp?secret=1" }
   ]) {
     const invalid = { ...book, ...unexpected };
-    const { adapter, calls } = setup({ details: () => invalid, list: () => [book, invalid] });
+    const { adapter, calls } = setup({ details: () => invalid, list: () => page([book, invalid]) });
     assert.deepEqual(await adapter.list(), missing("invalid_payload"));
     assert.deepEqual(await adapter.freeChapters(id), missing("invalid_payload"));
     assert.deepEqual(calls, []);
   }
-  assert.deepEqual(await setup({ list: () => [book, book] }).adapter.list(), missing("invalid_payload"));
+  assert.deepEqual(await setup({ list: () => page([book, book]) }).adapter.list(), missing("invalid_payload"));
   assert.deepEqual(await setup({ details: () => ({...book, id: "Different"}) }).adapter.details(id), missing("invalid_payload"));
 });
 
@@ -90,4 +92,47 @@ test("distinguishes missing chapters, malformed content, and network failure", a
   assert.deepEqual(await adapter.list(), missing("transport_unavailable"));
   assert.deepEqual(await adapter.freeChapters(id), missing("transport_unavailable"));
   assert.deepEqual(await setup({ freeChapters: error }).adapter.freeChapters(id), missing("transport_unavailable"));
+});
+
+test("one bounded page per explicit request, with cursor validation in both directions", async () => {
+  const calls = [];
+  const { adapter } = setup({ list: options => {
+    calls.push(options);
+    return page([book], options.cursor === null ? "Page_2-Token" : null);
+  } });
+  assert.deepEqual(await adapter.list({limit: 1}), { ok: true, data: page([book], "Page_2-Token") });
+  assert.deepEqual(calls, [{ limit: 1, cursor: null }]);
+  assert.deepEqual(await adapter.list({limit: 50, cursor: "Page_2-Token"}), { ok: true, data: page([book]) });
+  for (const options of [{limit: 0}, {limit: 51}, {limit: 1.2}, {limit: "24"}, null,
+    {cursor: ""}, {cursor: "a\n"}, {cursor: "base64="}, {cursor: "a".repeat(513)}, {extras: true}]) {
+    assert.deepEqual(await adapter.list(options), missing("invalid_page"));
+  }
+  assert.equal(calls.length, 2);
+
+  for (const response of [[book], page([book, {...book, id: "Other"}]), page([book], "loop"),
+    page([book], "bad cursor"), page([book], "a".repeat(513)), page([], "nonterminal"),
+    {...page([book]), totalCount: 1}, {items: [book]}]) {
+    assert.deepEqual(await setup({list: () => response}).adapter.list({limit: 1, cursor: "loop"}),
+      missing("invalid_payload"));
+  }
+});
+
+test("an approved free external source is an explicit action, not a redirect or chapter fallback", async () => {
+  const sourceUrl = "https://reading.example.test/books/guide";
+  const external = {...book, sourceUrl};
+  const { adapter, calls } = setup({details: () => external, freeChapters: key => {
+    calls.push(["freeChapters", key]);
+    return null;
+  }});
+  assert.deepEqual(await adapter.details(id), {ok: true, data: external});
+  assert.deepEqual(calls, []);
+  assert.deepEqual(await adapter.freeChapters(id), missing("chapters_unavailable"));
+  assert.deepEqual(calls, [["freeChapters", id]]);
+  for (const bad of ["http://reading.example.test/books/guide", sourceUrl + "#part",
+    sourceUrl + "?token=private", sourceUrl + "\n", "https://reading.example.test:443/books/guide"]) {
+    assert.deepEqual(await setup({details: () => ({...external, sourceUrl: bad})}).adapter.details(id),
+      missing("invalid_payload"));
+  }
+  assert.deepEqual(await setup({details: () => ({...external, accessType: "paid"})}).adapter.details(id),
+    missing("invalid_payload"));
 });
