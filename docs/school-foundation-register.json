@@ -1,0 +1,488 @@
+{
+  "version": 1,
+  "baselineCommit": "6a1ebfdead531aaf8b453b9689dfb4d7ee1a00dc",
+  "status": "architecture-register-only",
+  "defaultCurriculum": "ng",
+  "optionalCurricula": [
+    "en"
+  ],
+  "modules": [
+    {
+      "id": "identity",
+      "label": "Identity and access",
+      "dependencies": [],
+      "evidence": [
+        "js/auth.js",
+        "js/auth-guard.js",
+        "firebase/firestore.rules"
+      ],
+      "status": "source-identified",
+      "next": "Backend authorization and lifecycle acceptance",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "institutions",
+      "label": "Schools, centres and membership",
+      "dependencies": [
+        "identity"
+      ],
+      "evidence": [
+        "school-register.html",
+        "school-dashboard.html",
+        "js/school-users.js"
+      ],
+      "status": "source-identified",
+      "next": "Centre identity, scoped memberships, guardian verification",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "curriculum",
+      "label": "Nursery to tertiary curriculum",
+      "dependencies": [
+        "institutions"
+      ],
+      "evidence": [
+        "js/school-framework-registry.js",
+        "js/curriculum-mapping.js",
+        "national-curriculum.html"
+      ],
+      "status": "source-identified",
+      "next": "Nigeria default, separate England pathway, outcome and programme review",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "content",
+      "label": "Content and rights management",
+      "dependencies": [
+        "curriculum"
+      ],
+      "evidence": [
+        "admin-books.html",
+        "pages/academy-resource-coverage.html"
+      ],
+      "status": "source-identified",
+      "next": "Versioned approval, licensing and outcome mapping",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "records",
+      "label": "Academic records",
+      "dependencies": [
+        "institutions",
+        "curriculum"
+      ],
+      "evidence": [
+        "student-progress.html",
+        "school-results.html",
+        "parent-results.html"
+      ],
+      "status": "source-identified",
+      "next": "Managed learner records, audited attendance and grades",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "digital-school",
+      "label": "Digital school and classrooms",
+      "dependencies": [
+        "content",
+        "records"
+      ],
+      "evidence": [
+        "learning-hub.html",
+        "home-learning.html",
+        "student-dashboard.html"
+      ],
+      "status": "source-identified",
+      "next": "Class/subject routes, asynchronous progression and supervised instruction",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "academy",
+      "label": "Academy and professional learning",
+      "dependencies": [
+        "content",
+        "records"
+      ],
+      "evidence": [
+        "pages/academy.html",
+        "pages/academy-native-catalogue.html"
+      ],
+      "status": "source-identified",
+      "next": "Complete pathways and verified course acceptance",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "library",
+      "label": "E-library and bookstore",
+      "dependencies": [
+        "content",
+        "identity"
+      ],
+      "evidence": [
+        "e-library.html",
+        "bookstore-pilot.html"
+      ],
+      "status": "source-identified",
+      "next": "Rights, entitlements and public/free access",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "exams",
+      "label": "Examinations and competition",
+      "dependencies": [
+        "records",
+        "content"
+      ],
+      "evidence": [
+        "exams.html",
+        "workers/platform-api/src/exams.js"
+      ],
+      "status": "source-identified",
+      "next": "Online, offline and paper assessment with approved results",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "playground",
+      "label": "Playground and educational networking",
+      "dependencies": [
+        "institutions",
+        "identity"
+      ],
+      "evidence": [
+        "forum.html",
+        "js/forum-community.js",
+        "admin-forum-review.html"
+      ],
+      "status": "source-identified",
+      "next": "Verified school/centre affiliations, linked parents, staff and age-gated rooms",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "volunteers",
+      "label": "Volunteer and facilitator management",
+      "dependencies": [
+        "institutions",
+        "identity"
+      ],
+      "evidence": [
+        "volunteer-dashboard.html",
+        "admin-volunteers.html",
+        "js/admin-facilitator-school.js"
+      ],
+      "status": "source-identified",
+      "next": "Training, assignment, revocation and supervision",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "offline",
+      "label": "Offline learning and synchronization",
+      "dependencies": [
+        "content",
+        "records",
+        "exams"
+      ],
+      "evidence": [
+        "home-learning.html",
+        "home-learning-progress.html",
+        "docs/home-learning-staging-launch-acceptance.md"
+      ],
+      "status": "source-identified",
+      "next": "Versioned packs, idempotent uploads and conflict resolution",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "community",
+      "label": "One Projector One Community",
+      "dependencies": [
+        "offline",
+        "volunteers"
+      ],
+      "evidence": [],
+      "status": "planned",
+      "next": "Centre operations, kit custody, schedules and safe local delivery",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "textbooks",
+      "label": "Used books pickup and sharing",
+      "dependencies": [
+        "content",
+        "community"
+      ],
+      "evidence": [
+        "admin-book-submissions.html"
+      ],
+      "status": "source-identified",
+      "next": "Physical intake, edition/condition, inventory and loans; digital submission is not physical inventory",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "tv",
+      "label": "SpeakOut TV",
+      "dependencies": [
+        "content"
+      ],
+      "evidence": [
+        "tv.html",
+        "js/speakout-tv.js"
+      ],
+      "status": "source-identified",
+      "next": "Reviewed media, rights and reliable playback",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "kiddies-tv",
+      "label": "Kiddies TV",
+      "dependencies": [
+        "content",
+        "identity"
+      ],
+      "evidence": [
+        "kiddies-tv.html",
+        "admin-kiddies-tv.html"
+      ],
+      "status": "source-identified",
+      "next": "Age-appropriate curriculum and moderation",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "wellbeing",
+      "label": "MindCheck and wellbeing",
+      "dependencies": [
+        "identity"
+      ],
+      "evidence": [
+        "mindcheck-access.html",
+        "workers/platform-api/src/mindcheck-entitlement.js"
+      ],
+      "status": "source-identified",
+      "next": "Separate sensitive records, age safety and referral",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "labs",
+      "label": "Virtual laboratories",
+      "dependencies": [
+        "content",
+        "digital-school"
+      ],
+      "evidence": [],
+      "status": "planned",
+      "next": "Age-appropriate simulations and practical supervision",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "ai",
+      "label": "AI learning assistance",
+      "dependencies": [
+        "content",
+        "identity"
+      ],
+      "evidence": [
+        "docs/home-learning-ai-tutor-safety-gate.md"
+      ],
+      "status": "source-identified",
+      "next": "Educator-first safety and evaluation; no unsupervised minor chat",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "opportunities",
+      "label": "Career and scholarships",
+      "dependencies": [
+        "institutions",
+        "identity"
+      ],
+      "evidence": [
+        "pages/student-opportunities.html",
+        "admin-student-opportunities.html"
+      ],
+      "status": "source-identified",
+      "next": "Verified listings, expiry and age suitability",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "finance",
+      "label": "Financial sustainability",
+      "dependencies": [
+        "identity"
+      ],
+      "evidence": [
+        "pages/donate.html",
+        "workers/platform-api/src/bookstore-reconciliation.js"
+      ],
+      "status": "source-identified",
+      "next": "Restricted/unrestricted funds, audit and reserves; no payment activation",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "partnerships",
+      "label": "Partnerships and outreach",
+      "dependencies": [
+        "institutions",
+        "finance"
+      ],
+      "evidence": [
+        "pages/partners.html",
+        "admin-partners.html"
+      ],
+      "status": "source-identified",
+      "next": "Agreements, sponsorship and impact reporting",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    },
+    {
+      "id": "admin",
+      "label": "Central administration",
+      "dependencies": [
+        "identity",
+        "institutions",
+        "records",
+        "finance"
+      ],
+      "evidence": [
+        "admin-dashboard.html",
+        "admin-schools.html"
+      ],
+      "status": "source-identified",
+      "next": "Scoped operations and cross-module oversight",
+      "acceptance": {
+        "contract": false,
+        "integrated": false,
+        "testsVerified": false,
+        "stagingVerified": false,
+        "operationallyApproved": false
+      }
+    }
+  ]
+}
