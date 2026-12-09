@@ -606,6 +606,13 @@ async function runTransaction(env, operation, maxAttempts = 4, requireCommitResu
         patch: (path, data) => enqueue(path, documentPatch(env, path, data)),
         delete: path => enqueue(path, documentDelete(env, path))
       });
+      // A historical publication replay has no writes to confirm. Release the
+      // transaction instead of expecting a commit receipt for an empty batch.
+      if (requireCommitResult && writes.length === 0) {
+        if (result?.replayed !== true) throw new Error("No publication write was queued.");
+        await rollbackTransaction(env, transaction);
+        return result;
+      }
       // Publish, edit, hide and delete atomically invalidate both public media bundles.
       if (mediaChanged) writes.push(documentWrite(env, "publicMediaSettings/revision", { revision: crypto.randomUUID() }));
       const committed = await firestoreRequest(env, `${databaseUrl(env)}/documents:commit`, {

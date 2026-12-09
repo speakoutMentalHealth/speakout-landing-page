@@ -98,7 +98,7 @@ function staging() {
       transact: (runtime, operation) => transact(runtime, operation, 4, true) });
   };
   const nonemptyCommits = () => traffic.filter(({ path, body }) => path === ":commit" && body.writes.length);
-  return { invoke, records, traffic, nonemptyCommits, authCalls: () => authCalls,
+  return { invoke, records, traffic, nonemptyCommits, transact, authCalls: () => authCalls,
     setEmptyCommit: () => { emptyCommit = true; }, beforeNextCommit: fn => { onCommit = fn; } };
 }
 
@@ -175,7 +175,11 @@ test("stored review controls publication; commit replaces artifacts and withdraw
   assert.equal((await app.invoke("unpublish", withdrawal)).status, 200);
   assert.equal(app.records.has(listing) || app.records.has(content), false);
   assert.equal(app.records.get(pointer).status, "unpublished");
+  const replayStart = app.traffic.length;
   const retry = await (await app.invoke("publish")).json();
+  const replayPaths = app.traffic.slice(replayStart).map(entry => entry.path);
+  assert.equal(replayPaths.at(-1), ":rollback");
+  assert.equal(replayPaths.includes(":commit"), false);
   assert.equal(retry.replayed, true);
   assert.equal(retry.appliedState, "published");
   assert.equal((await app.invoke("publish", { ...requestData, operationId: "stale" })).status, 409);
@@ -198,4 +202,11 @@ test("transaction abort rechecks the grant and a missing commit confirmation is 
   assert.equal(response.status, 503);
   assert.equal(unavailable.records.has(content), false);
   assert.match((await response.json()).error, /No change was confirmed/);
+});
+
+
+test("strict publication rejects a zero-write result without the historical replay marker", async () => {
+  const app = staging();
+  await assert.rejects(app.transact(stage, async () => ({ ok: true }), 4, true), /No publication write was queued/);
+  assert.deepEqual(app.traffic.map(entry => entry.path), [":beginTransaction", ":rollback"]);
 });
