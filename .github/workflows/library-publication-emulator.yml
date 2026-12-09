@@ -1,0 +1,55 @@
+name: Library publication emulator
+on:
+  pull_request:
+    branches: [feature/library-publication-staging-adapter-draft]
+    paths:
+      - ".github/workflows/library-publication-emulator.yml"
+      - "tests/library-publication-firestore-emulator.test.mjs"
+      - "tests/library-publication-rules.emulator.test.mjs"
+      - "firebase/firestore.rules"
+      - "workers/platform-api/src/library-publication-*.js"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated:
+    if: github.base_ref == 'feature/library-publication-staging-adapter-draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      FIREBASE_TOKEN: ""
+      GOOGLE_APPLICATION_CREDENTIALS: ""
+      CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE: ""
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: npm ci
+      - name: Run loopback-only Firebase emulators
+        run: |
+          node --input-type=commonjs <<'NODE'
+          const { writeFileSync } = require('node:fs');
+          const checkedIn = require('./firebase.json');
+          const localhost = '127.0.0.1';
+          writeFileSync('.library-publication-emulator.json', JSON.stringify({
+            firestore: checkedIn.firestore,
+            emulators: {
+              firestore: { host: localhost, port: 8080 },
+              auth: { host: localhost, port: 9099 },
+              ui: { enabled: false },
+              singleProjectMode: true
+            }
+          }));
+          NODE
+          npx --yes --package firebase-tools@15.38.1 firebase --config .library-publication-emulator.json emulators:exec --project demo-speakout-library-acceptance --only firestore,auth "node --test --test-concurrency=1 tests/library-publication-firestore-emulator.test.mjs"
+          npx --yes --package firebase-tools@15.38.1 firebase --config .library-publication-emulator.json emulators:exec --project demo-speakout-library-guards --only firestore "node --test --test-concurrency=1 tests/library-publication-rules.emulator.test.mjs"
