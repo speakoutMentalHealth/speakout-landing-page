@@ -747,6 +747,7 @@ import { isPublicBook } from "./js/content-visibility.js";
 import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { libraryWebUrl, libraryCoverUrl, libraryReadingUrl, hasLibraryReaderContent } from "./js/library-content.js";
 import { readingLibraryHref } from "./js/library-navigation.js";
+import { previewLibrary } from "./js/public-library-preview.mjs";
 import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
 
 
@@ -761,6 +762,7 @@ const shareBook = publicBookShareControls(document, navigator);
 const heroBookCover = document.getElementById("heroBookCover");
 heroBookCover.addEventListener("error", () => { heroBookCover.hidden = true; });
 
+let projectedMode = false;
 const preview =
   params.get("preview") === "1";
 const fromPublic = params.get("from") === "public";
@@ -1072,7 +1074,7 @@ function canAccess(book){
     return true;
   }
 
-  if(preview){
+  if(preview || projectedMode){
     return false;
   }
 
@@ -1329,7 +1331,7 @@ function renderBook(book){
   const readingUrl = allowed ? libraryReadingUrl(book) : "";
 
   const downloadOnlyUrl =
-    (!purchaseUrl && !hasReaderContent && readingUrl) || "";
+    (!purchaseUrl && !hasReaderContent && (projectedMode ? book.sourceUrl : readingUrl)) || "";
 
 
   heroActions.innerHTML =
@@ -1355,6 +1357,8 @@ function renderBook(book){
         Read on Source Site
       </a>
     `
+    : projectedMode && !allowed
+    ? ""
     : allowed
     ? `
       <a
@@ -1364,12 +1368,7 @@ function renderBook(book){
         Read Online
       </a>
 
-      <a
-        class="btn light"
-        href="#readerSection"
-      >
-        Preview Below
-      </a>
+      ${projectedMode ? "" : `<a class="btn light" href="#readerSection">Preview Below</a>`}
     `
     : `
       <a
@@ -1417,6 +1416,8 @@ function renderBook(book){
 
       <a class="btn ghost" id="backButton" href="${escapeHtml(libraryFor(currentProfile))}">Back to Library</a>
     `
+    : projectedMode && !allowed
+    ? `<a class="btn ghost" id="backButton" href="${escapeHtml(libraryFor(currentProfile))}">Back to Library</a>`
     : allowed
     ? `
       <a
@@ -1465,7 +1466,7 @@ function renderBook(book){
 
 
   premiumNote.style.display =
-    (allowed || purchaseUrl || downloadOnlyUrl)
+    (allowed || purchaseUrl || downloadOnlyUrl || projectedMode)
     ? "none"
     : "block";
 
@@ -1550,7 +1551,7 @@ function renderBook(book){
     );
 
 
-  downloadButton?.addEventListener(
+  if (!projectedMode) downloadButton?.addEventListener(
     "click",
     ()=>{
 
@@ -1937,6 +1938,23 @@ async function loadBook(){
 
 
   try{
+    const projected = previewLibrary();
+    projectedMode = Boolean(projected);
+    if (projected) {
+      relatedGrid.replaceChildren();
+      const result = await projected.details(id);
+      if (!result.ok) {
+        if (["invalid_id", "not_found"].includes(result.reason)) {
+          showBookLoadIssue(loading, "This book is not available in the projected catalogue.");
+          return;
+        }
+        throw new Error("Projected book unavailable");
+      }
+      currentBook = result.data;
+      renderBook(currentBook);
+      await loadProgress();
+      return;
+    }
 
     const snap =
       await getDoc(

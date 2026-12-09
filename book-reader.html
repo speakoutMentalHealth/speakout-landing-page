@@ -125,6 +125,7 @@ import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { formatReadingHtml } from "./js/reading-format.js";
 import { libraryCoverUrl, libraryChapterSlides, libraryWebUrl } from "./js/library-content.js";
 import { readingLibraryHref } from "./js/library-navigation.js";
+import { previewLibrary } from "./js/public-library-preview.mjs";
 import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
 
 const params = new URLSearchParams(location.search);
@@ -597,23 +598,51 @@ async function loadItem(){
   }
 
   try{
-    const snap = await getDoc(doc(db,"books",id));
+    const projected = previewLibrary();
+    if (projected) {
+      const result = await projected.details(id);
+      if (!result.ok) {
+        if (["invalid_id", "not_found"].includes(result.reason)) {
+          showBookLoadIssue(loading, "This book is not available in the projected catalogue.");
+          return;
+        }
+        throw new Error("Projected book unavailable");
+      }
+      item = result.data;
+      if (item.accessType !== "free" || item.sourceUrl) {
+        showBookLoadIssue(loading, item.sourceUrl ? "This title is available on its source site. Open book details to continue." : "This listing has no public reader.");
+        detailsLink.href = `book-details.html?id=${encodeURIComponent(item.id)}${publicSuffix}`;
+        detailsLink.hidden = false;
+        return;
+      }
+      const content = await projected.freeChapters(id);
+      if (!content.ok) {
+        if (["invalid_id", "not_found", "chapters_unavailable", "not_free"].includes(content.reason)) {
+          showBookLoadIssue(loading, "Public chapters are unavailable for this book.");
+          return;
+        }
+        throw new Error("Projected chapters unavailable");
+      }
+      slides = content.data.chapters.map(({id, title, text}) => ({id, title, body: escapeHtml(text)
+        .split(/\r?\n\s*\r?\n/).map(paragraph => `<p>${paragraph.replace(/\r?\n/g, "<br>")}</p>`).join("") }));
+    } else {
+      const snap = await getDoc(doc(db,"books",id));
 
-    if(!snap.exists()){
-      showBookLoadIssue(loading, "This book could not be found.");
-      return;
-    }
+      if(!snap.exists()){
+        showBookLoadIssue(loading, "This book could not be found.");
+        return;
+      }
 
-    item = {...snap.data(),id:snap.id};
-    if(!isPublicBook(item)){
-      showBookLoadIssue(loading, "This book is not available to read publicly.");
-      return;
-    }
+      item = {...snap.data(),id:snap.id};
+      if(!isPublicBook(item)){
+        showBookLoadIssue(loading, "This book is not available to read publicly.");
+        return;
+      }
 
-    // External purchases are fulfilled by the seller, not by portal premium status.
-    if(normalize(item.accessType) === "paid" && libraryWebUrl(item.purchaseUrl).startsWith("https://")){
-      location.replace(`book-details.html?id=${encodeURIComponent(item.id)}${publicSuffix}`);
-      return;
+      // External purchases are fulfilled by the seller, not by portal premium status.
+      if(normalize(item.accessType) === "paid" && libraryWebUrl(item.purchaseUrl).startsWith("https://")){
+        location.replace(`book-details.html?id=${encodeURIComponent(item.id)}${publicSuffix}`);
+        return;
     }
     const allowed = canAccess(item);
 
@@ -632,6 +661,8 @@ async function loadItem(){
 
     slides = preview && !allowed ? [{title:"Resource preview",body:`<p>${escapeHtml(item.shortDescription || item.description || "Full reading requires premium access.")}</p>`}] : normalizeSlides(item);
 
+    }
+    const allowed = canAccess(item);
     document.title = `${item.title || "Book"} | SpeakOut Reader`;
     heroTitle.textContent = item.title || "Interactive Learning";
     heroDesc.textContent = item.shortDescription || item.description || "Interactive SpeakOut learning resource.";
@@ -649,7 +680,7 @@ async function loadItem(){
 
     if(currentUser && !preview && allowed){
       try{
-        await trackBookOpen(item);
+        if (!projected) await trackBookOpen(item);
       }catch(trackError){
         console.warn("Could not record reading activity:", trackError);
       }
