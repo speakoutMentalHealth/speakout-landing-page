@@ -25,7 +25,8 @@ FIRESTORE = """export const doc=(_,kind,id)=>({kind,id}), collection=(_,kind)=>(
 query=()=>null, where=()=>null, serverTimestamp=()=>0;
 function unexpected(ref){window.forbiddenReads.push(ref?.kind||"query");throw Error("Fixture blocked Firestore");}
 export const getDoc=unexpected,getDocs=unexpected,setDoc=unexpected;"""
-AUTH = "export const onAuthStateChanged=(_,fn)=>queueMicrotask(()=>void fn(null));"
+AUTH = """export const onAuthStateChanged=(_,fn)=>queueMicrotask(()=>void fn(null));
+export const signOut=()=>{window.forbiddenReads.push("signOut");throw Error("Unexpected fixture sign-out");};"""
 
 def smoke(browser, viewport):
     page = browser.new_page(viewport=viewport, is_mobile=viewport["width"] < 500, has_touch=viewport["width"] < 500, service_workers="block")
@@ -39,9 +40,9 @@ def smoke(browser, viewport):
         url_origin = u.scheme + "://" + u.netloc
         path = u.path
         if url_origin != ORIGIN:
-            if u.hostname == "www.gstatic.com" and path.endswith("/firebase-firestore.js"):
+            if url_origin == "https://www.gstatic.com" and path == "/firebasejs/12.14.0/firebase-firestore.js":
                 return route.fulfill(headers={"access-control-allow-origin": "*"}, content_type="text/javascript", body=FIRESTORE)
-            if u.hostname == "www.gstatic.com" and path.endswith("/firebase-auth.js"):
+            if url_origin == "https://www.gstatic.com" and path == "/firebasejs/12.14.0/firebase-auth.js":
                 return route.fulfill(headers={"access-control-allow-origin": "*"}, content_type="text/javascript", body=AUTH)
             if (u.scheme, u.netloc, u.path) == ("https", "fonts.googleapis.com", "/css2"):
                 return route.fulfill(content_type="text/css", body="", headers={"access-control-allow-origin": "*"})
@@ -63,7 +64,7 @@ def smoke(browser, viewport):
                 if value["id"] == ident:
                     return route.fulfill(json=value)
             return route.fulfill(status=404)
-        if path == "/firebase-config.js":
+        if path in ("/firebase-config.js", "/js/firebase-config.js"):
             return route.fulfill(content_type="text/javascript", body="export const db={},auth={},app={options:{projectId:'synthetic'}};")
         if path == "/progress-tracker.js":
             return route.fulfill(content_type="text/javascript", body="export const trackBookOpen=()=>window.forbiddenReads.push('trackOpen'),trackBookDownload=trackBookOpen;")
