@@ -7,6 +7,7 @@ import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import { firestoreFailure } from "./firestore-error.js";
+import { isLibraryPublicationPath, libraryPublicationRoute } from "./library-publication-route.js";
 import { createPublicMediaCache } from "./public-media-cache.js";
 import { notifyAccount, sendAccountEmail } from "./account-email.js";
 import { studentVolunteerRoute } from "./student-volunteering.js";
@@ -584,7 +585,7 @@ async function rollbackTransaction(env, transaction) {
   }).catch(() => null);
 }
 
-async function runTransaction(env, operation, maxAttempts = 4) {
+async function runTransaction(env, operation, maxAttempts = 4, requireCommitResult = false) {
   let lastError;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const started = await firestoreRequest(env, `${databaseUrl(env)}/documents:beginTransaction`, {
@@ -607,10 +608,16 @@ async function runTransaction(env, operation, maxAttempts = 4) {
       });
       // Publish, edit, hide and delete atomically invalidate both public media bundles.
       if (mediaChanged) writes.push(documentWrite(env, "publicMediaSettings/revision", { revision: crypto.randomUUID() }));
-      await firestoreRequest(env, `${databaseUrl(env)}/documents:commit`, {
+      const committed = await firestoreRequest(env, `${databaseUrl(env)}/documents:commit`, {
         method: "POST",
         body: JSON.stringify({ writes, transaction })
       });
+      // A missing document read is expected in Firestore; a missing commit
+      // response is never confirmation of a staged publication operation.
+      if (requireCommitResult && (!committed?.commitTime ||
+          (writes.length && committed.writeResults?.length !== writes.length))) {
+        throw new Error("Firestore transaction was not confirmed.");
+      }
       return result;
     } catch (error) {
       lastError = error;
@@ -5818,8 +5825,12 @@ export default {
   },
   async fetch(request, env) {
     const headers = corsHeaders(request, env);
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
+    if (isLibraryPublicationPath(path)) {
+      return libraryPublicationRoute({ request, env, headers, verifyIdentity: verifiedIdentity,
+        transact: (runtime, operation) => runTransaction(runtime, operation, 4, true) });
+    }
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
