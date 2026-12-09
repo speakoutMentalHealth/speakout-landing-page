@@ -402,7 +402,7 @@ test("national delegations use only their school's top two released qualifiers a
   await assert.rejects(f.run("admin","qualification",target),{status:409});
   const reviewPath = source + "/schoolReviews/a";
   const roster = ["first","second","third"];
-  const candidates = roster.map((uid,index) => ({uid,category:"junior",composite:90-index*5}));
+  const candidates = roster.map((uid,index) => ({uid,category:"junior",composite:90-index*5,validAttempts:1}));
   for (const uid of roster) {
     await f.candidate(uid,"a","JSS 2");
     await f.set(source + "/candidates/" + uid,{uid,schoolId:"a",category:"junior",withdrawn:false});
@@ -423,6 +423,12 @@ test("national delegations use only their school's top two released qualifiers a
   await assert.rejects(delegate("first","third"),{status:403});
   await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:true});
   await assert.rejects(delegate("first","second"),{status:403});
+  assert.deepEqual(await f.run("admin","qualification",target),
+    {categories:{junior:{status:"qualified",candidates:["first","third"]}}});
+  await f.set(reviewPath,{...review,candidates:candidates.map(row=>row.uid==="third"?{...row,validAttempts:0}:row)});
+  assert.deepEqual(await f.run("admin","qualification",target),
+    {categories:{junior:{status:"insufficient",candidates:[]}}});
+  await f.set(reviewPath,review);
   await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:false});
   assert.deepEqual(await delegate("first","second"),{members:["first","second"]});
 });
