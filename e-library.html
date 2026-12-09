@@ -102,12 +102,13 @@
 <script type="module">
 import { isPublicBook } from "./js/content-visibility.js";
 import { libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent } from "./js/library-content.js";
+import { previewLibrary } from "./js/public-library-preview.mjs";
 const byId = id => document.getElementById(id);
 const search = byId("searchInput"), category = byId("categoryFilter"), access = byId("accessFilter"), sort = byId("sortFilter");
 const grid = byId("bookGrid"), status = byId("resultCount"), empty = byId("emptyState"), error = byId("loadError");
 const reset = byId("resetFilters"), more = byId("moreBooks"), retry = byId("retryBooks");
 const pageSize = 18;
-let books = [], shown = pageSize, phase = "loading", shownFilters = "";
+let books = [], shown = pageSize, phase = "loading", shownFilters = "", projectedMode = false;
 const normalize = value => String(value ?? "").trim().toLowerCase();
 const accessOf = book => normalize(book.accessType || "free");
 const categoryOf = book => normalize(book.category) || "general";
@@ -130,7 +131,7 @@ function card(book) {
   const cover = libraryCoverUrl(book.coverUrl) || libraryCoverUrl(book.coverImage);
   const purchase = libraryWebUrl(book.purchaseUrl);
   const external = accessOf(book) !== "free" && purchase.startsWith("https://");
-  const download = accessOf(book) === "free" && !hasLibraryReaderContent(book) && libraryReadingUrl(book);
+  const download = accessOf(book) === "free" && !hasLibraryReaderContent(book) && (projectedMode ? book.sourceUrl : libraryReadingUrl(book));
   const internalFree = accessOf(book) === "free" && !download;
   const id = encodeURIComponent(book.id), name = safe(titleOf(book));
   const primary = external
@@ -197,8 +198,18 @@ function filtersChanged() {
 }
 async function loadBooks() {
   phase = "loading"; error.hidden = true;
+  grid.replaceChildren();
   status.textContent = "Loading books…"; grid.setAttribute("aria-busy","true");
   try {
+    const projected = previewLibrary();
+    projectedMode = Boolean(projected);
+    if (projected) {
+      const response = await projected.catalogue();
+      if (!response.ok) throw new Error("Projected catalogue unavailable");
+      books = response.data;
+      updateTopics(); phase = "ready"; render();
+      return;
+    }
     const [{db,app},{collection,getDocs}] = await Promise.all([
       import("./firebase-config.js"), import("https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js")
     ]);
