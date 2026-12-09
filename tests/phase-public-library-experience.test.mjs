@@ -35,7 +35,7 @@ test('public catalogue labels filters and provides keyboard and live-status land
     assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1);
   }
   assert.match(html,/href="#main-content">Skip to main content/);
-  assert.match(html,/id="resultCount" role="status"/);
+  assert.match(html,/id="resultCount" aria-live="polite" role="status"/);
   assert.match(html,/prefers-reduced-motion:reduce/);
 });
 test('free books remain readable, paid items link to the seller, and hidden or unsafe records stay out', async () => {
