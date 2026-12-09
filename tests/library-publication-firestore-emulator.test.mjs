@@ -36,7 +36,7 @@ async function localRequest(origin, path, { method = "GET", body, token } = {}) 
   assert.equal(url.origin, origin, "all network requests must stay on the configured loopback origin");
   if (origin === firestoreOrigin) {
     assert.ok(url.pathname === firestoreBase || url.pathname.startsWith(firestoreBase + "/") ||
-      [":beginTransaction", ":commit", ":rollback"].some(action => url.pathname === firestoreBase + action),
+      [":beginTransaction", ":batchGet", ":commit", ":rollback"].some(action => url.pathname === firestoreBase + action),
     "Firestore requests must use the isolated demo database");
   } else {
     assert.equal(url.pathname + url.search, authSignup);
@@ -69,6 +69,21 @@ function workerHelpers({ failNextCommit = () => false } = {}) {
     assert.equal(remote.origin, "https://firestore.googleapis.com");
     // Never fetch originalUrl. Its demo resource path is re-bound to loopback.
     const body = init?.body ? JSON.parse(init.body) : undefined;
+    const transaction = remote.searchParams.get("transaction");
+    if (!init?.method && transaction) {
+      assert.ok(remote.pathname.startsWith(firestoreBase + "/"));
+      // This emulator's REST adapter cannot transcode bytes in the GetDocument
+      // query. Send the same existing transaction ID in the BatchGet JSON body.
+      const result = await localRequest(firestoreOrigin, firestoreBase + ":batchGet", {
+        method: "POST", token: "owner", body: { documents: [remote.pathname.slice(4)], transaction }
+      });
+      if (!result.ok) throw Object.assign(new Error("Emulator transaction read failed."), {
+        firestoreStatus: result.data.error?.status, status: result.status
+      });
+      const row = Array.isArray(result.data) ? result.data[0] : result.data;
+      assert.ok(row?.found || row?.missing, "emulator transaction read must return exactly the requested document");
+      return row.found || null;
+    }
     if (remote.pathname === firestoreBase + ":commit" && body?.writes?.length && failNextCommit()) {
       // Add a deliberately failing existence precondition to the otherwise valid batch.
       body.writes.push({
@@ -207,9 +222,11 @@ test("isolated emulator publication acceptance", { timeout: 150000 }, async t =>
       await run(command(fixture, "publish", 0));
       assert.equal((await adminRead(fixture.listing)).status, 200);
       assert.equal((await adminRead(fixture.content)).status, 200);
+      const before = await Promise.all([fixture.listing, fixture.content].map(path => clientRead(path)));
+      assert.ok(before.every(result => result.status === 403), "direct anonymous projections remain Worker-only even when published");
       await run(command(fixture, "unpublish", 1));
       const after = await Promise.all([fixture.listing, fixture.content].map(path => clientRead(path)));
-      assert.ok(after.every(result => [403, 404].includes(result.status)), "fresh public requests cannot obtain revoked artifacts");
+      assert.ok(after.every(result => result.status === 403), "direct anonymous collection access remains denied after withdrawal");
     });
 
     await t.test("ordinary and privileged browser clients cannot create or edit release-only records", async () => {
