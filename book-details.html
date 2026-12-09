@@ -1328,10 +1328,10 @@ function renderBook(book){
     libraryWebUrl(book.purchaseUrl).startsWith("https://") ? libraryWebUrl(book.purchaseUrl) : "";
 
   const hasReaderContent = hasLibraryReaderContent(book);
-  const readingUrl = allowed ? (projectedMode ? book.sourceUrl || "" : libraryReadingUrl(book)) : "";
+  const readingUrl = allowed ? libraryReadingUrl(book) : "";
 
   const downloadOnlyUrl =
-    (!purchaseUrl && !hasReaderContent && readingUrl) || "";
+    (!purchaseUrl && !hasReaderContent && (projectedMode ? book.sourceUrl : readingUrl)) || "";
 
 
   heroActions.innerHTML =
