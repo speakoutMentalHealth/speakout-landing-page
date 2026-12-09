@@ -34,6 +34,7 @@ const authUsers = [];
 let adminToken = "";
 let programmeId = "";
 let parentLinkId = "";
+const knownCleanupCollections = new Set();
 
 function base64Url(value) {
   return Buffer.from(value).toString("base64url");
@@ -279,6 +280,7 @@ async function teacherCreatesProgramme(browser, teacher) {
     programmeId = new URL(href, baseUrl + "/").searchParams.get("id") || "";
     assert.ok(programmeId, "programme id could not be resolved from workspace link");
     cleanupPaths.add(`programmes/${programmeId}`);
+    knownCleanupCollections.add("programmes");
   } finally {
     await context.close();
   }
@@ -312,8 +314,10 @@ async function schoolAdminApprovesAndAssigns(browser, schoolAdmin, facilitator, 
       { timeout: 30000 }
     );
     await page.locator("#studentSelect").selectOption(student.localId);
+    cleanupPaths.add(`programmeMemberships/${programmeId}__${student.localId}`);
     await page.locator("#memberForm button[type='submit']").click();
     await page.locator("#statusBox").getByText("Student added to programme.", { exact: true }).waitFor({ timeout: 30000 });
+    knownCleanupCollections.add("programmeMemberships");
   } catch (error) {
     const ui = await page.evaluate(() => ({
       facilitatorOptionCount: document.querySelector("#facilitatorSelect")?.options.length ?? 0,
@@ -363,12 +367,16 @@ async function facilitatorRunsProgramme(browser, facilitator, student) {
     );
     const assignmentId = await page.locator("#onBehalfAssignment option").evaluateAll(options => options.map(o => o.value).find(Boolean) || "");
     assert.ok(assignmentId, "facilitator workspace did not expose the created assignment");
+    cleanupPaths.add(`programmeAssignments/${assignmentId}`);
+    knownCleanupCollections.add("programmeAssignments");
     await page.locator("#onBehalfAssignment").selectOption(assignmentId);
     await page.locator("#onBehalfStudent").selectOption(student.localId);
     await page.locator("#onBehalfMethod").selectOption("paper");
     await page.locator("#onBehalfResponse").fill("Student completed the reflection on paper during the offline classroom session.");
+    cleanupPaths.add(`programmeSubmissions/${assignmentId}__${student.localId}`);
     await page.locator("#onBehalfForm button[type='submit']").click();
     await page.locator("#statusBox").getByText("Student work recorded by facilitator.", { exact: true }).waitFor({ timeout: 30000 });
+    knownCleanupCollections.add("programmeSubmissions");
   } finally {
     await context.close();
   }
@@ -407,6 +415,7 @@ async function parentRequestsLink(browser, parent, student) {
   assert.equal(link.data.status, "pending");
   assert.equal(link.data.parentId, parent.localId);
   assert.equal(link.data.studentId, student.localId);
+  knownCleanupCollections.add("parentStudentLinks");
 }
 
 async function parentDashboardSmoke(browser, parent) {
@@ -443,6 +452,9 @@ async function cleanupProgrammeData() {
     "parentStudentLinks", "adminAuditLogs"
   ];
   for (const name of collections) {
+    // The successful, single-create journeys above record exact fixture paths.
+    // Failed or interrupted creations retain scoped discovery as a fallback.
+    if (knownCleanupCollections.has(name)) continue;
     const filters = [["schoolId", schoolAId], ["schoolId", schoolBId]];
     if (programmeId && name !== "adminAuditLogs") filters.push(["programmeId", programmeId]);
     const docs = await queryCleanupRecords(name, filters);

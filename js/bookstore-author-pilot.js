@@ -4,7 +4,7 @@ import {platformRequest} from "./platform-api.js";
 const $=id=>document.getElementById(id);
 const make=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e};
 const btn=(label,fn)=>{const e=make("button",label);e.type="button";e.addEventListener("click",fn);return e};
-const request=(action,data={})=>platformRequest("/v1/bookstore/author-test/"+action,data);
+const request=(action,data={})=>platformRequest(action==="refund-reconcile"?"/v1/bookstore/test/reconcile-refund":"/v1/bookstore/author-test/"+action,data);
 const stage=app.options.projectId==="speakout-portal-staging"&&["speakout-portal-staging.web.app","speakout-portal-staging.firebaseapp.com"].includes(location.hostname);
 let session=0,user=null,busy=false;
 const status=text=>{$("status").textContent=text};
@@ -66,9 +66,16 @@ else{
  $("refresh").addEventListener("click",mine);
  $("admin-load").addEventListener("click",()=>run("admin-list",{},r=>records("reviews",r.drafts,(el,x)=>el.append(make("h3",x.title),make("p",x.author+" · "+x.chapterCount+" chapters"),btn("Review manuscript",()=>inspect(x.id))))));
  $("admin-ledger").addEventListener("click",()=>run("admin-reconciliation",{},r=>ledger("ledger",r.entries)));
+ $("refund-form").addEventListener("submit",event=>{
+  event.preventDefault();const d=new FormData(event.currentTarget);
+  const reference=String(d.get("reference")||"").trim(),refundId=Number(d.get("refundId"));
+  if(!/^sotest-[a-f0-9]{32}$/.test(reference)||!Number.isSafeInteger(refundId)||refundId<1){status("Enter valid test purchase and refund references.");return;}
+  $("refund-result").textContent="";
+  run("refund-reconcile",{reference,refundId},result=>{$("refund-result").textContent="Refund reconciliation: "+result.status+(result.duplicate?" (previously recorded)":"")+". Refresh ledger to see the updated status.";});
+ });
  onAuthStateChanged(auth,account=>{
   session++;user=account;busy=false;$("workspace").hidden=!account;
-  $("submission").reset();$("chapters").replaceChildren();chapter();
+  $("refund-form").reset();$("refund-result").textContent="";$("submission").reset();$("chapters").replaceChildren();chapter();
   for(const id of ["mine","earnings","reviews","inspect","ledger"])$(id).replaceChildren();
   status(account?"Signed in. Test-only author workspace.":"Sign in using the shared account controls.");
   if(account)mine();
