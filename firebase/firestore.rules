@@ -374,7 +374,15 @@ service cloud.firestore {
         (isApproved() && request.resource.data.schoolId == userSchoolId() &&
           isUserInSchool(request.resource.data.studentId, userSchoolId()) &&
           ((isSchoolAdmin() && isUserInSchool(request.resource.data.parentId, userSchoolId())) ||
-            (isParent() && request.resource.data.parentId == request.auth.uid)));
+            (isParent() && request.resource.data.parentId == request.auth.uid &&
+              userSchoolId() is string && userSchoolId().size() > 0 &&
+              get(/databases/$(database)/documents/users/$(request.resource.data.studentId)).data.role == "student" &&
+              get(/databases/$(database)/documents/users/$(request.resource.data.studentId)).data.status == "approved" &&
+              request.resource.data.status == "pending" &&
+              request.resource.data.get("approvedAt", null) == null &&
+              request.resource.data.get("reviewedAt", null) == null &&
+              request.resource.data.get("reviewedBy", "") == "" &&
+              request.resource.data.get("reviewSource", "") == "")));
       allow read: if isApproved() &&
         (isSuperAdmin() || (isSchoolAdmin() && resource.data.schoolId == userSchoolId()) ||
           resource.data.parentId == request.auth.uid || resource.data.studentId == request.auth.uid);
