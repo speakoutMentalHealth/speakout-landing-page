@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {memoryStore,digest} from "./exams-fixture.mjs";
-import {PLAYGROUND_COMMUNITIES,playgroundEligibility} from "../workers/platform-api/src/playground-eligibility.js";
+import {PLAYGROUND_COMMUNITIES,playgroundEligibility,playgroundRoomAccess,visiblePlaygroundRooms} from "../workers/platform-api/src/playground-eligibility.js";
 async function fixture(role="student"){
  const {get,set}=memoryStore(),uid="member-a",schoolId="school-a",now=1000;
  const profile={role,schoolId,status:"approved",schoolVerificationStatus:"verified",rosterId:"roster-a"};
@@ -66,4 +66,57 @@ test("institution suspension and incomplete community safeguarding deny membersh
  await f.set("schools/school-a",{status:"suspended"});assert.equal(await f.check(),false);
  await f.set("schools/school-a",{status:"approved",institutionType:"community_learning_centre"});
  assert.equal(await f.check(),false);
+});
+
+async function rooms(f){
+ for(const [instanceId,familyId,schoolId] of [
+  ["junior-a","playground-junior","school-a"],["junior-global","playground-junior",null],
+  ["junior-b","playground-junior","school-b"],["teachers-a","playground-teachers",null],
+  ["parents-a","playground-parents",null],["leaders-a","playground-leaders",null]
+ ])await f.set("playgroundEligibility/_rooms/instances/"+instanceId,{instanceId,familyId,schoolId,status:"active"});
+ const access=instanceId=>playgroundRoomAccess({uid:"member-a",instanceId,get:f.get,digest,now:1000});
+ const list=()=>visiblePlaygroundRooms({uid:"member-a",instanceIds:["junior-a","junior-global","junior-b","teachers-a","parents-a","leaders-a"],get:f.get,digest,now:1000});
+ return {access,list};
+}
+const attachment=(role,overrides={})=>({uid:"member-a",instanceId:"junior-a",familyId:"playground-junior",role,
+ schoolId:"school-a",active:true,reviewedBy:"reviewer-a",auditId:"audit-a",expiresAt:2000,permission:"read",...overrides});
+test("default catalogs isolate roles even when ordinary grant lists foreign rooms",async()=>{
+ for(const [role,own] of [["student",["junior-a","junior-global"]],["teacher",["teachers-a"]],["parent",["parents-a"]],["school_admin",["leaders-a"]]]){
+  const f=await fixture(role);
+  await f.set("playgroundEligibility/member-a",{...f.grant,roomIds:PLAYGROUND_COMMUNITIES.map(r=>r.id)});
+  const {list}=await rooms(f);
+  assert.deepEqual((await list()).map(x=>x.instanceId),own);
+ }
+});
+test("teachers and parents need explicit room-specific attachment; read is not posting",async()=>{
+ for(const role of ["teacher","parent"]){
+  const f=await fixture(role),{access,list}=await rooms(f);
+  assert.equal((await access("junior-a")).visible,false);
+  const path="playgroundEligibility/member-a/attachments/junior-a";
+  await f.set(path,attachment(role));
+  assert.deepEqual(await access("junior-a"),{visible:true,canRead:true,canSubmit:false,access:"attached"});
+  assert.ok((await list()).some(x=>x.instanceId==="junior-a"));
+  assert.equal((await access("junior-global")).visible,false);
+  assert.equal((await access("junior-b")).visible,false);
+  await f.set(path,attachment(role,{permission:"moderated-submit"}));
+  assert.equal((await access("junior-a")).canSubmit,true);
+  for(const patch of [{active:false},{expiresAt:1000},{reviewedBy:"member-a"},{instanceId:"junior-b"},{familyId:"playground-primary"},{role:"student"}]){
+   await f.set(path,attachment(role,patch));
+   assert.equal((await access("junior-a")).visible,false);
+  }
+ }
+});
+test("explicit attachment cannot override revoked base membership or grant global student access",async()=>{
+ const f=await fixture("parent"),{access}=await rooms(f);
+ await f.set("playgroundEligibility/member-a/attachments/junior-a",attachment("parent"));
+ await f.set("playgroundEligibility/member-a/attachments/junior-global",attachment("parent",{instanceId:"junior-global"}));
+ assert.equal((await access("junior-global")).visible,false);
+ assert.equal((await access("junior-a")).visible,true);
+ await f.set(f.linkPath,{...await f.get(f.linkPath),status:"cancelled"});
+ assert.equal((await access("junior-a")).visible,false);
+});
+test("student attachments never grant access to adult rooms",async()=>{
+ const f=await fixture(),{access}=await rooms(f);
+ await f.set("playgroundEligibility/member-a/attachments/teachers-a",attachment("student",{instanceId:"teachers-a",familyId:"playground-teachers"}));
+ assert.equal((await access("teachers-a")).visible,false);
 });
