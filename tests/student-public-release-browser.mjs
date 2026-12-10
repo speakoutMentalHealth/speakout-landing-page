@@ -257,11 +257,18 @@ try{
     assert.equal(await tab.locator("#bookGrid article").count(),1);
     await fitLibrary(width);
     const spine=tab.locator("#bookGrid .shelf-spine").first();
+    await tab.emulateMedia({reducedMotion:width===390?"no-preference":"reduce"});
     await spine.click();
     await tab.locator("#shelfDialog[open]").waitFor();
+    assert.equal(await spine.evaluate(el=>el.classList.contains("is-out")),true);
+    if(width===390)await tab.locator("#shelfDialog .shelf-flight").waitFor({state:"attached"});
+    else assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.match(await tab.locator("#shelfBody iframe").getAttribute("src"),/book-reader\.html\?id=/);
-    await tab.getByRole("button",{name:"Close book",exact:true}).click();
+    if(width===1280){await tab.frameLocator("#shelfBody iframe").locator("#backLibraryLink").click();}
+    else await tab.getByRole("button",{name:"Close book",exact:true}).click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
+    assert.equal(await spine.evaluate(el=>el.classList.contains("is-out")),false);
+    assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.equal(await spine.evaluate(el=>el===document.activeElement),true);
     await tab.getByRole("button",{name:"Catalogue",exact:true}).click();
     await tab.getByRole("link",{name:"View details for "+book.title,exact:true}).click();
@@ -280,6 +287,8 @@ try{
     }
     const next=tab.locator("#nextBtn");await next.focus();await next.press("Enter");
     await tab.locator("#stage").getByText("Second section",{exact:true}).waitFor();
+    assert.equal(await tab.locator("#stage").evaluate(el=>el.classList.contains("reader-page-forward")),true);
+    if(width!==390)assert.equal(await tab.locator("#stage").evaluate(el=>getComputedStyle(el,"::after").display),"none");
     const size=tab.locator("#readerFontButton");
     const before=await tab.locator("#stage").evaluate(el=>getComputedStyle(el).getPropertyValue("--reader-text-size"));
     await size.click();
