@@ -6,7 +6,7 @@ export function createAudiobookPlayer({root,stage,stopSpeech,nextSection,goToSec
  const say=t=>{status.textContent=t;};
  const removeHighlight=()=>{highlight?.classList.remove("audiobook-highlight");highlight=null;};
  const pause=()=>{audio.pause();pendingPlay=false;};
- const clear=()=>{pause();audio.removeAttribute("src");audio.load();track=null;tracks=[];pendingPosition=null;removeHighlight();};
+ const clear=()=>{pause();audio.removeAttribute("src");audio.load();track=null;tracks=[];pendingPosition=null;removeHighlight();audio.hidden=true;selector.disabled=true;root.querySelector(".audiobook-actions").hidden=true;};
  async function getManifest(){
   if(manifest)return manifest;
   if(!loading)loading=fetch("data/library-audiobooks.json",{credentials:"same-origin",cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Audio directory unavailable");return r.json();}).then(data=>{manifest=data;return data;}).finally(()=>{loading=null;});
@@ -15,7 +15,7 @@ export function createAudiobookPlayer({root,stage,stopSpeech,nextSection,goToSec
  function choose(id,seconds=0){
   const selected=tracks.find(t=>t.voiceId===id);if(!selected)return;
   audio.pause();removeHighlight();track=selected;
-  selector.value=selected.voiceId;pendingPosition=seconds;
+  selector.value=selected.voiceId;selector.disabled=false;audio.hidden=false;root.querySelector(".audiobook-actions").hidden=false;pendingPosition=seconds;
   audio.src=selected.path;
   audio.preload="none";
   say("Reviewed chapter audio · "+selected.label);
@@ -74,7 +74,7 @@ export function createAudiobookPlayer({root,stage,stopSpeech,nextSection,goToSec
    if(token!==sequence)return;
    if(!saved?.sectionId){say("No saved listening position.");return;}
    if(saved.sectionId!==section.id&&!goToSection(saved.sectionId)){say("Saved chapter no longer exists.");return;}
-   await showTracks(false,saved.voiceId,saved.seconds);say("Press Play to resume the saved recording.");
+   await showTracks(false,saved.voiceId,saved.seconds);if(track)say("Press Play to resume the saved recording.");
   }catch(e){if(token===sequence)say(e.message||"Could not restore listening position.");}
  });
  return {sectionChanged,pause,reset(){sequence++;clear();opened=false;book=null;section=null;panel.hidden=true;el("openAudiobook").hidden=true;}};
