@@ -295,7 +295,7 @@ try{
     const gate=tab.frameLocator("#shelfBody iframe");
     await gate.getByRole("heading",{name:"Sign in to unlock this book"}).waitFor();
     assert.equal(await gate.locator("#shell").isHidden(),true,"Guest premium reader stays locked");
-    assert.equal(await gate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),"auth.html");
+    assert.equal(new URL(await gate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),origin).searchParams.get("libraryReturn"),"/book-reader.html?id=native-premium");
     await tab.locator("#shelfClose").click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
     await search.fill(book.title);
@@ -315,6 +315,22 @@ try{
     else assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.match(await tab.locator("#shelfBody iframe").getAttribute("src"),/book-reader\.html\?id=/);
     await tab.frameLocator("#shelfBody iframe").locator("#stage").waitFor();
+    // This browser context is shared across widths: the previously saved book
+    // must retain its state, not always display the initial Save action.
+    const save=tab.locator("#shelfDialog .shelf-actions button").filter({hasText:/^(Save to my shelf|Remove from my shelf)$/});
+    await save.waitFor({state:"visible"});
+    assert.equal(await save.getAttribute("aria-pressed"),String(width!==320),"Session favourite survives viewport navigation");
+    if(await save.getAttribute("aria-pressed")==="true"){
+     await save.click();
+     assert.equal(await save.getAttribute("aria-pressed"),"false");
+    }
+    await save.click();
+    assert.equal(await save.getAttribute("aria-pressed"),"true");
+    assert.equal(await save.textContent(),"Remove from my shelf");
+    await tab.locator("#shelfExpand").click();
+    assert.equal(await tab.locator("#shelfExpand").getAttribute("aria-pressed"),"true");
+    await tab.locator("#shelfExpand").click();
+    assert.equal(await tab.locator("#shelfExpand").getAttribute("aria-pressed"),"false");
     assert.equal(await tab.locator("#shelfDialog").evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}),true,"Open reading spread fits viewport");
     if(width===390)await tab.screenshot({path:evidence+"/immersive-book-mobile.png"});
     if(width===1280){await tab.frameLocator("#shelfBody iframe").locator("#backLibraryLink").click();}
@@ -323,6 +339,9 @@ try{
     assert.equal(await spine.evaluate(el=>el.classList.contains("is-out")),false,"Selected spine must return before dialog closes at "+width+"px");
     assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.equal(await spine.evaluate(el=>el===document.activeElement),true,"Keyboard focus must return to selected spine at "+width+"px");
+    await tab.getByRole("button",{name:"My saved books",exact:true}).click();
+    assert.equal(await tab.locator("#bookGrid article").count(),1,"Saved book appears on personal shelf");
+    await tab.getByRole("button",{name:"All books",exact:true}).click();
     await tab.getByRole("button",{name:"Catalogue",exact:true}).click();
     await fitLibrary(width);
     assert.equal(await spine.isHidden(),true,"Catalogue must hide the spine layout");
@@ -344,6 +363,14 @@ try{
     await tab.locator("#stage").getByText("Second section",{exact:true}).waitFor();
     assert.equal(await tab.locator("#stage").evaluate(el=>el.classList.contains("reader-page-forward")),true,"Forward page animation must be set at "+width+"px");
     if(width!==390)assert.equal(await tab.locator("#stage").evaluate(el=>getComputedStyle(el,"::after").display),"none");
+    await tab.locator("#readingTheme").selectOption("night");
+    assert.equal(await tab.locator("body").getAttribute("data-reading-theme"),"night");
+    await tab.locator("#readingFocus").click();
+    assert.equal(await tab.locator("#readingFocus").getAttribute("aria-pressed"),"true");
+    await tab.locator("#readingFocus").click();
+    await tab.locator("#readingTheme").selectOption("paper");
+    await tab.locator("#readingBookmark").click();
+    assert.match(await tab.locator("#readingBookmarkStatus").textContent(),/Sign in to save/);
     const size=tab.locator("#readerFontButton");
     const before=await tab.locator("#stage").evaluate(el=>getComputedStyle(el).getPropertyValue("--reader-text-size"));
     await size.click();

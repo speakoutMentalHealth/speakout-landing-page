@@ -1,6 +1,7 @@
 import {auth,db,app} from "../firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import {collection,doc,query,where,limit,getDocsFromServer,getDocFromServer} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+import {librarySignIn} from "./library-return.js";
 import {platformRequest,downloadBookstoreTestEdition} from "./platform-api.js";
 
 const $=id=>document.getElementById(id);
@@ -13,7 +14,7 @@ const makeSpine=(title,author,access,label,action)=>{const el=button("",action);
 const isStage=app.options.projectId==="speakout-portal-staging"&&["speakout-portal-staging.web.app","speakout-portal-staging.firebaseapp.com"].includes(location.hostname);
 let user=null,session=0,readerRequest=0,activeBook=null,busy=false,returnedReference=null,readerOrigin=null,downloadBusy=false,lastChapter=-1;
 const current=(epoch,uid)=>epoch===session&&auth.currentUser?.uid===uid;
-let ownedBookIds=new Set(),shelfRequest=0;
+let ownedBookIds=new Set(),shelfRequest=0,returnBookId=null;
 function refreshCatalogOwnership(){
   for(const card of $("catalog").querySelectorAll("[data-book-id]")){
     const owned=!!user&&ownedBookIds.has(card.dataset.bookId);
@@ -80,7 +81,7 @@ async function loadCatalog(epoch){
       card.dataset.lockedAccess="Locked · "+new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100);
       const buy=makeSpine(String(data.title||"Untitled book"),String(data.author||"SpeakOut"),"Locked · "+new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100),"Open locked book",()=>{
         if(busy)return;
-        if(!user){readerOrigin=buy;$("signin-book-title").textContent=String(data.title||"Untitled book");revealBookPanel("signin-book",buy);$("signin-book-title").focus({preventScroll:true});return;}
+        if(!user){readerOrigin=buy;$("signin-book").querySelector("a").href=librarySignIn("bookstore-pilot.html",row.id);$("signin-book-title").textContent=String(data.title||"Untitled book");revealBookPanel("signin-book",buy);$("signin-book-title").focus({preventScroll:true});return;}
         if(ownedBookIds.has(row.id)){readerOrigin=buy;void openBook(row.id);return;}
         const box=$("purchase-book");
         $("purchase-title").textContent=String(data.title||"Untitled book");
@@ -189,6 +190,7 @@ if(!isStage){$("availability").textContent="The test bookstore is available only
 else{
   $("availability").textContent="Test bookstore. Native production checkout is disabled.";$("pilot").hidden=false;
   const params=new URLSearchParams(location.search);const returned=params.get("reference")||params.get("trxref");
+  if(validId(params.get("id")))returnBookId=params.get("id");
   if(validReference(returned)){$("reference").value=returned;returnedReference=returned;}
   if(params.has("reference")||params.has("trxref"))history.replaceState(null,"",location.pathname);
   $("recovery").addEventListener("submit",event=>{event.preventDefault();const reference=$("reference").value.trim();if(validReference(reference))payment("verify",{reference});else message("Enter a valid test purchase reference.");});
@@ -208,7 +210,7 @@ else{
     $("identity").textContent=account?"Signed in with a test account.":"Sign in to start or recover a purchase.";
     $("login").hidden=!!account;
     $("shelf").replaceChildren(make("p",account?"Loading purchases…":"Sign in to see purchased books."));
-    loadCatalog(session);
-    if(account){loadShelf(session,account.uid);if(returnedReference){const reference=returnedReference;returnedReference=null;void payment("verify",{reference});}}
+    const epoch=session;const catalogue=loadCatalog(epoch);
+    if(account){const shelf=loadShelf(epoch,account.uid);if(returnBookId){Promise.all([catalogue,shelf]).then(()=>{if(!current(epoch,account.uid)||!returnBookId)return;const wanted=returnBookId;returnBookId=null;const card=[...$("catalog").querySelectorAll("[data-book-id]")].find(el=>el.dataset.bookId===wanted);const spine=card?.querySelector(".pilot-spine");if(spine){spine.scrollIntoView({block:"center"});spine.focus({preventScroll:true});}});}if(returnedReference){const reference=returnedReference;returnedReference=null;void payment("verify",{reference});}}
   });
 }

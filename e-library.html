@@ -153,10 +153,10 @@
   </div>
   <p id="emptyState" class="notice" hidden></p>
   <div id="loadError" class="notice library-error" hidden><p>The catalogue didn’t load. Check your connection and try again.</p><button type="button" class="btn dark" id="retryBooks">Try again</button></div>
-  <div class="collection-bar"><p id="shelfHint">Swipe sideways to explore each section.</p><div class="shelf-switch" role="group" aria-label="Library view"><button id="shelfView" type="button" class="btn ghost" aria-pressed="true">Bookshelf</button><button id="catalogView" type="button" class="btn ghost" aria-pressed="false">Catalogue</button></div></div>
+  <div class="personal-shelf-bar" role="group" aria-label="Personal shelf"><button type="button" class="btn ghost" id="allShelfBooks" aria-pressed="true">All books</button><button type="button" class="btn ghost" id="savedShelfBooks" aria-pressed="false">My saved books</button><button type="button" class="btn ghost" id="clearShelfBooks">Clear saved books</button><span id="savedShelfStatus" role="status">Saved books stay in this browsing session.</span></div><div class="collection-bar"><p id="shelfHint">Swipe sideways to explore each section.</p><div class="shelf-switch" role="group" aria-label="Library view"><button id="shelfView" type="button" class="btn ghost" aria-pressed="true">Bookshelf</button><button id="catalogView" type="button" class="btn ghost" aria-pressed="false">Catalogue</button></div></div>
   <div id="shelfControls" class="shelf-controls" role="group" aria-label="Browse shelves" hidden><button type="button" class="btn ghost" id="shelfPrevious" aria-label="Scroll shelves left">←</button><span id="shelfPosition" aria-live="polite">Explore the shelves</span><button type="button" class="btn ghost" id="shelfNext" aria-label="Scroll shelves right">→</button></div>
   <div class="grid g3 catalog-grid shelf-mode" id="bookGrid" aria-busy="true" tabindex="0" aria-label="Book collection"></div>
-  <dialog class="shelf-dialog" id="shelfDialog" aria-labelledby="shelfTitle"><div class="shelf-book-head"><div class="shelf-heading"><span class="shelf-room-label" id="shelfRoom">Reading room</span><h2 id="shelfTitle">Book</h2></div><button id="shelfClose" type="button" class="btn ghost">Close book</button></div><div class="shelf-book-body" id="shelfBody"></div></dialog>
+  <dialog class="shelf-dialog" id="shelfDialog" aria-labelledby="shelfTitle"><div class="shelf-book-head"><div class="shelf-heading"><span class="shelf-room-label" id="shelfRoom">Reading room</span><h2 id="shelfTitle">Book</h2></div><div class="shelf-head-actions"><button id="shelfExpand" type="button" class="btn ghost" aria-pressed="false">Expand</button><button id="shelfClose" type="button" class="btn ghost">Close book</button></div></div><div class="shelf-book-body" id="shelfBody"></div></dialog>
   <button type="button" class="btn ghost library-more" id="moreBooks" hidden>Show more books</button>
 </div></section>
 <section class="library-footer-card"><aside class="catalog-jump" aria-label="More learning options"><div class="container panel"><div><span class="label">For authors</span><h2>Give your words a home.</h2><p>Submit your book for editorial and rights review, or discover more learning resources.</p></div><div class="library-hero-actions"><a class="btn softBtn" href="submit-book.html">Submit your book</a><a class="btn ghost" href="speakhub.html">Explore courses</a><a class="btn ghost" id="bookstorePilotLink" href="bookstore-pilot.html" hidden>Staging bookstore pilot</a></div></div></aside></section>
@@ -171,6 +171,8 @@ const grid = byId("bookGrid"), status = byId("resultCount"), empty = byId("empty
 const reset = byId("resetFilters"), more = byId("moreBooks"), retry = byId("retryBooks");
 const pageSize = 18;
 let books = [], shown = pageSize, phase = "loading", shownFilters = "", shelfMode=true, totalMatching=0, shelfMoreTimer=null;
+let savedOnly=false,savedBooks=new Set();
+try{const stored=JSON.parse(sessionStorage.getItem("speakout.library.saved")||"[]");if(Array.isArray(stored))savedBooks=new Set(stored.filter(x=>typeof x==="string"&&x.length<=180).slice(0,200));}catch{}
 const normalize = value => String(value ?? "").trim().toLowerCase();
 const accessOf = book => normalize(book.accessType || "free");
 const categoryOf = book => normalize(book.category) || "general";
@@ -234,6 +236,7 @@ function updateShelfControls(){
   const box=grid.getBoundingClientRect();
   const visible=[...sections].find(el=>el.getBoundingClientRect().right>box.left+24);
   byId("shelfPosition").textContent=visible?.getAttribute("aria-label")||"Explore the shelves";
+  for(const room of sections)room.classList.toggle("is-current-room",room===visible);
 }
 function slideShelf(direction){
   if(!shelfMode)return;
@@ -298,6 +301,7 @@ const alphabetical = (a,b) => titleOf(a).localeCompare(titleOf(b),"en", {sensiti
 function matchingBooks() {
   const terms = normalize(search.value).split(/\s+/).filter(Boolean);
   const list = books.filter(book => {
+    if(savedOnly&&!savedBooks.has(book.id))return false;
     const hay = normalize([book.title, book.author || book.authorName, topic(categoryOf(book)), levelOf(book), book.tags, book.shortDescription, book.description].filter(Boolean).join(" "));
     return terms.every(term => hay.includes(term)) &&
       (category.value === "all" || categoryOf(book) === category.value) &&
@@ -329,14 +333,14 @@ function render(append = false) {
   const count = list.length === 1 ? "1 book" : list.length.toLocaleString("en-NG") + " books";
   status.textContent = visible.length < list.length ? "Showing " + visible.length + " of " + count : count + " found";
   empty.hidden = list.length !== 0;
-  empty.textContent = books.length ? "No books match those filters. Try another search or clear the filters." : "No books are published in the public catalogue yet.";
+  empty.textContent = savedOnly&&!list.length?"No saved books match. Open a free book and select Save to my shelf.":books.length ? "No books match those filters. Try another search or clear the filters." : "No books are published in the public catalogue yet.";
   more.hidden = list.length <= pageSize;
   const atEnd = visible.length >= list.length;
   more.setAttribute("aria-disabled",String(atEnd));
   more.textContent = atEnd ? "All matching books shown" : "Show more books";
 }
 function filtersChanged() {
-  const key = [search.value,category.value,access.value,sort.value,sectionFilter.value].join("\n");
+  const key = [search.value,category.value,access.value,sort.value,sectionFilter.value,savedOnly].join("\n");
   if (key === shownFilters && phase === "ready") return;
   shownFilters = key; shown = pageSize; render();
 }
@@ -372,7 +376,21 @@ more.addEventListener("click",() => {
 retry.addEventListener("click",() => { byId("catalogTitle").focus(); void loadBooks(); });
 grid.addEventListener("error", event => { if (event.target instanceof HTMLImageElement) event.target.remove(); }, true);
 
+function updateSavedShelf(){
+  try{sessionStorage.setItem("speakout.library.saved",JSON.stringify([...savedBooks].slice(0,200)));}catch{}
+  byId("savedShelfStatus").textContent=savedBooks.size+" saved · This browsing session only";
+}
+function showSavedShelf(on){
+  savedOnly=on;byId("allShelfBooks").setAttribute("aria-pressed",String(!on));byId("savedShelfBooks").setAttribute("aria-pressed",String(on));
+  shown=pageSize;render();
+}
+byId("allShelfBooks").addEventListener("click",()=>showSavedShelf(false));
+byId("savedShelfBooks").addEventListener("click",()=>showSavedShelf(true));
+byId("clearShelfBooks").addEventListener("click",()=>{savedBooks.clear();updateSavedShelf();if(savedOnly)render();});
 const dialog = byId("shelfDialog"), shelfBody = byId("shelfBody");
+byId("shelfExpand").addEventListener("click",()=>{
+  const expanded=dialog.classList.toggle("shelf-expanded");byId("shelfExpand").setAttribute("aria-pressed",String(expanded));byId("shelfExpand").textContent=expanded?"Restore":"Expand";
+});
 let shelfOrigin = null, closing = false, shelfFlight = null, shelfEpoch=0, shelfAnchor=null;
 function setShelfView(on) {
   shelfMode=on;
@@ -449,6 +467,11 @@ function openShelfBook(book, origin) {
   }
   if(free&&source){const heading=document.createElement("h3");heading.textContent="Read at the original source";const msg=document.createElement("p");msg.textContent="This edition is available through its source website.";reading.append(heading,msg);}
   link("Book details",detail);
+  if(free){
+    const save=document.createElement("button");save.type="button";save.className="btn softBtn";
+    function labelSave(){save.textContent=savedBooks.has(book.id)?"Remove from my shelf":"Save to my shelf";save.setAttribute("aria-pressed",String(savedBooks.has(book.id)));}
+    labelSave();save.addEventListener("click",()=>{if(savedBooks.has(book.id))savedBooks.delete(book.id);else if(savedBooks.size<200)savedBooks.add(book.id);updateSavedShelf();labelSave();});actions.append(save);
+  }
   dialog.classList.add("shelf-opening");
   dialog.showModal();
   origin.classList.add("is-out");
@@ -476,10 +499,11 @@ async function animateShelfFlight(spine,cover,returning){
   else{const label=document.createElement("div");label.className="shelf-cover-fallback";label.textContent=cover.textContent;front.append(label);}
   flight.append(leaf,front);dialog.append(flight);shelfFlight=flight;cover.classList.add("cover-in-flight");
   const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2;
-  const start="translate("+dx+"px,"+dy+"px) perspective(900px) rotateY(-70deg) scale("+Math.min(1,a.width/b.width)+","+Math.min(1,a.height/b.height)+")";
+  const start="translate("+dx+"px,"+dy+"px) perspective(900px) rotateY(-76deg) scale("+Math.min(1,a.width/b.width)+","+Math.min(1,a.height/b.height)+")";
   const end="translate(0,0) perspective(900px) rotateY(0deg) scale(1)";
-  const duration=returning?460:700;
-  const motion=flight.animate(returning?[{transform:end,offset:0},{transform:end,offset:.34},{transform:start,offset:1}]:[{transform:start,offset:0},{transform:end,offset:.66},{transform:end,offset:1}],{duration,easing:"cubic-bezier(.22,.68,.22,1)",fill:"both"});
+  const pulled="translate("+(dx*.68)+"px,"+(dy*.68-12)+"px) perspective(900px) rotateY(-40deg) scale(.92)";
+  const duration=returning?480:760;
+  const motion=flight.animate(returning?[{transform:end,offset:0},{transform:end,offset:.34},{transform:pulled,offset:.75},{transform:start,offset:1}]:[{transform:start,offset:0},{transform:pulled,offset:.24},{transform:end,offset:.66},{transform:end,offset:1}],{duration,easing:"cubic-bezier(.22,.68,.22,1)",fill:"both"});
   front.animate(returning?[{transform:"perspective(700px) rotateY(-125deg)",offset:0},{transform:"perspective(700px) rotateY(0deg)",offset:.34},{transform:"perspective(700px) rotateY(0deg)",offset:1}]:[{transform:"perspective(700px) rotateY(0deg)",offset:0},{transform:"perspective(700px) rotateY(0deg)",offset:.66},{transform:"perspective(700px) rotateY(-125deg)",offset:1}],{duration,fill:"both",easing:"ease-in-out"});
   return motion.finished.catch(()=>{}).then(()=>{if(shelfFlight===flight)stopShelfFlight();});
 }
@@ -490,15 +514,16 @@ function finishShelfClose(){
   // Restore the spine and remove the embedded reader before hiding the dialog.
   // The native close event is queued and must not be relied on for cleanup.
   origin?.classList.remove("is-out");
-  dialog.classList.remove("shelf-closing","shelf-opening","has-reader");
+  dialog.classList.remove("shelf-closing","shelf-opening","has-reader","shelf-expanded");byId("shelfExpand").setAttribute("aria-pressed","false");byId("shelfExpand").textContent="Expand";
   shelfBody.replaceChildren();
   if(dialog.open)dialog.close();
   closing=false;
   if(origin?.isConnected)origin.focus({preventScroll:true});
+  if(savedOnly)render(true);
 }
 function closeShelfBook(){
   if(!dialog.open||closing)return;
-  closing=true;dialog.classList.remove("shelf-opening");dialog.classList.add("shelf-closing");
+  closing=true;dialog.classList.remove("shelf-opening","shelf-expanded");dialog.classList.add("shelf-closing");
   void animateShelfFlight(shelfOrigin,shelfBody.querySelector(".shelf-cover-object"),true).catch(()=>stopShelfFlight()).finally(()=>{
     if(closing)finishShelfClose();
   });
