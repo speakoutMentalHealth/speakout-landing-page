@@ -101,11 +101,11 @@ try{
   const card=page.locator(".submission-card").filter({hasText:title});
   const approve=card.getByRole("button",{name:"Approve privately"});
   const rights=card.locator("[data-rights-confirmed]"), editorial=card.locator("[data-editorial-confirmed]");
-  await approve.click();assert.equal(await rights.evaluate(el=>el===document.activeElement),true);
-  await rights.check();
-  await approve.click();assert.equal(await editorial.evaluate(el=>el===document.activeElement),true);
+  await approve.press("Enter");assert.equal(await rights.evaluate(el=>el===document.activeElement),true);
+  await rights.press("Space");assert.equal(await rights.isChecked(),true);
+  await approve.press("Enter");assert.equal(await editorial.evaluate(el=>el===document.activeElement),true);
   assert.deepEqual(requests,[]);
-  await editorial.check();await approve.click();
+  await editorial.press("Space");assert.equal(await editorial.isChecked(),true);await approve.press("Enter");
   await page.waitForFunction(()=>document.querySelector("#statusBox").textContent.includes("was not published"),null,{timeout:8000});
   assert.deepEqual(requests,[{submissionId:key.split("/")[1],decision:"approved",note:"",
     rightsConfirmed:true,editorialConfirmed:true}]);
