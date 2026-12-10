@@ -91,6 +91,35 @@
 @keyframes shelf-close{to{opacity:0;transform:perspective(1000px) rotateY(-50deg) scale(.55)}}
 @media(max-width:620px){.public-library .catalog-grid.shelf-mode{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));padding:0 5px;border-width:6px}.public-library .shelf-book-info{grid-template-columns:80px 1fr}.public-library .shelf-book-body iframe{height:65dvh}}
 @media(prefers-reduced-motion:reduce){.public-library .shelf-dialog[open],.public-library .shelf-dialog.shelf-closing{animation:none}.public-library .shelf-mode .shelf-spine:hover{transform:none}}
+
+/* A visual, reversible book journey. The actual catalogue and reader remain ordinary accessible HTML. */
+.public-library .catalog-grid.shelf-mode{background:
+  repeating-linear-gradient(0deg,#3c2418 0 3px,#976a42 3px 6px,#d0a16a 6px 9px,#80502e 9px 15px,transparent 15px 258px),
+  repeating-linear-gradient(91deg,#ffffff04 0 1px,#00000009 2px 4px,transparent 4px 12px),
+  linear-gradient(90deg,#29180f,#513624 32%,#432b1b 67%,#27180f);
+  border-color:#79502e;box-shadow:inset 0 12px 28px #120a07bb,0 10px 28px #37231440;perspective:1000px}
+.public-library .shelf-mode .card{align-items:center}
+.public-library .shelf-mode .shelf-spine{width:92%;min-height:0;height:210px;flex:none;box-shadow:3px 5px 7px #0009,inset 0 0 0 2px #ffffff15,inset -5px 0 5px #0004}
+.public-library .shelf-mode .card:nth-child(3n) .shelf-spine{height:187px;min-height:0;width:85%}
+.public-library .shelf-mode .card:nth-child(4n+1) .shelf-spine{height:222px;width:98%}
+.public-library .shelf-mode .shelf-spine::before{content:"";position:absolute;inset:6px 4px;border-top:2px solid #efd7a57a;border-bottom:2px solid #efd7a57a;pointer-events:none;border-radius:3px}
+.public-library .shelf-mode .shelf-spine.is-out{opacity:.08;pointer-events:none}
+.public-library .shelf-mode .shelf-spine:not(.is-out):is(:hover,:focus-visible){transform:translateY(-9px) rotateY(-8deg)}
+.public-library .shelf-dialog[open],.public-library .shelf-dialog.shelf-closing{animation:none}
+.public-library .shelf-dialog{overflow:auto;overscroll-behavior:contain}
+.public-library .shelf-book-body{border:solid #65503a;border-width:0 5px 6px;box-shadow:inset 0 -4px 0 #d8c4a3,inset 0 -7px 0 #f0e6d2}
+.public-library .shelf-cover-object{position:relative;display:grid;aspect-ratio:3/4;width:100%;background:linear-gradient(105deg,#152e49,#355d78);border-radius:4px 6px 6px 4px;border-left:5px solid #12263c;box-shadow:3px 2px 0 #e8dcc0,5px 3px 0 #c6b394,7px 6px 10px #0004;overflow:hidden}
+.public-library .shelf-cover-object .shelf-cover{width:100%;height:100%;max-height:none;object-fit:contain;box-shadow:none;border-radius:0;position:absolute;inset:0}
+.public-library .shelf-cover-fallback{display:flex;align-items:center;justify-content:center;text-align:center;color:#fff6df;font:bold clamp(.65rem,1.5vw,.9rem)/1.35 Georgia,serif;padding:8px;overflow-wrap:anywhere}
+.public-library .shelf-cover-object.has-cover .shelf-cover-fallback{display:none}
+.public-library .shelf-flight{position:fixed;z-index:10;pointer-events:none;transform-origin:center;overflow:visible;will-change:transform;box-shadow:5px 8px 14px #0006}
+.public-library .shelf-flight .shelf-cover-object{height:100%;width:100%;aspect-ratio:auto}
+.public-library .shelf-flight-front{position:absolute;inset:0;background:#203b53;transform-origin:left center;backface-visibility:hidden;overflow:hidden}
+.public-library .shelf-flight-front img{width:100%;height:100%;object-fit:contain}
+.public-library .shelf-flight-front .shelf-cover-fallback{height:100%}
+.public-library .shelf-flight-leaf{position:absolute;inset:3px 2px 3px 5px;border:1px solid #bca887;background:repeating-linear-gradient(0deg,#fef8e8 0 4px,#e9d9bd 5px 6px);box-shadow:inset 4px 0 8px #6d49294d}
+.public-library .shelf-book-body iframe{border:1px solid #bba47e;border-radius:3px;box-shadow:0 3px 0 #d4c2a5,0 6px 0 #bda786,0 9px 12px #6f503322}
+@media(prefers-reduced-motion:reduce){.public-library .shelf-mode .shelf-spine:not(.is-out):is(:hover,:focus-visible){transform:none}.public-library .shelf-flight{display:none}}
 </style></head><body><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav"><div class="container nav-inner">
 <a class="brand" href="portal.html"><img alt="SpeakOut" decoding="async" fetchpriority="high" height="1254" loading="eager" src="logo.png" width="1254"/><div><strong>SpeakOut</strong><p>Open E-Library</p></div></a>
@@ -260,7 +289,7 @@ retry.addEventListener("click",() => { byId("catalogTitle").focus(); void loadBo
 grid.addEventListener("error", event => { if (event.target instanceof HTMLImageElement) event.target.remove(); }, true);
 
 const dialog = byId("shelfDialog"), shelfBody = byId("shelfBody");
-let shelfOrigin = null, closing = false;
+let shelfOrigin = null, closing = false, shelfFlight = null;
 function setShelfView(on) {
   grid.classList.toggle("shelf-mode",on);
   byId("shelfView").setAttribute("aria-pressed",String(on));
@@ -280,8 +309,10 @@ function openShelfBook(book, origin) {
   const detail="book-details.html?id="+id+"&from=public";
   const seller=!free&&libraryWebUrl(book.purchaseUrl);
   const info=document.createElement("div");info.className="shelf-book-info";
-  if(cover){const img=document.createElement("img");img.className="shelf-cover";img.src=cover;img.alt="Book cover";info.append(img);}
-  else{const fallback=document.createElement("div");fallback.className="shelf-cover";fallback.style.minHeight="100px";fallback.setAttribute("aria-hidden","true");info.append(fallback);}
+  const coverObject=document.createElement("div");coverObject.className="shelf-cover-object";coverObject.setAttribute("aria-hidden","true");
+  const fallback=document.createElement("div");fallback.className="shelf-cover-fallback";fallback.textContent=titleOf(book);coverObject.append(fallback);
+  if(cover){const img=document.createElement("img");img.className="shelf-cover";img.alt="";img.addEventListener("load",()=>coverObject.classList.add("has-cover"));img.addEventListener("error",()=>{coverObject.classList.remove("has-cover");img.remove();});img.src=cover;coverObject.append(img);}
+  info.append(coverObject);
   const words=document.createElement("div");
   const author=document.createElement("strong");author.textContent=String(book.author||book.authorName||"SpeakOut");
   const price=document.createElement("p");price.textContent=priceLabel(book);
@@ -293,23 +324,64 @@ function openShelfBook(book, origin) {
   if(free&&source)link("Read at source ↗",source,true);
   else if(free){
     link("Open reader in full page",reader);
-    const frame=document.createElement("iframe");frame.title="Read "+titleOf(book);frame.src=reader;shelfBody.append(frame);
+    const frame=document.createElement("iframe");frame.title="Read "+titleOf(book);frame.src=reader;
+    frame.addEventListener("load",()=>{
+      try{
+        const doc=frame.contentDocument;if(!doc)return;
+        doc.addEventListener("click",event=>{
+          const a=event.target.closest?.("a[href]");if(!a)return;
+          const url=new URL(a.href,location.href);
+          if(url.origin===location.origin&&url.pathname===new URL("e-library.html",location.href).pathname){event.preventDefault();closeShelfBook();}
+        });
+        doc.addEventListener("keydown",event=>{if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();closeShelfBook();}});
+      }catch{/* A navigated external frame is never inspected. */}
+    });
+    shelfBody.append(frame);
   }else{
     const msg=document.createElement("p");msg.textContent=seller?"This title is sold by an external seller. Payment and access are handled by that seller.":"This paid title is not unlocked. Native checkout is not yet available for this listing.";shelfBody.append(msg);
     if(seller)link("Continue to seller ↗",seller,true);
   }
   link("Book details",detail);
-  dialog.showModal();byId("shelfClose").focus();
+  dialog.showModal();
+  origin.classList.add("is-out");
+  animateShelfFlight(origin,coverObject,false);
+  byId("shelfClose").focus();
+}
+function stopShelfFlight(){
+  if(!shelfFlight)return;
+  const flight=shelfFlight;shelfFlight=null;
+  for(const animation of flight.getAnimations({subtree:true}))animation.cancel();
+  flight.remove();
+}
+function animateShelfFlight(spine,cover,returning){
+  stopShelfFlight();
+  if(!spine?.isConnected||!cover?.isConnected||matchMedia("(prefers-reduced-motion: reduce)").matches||typeof cover.animate!=="function")return Promise.resolve();
+  const a=spine.getBoundingClientRect(),b=cover.getBoundingClientRect();
+  if(!a.width||!a.height||!b.width||!b.height||b.bottom<0||b.top>innerHeight)return Promise.resolve();
+  const flight=document.createElement("div");flight.className="shelf-flight";flight.setAttribute("aria-hidden","true");
+  Object.assign(flight.style,{left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px"});
+  const leaf=document.createElement("div");leaf.className="shelf-flight-leaf";
+  const front=document.createElement("div");front.className="shelf-flight-front";
+  const image=cover.querySelector("img");
+  if(image?.complete&&image.naturalWidth){const copy=document.createElement("img");copy.src=image.src;copy.alt="";front.append(copy);}
+  else{const label=document.createElement("div");label.className="shelf-cover-fallback";label.textContent=cover.textContent;front.append(label);}
+  flight.append(leaf,front);dialog.append(flight);shelfFlight=flight;
+  const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2;
+  const start="translate("+dx+"px,"+dy+"px) perspective(900px) rotateY(-70deg) scale("+Math.min(1,a.width/b.width)+","+Math.min(1,a.height/b.height)+")";
+  const end="translate(0,0) perspective(900px) rotateY(0deg) scale(1)";
+  const duration=returning?440:580;
+  const motion=flight.animate(returning?[{transform:end,offset:0},{transform:end,offset:.34},{transform:start,offset:1}]:[{transform:start,offset:0},{transform:end,offset:.66},{transform:end,offset:1}],{duration,easing:"cubic-bezier(.22,.68,.22,1)",fill:"both"});
+  front.animate(returning?[{transform:"perspective(700px) rotateY(-125deg)",offset:0},{transform:"perspective(700px) rotateY(0deg)",offset:.34},{transform:"perspective(700px) rotateY(0deg)",offset:1}]:[{transform:"perspective(700px) rotateY(0deg)",offset:0},{transform:"perspective(700px) rotateY(0deg)",offset:.66},{transform:"perspective(700px) rotateY(-125deg)",offset:1}],{duration,fill:"both",easing:"ease-in-out"});
+  return motion.finished.catch(()=>{}).then(()=>{if(shelfFlight===flight)stopShelfFlight();});
 }
 function closeShelfBook(){
   if(!dialog.open||closing)return;
   closing=true;dialog.classList.add("shelf-closing");
-  const delay=matchMedia("(prefers-reduced-motion: reduce)").matches?0:280;
-  setTimeout(()=>{dialog.close();},delay);
+  animateShelfFlight(shelfOrigin,shelfBody.querySelector(".shelf-cover-object"),true).finally(()=>{if(dialog.open)dialog.close();});
 }
 byId("shelfClose").addEventListener("click",closeShelfBook);
 dialog.addEventListener("cancel",event=>{event.preventDefault();closeShelfBook();});
-dialog.addEventListener("close",()=>{dialog.classList.remove("shelf-closing");shelfBody.replaceChildren();closing=false;if(shelfOrigin?.isConnected)shelfOrigin.focus();shelfOrigin=null;});
+dialog.addEventListener("close",()=>{stopShelfFlight();dialog.classList.remove("shelf-closing");shelfBody.replaceChildren();closing=false;if(shelfOrigin?.isConnected){shelfOrigin.classList.remove("is-out");shelfOrigin.focus();}shelfOrigin=null;});
 grid.addEventListener("click",event=>{
   const spine=event.target.closest(".shelf-spine");
   if(!spine)return;
