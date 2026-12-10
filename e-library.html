@@ -60,6 +60,37 @@
 @media(max-width:620px){.public-library .library-hero-layout,.public-library .catalog-grid{grid-template-columns:minmax(0,1fr)}.public-library .library-guide{padding:.65rem 1rem}.public-library .library-footer-card .panel{align-items:flex-start;flex-direction:column}.public-library .controls-grid>div:first-child{grid-column:1/-1}.public-library .catalog-grid .cover{height:134px}.public-library .catalog-grid .cover img{height:118px}}
 @media(max-width:350px){.public-library .controls-grid{grid-template-columns:minmax(0,1fr)}.public-library .catalog-grid .card-actions{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.public-library *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Bookshelf is a presentation of the existing public catalogue, never an access grant. */
+.public-library .shelf-switch{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1rem}
+.public-library .shelf-switch button[aria-pressed="true"]{background:#0c3564;color:white}
+.public-library .shelf-spine{display:none}
+.public-library .catalog-grid.shelf-mode{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:0;background:repeating-linear-gradient(0deg,#63402b 0,#63402b 4px,#96704d 5px,#c39a70 8px,#755035 12px,#3b271b 16px,#3b271b 258px);padding:0 12px 0;border:10px solid #785034;border-radius:8px;box-shadow:inset 0 10px 28px #130b07aa,0 12px 24px #0002}
+.public-library .shelf-mode .card{height:258px;display:flex;justify-content:flex-end;align-items:stretch;padding:12px 3px 17px;background:transparent;box-shadow:none;border:0;border-radius:0;overflow:visible;min-width:0}
+.public-library .shelf-mode .card>*:not(.shelf-spine){display:none}
+.public-library .shelf-mode .shelf-spine{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;min-height:204px;width:100%;border:1px solid #ffffff40;border-radius:5px 3px 3px 5px;padding:10px 5px 8px;cursor:pointer;color:#fff5db;background:linear-gradient(90deg,#0007,transparent 15%,#fff1 48%,#0003 88%,#0008),var(--spine,#264a5b);box-shadow:3px 4px 6px #0008,inset 0 0 0 3px #ffffff12;transform-origin:bottom center;transition:transform .25s ease;font:inherit}
+.public-library .shelf-mode .card:nth-child(5n+1){--spine:#264a5b}.public-library .shelf-mode .card:nth-child(5n+2){--spine:#783d36}.public-library .shelf-mode .card:nth-child(5n+3){--spine:#355b47}.public-library .shelf-mode .card:nth-child(5n+4){--spine:#755127}.public-library .shelf-mode .card:nth-child(5n){--spine:#49456c}
+.public-library .shelf-mode .card:nth-child(3n) .shelf-spine{min-height:190px}.public-library .shelf-mode .shelf-spine:hover,.public-library .shelf-mode .shelf-spine:focus-visible{transform:translateY(-10px);z-index:2;outline-color:#ffd781}
+.public-library .spine-text{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;writing-mode:vertical-rl;transform:rotate(180deg);max-height:158px;min-height:0;overflow:hidden;text-align:center}
+.public-library .spine-title{font-family:Georgia,serif;font-weight:bold;font-size:.85rem;line-height:1.15;max-height:150px;overflow:hidden}
+.public-library .spine-author{font-size:.67rem;max-height:145px;overflow:hidden;color:#fff4dc}
+.public-library .spine-price{font-size:.66rem;font-weight:900;padding:4px 3px;background:#f7e6bf;color:#312015;border-radius:3px;max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+.public-library .shelf-dialog{border:0;background:#f6edda;color:#172334;border-radius:12px;padding:0;width:min(1000px,96vw);max-height:94dvh;box-shadow:0 20px 70px #0007;overflow:auto}
+.public-library .shelf-dialog::backdrop{background:#07152bd9}
+.public-library .shelf-dialog[open]{animation:shelf-open .45s ease both}
+.public-library .shelf-dialog.shelf-closing{animation:shelf-close .28s ease both}
+.public-library .shelf-book-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;background:#102e53;color:white}
+.public-library .shelf-book-head h2{font-size:1.2rem;margin:0;color:white;overflow-wrap:anywhere}
+.public-library .shelf-book-head button{flex:none;width:auto;min-height:44px}
+.public-library .shelf-book-body{padding:clamp(12px,3vw,24px);background:linear-gradient(90deg,#f9f4e7 0,#fffdf6 48%,#d1bfa1 50%,#fffdf6 52%,#f9f4e7 100%);min-height:180px}
+.public-library .shelf-book-info{display:grid;grid-template-columns:minmax(80px,150px) 1fr;gap:16px;align-items:start;overflow-wrap:anywhere}
+.public-library .shelf-cover{width:100%;max-height:220px;object-fit:contain;background:#163753;border-radius:4px;box-shadow:4px 5px 8px #0004}
+.public-library .shelf-book-body iframe{width:100%;height:65dvh;border:1px solid #c4b28e;background:white;border-radius:5px;display:block;margin-top:12px}
+.public-library .shelf-book-body .shelf-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+@keyframes shelf-open{from{opacity:.2;transform:perspective(1000px) rotateY(-50deg) scale(.55)}to{opacity:1;transform:none}}
+@keyframes shelf-close{to{opacity:0;transform:perspective(1000px) rotateY(-50deg) scale(.55)}}
+@media(max-width:620px){.public-library .catalog-grid.shelf-mode{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));padding:0 5px;border-width:6px}.public-library .shelf-book-info{grid-template-columns:80px 1fr}.public-library .shelf-book-body iframe{height:65dvh}}
+@media(prefers-reduced-motion:reduce){.public-library .shelf-dialog[open],.public-library .shelf-dialog.shelf-closing{animation:none}.public-library .shelf-mode .shelf-spine:hover{transform:none}}
 </style></head><body><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav"><div class="container nav-inner">
 <a class="brand" href="portal.html"><img alt="SpeakOut" decoding="async" fetchpriority="high" height="1254" loading="eager" src="logo.png" width="1254"/><div><strong>SpeakOut</strong><p>Open E-Library</p></div></a>
@@ -94,7 +125,9 @@
   </div>
   <p id="emptyState" class="notice" hidden></p>
   <div id="loadError" class="notice library-error" hidden><p>The catalogue didn’t load. Check your connection and try again.</p><button type="button" class="btn dark" id="retryBooks">Try again</button></div>
-  <div class="grid g3 catalog-grid" id="bookGrid" aria-busy="true"></div>
+  <div class="shelf-switch" role="group" aria-label="Library view"><button id="shelfView" type="button" class="btn ghost" aria-pressed="true">Bookshelf</button><button id="catalogView" type="button" class="btn ghost" aria-pressed="false">Catalogue</button></div>
+  <div class="grid g3 catalog-grid shelf-mode" id="bookGrid" aria-busy="true"></div>
+  <dialog class="shelf-dialog" id="shelfDialog" aria-labelledby="shelfTitle"><div class="shelf-book-head"><h2 id="shelfTitle">Book</h2><button id="shelfClose" type="button" class="btn ghost">Close book</button></div><div class="shelf-book-body" id="shelfBody"></div></dialog>
   <button type="button" class="btn ghost library-more" id="moreBooks" hidden>Show more books</button>
 </div></section>
 <section class="library-footer-card"><aside class="catalog-jump" aria-label="More learning options"><div class="container panel"><div><h2>Have a book to share?</h2><p>Authors can submit titles for editorial and rights review.</p></div><div class="library-hero-actions"><a class="btn softBtn" href="submit-book.html">Submit your book</a><a class="btn ghost" href="speakhub.html">Explore courses</a><a class="btn ghost" id="bookstorePilotLink" href="bookstore-pilot.html" hidden>Staging bookstore pilot</a></div></div></aside></section>
@@ -142,7 +175,7 @@ function card(book) {
     : '';
   const detailText = !primary ? 'View book details' : 'Details';
   const details = '<a class="btn softBtn" href="book-details.html?id=' + id + '&amp;from=public" aria-label="View details for ' + name + '">' + detailText + '</a>';
-  return '<article class="card"><div class="cover" aria-hidden="true"><span class="catalog-cover-symbol">▤</span>' +
+  return '<article class="card"><button type="button" class="shelf-spine" data-book="' + safe(book.id) + '" aria-label="' + name + ', ' + safe(book.author || book.authorName || "SpeakOut") + ', ' + safe(priceLabel(book)) + '"><span class="spine-text"><span class="spine-title">' + name + '</span><span class="spine-author">' + safe(book.author || book.authorName || "SpeakOut") + '</span></span><span class="spine-price">' + safe(priceLabel(book)) + '</span></button><div class="cover" aria-hidden="true"><span class="catalog-cover-symbol">▤</span>' +
     (cover ? '<img src="' + safe(cover) + '" alt="" loading="lazy" decoding="async">' : '') +
     '</div><div class="pills"><span class="pill">' + safe(topic(categoryOf(book))) + '</span><span class="pill ' +
     (accessOf(book) === "free" ? "green" : "gold") + '">' + safe(priceLabel(book)) + '</span>' +
@@ -221,10 +254,69 @@ byId("browseFree").addEventListener("click",() => {
 more.addEventListener("click",() => {
   if (more.getAttribute("aria-disabled") === "true") return;
   const previous = grid.children.length;
-  shown += pageSize; render(true); grid.children[previous]?.querySelector("a")?.focus();
+  shown += pageSize; render(true); grid.children[previous]?.querySelector(grid.classList.contains("shelf-mode") ? ".shelf-spine" : "a")?.focus();
 });
 retry.addEventListener("click",() => { byId("catalogTitle").focus(); void loadBooks(); });
 grid.addEventListener("error", event => { if (event.target instanceof HTMLImageElement) event.target.remove(); }, true);
+
+const dialog = byId("shelfDialog"), shelfBody = byId("shelfBody");
+let shelfOrigin = null, closing = false;
+function setShelfView(on) {
+  grid.classList.toggle("shelf-mode",on);
+  byId("shelfView").setAttribute("aria-pressed",String(on));
+  byId("catalogView").setAttribute("aria-pressed",String(!on));
+}
+byId("shelfView").addEventListener("click",()=>setShelfView(true));
+byId("catalogView").addEventListener("click",()=>setShelfView(false));
+function openShelfBook(book, origin) {
+  if (dialog.open || closing) return;
+  shelfOrigin=origin;
+  byId("shelfTitle").textContent=titleOf(book);
+  const cover=libraryCoverUrl(book.coverUrl)||libraryCoverUrl(book.coverImage);
+  const free=accessOf(book)==="free";
+  const source=free&&!hasLibraryReaderContent(book)&&libraryReadingUrl(book);
+  const id=encodeURIComponent(book.id);
+  const reader="book-reader.html?id="+id+"&from=public";
+  const detail="book-details.html?id="+id+"&from=public";
+  const seller=!free&&libraryWebUrl(book.purchaseUrl);
+  const info=document.createElement("div");info.className="shelf-book-info";
+  if(cover){const img=document.createElement("img");img.className="shelf-cover";img.src=cover;img.alt="Book cover";info.append(img);}
+  else{const fallback=document.createElement("div");fallback.className="shelf-cover";fallback.style.minHeight="100px";fallback.setAttribute("aria-hidden","true");info.append(fallback);}
+  const words=document.createElement("div");
+  const author=document.createElement("strong");author.textContent=String(book.author||book.authorName||"SpeakOut");
+  const price=document.createElement("p");price.textContent=priceLabel(book);
+  const description=document.createElement("p");description.textContent=trimmedDescription(book);
+  words.append(author,price,description);info.append(words);
+  const actions=document.createElement("div");actions.className="shelf-actions";
+  function link(label,href,external=false){const a=document.createElement("a");a.className="btn primary";a.textContent=label;a.href=href;if(external){a.target="_blank";a.rel="noopener noreferrer";}actions.append(a);}
+  shelfBody.replaceChildren(info,actions);
+  if(free&&source)link("Read at source ↗",source,true);
+  else if(free){
+    link("Open reader in full page",reader);
+    const frame=document.createElement("iframe");frame.title="Read "+titleOf(book);frame.src=reader;shelfBody.append(frame);
+  }else{
+    const msg=document.createElement("p");msg.textContent=seller?"This title is sold by an external seller. Payment and access are handled by that seller.":"This paid title is not unlocked. Native checkout is not yet available for this listing.";shelfBody.append(msg);
+    if(seller)link("Continue to seller ↗",seller,true);
+  }
+  link("Book details",detail);
+  dialog.showModal();byId("shelfClose").focus();
+}
+function closeShelfBook(){
+  if(!dialog.open||closing)return;
+  closing=true;dialog.classList.add("shelf-closing");
+  const delay=matchMedia("(prefers-reduced-motion: reduce)").matches?0:280;
+  setTimeout(()=>{dialog.close();},delay);
+}
+byId("shelfClose").addEventListener("click",closeShelfBook);
+dialog.addEventListener("cancel",event=>{event.preventDefault();closeShelfBook();});
+dialog.addEventListener("close",()=>{dialog.classList.remove("shelf-closing");shelfBody.replaceChildren();closing=false;if(shelfOrigin?.isConnected)shelfOrigin.focus();shelfOrigin=null;});
+grid.addEventListener("click",event=>{
+  const spine=event.target.closest(".shelf-spine");
+  if(!spine)return;
+  const book=books.find(item=>item.id===spine.dataset.book);
+  if(book)openShelfBook(book,spine);
+});
+
 void loadBooks();
 </script><div aria-label="Quick actions" class="so-mobile-actions"><a class="secondary" href="pages/contact.html">Contact SpeakOut</a><a class="primary" href="pages/donate.html">Support the Mission</a></div><script type="module" src="js/account-controls.js"></script>
 </body></html>
