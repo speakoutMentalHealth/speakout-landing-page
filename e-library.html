@@ -300,11 +300,12 @@ const when = book => Number(book.createdAt?.seconds) || 0;
 const alphabetical = (a,b) => titleOf(a).localeCompare(titleOf(b),"en", {sensitivity:"base"}) || String(a.id).localeCompare(String(b.id),"en");
 function matchingBooks() {
   const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+  const related=accountView==="related"?relatedCategories():null;
   const list = books.filter(book => {
     if(savedOnly&&!savedBooks.has(book.id))return false;
     if(accountView==="account"&&!accountRows.has(book.id))return false;
     if(accountView==="history"&&!historyRows.has(book.id))return false;
-    if(accountView==="related"&&!relatedCategories().has(categoryOf(book)))return false;
+    if(related&&!related.has(categoryOf(book)))return false;
     const hay = normalize([book.title, book.author || book.authorName, topic(categoryOf(book)), levelOf(book), book.tags, book.shortDescription, book.description].filter(Boolean).join(" "));
     return terms.every(term => hay.includes(term)) &&
       (category.value === "all" || categoryOf(book) === category.value) &&
@@ -336,7 +337,7 @@ function render(append = false) {
   const count = list.length === 1 ? "1 book" : list.length.toLocaleString("en-NG") + " books";
   status.textContent = visible.length < list.length ? "Showing " + visible.length + " of " + count : count + " found";
   empty.hidden = list.length !== 0;
-  empty.textContent = savedOnly&&!list.length?"No saved books match. Open a free book and select Save to my shelf.":books.length ? "No books match those filters. Try another search or clear the filters." : "No books are published in the public catalogue yet.";
+  empty.textContent = accountView&&!list.length?"No matching books in this account collection. Clear your search or choose All books.":savedOnly&&!list.length?"No saved books match. Open a free book and select Save to my shelf.":books.length ? "No books match those filters. Try another search or clear the filters." : "No books are published in the public catalogue yet.";
   more.hidden = list.length <= pageSize;
   const atEnd = visible.length >= list.length;
   more.setAttribute("aria-disabled",String(atEnd));
