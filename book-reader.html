@@ -141,6 +141,7 @@ const params = new URLSearchParams(location.search);
 const id = params.get("id");
 const preview = params.get("preview") === "1";
 const fromPublic = params.get("from") === "public";
+if(fromPublic&&params.get("room")==="1"&&window.parent!==window)document.documentElement.classList.add("library-embedded");
 const publicSuffix = fromPublic ? "&from=public" : "";
 
 let currentUser = null;
@@ -635,13 +636,18 @@ async function loadItem(){
     const allowed = canAccess(item);
 
     if(normalize(item.accessType || "free") !== "free" && !allowed && !preview){
+      heroTitle.textContent=item.title||"Book access";
+      heroDesc.textContent=item.shortDescription||item.description||"Choose how to access this resource.";
+      const insideRoom=fromPublic&&params.get("room")==="1"&&window.parent!==window;
+      const topLink=insideRoom?' target="_blank" rel="noopener noreferrer"':"";
       loading.innerHTML = `
-        <div class="notice warn">
-          <strong>Premium resource.</strong><br><br>
-          You do not currently have access to the full reader.
-          <br><br>
-          <a class="btn gold" href="payment-history.html">Request Premium Access</a>
-          <a class="btn softBtn" href="book-reader.html?id=${encodeURIComponent(item.id)}&preview=1${publicSuffix}">Preview</a>
+        <div class="notice warn reader-access-gate">
+          <span class="reader-access-symbol" aria-hidden="true">◇</span>
+          <h2>${currentUser?"Unlock this book":"Sign in to unlock this book"}</h2>
+          <p>${currentUser?"Your account does not currently have full access. Check your approved access or contact SpeakOut for payment instructions.":"Create a SpeakOut account or sign in to check your paid access. Free books remain available without signing in."}</p>
+          ${currentUser?`<a class="btn gold" href="payment-history.html"${topLink}>Check payment and access</a>`:`<a class="btn gold" href="auth.html"${topLink}>Sign in or create an account</a>`}
+          <a class="btn softBtn" href="book-reader.html?id=${encodeURIComponent(item.id)}&preview=1${publicSuffix}${insideRoom?"&room=1":""}">Preview</a>
+          ${insideRoom?'<p class="reader-gate-note">Return to this open book after completing account or payment steps.</p>':""}
         </div>
       `;
       return;
@@ -817,6 +823,7 @@ onAuthStateChanged(auth,async user=>{
   printGuide.replaceChildren();
   completed = new Set();
   currentIndex = 0;
+  lastRenderedBookIndex=-1;
   slides = [];
   item = null;
   currentUser = user || null;
