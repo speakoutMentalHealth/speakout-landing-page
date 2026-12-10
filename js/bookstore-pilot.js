@@ -13,6 +13,18 @@ const makeSpine=(title,author,access,label,action)=>{const el=button("",action);
 const isStage=app.options.projectId==="speakout-portal-staging"&&["speakout-portal-staging.web.app","speakout-portal-staging.firebaseapp.com"].includes(location.hostname);
 let user=null,session=0,readerRequest=0,activeBook=null,busy=false,returnedReference=null,readerOrigin=null,downloadBusy=false,lastChapter=-1;
 const current=(epoch,uid)=>epoch===session&&auth.currentUser?.uid===uid;
+let ownedBookIds=new Set(),shelfRequest=0;
+function refreshCatalogOwnership(){
+  for(const card of $("catalog").querySelectorAll("[data-book-id]")){
+    const owned=!!user&&ownedBookIds.has(card.dataset.bookId);
+    const spine=card.querySelector(".pilot-spine"),recover=card.querySelector(".pilot-recover");
+    if(!spine||!recover)continue;
+    const access=owned?"Unlocked":card.dataset.lockedAccess;
+    spine.querySelector(".pilot-spine-access").textContent=access;
+    spine.setAttribute("aria-label",(owned?"Open unlocked book: ":"Open locked book: ")+card.dataset.bookTitle+", "+card.dataset.bookAuthor+", "+access);
+    spine.disabled=!user;recover.hidden=owned;recover.disabled=!user;
+  }
+}
 function clearReader(){
   readerRequest++;activeBook=null;downloadBusy=false;lastChapter=-1;for(const id of ["download-book","download-pdf","download-epub"]){$(id).hidden=true;$(id).disabled=false;}$("download-status").textContent="";$("reader").hidden=true;$("chapter").replaceChildren();
   for(const id of ["chapter-body","chapter-title","chapter-status","reader-title"])$(id).textContent="";
@@ -56,7 +68,11 @@ async function loadCatalog(epoch){
       const data=row.data();if(!validId(row.id)||data.testCheckoutEnabled!==true||data.currency!=="NGN"||!Number.isSafeInteger(data.priceMinor)||data.priceMinor<100||data.priceMinor>100000000)continue;
       const card=make("article");card.className="book";
       card.setAttribute("aria-label",String(data.title||"Untitled book"));
+      card.dataset.bookId=row.id;card.dataset.bookTitle=String(data.title||"Untitled book");card.dataset.bookAuthor=String(data.author||"SpeakOut");
+      card.dataset.lockedAccess="Locked · "+new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100);
       const buy=makeSpine(String(data.title||"Untitled book"),String(data.author||"SpeakOut"),"Locked · "+new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100),"Open locked book",()=>{
+        if(!user||busy)return;
+        if(ownedBookIds.has(row.id)){readerOrigin=buy;void openBook(row.id);return;}
         const box=$("purchase-book");box.hidden=false;box.classList.remove("book-fold");
         $("purchase-title").textContent=String(data.title||"Untitled book");
         $("purchase-price").textContent=new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100);
@@ -67,21 +83,26 @@ async function loadCatalog(epoch){
       const recover=button("Recover purchase",()=>payment("recover",{bookId:row.id}));recover.className="secondary";
       buy.disabled=!user;recover.disabled=!user;recover.classList.add("pilot-recover");card.append(buy,recover);grid.append(card);
     }
+    refreshCatalogOwnership();
     if(!grid.children.length)grid.append(make("p","No test titles are available yet."));
   }catch{if(epoch===session)grid.replaceChildren(make("p","Test catalogue unavailable. Try again later."));}
 }
 async function loadShelf(epoch,uid){
+  const ticket=++shelfRequest;
   const shelf=$("shelf");shelf.replaceChildren(make("p","Loading purchased books…"));
   try{
     const snapshot=await getDocsFromServer(query(collection(db,"bookstoreEntitlements",uid,"books"),where("status","==","active"),limit(100)));
-    if(!current(epoch,uid))return;shelf.replaceChildren();
+    if(!current(epoch,uid)||ticket!==shelfRequest)return;shelf.replaceChildren();
+    ownedBookIds=new Set();
     for(const row of snapshot.docs){
       const entry=row.data();if(entry.mode!=="test"||!validId(row.id)||entry.bookId!==row.id||entry.userId!==uid)continue;
+      ownedBookIds.add(row.id);
       const card=make("article");card.className="book";
       card.append(makeSpine(String(entry.title||"Purchased book"),String(entry.author||"Purchased title"),"Unlocked","Open unlocked book",event=>{readerOrigin=event.currentTarget;void openBook(row.id);}));shelf.append(card);
     }
+    refreshCatalogOwnership();
     if(!shelf.children.length)shelf.append(make("p","No verified test purchases yet."));
-  }catch{if(current(epoch,uid))shelf.replaceChildren(make("p","Could not load purchases. Sign in again or retry."));}
+  }catch{if(current(epoch,uid)&&ticket===shelfRequest){ownedBookIds.clear();refreshCatalogOwnership();shelf.replaceChildren(make("p","Could not load purchases. Sign in again or retry."));}}
 }
 async function openBook(bookId){
   if(!user||!validId(bookId))return;
@@ -173,7 +194,7 @@ else{
   $("next").addEventListener("click",()=>{if(activeBook&&$("chapter").selectedIndex<activeBook.chapters.length-1){$("chapter").selectedIndex++;loadChapter()}});
   $("text-size").addEventListener("change",()=>{$("chapter-body").className="reading "+$("text-size").value;});
   onAuthStateChanged(auth,account=>{
-    session++;user=account;busy=false;clearReader();clearCheckout();$("purchase-book").hidden=true;$("purchase-confirm").onclick=null;readerOrigin=null;message("");$("verify").disabled=!account;
+    session++;shelfRequest++;user=account;busy=false;ownedBookIds.clear();refreshCatalogOwnership();clearReader();clearCheckout();$("reference").value=returnedReference||"";$("purchase-book").hidden=true;$("purchase-confirm").onclick=null;readerOrigin=null;message("");$("verify").disabled=!account;
     $("identity").textContent=account?"Signed in with a test account.":"Sign in to start or recover a purchase.";
     $("login").hidden=!!account;
     $("shelf").replaceChildren(make("p",account?"Loading purchases…":"Sign in to see purchased books."));
