@@ -222,3 +222,51 @@ html.library-embedded .library-book-reader .hero .kicker{font-size:.66rem}
 html.library-embedded .library-book-reader .hero .public-book-main-actions .btn,html.library-embedded .library-book-reader .hero .public-book-share .btn{font-size:.78rem}
 html.library-embedded .library-book-reader main>section:not(.hero){padding:12px 0}
 @media(max-width:620px){html.public-library{scroll-padding-top:124px}.public-library .nav{position:relative}.public-library #books{scroll-margin-top:12px}}
+
+/* Reading rooms are a single horizontal track, never a vertically stacked grid.
+   Use a bounded rotated text canvas instead of vertical writing-mode flex layout:
+   Safari previously allowed long author/title lines to spill out of the spine. */
+.public-library .controls-grid{grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr))}
+.public-library .shelf-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;color:var(--lib-muted)}
+.public-library .shelf-controls .btn{min-width:46px;width:46px;height:44px;padding:4px;background:var(--lib-white);border:1px solid #c8c5b8;color:var(--lib-forest);font-size:1.3rem;line-height:1}
+.public-library .shelf-controls .btn:disabled{opacity:.4;cursor:default}
+.public-library #shelfPosition{font-weight:650;text-align:center;overflow-wrap:anywhere;min-width:0;font-size:.9rem}
+.public-library .catalog-grid.shelf-mode{display:flex;flex-direction:row;align-items:stretch;gap:12px;padding:12px;border:0;border-radius:12px;background:#e9e4d9;box-shadow:inset 0 1px 4px #34241312;perspective:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-color:#947755 #e9e4d9;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+.public-library .shelf-section{flex:0 0 auto;min-width:min(100%,280px);max-width:none;width:max-content;margin:0;padding:0;scroll-snap-align:start;background:linear-gradient(90deg,#30241c,#4a3728 40%,#30241c);border:6px solid #805b3c;border-top-color:#a77e50;border-bottom:0;border-radius:7px 7px 4px 4px;overflow:hidden;box-shadow:inset 0 8px 18px #0007,0 5px 10px #38251425}
+.public-library .shelf-section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 12px;background:linear-gradient(90deg,#1b373b,#23474a);border-bottom:1px solid #d6b07866;color:#f8e7c8}
+.public-library .shelf-section-head h3{margin:0;color:#fff6e3;font:400 1.1rem/1.2 var(--lib-serif)}
+.public-library .shelf-section-head span{font-size:.72rem;white-space:nowrap;color:#e4d7be}
+.public-library .shelf-section-books{display:flex;align-items:flex-end;min-height:253px;gap:0;padding:10px 8px 15px;border-bottom:11px solid #a27b4e;box-shadow:inset 0 -3px 0 #d0a875,inset 0 -7px 0 #745134;background:repeating-linear-gradient(92deg,#ffffff03 0 1px,#00000006 2px 4px,transparent 5px 13px)}
+.public-library .shelf-mode .shelf-section-books .card{--book-w:99px;--book-h:223px;flex:0 0 109px;width:109px;height:232px;padding:0 4px;min-width:0;justify-content:flex-end;align-items:center;scroll-snap-align:start}
+.public-library .shelf-mode .shelf-section-books .card:nth-child(3n){--book-w:91px;--book-h:209px}
+.public-library .shelf-mode .shelf-section-books .card:nth-child(4n+1){--book-w:103px;--book-h:231px}
+.public-library .shelf-mode .shelf-section-books .card .shelf-spine{position:relative;display:block;flex:none;width:var(--book-w);height:var(--book-h);min-height:0;padding:0;overflow:hidden;contain:layout paint;isolation:isolate;text-align:center}
+.public-library .shelf-mode .shelf-section-books .card .shelf-spine::before{inset:6px 5px;z-index:-1}
+.public-library .shelf-mode .spine-text{position:absolute;left:50%;top:calc((100% - 33px)/2 + 3px);width:calc(var(--book-h) - 58px);height:calc(var(--book-w) - 16px);max-height:none;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:4px;writing-mode:horizontal-tb;transform:translate(-50%,-50%) rotate(-90deg);overflow:hidden;text-align:center}
+.public-library .shelf-mode .spine-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:3.42em;min-width:0;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;font:700 .91rem/1.14 var(--lib-serif);letter-spacing:-.015em}
+.public-library .shelf-mode .spine-author{display:block;max-height:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 .69rem/1.15 var(--lib-sans);color:#fff0d5}
+.public-library .shelf-mode .spine-price{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 12px);line-height:1.15;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:4px 6px}
+.public-library .shelf-mode .shelf-spine:not(.is-out):is(:hover,:focus-visible){transform:translateY(-5px)}
+.public-library .catalog-grid.shelf-mode:empty{display:none}
+@media(max-width:900px){.public-library .controls-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ .public-library .catalog-grid.shelf-mode{gap:9px;padding:8px}
+ .public-library .shelf-section{border-width:5px;border-bottom:0;min-width:min(100%,245px)}
+ .public-library .shelf-section-head{padding:9px 10px}
+ .public-library .shelf-section-head h3{font-size:1rem}
+ .public-library .shelf-section-books{padding:8px 5px 12px;min-height:229px}
+ .public-library .shelf-mode .shelf-section-books .card{--book-w:91px;--book-h:200px;flex-basis:99px;width:99px;height:210px;padding:0 3px}
+ .public-library .shelf-mode .shelf-section-books .card:nth-child(3n){--book-w:84px;--book-h:188px}
+ .public-library .shelf-mode .shelf-section-books .card:nth-child(4n+1){--book-w:93px;--book-h:210px}
+ .public-library .shelf-mode .spine-title{font-size:.82rem}
+ .public-library .shelf-mode .spine-author{font-size:.65rem}
+ .public-library .controls-grid>div:last-child{grid-column:auto}
+}
+@media(max-width:350px){.public-library .controls-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.public-library .shelf-mode .shelf-spine:not(.is-out):is(:hover,:focus-visible){transform:none}}
+/* Keep staging paid spines equally contained without changing purchase behavior. */
+.premium-bookstore .pilot-spine{overflow:hidden;isolation:isolate;contain:layout paint}
+.premium-bookstore .pilot-spine-text{position:absolute;left:50%;top:calc((100% - 35px)/2);width:155px;max-width:none;height:68px;max-height:none;writing-mode:horizontal-tb;transform:translate(-50%,-50%) rotate(-90deg);display:flex;flex-direction:column;align-items:stretch;justify-content:center;overflow:hidden}
+.premium-bookstore .pilot-spine-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:3.45em;overflow:hidden;overflow-wrap:anywhere;font-size:.85rem;line-height:1.15}
+.premium-bookstore .pilot-spine-author{display:block;max-height:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.68rem}
+.premium-bookstore .pilot-spine-access{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 10px);width:max-content}
