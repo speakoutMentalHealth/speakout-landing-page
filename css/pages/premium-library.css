@@ -391,3 +391,17 @@ html.library-embedded .library-book-reader .public-book-main-actions .btn,html.l
 @media print{.library-book-reader .reader-comfort{display:none!important}}
 
 .public-library .shelf-section.is-current-room .shelf-section-head{background:linear-gradient(90deg,#235257,#34645d);box-shadow:inset 0 -2px 0 #d5b37e}
+
+/* Narration controls remain readable at narrow phone widths. */
+.library-book-reader .narration-voice,.library-book-reader .narration-speed{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--lib-muted);font-size:.75rem;font-weight:650}
+.library-book-reader .narration-voice{flex:1 1 180px;max-width:100%}
+.library-book-reader .narration-voice select{width:100%;min-width:0;min-height:44px;border:1px solid #b7c4bf;border-radius:8px;padding:6px 8px;background:#fffdf8;color:#193f40;font:400 16px/1.25 var(--lib-sans)}
+.library-book-reader .narration-speed select{min-height:44px;font-size:16px}
+.library-book-reader .narration-note{flex-basis:100%;max-width:100%;font-size:.75rem;color:var(--lib-muted);line-height:1.45}
+@media(max-width:620px){
+ .library-book-reader .listen-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .library-book-reader .narration-voice,.library-book-reader .narration-note,.library-book-reader .listen-status{grid-column:1/-1}
+ .library-book-reader .narration-speed select{max-width:none;width:100%}
+ .library-book-reader .listen-controls .btn{min-width:0;min-height:44px}
+}
+@media print{.library-book-reader .narration-note{display:none}}
