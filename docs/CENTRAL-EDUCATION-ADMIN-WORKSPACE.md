@@ -1,0 +1,6 @@
+# Central education administration workspace
+Part of #549. Adds a guarded section to the existing admin-dashboard, linking existing institutional, curriculum, programme, assessment, forum and partnership tools. Existing page-specific authorization remains in force; links do not grant privileges. Support mode does not expose the new central workspace. No new dashboard database, live community metrics, child-level exports or financial claims. Merged internal contracts are explicitly marked integration required.
+
+Dashboard previously downloaded entire collections to calculate counts and render previews. Replace eight count operations (six generic and two filtered) with Firestore server count aggregation; keep unavailable values as dashes and genuine zero as zero. Bound six preview queries to eight records per collection, retain existing filters, label as previews instead of recent or exhaustive results. Aggregation still consumes index reads and existing security rules apply; no exact savings claimed without metrics. No polling or new Firestore queries added.
+
+Next: authenticated operational routes, trusted evidence and revocation, safe result publication, inventory transactions, central aggregate reporting with small-group suppression, role-specific browser acceptance, finance/partnership controls. No new live data or production migration.
