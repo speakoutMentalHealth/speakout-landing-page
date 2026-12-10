@@ -1058,6 +1058,23 @@ test("bookstore download editions require a verified test entitlement and explic
   await assertFails(getDoc(doc(buyer,path)));
 });
 
+
+test("community academic records and nested consent evidence deny all direct client access",async()=>{
+ await seed("users/academic-admin",profile("academic-admin","super_admin"));
+ await seed("users/academic-school",profile("academic-school","school_admin"));
+ await seed("communityAcademic/v1/records/record-a",{status:"approved"});
+ await seed("communityAcademic/v1/consents/consent-a",{status:"verified"});
+ for(const uid of ["academic-admin","academic-school"]){
+  const db=testEnv.authenticatedContext(uid).firestore();
+  const record=doc(db,"communityAcademic/v1/records/record-a");
+  await assertFails(getDoc(record));
+  await assertFails(updateDoc(record,{status:"rejected"}));
+  await assertFails(deleteDoc(record));
+  await assertFails(setDoc(doc(db,"communityAcademic/v1/receipts/forged"),{active:true}));
+  await assertFails(getDoc(doc(db,"communityAcademic/v1/consents/consent-a")));
+ }
+});
+
 test("private personal library requires owner approval and cannot issue entitlements", async ()=>{
  await seed("users/reader-a",profile("reader-a","student"));
  await seed("users/reader-b",profile("reader-b","student"));

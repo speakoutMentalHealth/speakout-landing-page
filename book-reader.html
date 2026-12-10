@@ -98,12 +98,14 @@
 </aside>
 <article>
 <div class="reader-toolbar" id="readerToolbar"><div class="reader-comfort" role="group" aria-label="Reading appearance"><label for="readingTheme">Reading theme</label><select id="readingTheme"><option value="paper">Paper</option><option value="white">Bright</option><option value="night">Night</option></select><button type="button" class="btn softBtn" id="readingFocus" aria-pressed="false">Focus mode</button><button type="button" class="btn softBtn" id="readingBookmark">Save position</button><span id="readingBookmarkStatus" role="status"></span></div>
-<div class="listen-intro"><span class="listen-icon" aria-hidden="true">🔊</span><div><strong>Listen to this section</strong><small>Use your device’s built-in voice while you follow the text.</small></div></div>
+<div class="listen-intro"><span class="listen-icon" aria-hidden="true">🔊</span><div><strong>Listen to this section</strong><small>Choose a clearer voice and comfortable pace while you follow the text.</small></div></div>
 <div class="listen-controls">
 <button class="btn softBtn" id="readerFontButton" type="button" aria-label="Increase reading text size">Text A+</button>
 <button class="btn primary" id="listenBtn" type="button" aria-pressed="false">▶ Play</button>
 <button class="btn ghost" id="stopListenBtn" type="button" disabled>■ Stop</button>
-<label><span class="skip-link">Reading speed</span><select class="listen-rate" id="listenRate" aria-label="Reading speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></label>
+<label class="narration-speed"><span>Speed</span><select class="listen-rate" id="listenRate" aria-label="Reading speed"><option value="0.75">0.75×</option><option value="0.9" selected>0.9×</option><option value="1">1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select></label>
+<label class="narration-voice"><span>Narrator voice</span><select id="listenVoice"><option value="">Automatic voice</option></select></label>
+<small class="narration-note" id="listenVoiceNote">Voice quality depends on available device voices.</small>
 <span class="listen-status" id="listenStatus" aria-live="polite">Ready to read aloud.</span>
 </div>
 </div>
@@ -138,6 +140,7 @@ import { formatReadingHtml } from "./js/reading-format.js";
 import { libraryCoverUrl, libraryChapterSlides, libraryWebUrl } from "./js/library-content.js";
 import { readingLibraryHref } from "./js/library-navigation.js";
 import { librarySignIn } from "./js/library-return.js";
+import { narrationLanguage, rankNarrationVoices, splitNarrationText } from "./js/library-narration.js";
 import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
 
 const params = new URLSearchParams(location.search);
@@ -189,11 +192,12 @@ const mobileSectionTitle = document.getElementById("mobileSectionTitle");
 const listenBtn = document.getElementById("listenBtn");
 const stopListenBtn = document.getElementById("stopListenBtn");
 const listenRate = document.getElementById("listenRate");
+const listenVoice = document.getElementById("listenVoice"),listenVoiceNote=document.getElementById("listenVoiceNote");
 const listenStatus = document.getElementById("listenStatus");
 
 let speechChunks = [];
 let speechIndex = 0;
-let speechMode = "idle";
+let speechMode = "idle", speechGeneration=0, activeUtterance=null, speechTimer=null, speechVoice=null, speechLanguage="en-GB";
 
 function normalize(value){return String(value || "").trim().toLowerCase()}
 function escapeHtml(value){return String(value ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
@@ -225,18 +229,22 @@ function openReaderMenu(){
 narrowReader.addEventListener("change", () => closeReaderMenu());
 closeReaderMenu();
 function speechSupported(){return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window}
-function splitSpeechText(text,maxLength=220){
-  const sentences=String(text||"").replace(/\s+/g," ").trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
-  const chunks=[];
-  sentences.forEach(sentence=>{
-    const clean=sentence.trim();
-    if(!clean)return;
-    if(clean.length<=maxLength){chunks.push(clean);return}
-    const words=clean.split(" ");let part="";
-    words.forEach(word=>{if(`${part} ${word}`.trim().length>maxLength&&part){chunks.push(part);part=word}else part=`${part} ${word}`.trim()});
-    if(part)chunks.push(part);
-  });
-  return chunks;
+function splitSpeechText(text,maxLength=360){
+  return splitNarrationText(text,narrationLanguage(item?.language||"English"),maxLength);
+}
+function availableNarrationVoices(){
+  if(!speechSupported())return [];
+  const list=rankNarrationVoices(window.speechSynthesis.getVoices?.()||[],narrationLanguage(item?.language||"English"));
+  // Private/paid manuscripts may only use voices explicitly identified as local.
+  return item&&normalize(item.accessType||"free")!=="free"?list.filter(v=>v.localService===true):list;
+}
+function refreshNarrationVoices(){
+  if(!speechSupported())return;
+  const previous=listenVoice.value;
+  const voices=availableNarrationVoices();
+  listenVoice.replaceChildren(new Option("Automatic (recommended)",""),...voices.map(v=>new Option(v.name+" ("+v.lang+(v.localService===true?"":", network voice")+")",v.voiceURI)));
+  if(voices.some(v=>v.voiceURI===previous))listenVoice.value=previous;
+  listenVoiceNote.textContent=voices.length?"Choose an enhanced, premium or natural voice if your device offers one. Network voices may send public reading text to the browser's speech service.":"No matching named voices detected yet. Your device may still provide a default voice for free books.";
 }
 function updateListenUi(message=""){
   listenBtn.textContent=speechMode==="speaking"?"❚❚ Pause":speechMode==="paused"?"▶ Resume":"▶ Play";
@@ -244,28 +252,65 @@ function updateListenUi(message=""){
   stopListenBtn.disabled=speechMode==="idle";
   if(message)listenStatus.textContent=message;
 }
-function stopListening(announce=true){
+function invalidateSpeech(){
+  speechGeneration++;clearTimeout(speechTimer);speechTimer=null;activeUtterance=null;
   if(speechSupported())window.speechSynthesis.cancel();
-  speechChunks=[];speechIndex=0;speechMode="idle";
+}
+function stopListening(announce=true){
+  invalidateSpeech();
+  speechChunks=[];speechIndex=0;speechMode="idle";speechVoice=null;
   updateListenUi(announce?"Read aloud stopped.":"Ready to read aloud.");
 }
+function selectNarrationVoice(){
+  const voices=availableNarrationVoices();
+  return voices.find(v=>v.voiceURI===listenVoice.value)||voices.find(v=>v.localService===true)||voices[0]||null;
+}
 function speakNextChunk(){
-  if(speechMode!=="speaking")return;
+  if(speechMode!=="speaking"||activeUtterance)return;
   if(speechIndex>=speechChunks.length){speechMode="idle";updateListenUi("Section finished.");return}
+  const generation=speechGeneration;
   const utterance=new SpeechSynthesisUtterance(speechChunks[speechIndex]);
-  utterance.rate=Number(listenRate.value||1);
-  utterance.onend=()=>{speechIndex++;speakNextChunk()};
-  utterance.onerror=event=>{if(event.error!=="canceled"){speechMode="idle";updateListenUi("Read aloud stopped. Try again on this device.")}};
-  window.speechSynthesis.speak(utterance);
-  updateListenUi(`Reading part ${speechIndex+1} of ${speechChunks.length}…`);
+  activeUtterance=utterance;
+  utterance.lang=speechVoice?.lang||speechLanguage;
+  if(speechVoice)utterance.voice=speechVoice;
+  utterance.rate=Number(listenRate.value||.9);utterance.pitch=1;utterance.volume=1;
+  utterance.onend=()=>{
+    if(generation!==speechGeneration||activeUtterance!==utterance)return;
+    activeUtterance=null;speechIndex++;
+    if(speechMode==="speaking"){speechTimer=setTimeout(()=>{speechTimer=null;if(generation===speechGeneration)speakNextChunk();},110);}
+  };
+  utterance.onerror=event=>{
+    if(generation!==speechGeneration||activeUtterance!==utterance)return;
+    activeUtterance=null;speechMode="idle";
+    updateListenUi(event.error==="voice-unavailable"||event.error==="language-unavailable"?"This voice is unavailable. Choose another narrator and try again.":"Read aloud stopped. Try another voice or try again.");
+  };
+  try{window.speechSynthesis.speak(utterance);}
+  catch{activeUtterance=null;speechMode="idle";updateListenUi("Could not start this narrator. Try another voice.");return;}
+  updateListenUi("Reading "+(speechIndex+1)+" of "+speechChunks.length+" · "+(speechVoice?.name||"Device voice"));
+}
+function changeNarrationSettings(){
+  if(speechMode==="idle")return;
+  const paused=speechMode==="paused";
+  invalidateSpeech();speechVoice=selectNarrationVoice();
+  if(item&&normalize(item.accessType||"free")!=="free"&&!speechVoice){stopListening(false);updateListenUi("No local narrator is available for this protected book.");return;}
+  speechMode=paused?"paused":"speaking";
+  if(!paused)speakNextChunk();else updateListenUi("Paused. Resume to use the new settings.");
 }
 function toggleListening(){
   if(!speechSupported()){updateListenUi("Read aloud is not supported by this browser.");return}
-  if(speechMode==="speaking"){window.speechSynthesis.pause();speechMode="paused";updateListenUi("Paused.");return}
-  if(speechMode==="paused"){window.speechSynthesis.resume();speechMode="speaking";updateListenUi(`Continuing part ${speechIndex+1} of ${speechChunks.length}…`);return}
-  const text=stage.querySelector(".slide-body")?.innerText||"";
-  speechChunks=splitSpeechText(`${slides[currentIndex]?.title||""}. ${text}`);
+  if(speechMode==="speaking"){clearTimeout(speechTimer);speechTimer=null;window.speechSynthesis.pause();speechMode="paused";updateListenUi("Paused.");return}
+  if(speechMode==="paused"){speechMode="speaking";window.speechSynthesis.resume();if(!activeUtterance)speakNextChunk();else updateListenUi("Continuing narration…");return}
+  const body=stage.querySelector(".reading-prose");
+  const title=String(slides[currentIndex]?.title||"").trim();
+  const first=body?.querySelector("h1,h2,h3,h4")?.textContent?.trim()||"";
+  const text=body?.innerText||"";
+  const extras=[...stage.querySelectorAll(".slide-body > .activity,.slide-body > .quiz,.slide-body > .guide")].map(el=>el.innerText).filter(Boolean);
+  const titleLine=title&&first!==title?title.replace(/[.!?]+$/,"")+".":"";
+  speechLanguage=narrationLanguage(item?.language||"English");
+  speechChunks=splitSpeechText([titleLine,text,...extras].filter(Boolean).join("\n\n"));
   if(!speechChunks.length){updateListenUi("There is no readable text in this section.");return}
+  refreshNarrationVoices();speechVoice=selectNarrationVoice();
+  if(item&&normalize(item.accessType||"free")!=="free"&&!speechVoice){updateListenUi("A local device narrator is required for this protected book. Install a matching voice in your device settings.");return}
   speechIndex=0;speechMode="speaking";speakNextChunk();
 }
 
@@ -693,6 +738,7 @@ async function loadItem(){
     shell.style.display = "grid";
     document.querySelector(".mobile-reader-tools").hidden = false;
     renderSlide();
+    refreshNarrationVoices();
     renderPrintableGuide();
 
   }catch(error){
@@ -800,12 +846,14 @@ readerFontButton.addEventListener("click",()=>{
 printBtn.addEventListener("click",()=>window.print());
 listenBtn.addEventListener("click",toggleListening);
 stopListenBtn.addEventListener("click",()=>stopListening());
-listenRate.addEventListener("change",()=>{
-  if(speechMode!=="idle"){stopListening(false);toggleListening()}
-});
+listenRate.addEventListener("change",changeNarrationSettings);
+listenVoice.addEventListener("change",changeNarrationSettings);
+if(speechSupported())window.speechSynthesis.addEventListener?.("voiceschanged",refreshNarrationVoices);
+refreshNarrationVoices();
 mobileSectionsButton.addEventListener("click",()=>readerSidebar.classList.contains("open")?closeReaderMenu({restoreFocus:true}):openReaderMenu());
 readerDrawerClose.addEventListener("click",()=>closeReaderMenu({restoreFocus:true}));
 readerDrawerBackdrop.addEventListener("click",()=>closeReaderMenu({restoreFocus:true}));
+window.addEventListener("pagehide",()=>stopListening(false));
 window.addEventListener("beforeunload",()=>{if(speechSupported())window.speechSynthesis.cancel()});
 
 // Swipe on the reading surface; retain vertical scroll, pinch zoom and text selection.
@@ -877,7 +925,7 @@ onAuthStateChanged(auth,async user=>{
 });
 
 if(!speechSupported()){
-  listenBtn.disabled=true;listenRate.disabled=true;
+  listenBtn.disabled=true;listenRate.disabled=true;listenVoice.disabled=true;
   listenStatus.textContent="Read aloud is unavailable in this browser.";
 }
 </script>
