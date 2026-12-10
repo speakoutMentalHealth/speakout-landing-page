@@ -27,7 +27,13 @@
 @media(max-width:620px){.listen-controls{display:grid;grid-template-columns:1fr auto auto}.listen-controls .btn{width:100%}.listen-rate{max-width:90px}.listen-status{grid-column:1/-1}.slide-body>p:first-of-type{font-size:1.06rem}.slide-actions{display:grid;grid-template-columns:1fr 1fr}.slide-actions .btn{width:100%}.slide-actions #completeBtn{grid-column:1/-1}.slide-actions #printBtn,.slide-actions #exitLink{display:none}}
 @media(prefers-reduced-motion:reduce){.side{transition:none}.fade-up,.zoom-in,.fade-left{animation:none}}
 </style>
-<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"><link rel="stylesheet" href="css/reading-prose.css?v=20261206"><link rel="stylesheet" href="css/pages/public-book-experience.css"></head>
+<link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"><link rel="stylesheet" href="css/reading-prose.css?v=20261206"><link rel="stylesheet" href="css/pages/public-book-experience.css"><style>
+@keyframes readerPageForward{from{opacity:.35;transform:perspective(1200px) rotateY(-22deg);filter:brightness(.92)}to{opacity:1;transform:none;filter:none}}
+@keyframes readerPageBack{from{opacity:.35;transform:perspective(1200px) rotateY(22deg);filter:brightness(.92)}to{opacity:1;transform:none;filter:none}}
+#stage.reader-page-forward{transform-origin:left center;animation:readerPageForward .32s ease both}
+#stage.reader-page-back{transform-origin:right center;animation:readerPageBack .32s ease both}
+@media(prefers-reduced-motion:reduce){#stage.reader-page-forward,#stage.reader-page-back{animation:none}}
+</style></head>
 <body class="library-book-reader"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
@@ -506,6 +512,7 @@ function renderToc(){
   });
 }
 
+let lastRenderedBookIndex = -1;
 function renderSlide(){
   if(!slides.length) return;
 
@@ -562,6 +569,12 @@ function renderSlide(){
     </div>
   `;
 
+  stage.classList.remove("reader-page-forward","reader-page-back");
+  if(lastRenderedBookIndex>=0&&lastRenderedBookIndex!==currentIndex){
+    void stage.offsetWidth;
+    stage.classList.add(currentIndex>lastRenderedBookIndex?"reader-page-forward":"reader-page-back");
+  }
+  lastRenderedBookIndex=currentIndex;
   renderToc();
   updateProgress();
   mobileSectionPosition.textContent=`Section ${currentIndex+1} of ${slides.length} • ${slideReadMinutes(slide)} min read`;
