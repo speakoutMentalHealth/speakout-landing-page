@@ -150,3 +150,25 @@ test('prefer a native manuscript and validate alternate source URLs', async () =
   assert.equal(libraryReadingUrl({fileUrl:'https://books.example.com/original'}),'https://books.example.com/original');
   assert.equal(libraryReadingUrl({fileUrl:'javascript:alert(1)'}),'');
 });
+
+test('bookshelves group only explicitly classified school grades and preserve other reading topics',async()=>{
+ const t=harness({
+ p2:{...free,title:'Primary two mathematics',gradeLevel:'Primary 2'},
+ p1:{...free,title:'Primary one language',schoolClass:'primary-1'},
+ fiction:{...free,title:'A story',category:'fiction'},
+ adult:{...free,title:'Advanced financial workbook',readingLevel:'beginner',category:'financial-literacy'}
+ });
+ await t.ready;
+ const markup=t.nodes.bookGrid.innerHTML;
+ assert.match(markup,/aria-label="Primary 1"/);
+ assert.match(markup,/aria-label="Primary 2"/);
+ assert.ok(markup.indexOf('aria-label="Primary 1"')<markup.indexOf('aria-label="Primary 2"'));
+ assert.match(markup,/aria-label="Contemporary readings"/);
+ assert.match(markup,/aria-label="Financial Literacy"/);
+ assert.equal(t.nodes.sectionFilter.children.length,5);
+ t.nodes.sectionFilter.value='primary-2';t.nodes.sectionFilter.events.change();
+ assert.equal(t.nodes.resultCount.textContent,'1 book found');
+ assert.match(t.nodes.bookGrid.innerHTML,/Primary two mathematics/);
+ assert.doesNotMatch(t.nodes.bookGrid.innerHTML,/Primary one language|Advanced financial workbook/);
+ assert.equal(t.calls,1);
+});
