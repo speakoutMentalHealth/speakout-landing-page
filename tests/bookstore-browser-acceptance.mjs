@@ -14,7 +14,7 @@ const manuscript="Synthetic private chapter";
 const pdf="%PDF-1.7\nSynthetic browser download fixture\n%%EOF";
 const files=new Map([
  ["/bookstore-pilot.html","text/html"],["/js/bookstore-pilot.js","text/javascript"],
- ["/js/platform-api.js","text/javascript"],["/css/pages/bookstore-pilot.css","text/css"]
+ ["/js/platform-api.js","text/javascript"],["/css/pages/bookstore-pilot.css","text/css"],["/css/pages/premium-library.css","text/css"]
 ]);
 const authModule=`
 export const auth={currentUser:null};
@@ -92,7 +92,13 @@ try{
   await page.goto(origin+"/bookstore-pilot.html");
   await page.locator("#pilot").waitFor({state:"visible"});
   const locked=page.locator("#catalog").getByRole("button",{name:/Open locked book/});
-  await locked.waitFor();assert.equal(await locked.isDisabled(),true);
+  await locked.waitFor();assert.equal(await locked.isDisabled(),false);
+  await locked.click();
+  await page.locator("#signin-book").waitFor({state:"visible"});
+  assert.equal(await page.locator("#signin-book a").getAttribute("href"),"auth.html");
+  assert.equal(initializeCalls,0,"Guest must not initialize a checkout");
+  assert.equal(await page.locator("#reader").isHidden(),true);
+  await page.locator("#signin-book-close").click();
   await page.evaluate(uid=>window.__setAccount(uid),buyer);
   await locked.waitFor();await locked.click();
   await page.locator("#purchase-book").waitFor({state:"visible"});

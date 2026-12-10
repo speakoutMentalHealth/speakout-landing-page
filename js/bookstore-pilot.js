@@ -22,7 +22,15 @@ function refreshCatalogOwnership(){
     const access=owned?"Unlocked":card.dataset.lockedAccess;
     spine.querySelector(".pilot-spine-access").textContent=access;
     spine.setAttribute("aria-label",(owned?"Open unlocked book: ":"Open locked book: ")+card.dataset.bookTitle+", "+card.dataset.bookAuthor+", "+access);
-    spine.disabled=!user;recover.hidden=owned;recover.disabled=!user;
+    spine.disabled=false;recover.hidden=owned;recover.disabled=!user;
+  }
+}
+function revealBookPanel(id,origin){
+  for(const name of ["signin-book","purchase-book"])if(name!==id)$(name).hidden=true;
+  const panel=$(id);panel.hidden=false;panel.classList.remove("book-fold");
+  panel.scrollIntoView({block:"start",behavior:"auto"});
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof panel.animate==="function"){
+    panel.animate([{opacity:.2,transform:"perspective(1000px) rotateY(-22deg) scale(.97)"},{opacity:1,transform:"none"}],{duration:420,easing:"ease-out"});
   }
 }
 function clearReader(){
@@ -71,17 +79,18 @@ async function loadCatalog(epoch){
       card.dataset.bookId=row.id;card.dataset.bookTitle=String(data.title||"Untitled book");card.dataset.bookAuthor=String(data.author||"SpeakOut");
       card.dataset.lockedAccess="Locked · "+new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100);
       const buy=makeSpine(String(data.title||"Untitled book"),String(data.author||"SpeakOut"),"Locked · "+new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100),"Open locked book",()=>{
-        if(!user||busy)return;
+        if(busy)return;
+        if(!user){readerOrigin=buy;$("signin-book-title").textContent=String(data.title||"Untitled book");revealBookPanel("signin-book",buy);$("signin-book-title").focus({preventScroll:true});return;}
         if(ownedBookIds.has(row.id)){readerOrigin=buy;void openBook(row.id);return;}
-        const box=$("purchase-book");box.hidden=false;box.classList.remove("book-fold");
+        const box=$("purchase-book");
         $("purchase-title").textContent=String(data.title||"Untitled book");
         $("purchase-price").textContent=new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100);
         $("purchase-confirm").onclick=()=>{readerOrigin=buy;box.hidden=true;void payment("initialize",{bookId:row.id});};
         $("purchase-close").onclick=()=>{box.hidden=true;buy.focus();};
-        $("purchase-confirm").focus();
+        revealBookPanel("purchase-book",buy);$("purchase-confirm").focus({preventScroll:true});
       });
       const recover=button("Recover purchase",()=>payment("recover",{bookId:row.id}));recover.className="secondary";
-      buy.disabled=!user;recover.disabled=!user;recover.classList.add("pilot-recover");card.append(buy,recover);grid.append(card);
+      buy.disabled=false;recover.disabled=!user;recover.classList.add("pilot-recover");card.append(buy,recover);grid.append(card);
     }
     refreshCatalogOwnership();
     if(!grid.children.length)grid.append(make("p","No test titles are available yet."));
@@ -107,7 +116,7 @@ async function loadShelf(epoch,uid){
 async function openBook(bookId){
   if(!user||!validId(bookId))return;
   clearReader();const epoch=session,uid=user.uid,token=++readerRequest;
-  $("reader").classList.remove("book-fold");$("reader").hidden=false;$("reader-title").textContent="Checking book access…";
+  revealBookPanel("reader",readerOrigin);$("reader-title").textContent="Checking book access…";
   try{
     const snap=await getDocFromServer(doc(db,"bookstoreEntitlements",uid,"books",bookId));
     if(!current(epoch,uid)||token!==readerRequest)return;
@@ -183,6 +192,7 @@ else{
   if(validReference(returned)){$("reference").value=returned;returnedReference=returned;}
   if(params.has("reference")||params.has("trxref"))history.replaceState(null,"",location.pathname);
   $("recovery").addEventListener("submit",event=>{event.preventDefault();const reference=$("reference").value.trim();if(validReference(reference))payment("verify",{reference});else message("Enter a valid test purchase reference.");});
+  $("signin-book-close").addEventListener("click",()=>{$("signin-book").hidden=true;if(readerOrigin?.isConnected)readerOrigin.focus();readerOrigin=null;});
   $("close-reader").addEventListener("click",()=>{
     $("reader").classList.add("book-fold");clearReader();if(readerOrigin?.isConnected)readerOrigin.focus();else $("shelf").scrollIntoView({block:"nearest"});readerOrigin=null;
   });
@@ -194,7 +204,7 @@ else{
   $("next").addEventListener("click",()=>{if(activeBook&&$("chapter").selectedIndex<activeBook.chapters.length-1){$("chapter").selectedIndex++;loadChapter()}});
   $("text-size").addEventListener("change",()=>{$("chapter-body").className="reading "+$("text-size").value;});
   onAuthStateChanged(auth,account=>{
-    session++;shelfRequest++;user=account;busy=false;ownedBookIds.clear();refreshCatalogOwnership();clearReader();clearCheckout();$("reference").value=returnedReference||"";$("purchase-book").hidden=true;$("purchase-confirm").onclick=null;readerOrigin=null;message("");$("verify").disabled=!account;
+    session++;shelfRequest++;user=account;busy=false;ownedBookIds.clear();refreshCatalogOwnership();clearReader();clearCheckout();$("reference").value=returnedReference||"";$("signin-book").hidden=true;$("purchase-book").hidden=true;$("purchase-confirm").onclick=null;readerOrigin=null;message("");$("verify").disabled=!account;
     $("identity").textContent=account?"Signed in with a test account.":"Sign in to start or recover a purchase.";
     $("login").hidden=!!account;
     $("shelf").replaceChildren(make("p",account?"Loading purchases…":"Sign in to see purchased books."));

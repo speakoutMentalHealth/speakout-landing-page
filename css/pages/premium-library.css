@@ -270,3 +270,79 @@ html.library-embedded .library-book-reader main>section:not(.hero){padding:12px 
 .premium-bookstore .pilot-spine-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:3.45em;overflow:hidden;overflow-wrap:anywhere;font-size:.85rem;line-height:1.15}
 .premium-bookstore .pilot-spine-author{display:block;max-height:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.68rem}
 .premium-bookstore .pilot-spine-access{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 10px);width:max-content}
+
+/* Continuous animated reading room. */
+.public-library .catalog-open-book{width:100%;border:0;cursor:pointer}
+.public-library .catalog-open-book.is-out{opacity:.15}
+.public-library .shelf-dialog[open]{display:flex;flex-direction:column;width:min(1120px,calc(100vw - 28px));max-height:94dvh;overflow:hidden;border:1px solid #b8a582;box-shadow:0 24px 84px #061f2877}
+.public-library .shelf-dialog.has-reader[open]{height:min(880px,94dvh)}
+.public-library .shelf-book-head{flex:none;position:relative;z-index:3;min-width:0}
+.public-library .shelf-heading{min-width:0;flex:1}
+.public-library .shelf-room-label{display:block;color:#efcb91;font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;margin-bottom:5px}
+.public-library .shelf-book-head h2{font-size:clamp(1.1rem,2vw,1.6rem);line-height:1.2}
+.public-library .shelf-book-body{flex:1;min-height:0;overflow:auto;padding:0;position:relative;background:#f8f0dd;border-width:0 5px 6px}
+.public-library .shelf-spread{display:grid;grid-template-columns:minmax(0,.77fr) minmax(0,1.65fr);min-height:100%;height:100%;transform-origin:center;isolation:isolate}
+.public-library .shelf-jacket{display:flex;flex-direction:column;gap:18px;min-width:0;overflow:auto;padding:clamp(18px,3vw,35px);background:linear-gradient(90deg,#fcf7eb,#f6efdf 93%,#d7c8ad);border-right:1px solid #c5b28f;box-shadow:inset -8px 0 15px #6d4c2110}
+.public-library .shelf-book-info{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+.public-library .shelf-cover-object{width:min(70%,180px);align-self:center}
+.public-library .shelf-book-info strong{display:block;font:600 1.2rem/1.25 var(--lib-serif);margin:10px 0 5px}
+.public-library .shelf-access-label{display:inline-block;color:#285b4c;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.public-library .shelf-book-info p{margin:8px 0;font-size:.92rem;line-height:1.5}
+.public-library .shelf-actions{margin:0;flex-direction:column;align-items:stretch}
+.public-library .shelf-actions .btn{width:100%;flex:0 0 auto}
+.public-library .shelf-reading-page{position:relative;min-width:0;min-height:0;overflow:auto;background:linear-gradient(90deg,#e7dbc5 0,#fffdf8 4%,#fffdf8 100%);padding:clamp(18px,4vw,40px)}
+.public-library .has-reader .shelf-reading-page{padding:0;overflow:hidden}
+.public-library .shelf-reading-page h3{font:400 clamp(1.5rem,3vw,2rem)/1.1 var(--lib-serif);color:var(--lib-forest);margin:10px 0}
+.public-library .shelf-reading-page p{color:var(--lib-muted);line-height:1.7}
+.public-library .shelf-reading-page iframe{margin:0;border:0;border-radius:0;box-shadow:none;height:100%;width:100%;display:block;min-height:0}
+.public-library .shelf-reading-loading{position:absolute;top:24px;left:24px;right:24px;z-index:2;background:#fffdf8;padding:14px;border:1px solid #ded2bb;border-radius:8px;pointer-events:none}
+.public-library .shelf-opening .shelf-reading-page{animation:roomPageUnfold .7s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center}
+.public-library .shelf-closing .shelf-reading-page{animation:roomPageFold .42s ease-in both;transform-origin:left center;pointer-events:none}
+.public-library .shelf-opening .shelf-jacket{animation:roomJacketReveal .65s ease-out both}
+@keyframes roomPageUnfold{0%,32%{opacity:0;transform:perspective(1000px) rotateY(-65deg)}100%{opacity:1;transform:none}}
+@keyframes roomPageFold{to{opacity:0;transform:perspective(1000px) rotateY(-65deg)}}
+@keyframes roomJacketReveal{0%,25%{opacity:.1}100%{opacity:1}}
+.public-library .shelf-flight{z-index:15}
+@media(max-width:700px){
+ .public-library .shelf-dialog[open]{width:calc(100% - 12px);max-height:calc(100dvh - 12px);border-radius:12px}
+ .public-library .shelf-dialog.has-reader[open]{height:calc(100dvh - 12px)}
+ .public-library .shelf-book-head{padding:10px 12px}
+ .public-library .shelf-book-head .btn{padding:8px 10px;min-width:0;font-size:.76rem}
+ .public-library .shelf-room-label{font-size:.62rem}
+ .public-library .shelf-spread{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .public-library .shelf-jacket{padding:12px;gap:10px;overflow:visible;border-right:0;border-bottom:1px solid #d4c6ab}
+ .public-library .shelf-book-info{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px}
+ .public-library .shelf-cover-object{width:100%;max-height:82px;align-self:start}
+ .public-library .shelf-book-info strong{font-size:.96rem;margin:4px 0}
+ .public-library .shelf-book-info p{font-size:.79rem;margin:3px 0}
+ .public-library .has-reader .shelf-book-info p:last-child{display:none}
+ .public-library .shelf-book-body .shelf-actions{display:flex;flex-direction:row;gap:6px}
+ .public-library .shelf-book-body .shelf-actions .btn{font-size:.73rem;min-height:44px;flex:1 1 0;width:auto;padding:7px}
+ .public-library .shelf-reading-page{padding:16px}
+ .public-library .has-reader .shelf-reading-page{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.public-library .shelf-opening .shelf-reading-page,.public-library .shelf-closing .shelf-reading-page,.public-library .shelf-opening .shelf-jacket{animation:none;transform:none}}
+/* A compact reader inside the book, with ordinary links and accessible controls. */
+html.library-embedded .library-book-reader .hero{background:#f7f0df!important;border-bottom:1px solid #d5c8ad}
+html.library-embedded .library-book-reader .hero h1{color:#203d40;font-size:clamp(1.25rem,3vw,1.85rem)}
+html.library-embedded .library-book-reader .hero p{color:#52646b}
+html.library-embedded .library-book-reader .hero .kicker{color:#755633}
+html.library-embedded .library-book-reader .hero .container{padding:12px 0}
+html.library-embedded .library-book-reader #heroDesc{display:none}
+html.library-embedded .library-book-reader .hero-meta{font-size:.76rem}
+html.library-embedded .library-book-reader .public-book-share{margin:6px 0}
+html.library-embedded .library-book-reader .public-book-main-actions .btn,html.library-embedded .library-book-reader .public-book-share .btn{min-height:44px;padding:7px 10px}
+.library-book-reader #stage.reader-page-forward::after,.library-book-reader #stage.reader-page-back::after{background:linear-gradient(90deg,#c9b696,#fff9e9 8%,#f9f2e0 60%,#c2ad8a 98%);box-shadow:inset 0 0 24px #674b2b20}
+@media(max-width:620px){html.library-embedded .library-book-reader .hero-meta{display:none!important}html.library-embedded .library-book-reader .hero .kicker{display:none}html.library-embedded .library-book-reader .slide-body{padding:16px}}
+
+/* Access page is part of the book, not a generic warning banner. */
+.library-book-reader .reader-access-gate{padding:clamp(18px,5vw,40px);background:#fffdf8;border:1px solid #ded3bc;color:#233f3d;text-align:center;border-radius:12px;box-shadow:0 8px 24px #332d1d0a}
+.library-book-reader .reader-access-gate h2{font:400 clamp(1.45rem,4vw,2rem)/1.2 var(--lib-serif);margin:12px 0}
+.library-book-reader .reader-access-gate p{font-size:.95rem;line-height:1.65;color:#52646b;margin:10px 0 16px;font-weight:400}
+.library-book-reader .reader-access-symbol{display:block;font-size:2.4rem;line-height:1;color:#8c693c}
+.library-book-reader .reader-access-gate .btn{margin:4px;max-width:100%;white-space:normal}
+.library-book-reader .reader-access-gate .reader-gate-note{font-size:.78rem}
+.premium-bookstore .book-access-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;background:#193f40;color:white;border-radius:8px;font-weight:650;text-decoration:none}
+.premium-bookstore #signin-book,.premium-bookstore #purchase-book,.premium-bookstore #reader{scroll-margin-top:20px}
+.public-library .shelf-reading-page>.btn{margin:12px 0;max-width:100%;white-space:normal}
+@media(max-width:700px){.public-library .shelf-book-head .btn{flex-shrink:0}.public-library .shelf-spread{height:auto;min-height:100%}.public-library .has-reader .shelf-spread{height:100%;min-height:0}.public-library .shelf-reading-page iframe{min-height:0}.public-library .shelf-book-body{border-width:0 3px 4px}}
