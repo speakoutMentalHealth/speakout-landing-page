@@ -97,7 +97,7 @@
 <div class="toc" id="toc"></div>
 </aside>
 <article>
-<div class="reader-toolbar" id="readerToolbar">
+<div class="reader-toolbar" id="readerToolbar"><div class="reader-comfort" role="group" aria-label="Reading appearance"><label for="readingTheme">Reading theme</label><select id="readingTheme"><option value="paper">Paper</option><option value="white">Bright</option><option value="night">Night</option></select><button type="button" class="btn softBtn" id="readingFocus" aria-pressed="false">Focus mode</button><button type="button" class="btn softBtn" id="readingBookmark">Save position</button><span id="readingBookmarkStatus" role="status"></span></div>
 <div class="listen-intro"><span class="listen-icon" aria-hidden="true">🔊</span><div><strong>Listen to this section</strong><small>Use your device’s built-in voice while you follow the text.</small></div></div>
 <div class="listen-controls">
 <button class="btn softBtn" id="readerFontButton" type="button" aria-label="Increase reading text size">Text A+</button>
@@ -135,6 +135,7 @@ import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { formatReadingHtml } from "./js/reading-format.js";
 import { libraryCoverUrl, libraryChapterSlides, libraryWebUrl } from "./js/library-content.js";
 import { readingLibraryHref } from "./js/library-navigation.js";
+import { librarySignIn } from "./js/library-return.js";
 import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
 
 const params = new URLSearchParams(location.search);
@@ -651,7 +652,7 @@ async function loadItem(){
           <span class="reader-access-symbol" aria-hidden="true">◇</span>
           <h2>${currentUser?"Unlock this book":"Sign in to unlock this book"}</h2>
           <p>${currentUser?"Your account does not currently have full access. Follow the available access instructions. Existing manual requests require administrator verification.":"Create a SpeakOut account or sign in to check your paid access. Free books remain available without signing in."}</p>
-          ${currentUser?`<a class="btn gold" href="${escapeHtml(paymentHref)}"${topLink}>${paymentLabel}</a>`:`<a class="btn gold" href="auth.html"${topLink}>Sign in or create an account</a>`}
+          ${currentUser?`<a class="btn gold" href="${escapeHtml(paymentHref)}"${topLink}>${paymentLabel}</a>`:`<a class="btn gold" href="${escapeHtml(librarySignIn("book-reader.html",item.id))}"${topLink}>Sign in or create an account</a>`}
           <a class="btn softBtn" href="book-reader.html?id=${encodeURIComponent(item.id)}&preview=1${publicSuffix}${insideRoom?"&room=1":""}">Preview</a>
           ${insideRoom?'<p class="reader-gate-note">Return to this open book after completing account or payment steps. Reopen it to check any newly approved access.</p>':""}
         </div>
@@ -739,6 +740,33 @@ completeBtn.addEventListener("click",async()=>{
 });
 
 // Reader-only accessibility preference; saved course and reading progress remain unchanged.
+const readingTheme=document.getElementById("readingTheme"),readingFocus=document.getElementById("readingFocus"),readingBookmark=document.getElementById("readingBookmark"),readingBookmarkStatus=document.getElementById("readingBookmarkStatus");
+readingTheme.addEventListener("change",()=>{
+  const theme=readingTheme.value;
+  document.body.dataset.readingTheme=["paper","white","night"].includes(theme)?theme:"paper";
+  try{sessionStorage.setItem("speakout.reader.theme",document.body.dataset.readingTheme);}catch{}
+});
+try{const theme=sessionStorage.getItem("speakout.reader.theme");if(["paper","white","night"].includes(theme)){readingTheme.value=theme;document.body.dataset.readingTheme=theme;}}catch{}
+readingFocus.addEventListener("click",()=>{
+  const active=document.body.classList.toggle("reader-focus-mode");
+  readingFocus.setAttribute("aria-pressed",String(active));readingFocus.textContent=active?"Exit focus":"Focus mode";
+  if(active)document.getElementById("readerToolbar").scrollIntoView({block:"start"});
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&document.body.classList.contains("reader-focus-mode")&&!readerSidebar.classList.contains("open")){
+    event.preventDefault();readingFocus.click();readingFocus.focus();
+  }
+});
+readingBookmark.addEventListener("click",async()=>{
+  if(!item||preview||!canAccess(item))return;
+  if(!currentUser){
+    readingBookmarkStatus.replaceChildren(document.createTextNode("Sign in to save your position. "));
+    const a=document.createElement("a");a.href=librarySignIn("book-reader.html",item.id);a.textContent="Sign in";if(window.parent!==window){a.target="_blank";a.rel="noopener noreferrer";}readingBookmarkStatus.append(a);return;
+  }
+  readingBookmark.disabled=true;
+  try{await saveProgress();readingBookmarkStatus.textContent=readerStatus.textContent;}
+  finally{readingBookmark.disabled=false;}
+});
 const readerFontButton=document.getElementById("readerFontButton");
 const readerFontStorageKey="speakout-reader-text-size";
 let readerFontStep=0;
@@ -827,6 +855,7 @@ onAuthStateChanged(auth,async user=>{
   closeReaderMenu();
   stage.replaceChildren();
   printGuide.replaceChildren();
+  readingBookmarkStatus.replaceChildren();
   completed = new Set();
   currentIndex = 0;
   lastRenderedBookIndex=-1;
