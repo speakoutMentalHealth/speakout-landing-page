@@ -315,7 +315,18 @@ try{
     else assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.match(await tab.locator("#shelfBody iframe").getAttribute("src"),/book-reader\.html\?id=/);
     await tab.frameLocator("#shelfBody iframe").locator("#stage").waitFor();
-    await tab.getByRole("button",{name:"Save to my shelf",exact:true}).click();
+    // This browser context is shared across widths: the previously saved book
+    // must retain its state, not always display the initial Save action.
+    const save=tab.locator("#shelfDialog .shelf-actions button").filter({hasText:/^(Save to my shelf|Remove from my shelf)$/});
+    await save.waitFor({state:"visible"});
+    assert.equal(await save.getAttribute("aria-pressed"),String(width!==320),"Session favourite survives viewport navigation");
+    if(await save.getAttribute("aria-pressed")==="true"){
+     await save.click();
+     assert.equal(await save.getAttribute("aria-pressed"),"false");
+    }
+    await save.click();
+    assert.equal(await save.getAttribute("aria-pressed"),"true");
+    assert.equal(await save.textContent(),"Remove from my shelf");
     await tab.locator("#shelfExpand").click();
     assert.equal(await tab.locator("#shelfExpand").getAttribute("aria-pressed"),"true");
     await tab.locator("#shelfExpand").click();
@@ -328,6 +339,9 @@ try{
     assert.equal(await spine.evaluate(el=>el.classList.contains("is-out")),false,"Selected spine must return before dialog closes at "+width+"px");
     assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.equal(await spine.evaluate(el=>el===document.activeElement),true,"Keyboard focus must return to selected spine at "+width+"px");
+    await tab.getByRole("button",{name:"My saved books",exact:true}).click();
+    assert.equal(await tab.locator("#bookGrid article").count(),1,"Saved book appears on personal shelf");
+    await tab.getByRole("button",{name:"All books",exact:true}).click();
     await tab.getByRole("button",{name:"Catalogue",exact:true}).click();
     await fitLibrary(width);
     assert.equal(await spine.isHidden(),true,"Catalogue must hide the spine layout");
