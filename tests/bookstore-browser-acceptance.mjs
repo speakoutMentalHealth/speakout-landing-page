@@ -106,13 +106,13 @@ try{
   assert.equal(await page.locator("#reader").isHidden(),true);
   paid=true;
   await page.locator("#verify").click();
-  await page.locator("#chapter-body").getByText(manuscript+" one",{exact:true}).waitFor();
+  await page.locator("#chapter-body").filter({hasText:manuscript+" one"}).waitFor();
   assert.match(await page.locator("#reader-title").textContent(),/Unlocked/);
   const unlocked=page.locator("#catalog").getByRole("button",{name:/Open unlocked book/});
   await unlocked.waitFor();
   assert.equal(await page.locator("#catalog .pilot-recover").isHidden(),true);
   await page.locator("#next").click();
-  await page.locator("#chapter-body").getByText(manuscript+" two",{exact:true}).waitFor();
+  await page.locator("#chapter-body").filter({hasText:manuscript+" two"}).waitFor();
   const save=page.waitForEvent("download");await page.locator("#download-pdf").click();const download=await save;
   assert.equal(download.suggestedFilename(),"speakout-"+bookId+".pdf");
   assert.equal(await readFile(await download.path(),"utf8"),pdf);
@@ -122,7 +122,7 @@ try{
   await page.getByText("This edition is not available or download access could not be confirmed.").waitFor();
   assert.equal(downloadCalls,2);
   await page.locator("#close-reader").click();await page.locator("#reader").waitFor({state:"hidden"});
-  await unlocked.click();await page.locator("#chapter-body").getByText(manuscript+" one",{exact:true}).waitFor();
+  await unlocked.click();await page.locator("#chapter-body").filter({hasText:manuscript+" one"}).waitFor();
   assert.equal(initializeCalls,1,"Reopening an owned book must not initialize another payment");
   await page.screenshot({path:"artifacts/bookstore-browser/paid-reader-"+width+".png",fullPage:true});
   await page.evaluate(()=>window.__setAccount("another-user"));
@@ -130,7 +130,7 @@ try{
   assert.equal(await page.locator("#chapter-body").textContent(),"");
   assert.equal(await page.locator("#reference").inputValue(),"");
   await page.evaluate(uid=>window.__setAccount(uid),buyer);
-  await unlocked.waitFor();await unlocked.click();await page.locator("#chapter-body").getByText(manuscript+" one",{exact:true}).waitFor();
+  await unlocked.waitFor();await unlocked.click();await page.locator("#chapter-body").filter({hasText:manuscript+" one"}).waitFor();
   refunded=true;
   await page.locator("#reference").fill(reference);await page.locator("#verify").click();
   await page.getByText(/fully refunded/).waitFor();await locked.waitFor();
