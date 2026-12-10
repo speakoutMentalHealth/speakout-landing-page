@@ -284,7 +284,7 @@ function getUserEmail(r){
 
 function updateCourseFilter(){
   const current = courseFilter.value;
-  const options = [...new Set(PROGRESS.map(r=>r.courseId).filter(Boolean))].map(id=>`<option value="${safe(id)}">${safe(getCourseTitle({courseId:id}))}</option>`).join("");
+  const options = [...new Set(PROGRESS.map(r=>r.courseId).filter(Boolean))].map(id=>`<option value="${safe(id)}">${safe(getCourseTitle(PROGRESS.find(r=>r.courseId===id && r.courseTitle)||{courseId:id}))}</option>`).join("");
   courseFilter.innerHTML = `<option value="all">All Courses</option>${options}`;
   if([...courseFilter.options].some(o=>o.value===current)) courseFilter.value = current;
 }
