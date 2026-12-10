@@ -14,7 +14,7 @@ const manuscript="Synthetic private chapter";
 const pdf="%PDF-1.7\nSynthetic browser download fixture\n%%EOF";
 const files=new Map([
  ["/bookstore-pilot.html","text/html"],["/js/bookstore-pilot.js","text/javascript"],
- ["/js/platform-api.js","text/javascript"],["/css/pages/bookstore-pilot.css","text/css"]
+ ["/js/platform-api.js","text/javascript"],["/css/pages/bookstore-pilot.css","text/css"],["/css/pages/premium-library.css","text/css"]
 ]);
 const authModule=`
 export const auth={currentUser:null};
