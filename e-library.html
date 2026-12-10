@@ -236,6 +236,7 @@ function updateShelfControls(){
   const box=grid.getBoundingClientRect();
   const visible=[...sections].find(el=>el.getBoundingClientRect().right>box.left+24);
   byId("shelfPosition").textContent=visible?.getAttribute("aria-label")||"Explore the shelves";
+  for(const room of sections)room.classList.toggle("is-current-room",room===visible);
 }
 function slideShelf(direction){
   if(!shelfMode)return;
@@ -522,7 +523,7 @@ function finishShelfClose(){
 }
 function closeShelfBook(){
   if(!dialog.open||closing)return;
-  closing=true;dialog.classList.remove("shelf-opening");dialog.classList.add("shelf-closing");
+  closing=true;dialog.classList.remove("shelf-opening","shelf-expanded");dialog.classList.add("shelf-closing");
   void animateShelfFlight(shelfOrigin,shelfBody.querySelector(".shelf-cover-object"),true).catch(()=>stopShelfFlight()).finally(()=>{
     if(closing)finishShelfClose();
   });
