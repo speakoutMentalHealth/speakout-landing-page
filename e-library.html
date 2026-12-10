@@ -377,14 +377,30 @@ async function animateShelfFlight(spine,cover,returning){
   front.animate(returning?[{transform:"perspective(700px) rotateY(-125deg)",offset:0},{transform:"perspective(700px) rotateY(0deg)",offset:.34},{transform:"perspective(700px) rotateY(0deg)",offset:1}]:[{transform:"perspective(700px) rotateY(0deg)",offset:0},{transform:"perspective(700px) rotateY(0deg)",offset:.66},{transform:"perspective(700px) rotateY(-125deg)",offset:1}],{duration,fill:"both",easing:"ease-in-out"});
   return motion.finished.catch(()=>{}).then(()=>{if(shelfFlight===flight)stopShelfFlight();});
 }
+function finishShelfClose(){
+  const origin=shelfOrigin;
+  shelfOrigin=null;
+  stopShelfFlight();
+  // Restore the spine and remove the embedded reader before hiding the dialog.
+  // The native close event is queued and must not be relied on for cleanup.
+  origin?.classList.remove("is-out");
+  dialog.classList.remove("shelf-closing");
+  shelfBody.replaceChildren();
+  if(dialog.open)dialog.close();
+  closing=false;
+  if(origin?.isConnected)origin.focus({preventScroll:true});
+}
 function closeShelfBook(){
   if(!dialog.open||closing)return;
   closing=true;dialog.classList.add("shelf-closing");
-  void animateShelfFlight(shelfOrigin,shelfBody.querySelector(".shelf-cover-object"),true).catch(()=>stopShelfFlight()).finally(()=>{if(dialog.open)dialog.close();});
+  void animateShelfFlight(shelfOrigin,shelfBody.querySelector(".shelf-cover-object"),true).catch(()=>stopShelfFlight()).finally(()=>{
+    if(closing)finishShelfClose();
+  });
 }
 byId("shelfClose").addEventListener("click",closeShelfBook);
 dialog.addEventListener("cancel",event=>{event.preventDefault();closeShelfBook();});
-dialog.addEventListener("close",()=>{stopShelfFlight();dialog.classList.remove("shelf-closing");shelfBody.replaceChildren();closing=false;if(shelfOrigin?.isConnected){shelfOrigin.classList.remove("is-out");shelfOrigin.focus();}shelfOrigin=null;});
+// Handle native/external closure too, but never tear down a newly reopened book.
+dialog.addEventListener("close",()=>{if(!dialog.open&&(shelfOrigin||closing||shelfFlight))finishShelfClose();});
 grid.addEventListener("click",event=>{
   const spine=event.target.closest(".shelf-spine");
   if(!spine)return;
