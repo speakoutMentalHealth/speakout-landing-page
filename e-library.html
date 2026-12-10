@@ -112,6 +112,7 @@
 .public-library .shelf-cover-object .shelf-cover{width:100%;height:100%;max-height:none;object-fit:contain;box-shadow:none;border-radius:0;position:absolute;inset:0}
 .public-library .shelf-cover-fallback{display:flex;align-items:center;justify-content:center;text-align:center;color:#fff6df;font:bold clamp(.65rem,1.5vw,.9rem)/1.35 Georgia,serif;padding:8px;overflow-wrap:anywhere}
 .public-library .shelf-cover-object.has-cover .shelf-cover-fallback{display:none}
+.public-library .shelf-cover-object.cover-in-flight{visibility:hidden}
 .public-library .shelf-flight{position:fixed;z-index:10;pointer-events:none;transform-origin:center;overflow:visible;will-change:transform;box-shadow:5px 8px 14px #0006}
 .public-library .shelf-flight .shelf-cover-object{height:100%;width:100%;aspect-ratio:auto}
 .public-library .shelf-flight-front{position:absolute;inset:0;background:#203b53;transform-origin:left center;backface-visibility:hidden;overflow:hidden}
@@ -329,6 +330,7 @@ function openShelfBook(book, origin) {
       try{
         const doc=frame.contentDocument;if(!doc)return;
         doc.addEventListener("click",event=>{
+          if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
           const a=event.target.closest?.("a[href]");if(!a)return;
           const url=new URL(a.href,location.href);
           if(url.origin===location.origin&&url.pathname===new URL("e-library.html",location.href).pathname){event.preventDefault();closeShelfBook();}
@@ -344,16 +346,17 @@ function openShelfBook(book, origin) {
   link("Book details",detail);
   dialog.showModal();
   origin.classList.add("is-out");
-  animateShelfFlight(origin,coverObject,false);
+  void animateShelfFlight(origin,coverObject,false).catch(()=>stopShelfFlight());
   byId("shelfClose").focus();
 }
 function stopShelfFlight(){
   if(!shelfFlight)return;
   const flight=shelfFlight;shelfFlight=null;
-  for(const animation of flight.getAnimations({subtree:true}))animation.cancel();
+  for(const animation of flight.getAnimations?.({subtree:true})||[])animation.cancel();
+  shelfBody.querySelector(".shelf-cover-object")?.classList.remove("cover-in-flight");
   flight.remove();
 }
-function animateShelfFlight(spine,cover,returning){
+async function animateShelfFlight(spine,cover,returning){
   stopShelfFlight();
   if(!spine?.isConnected||!cover?.isConnected||matchMedia("(prefers-reduced-motion: reduce)").matches||typeof cover.animate!=="function")return Promise.resolve();
   const a=spine.getBoundingClientRect(),b=cover.getBoundingClientRect();
@@ -365,7 +368,7 @@ function animateShelfFlight(spine,cover,returning){
   const image=cover.querySelector("img");
   if(image?.complete&&image.naturalWidth){const copy=document.createElement("img");copy.src=image.src;copy.alt="";front.append(copy);}
   else{const label=document.createElement("div");label.className="shelf-cover-fallback";label.textContent=cover.textContent;front.append(label);}
-  flight.append(leaf,front);dialog.append(flight);shelfFlight=flight;
+  flight.append(leaf,front);dialog.append(flight);shelfFlight=flight;cover.classList.add("cover-in-flight");
   const dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2;
   const start="translate("+dx+"px,"+dy+"px) perspective(900px) rotateY(-70deg) scale("+Math.min(1,a.width/b.width)+","+Math.min(1,a.height/b.height)+")";
   const end="translate(0,0) perspective(900px) rotateY(0deg) scale(1)";
@@ -377,7 +380,7 @@ function animateShelfFlight(spine,cover,returning){
 function closeShelfBook(){
   if(!dialog.open||closing)return;
   closing=true;dialog.classList.add("shelf-closing");
-  animateShelfFlight(shelfOrigin,shelfBody.querySelector(".shelf-cover-object"),true).finally(()=>{if(dialog.open)dialog.close();});
+  void animateShelfFlight(shelfOrigin,shelfBody.querySelector(".shelf-cover-object"),true).catch(()=>stopShelfFlight()).finally(()=>{if(dialog.open)dialog.close();});
 }
 byId("shelfClose").addEventListener("click",closeShelfBook);
 dialog.addEventListener("cancel",event=>{event.preventDefault();closeShelfBook();});
