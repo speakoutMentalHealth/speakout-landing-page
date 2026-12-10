@@ -640,14 +640,20 @@ async function loadItem(){
       heroDesc.textContent=item.shortDescription||item.description||"Choose how to access this resource.";
       const insideRoom=fromPublic&&params.get("room")==="1"&&window.parent!==window;
       const topLink=insideRoom?' target="_blank" rel="noopener noreferrer"':"";
+      // This is the existing manual premium access request, not the native test checkout.
+      const amount=Number(item.price),currency=String(item.currency||"NGN").toUpperCase();
+      const paymentHref=Number.isFinite(amount)&&amount>0&&/^[A-Z]{3}$/.test(currency)
+        ?"payment-request.html?"+new URLSearchParams({resourceType:"book",resourceId:String(item.id),title:String(item.title||"Book"),amount:String(amount),currency}).toString()
+        :"payment-history.html";
+      const paymentLabel=paymentHref.startsWith("payment-request.html")?"Open payment request":"Check payment and access";
       loading.innerHTML = `
         <div class="notice warn reader-access-gate">
           <span class="reader-access-symbol" aria-hidden="true">◇</span>
           <h2>${currentUser?"Unlock this book":"Sign in to unlock this book"}</h2>
-          <p>${currentUser?"Your account does not currently have full access. Check your approved access or contact SpeakOut for payment instructions.":"Create a SpeakOut account or sign in to check your paid access. Free books remain available without signing in."}</p>
-          ${currentUser?`<a class="btn gold" href="payment-history.html"${topLink}>Check payment and access</a>`:`<a class="btn gold" href="auth.html"${topLink}>Sign in or create an account</a>`}
+          <p>${currentUser?"Your account does not currently have full access. Follow the available access instructions. Existing manual requests require administrator verification.":"Create a SpeakOut account or sign in to check your paid access. Free books remain available without signing in."}</p>
+          ${currentUser?`<a class="btn gold" href="${escapeHtml(paymentHref)}"${topLink}>${paymentLabel}</a>`:`<a class="btn gold" href="auth.html"${topLink}>Sign in or create an account</a>`}
           <a class="btn softBtn" href="book-reader.html?id=${encodeURIComponent(item.id)}&preview=1${publicSuffix}${insideRoom?"&room=1":""}">Preview</a>
-          ${insideRoom?'<p class="reader-gate-note">Return to this open book after completing account or payment steps.</p>':""}
+          ${insideRoom?'<p class="reader-gate-note">Return to this open book after completing account or payment steps. Reopen it to check any newly approved access.</p>':""}
         </div>
       `;
       return;
