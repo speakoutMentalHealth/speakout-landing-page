@@ -907,46 +907,47 @@ service cloud.firestore {
 
 
     // Kiddies TV content is distinct from adult SpeakOut TV.
-    function validKiddiesVideo(videoId) {
-      let v = request.resource.data;
-      return videoId.matches('^[A-Za-z0-9_-]{11}$') &&
-        v.keys().hasOnly([
-          'youtubeId','title','description','source','category','ages',
-          'status','approved','reviewConfirmed','reviewer','reviewDate',
-          'createdAt','updatedAt','createdBy','updatedBy'
-        ]) &&
-        v.keys().hasAll([
-          'youtubeId','title','description','source','category','ages',
-          'status','approved','reviewConfirmed','reviewer','reviewDate',
-          'createdAt','updatedAt','createdBy','updatedBy'
-        ]) &&
-        v.youtubeId == videoId &&
-        v.title is string && v.title.size() >= 5 && v.title.size() <= 160 &&
-        v.description is string && v.description.size() >= 15 && v.description.size() <= 250 &&
-        v.source is string && v.source.size() >= 2 && v.source.size() <= 120 &&
-        v.category in [
-          'English & Phonics','English & Grammar','Literature & Storytelling','Mathematics',
-          'Science & Nature','Geography & Culture','Nigerian History & Citizenship',
-          'Nigerian Languages','Coding & Digital Literacy','Creative Arts & Music',
-          'Health & Wellbeing','Life Skills','Business & Financial Literacy',
-          'Agriculture & Environment','Sports & Movement','Practical Skills & Careers'
-        ] &&
-        v.ages is list && v.ages.size() > 0 && v.ages.size() <= 4 &&
-        v.ages.hasOnly(['3-5','6-9','10-12','13-17']) &&
-        v.status in ['draft','published','archived'] &&
-        v.approved == (v.status == 'published') &&
-        v.reviewConfirmed is bool &&
-        v.reviewer is string && v.reviewer.size() <= 120 &&
-        v.reviewDate is string && v.reviewDate.size() <= 30 &&
-        v.createdAt is string && v.updatedAt is string &&
-        v.createdBy is string && v.updatedBy == request.auth.uid &&
-        (v.status != 'published' || (
-          v.reviewConfirmed == true &&
-          v.reviewer.size() >= 3 &&
-          v.reviewDate.size() >= 10
-        ));
-    }
     match /kiddiesTvVideos/{videoId} {
+      function validKiddiesVideo(videoId) {
+        let v = request.resource.data;
+        return videoId.matches('^[A-Za-z0-9_-]{11}$') &&
+          v.keys().hasOnly([
+            'youtubeId','title','description','source','category','ages',
+            'status','approved','reviewConfirmed','reviewer','reviewDate',
+            'createdAt','updatedAt','createdBy','updatedBy'
+          ]) &&
+          v.keys().hasAll([
+            'youtubeId','title','description','source','category','ages',
+            'status','approved','reviewConfirmed','reviewer','reviewDate',
+            'createdAt','updatedAt','createdBy','updatedBy'
+          ]) &&
+          v.youtubeId == videoId &&
+          v.title is string && v.title.size() >= 5 && v.title.size() <= 160 &&
+          v.description is string && v.description.size() >= 15 && v.description.size() <= 250 &&
+          v.source is string && v.source.size() >= 2 && v.source.size() <= 120 &&
+          v.category in [
+            'English & Phonics','English & Grammar','Literature & Storytelling','Mathematics',
+            'Science & Nature','Geography & Culture','Nigerian History & Citizenship',
+            'Nigerian Languages','Coding & Digital Literacy','Creative Arts & Music',
+            'Health & Wellbeing','Life Skills','Business & Financial Literacy',
+            'Agriculture & Environment','Sports & Movement','Practical Skills & Careers'
+          ] &&
+          v.ages is list && v.ages.size() > 0 && v.ages.size() <= 4 &&
+          v.ages.hasOnly(['3-5','6-9','10-12','13-17']) &&
+          v.status in ['draft','published','archived'] &&
+          v.approved == (v.status == 'published') &&
+          v.reviewConfirmed is bool &&
+          v.reviewer is string && v.reviewer.size() <= 120 &&
+          v.reviewDate is string && v.reviewDate.size() <= 30 &&
+          v.createdAt is string && v.updatedAt is string &&
+          v.createdBy is string && v.updatedBy == request.auth.uid &&
+          (v.status != 'published' || (
+            v.reviewConfirmed == true &&
+            v.reviewer.size() >= 3 &&
+            v.reviewDate.size() >= 10
+          ));
+      }
+
       allow get, list: if isSuperAdmin() || resource.data.status == 'published';
       allow create, update: if isSuperAdmin() && validKiddiesVideo(videoId);
       allow delete: if false;
@@ -1046,35 +1047,36 @@ service cloud.firestore {
       allow read, update, delete: if isSuperAdmin();
     }
 
-    function validOTM(applicationId) {
-      return request.resource.data.keys().hasAll([
-          "applicationId", "organizationName", "organizationType", "country", "state", "city",
-          "contactName", "contactRole", "email", "phone", "program", "audience", "ageRange",
-          "expectedReach", "reason", "needs", "venue", "logistics", "funding", "clubInterest",
-          "partnershipInterest", "declaration", "status", "source", "createdAt", "updatedAt"
-        ]) &&
-        request.resource.data.keys().hasOnly([
-          "applicationId", "organizationName", "organizationType", "website", "country", "state", "city",
-          "contactName", "contactRole", "email", "phone", "program", "audience", "ageRange",
-          "expectedReach", "reason", "needs", "preferredDate", "alternativeDate", "venue", "logistics",
-          "facilities", "funding", "clubInterest", "partnershipInterest", "declaration", "status", "source",
-          "createdAt", "updatedAt"
-        ]) &&
-        request.resource.data.applicationId == applicationId &&
-        applicationId.matches('SOM-[0-9]{8}-[A-F0-9]{8}') &&
-        request.resource.data.status == "new" &&
-        request.resource.data.source == "on-the-move-web" &&
-        request.resource.data.declaration == true &&
-        request.resource.data.organizationName is string &&
-        request.resource.data.organizationName.size() >= 2 && request.resource.data.organizationName.size() <= 120 &&
-        request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160 &&
-        request.resource.data.phone is string && request.resource.data.phone.size() >= 5 && request.resource.data.phone.size() <= 40 &&
-        request.resource.data.reason is string && request.resource.data.reason.size() >= 30 && request.resource.data.reason.size() <= 1500 &&
-        request.resource.data.needs is string && request.resource.data.needs.size() >= 20 && request.resource.data.needs.size() <= 1500 &&
-        request.resource.data.expectedReach is number && request.resource.data.expectedReach >= 5 && request.resource.data.expectedReach <= 100000;
-    }
 
     match /onTheMoveApplications/{applicationId} {
+      function validOTM(applicationId) {
+        return request.resource.data.keys().hasAll([
+            "applicationId", "organizationName", "organizationType", "country", "state", "city",
+            "contactName", "contactRole", "email", "phone", "program", "audience", "ageRange",
+            "expectedReach", "reason", "needs", "venue", "logistics", "funding", "clubInterest",
+            "partnershipInterest", "declaration", "status", "source", "createdAt", "updatedAt"
+          ]) &&
+          request.resource.data.keys().hasOnly([
+            "applicationId", "organizationName", "organizationType", "website", "country", "state", "city",
+            "contactName", "contactRole", "email", "phone", "program", "audience", "ageRange",
+            "expectedReach", "reason", "needs", "preferredDate", "alternativeDate", "venue", "logistics",
+            "facilities", "funding", "clubInterest", "partnershipInterest", "declaration", "status", "source",
+            "createdAt", "updatedAt"
+          ]) &&
+          request.resource.data.applicationId == applicationId &&
+          applicationId.matches('SOM-[0-9]{8}-[A-F0-9]{8}') &&
+          request.resource.data.status == "new" &&
+          request.resource.data.source == "on-the-move-web" &&
+          request.resource.data.declaration == true &&
+          request.resource.data.organizationName is string &&
+          request.resource.data.organizationName.size() >= 2 && request.resource.data.organizationName.size() <= 120 &&
+          request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160 &&
+          request.resource.data.phone is string && request.resource.data.phone.size() >= 5 && request.resource.data.phone.size() <= 40 &&
+          request.resource.data.reason is string && request.resource.data.reason.size() >= 30 && request.resource.data.reason.size() <= 1500 &&
+          request.resource.data.needs is string && request.resource.data.needs.size() >= 20 && request.resource.data.needs.size() <= 1500 &&
+          request.resource.data.expectedReach is number && request.resource.data.expectedReach >= 5 && request.resource.data.expectedReach <= 100000;
+      }
+
       allow create: if validOTM(applicationId);
       allow read: if isSuperAdmin();
       allow delete: if isSuperAdmin() && !resource.data.keys().hasAny(["communicationHistory", "lastCommunicationAt"]);
@@ -1082,27 +1084,28 @@ service cloud.firestore {
         !request.resource.data.diff(resource.data).affectedKeys().hasAny(["communicationHistory", "lastCommunicationAt"]);
     }
 
-    function validSponsor(enquiryId) {
-      return request.resource.data.keys().hasAll([
-          "enquiryId", "contactName", "organizationName", "contactRole", "email", "phone", "country",
-          "scope", "message", "declaration", "status", "source", "createdAt", "updatedAt"
-        ]) &&
-        request.resource.data.keys().hasOnly([
-          "enquiryId", "contactName", "organizationName", "contactRole", "email", "phone", "country",
-          "scope", "preferredArea", "message", "declaration", "status", "source", "createdAt", "updatedAt"
-        ]) &&
-        request.resource.data.enquiryId == enquiryId &&
-        enquiryId.matches('SOMS-[0-9]{8}-[A-F0-9]{8}') &&
-        request.resource.data.status == "new" &&
-        request.resource.data.source == "on-the-move-sponsor-web" &&
-        request.resource.data.declaration == true &&
-        request.resource.data.contactName is string && request.resource.data.contactName.size() >= 2 && request.resource.data.contactName.size() <= 120 &&
-        request.resource.data.organizationName is string && request.resource.data.organizationName.size() >= 2 && request.resource.data.organizationName.size() <= 120 &&
-        request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160 &&
-        request.resource.data.message is string && request.resource.data.message.size() >= 20 && request.resource.data.message.size() <= 1500;
-    }
 
     match /onTheMoveSponsorEnquiries/{enquiryId} {
+      function validSponsor(enquiryId) {
+        return request.resource.data.keys().hasAll([
+            "enquiryId", "contactName", "organizationName", "contactRole", "email", "phone", "country",
+            "scope", "message", "declaration", "status", "source", "createdAt", "updatedAt"
+          ]) &&
+          request.resource.data.keys().hasOnly([
+            "enquiryId", "contactName", "organizationName", "contactRole", "email", "phone", "country",
+            "scope", "preferredArea", "message", "declaration", "status", "source", "createdAt", "updatedAt"
+          ]) &&
+          request.resource.data.enquiryId == enquiryId &&
+          enquiryId.matches('SOMS-[0-9]{8}-[A-F0-9]{8}') &&
+          request.resource.data.status == "new" &&
+          request.resource.data.source == "on-the-move-sponsor-web" &&
+          request.resource.data.declaration == true &&
+          request.resource.data.contactName is string && request.resource.data.contactName.size() >= 2 && request.resource.data.contactName.size() <= 120 &&
+          request.resource.data.organizationName is string && request.resource.data.organizationName.size() >= 2 && request.resource.data.organizationName.size() <= 120 &&
+          request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 160 &&
+          request.resource.data.message is string && request.resource.data.message.size() >= 20 && request.resource.data.message.size() <= 1500;
+      }
+
       allow create: if validSponsor(enquiryId);
       allow read: if isSuperAdmin();
       allow delete: if isSuperAdmin() && !resource.data.keys().hasAny(["communicationHistory", "lastCommunicationAt"]);
@@ -1143,9 +1146,6 @@ service cloud.firestore {
 
     // Home Learning educator reviews: assignment is administrator-managed.
     // Client review submissions are immutable recommendations, never approvals.
-    function isHomeLearningReviewCollection(collection) {
-      return collection in ["homeLearningReviewerAssignments", "homeLearningReviewSubmissions", "homeLearningEditorialApprovals", "homeLearningReviewerApplications", "homeLearningTrustedResourceManifests", "homeLearningManifestCandidates"];
-    }
 
     match /homeLearningReviewerAssignments/{assignmentId} {
       allow read: if isSuperAdmin() ||
@@ -1220,16 +1220,6 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/forumReleaseControls/pilot) &&
         forumPilotGateIsActive(roomId);
     }
-    function forumPilotWriteAllowed(roomId) {
-      return request.resource.data.published == false ||
-        (request.resource.data.published == true && resource.data.visibility in ["public", "members_only"] &&
-         request.resource.data.visibility == resource.data.visibility && request.resource.data.status in ["open", "read_only"]) ||
-        (request.resource.data.published == true &&
-         resource.data.visibility == "private" &&
-         request.resource.data.visibility == "private" &&
-         request.resource.data.status in ["open", "read_only"] &&
-         forumPilotAuthorized(roomId));
-    }
     match /forumReleaseControls/{releaseId} {
       allow get: if isSuperAdmin();
       allow list, create, update, delete: if false;
@@ -1239,38 +1229,51 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
     // General publication is explicitly audited; private pilots additionally require the trusted gate.
-    function forumRoomValid() {
-      let r = request.resource.data;
-      return r.keys().hasOnly(["title", "description", "visibility", "status", "published", "createdAt", "updatedAt", "updatedBy", "version", "auditId"]) &&
-        r.keys().hasAll(["title", "description", "visibility", "status", "published", "createdAt", "updatedAt", "updatedBy", "version", "auditId"]) &&
-        r.title is string && r.title.size() >= 3 && r.title.size() <= 80 &&
-        r.description is string && r.description.size() <= 240 &&
-        r.visibility in ["public", "members_only", "private"] &&
-        r.status in ["open", "read_only", "locked"] &&
-        (r.published == false || r.published == true) &&
-        r.createdAt is timestamp && r.updatedAt == request.time &&
-        r.updatedBy == request.auth.uid &&
-        r.version is int && r.version >= 1 && r.version <= 100000 &&
-        r.auditId is string && r.auditId.size() >= 10 && r.auditId.size() <= 128;
-    }
 
-    function forumAuditPaired(roomId, previousVisibility, previousStatus, previousPublished) {
-      let r = request.resource.data;
-      let path = /databases/$(database)/documents/forumRoomAudits/$(r.auditId);
-      return !exists(path) &&
-        getAfter(path).data.roomId == roomId &&
-        getAfter(path).data.actorUid == request.auth.uid &&
-        getAfter(path).data.previousVisibility == previousVisibility &&
-        getAfter(path).data.previousStatus == previousStatus &&
-        getAfter(path).data.previousPublished == previousPublished &&
-        getAfter(path).data.nextPublished == r.published &&
-        getAfter(path).data.nextVisibility == r.visibility &&
-        getAfter(path).data.nextStatus == r.status &&
-        getAfter(path).data.revision == r.version &&
-        getAfter(path).data.changedAt == request.time;
-    }
 
     match /forumRooms/{roomId} {
+      function forumPilotWriteAllowed(roomId) {
+        return request.resource.data.published == false ||
+          (request.resource.data.published == true && resource.data.visibility in ["public", "members_only"] &&
+           request.resource.data.visibility == resource.data.visibility && request.resource.data.status in ["open", "read_only"]) ||
+          (request.resource.data.published == true &&
+           resource.data.visibility == "private" &&
+           request.resource.data.visibility == "private" &&
+           request.resource.data.status in ["open", "read_only"] &&
+           forumPilotAuthorized(roomId));
+      }
+
+      function forumRoomValid() {
+        let r = request.resource.data;
+        return r.keys().hasOnly(["title", "description", "visibility", "status", "published", "createdAt", "updatedAt", "updatedBy", "version", "auditId"]) &&
+          r.keys().hasAll(["title", "description", "visibility", "status", "published", "createdAt", "updatedAt", "updatedBy", "version", "auditId"]) &&
+          r.title is string && r.title.size() >= 3 && r.title.size() <= 80 &&
+          r.description is string && r.description.size() <= 240 &&
+          r.visibility in ["public", "members_only", "private"] &&
+          r.status in ["open", "read_only", "locked"] &&
+          (r.published == false || r.published == true) &&
+          r.createdAt is timestamp && r.updatedAt == request.time &&
+          r.updatedBy == request.auth.uid &&
+          r.version is int && r.version >= 1 && r.version <= 100000 &&
+          r.auditId is string && r.auditId.size() >= 10 && r.auditId.size() <= 128;
+      }
+
+      function forumAuditPaired(roomId, previousVisibility, previousStatus, previousPublished) {
+        let r = request.resource.data;
+        let path = /databases/$(database)/documents/forumRoomAudits/$(r.auditId);
+        return !exists(path) &&
+          getAfter(path).data.roomId == roomId &&
+          getAfter(path).data.actorUid == request.auth.uid &&
+          getAfter(path).data.previousVisibility == previousVisibility &&
+          getAfter(path).data.previousStatus == previousStatus &&
+          getAfter(path).data.previousPublished == previousPublished &&
+          getAfter(path).data.nextPublished == r.published &&
+          getAfter(path).data.nextVisibility == r.visibility &&
+          getAfter(path).data.nextStatus == r.status &&
+          getAfter(path).data.revision == r.version &&
+          getAfter(path).data.changedAt == request.time;
+      }
+
       allow get: if forumMayReadRoom(roomId);
       allow list: if isSuperAdmin() || (forumApprovedAdult() && resource.data.published == true &&
         resource.data.status in ["open", "read_only"] && resource.data.visibility in ["public", "members_only"]);
@@ -1361,44 +1364,46 @@ service cloud.firestore {
         get(forumRoomPath(roomId)).data.published == true &&
         get(forumRoomPath(roomId)).data.status == "open";
     }
-    function validForumGrant(uid) {
-      let g = request.resource.data;
-      return g.keys().hasOnly([
-        "uid", "active", "adultVerified", "adultStudentVerified", "memberRole", "privateRoomIds",
-        "moderatedRoomIds", "createdAt", "reviewedAt", "reviewedBy",
-        "version", "auditId", "reason"
-      ]) && g.keys().hasAll([
-        "uid", "active", "adultVerified", "memberRole", "privateRoomIds",
-        "moderatedRoomIds", "createdAt", "reviewedAt", "reviewedBy",
-        "version", "auditId", "reason"
-      ]) &&
-      g.uid == uid && uid.size() >= 5 && uid.size() <= 128 &&
-      exists(/databases/$(database)/documents/users/$(uid)) &&
-      getAfter(/databases/$(database)/documents/users/$(uid)).data.status == "approved" &&
-      (getAfter(/databases/$(database)/documents/users/$(uid)).data.role != "student" || g.get("adultStudentVerified", false) == true) &&
-      g.get("adultStudentVerified", false) is bool &&
-      g.active is bool && g.adultVerified == true &&
-      g.memberRole in ["member", "moderator"] &&
-      g.privateRoomIds is list && g.privateRoomIds.size() <= 20 &&
-      g.moderatedRoomIds is list && g.moderatedRoomIds.size() <= 20 &&
-      g.createdAt is timestamp && g.reviewedAt == request.time &&
-      g.reviewedBy == request.auth.uid &&
-      g.version is int && g.version >= 1 && g.version <= 100000 &&
-      g.auditId is string && g.auditId.size() >= 10 && g.auditId.size() <= 128 &&
-      g.reason is string && g.reason.size() >= 8 && g.reason.size() <= 160;
-    }
-    function pairedForumGrantAudit(uid, oldActive) {
-      let g = request.resource.data;
-      let path = /databases/$(database)/documents/forumGrantAudits/$(g.auditId);
-      return !exists(path) &&
-        getAfter(path).data.uid == uid &&
-        getAfter(path).data.actorUid == request.auth.uid &&
-        getAfter(path).data.previousActive == oldActive &&
-        getAfter(path).data.nextActive == g.active &&
-        getAfter(path).data.version == g.version &&
-        getAfter(path).data.changedAt == request.time;
-    }
     match /forumAccessGrants/{uid} {
+      function validForumGrant(uid) {
+        let g = request.resource.data;
+        return g.keys().hasOnly([
+          "uid", "active", "adultVerified", "adultStudentVerified", "memberRole", "privateRoomIds",
+          "moderatedRoomIds", "createdAt", "reviewedAt", "reviewedBy",
+          "version", "auditId", "reason"
+        ]) && g.keys().hasAll([
+          "uid", "active", "adultVerified", "memberRole", "privateRoomIds",
+          "moderatedRoomIds", "createdAt", "reviewedAt", "reviewedBy",
+          "version", "auditId", "reason"
+        ]) &&
+        g.uid == uid && uid.size() >= 5 && uid.size() <= 128 &&
+        exists(/databases/$(database)/documents/users/$(uid)) &&
+        getAfter(/databases/$(database)/documents/users/$(uid)).data.status == "approved" &&
+        (getAfter(/databases/$(database)/documents/users/$(uid)).data.role != "student" || g.get("adultStudentVerified", false) == true) &&
+        g.get("adultStudentVerified", false) is bool &&
+        g.active is bool && g.adultVerified == true &&
+        g.memberRole in ["member", "moderator"] &&
+        g.privateRoomIds is list && g.privateRoomIds.size() <= 20 &&
+        g.moderatedRoomIds is list && g.moderatedRoomIds.size() <= 20 &&
+        g.createdAt is timestamp && g.reviewedAt == request.time &&
+        g.reviewedBy == request.auth.uid &&
+        g.version is int && g.version >= 1 && g.version <= 100000 &&
+        g.auditId is string && g.auditId.size() >= 10 && g.auditId.size() <= 128 &&
+        g.reason is string && g.reason.size() >= 8 && g.reason.size() <= 160;
+      }
+
+      function pairedForumGrantAudit(uid, oldActive) {
+        let g = request.resource.data;
+        let path = /databases/$(database)/documents/forumGrantAudits/$(g.auditId);
+        return !exists(path) &&
+          getAfter(path).data.uid == uid &&
+          getAfter(path).data.actorUid == request.auth.uid &&
+          getAfter(path).data.previousActive == oldActive &&
+          getAfter(path).data.nextActive == g.active &&
+          getAfter(path).data.version == g.version &&
+          getAfter(path).data.changedAt == request.time;
+      }
+
       allow get: if isSuperAdmin() || (isSignedIn() && request.auth.uid == uid);
       allow list: if isSuperAdmin();
       allow create: if isSuperAdmin() && validForumGrant(uid) &&
@@ -1503,20 +1508,22 @@ service cloud.firestore {
       allow update: if validModerationChange("reply", replyId);
       allow delete: if false;
     }
-    function forumModerationTarget() {
-      let a = request.resource.data;
-      let path = a.kind == "topic"
-        ? /databases/$(database)/documents/forumTopics/$(a.itemId)
-        : /databases/$(database)/documents/forumReplies/$(a.itemId);
-      return getAfter(path).data;
-    }
-    function forumModerationTargetPaired(eventId) {
-      let item = forumModerationTarget();
-      return item.moderationAuditId == eventId &&
-        item.roomId == request.resource.data.roomId &&
-        item.moderationStatus == request.resource.data.nextStatus;
-    }
     match /forumModerationAudits/{eventId} {
+      function forumModerationTarget() {
+        let a = request.resource.data;
+        let path = a.kind == "topic"
+          ? /databases/$(database)/documents/forumTopics/$(a.itemId)
+          : /databases/$(database)/documents/forumReplies/$(a.itemId);
+        return getAfter(path).data;
+      }
+
+      function forumModerationTargetPaired(eventId) {
+        let item = forumModerationTarget();
+        return item.moderationAuditId == eventId &&
+          item.roomId == request.resource.data.roomId &&
+          item.moderationStatus == request.resource.data.nextStatus;
+      }
+
       allow read: if isSuperAdmin();
       // The event's target, reason, timestamps and status must match the batch.
       // Enforce this for administrators as well: no forged or orphan actions.
@@ -1541,17 +1548,18 @@ service cloud.firestore {
         forumModerationTargetPaired(eventId);
       allow update, delete: if false;
     }
-    function forumReportTargetValid(report) {
-      return (report.targetType == "topic" &&
-        exists(/databases/$(database)/documents/forumTopics/$(report.targetId)) &&
-        get(/databases/$(database)/documents/forumTopics/$(report.targetId)).data.roomId == report.roomId &&
-        get(/databases/$(database)/documents/forumTopics/$(report.targetId)).data.moderationStatus == "approved") ||
-        (report.targetType == "reply" &&
-        exists(/databases/$(database)/documents/forumReplies/$(report.targetId)) &&
-        get(/databases/$(database)/documents/forumReplies/$(report.targetId)).data.roomId == report.roomId &&
-        get(/databases/$(database)/documents/forumReplies/$(report.targetId)).data.moderationStatus == "approved");
-    }
     match /forumReports/{reportId} {
+      function forumReportTargetValid(report) {
+        return (report.targetType == "topic" &&
+          exists(/databases/$(database)/documents/forumTopics/$(report.targetId)) &&
+          get(/databases/$(database)/documents/forumTopics/$(report.targetId)).data.roomId == report.roomId &&
+          get(/databases/$(database)/documents/forumTopics/$(report.targetId)).data.moderationStatus == "approved") ||
+          (report.targetType == "reply" &&
+          exists(/databases/$(database)/documents/forumReplies/$(report.targetId)) &&
+          get(/databases/$(database)/documents/forumReplies/$(report.targetId)).data.roomId == report.roomId &&
+          get(/databases/$(database)/documents/forumReplies/$(report.targetId)).data.moderationStatus == "approved");
+      }
+
       allow read: if isSuperAdmin() ||
         (forumMayReadRoom(resource.data.roomId) &&
          (forumModerator(resource.data.roomId) || resource.data.reporterUid == request.auth.uid));
@@ -1608,6 +1616,10 @@ service cloud.firestore {
     match /playgroundEligibility/{document=**} { allow read, write: if false; }
     // Session state is exclusively managed by the authenticated Worker.
     match /{collection}/{document=**} {
+      function isHomeLearningReviewCollection(collection) {
+        return collection in ["homeLearningReviewerAssignments", "homeLearningReviewSubmissions", "homeLearningEditorialApprovals", "homeLearningReviewerApplications", "homeLearningTrustedResourceManifests", "homeLearningManifestCandidates"];
+      }
+
       allow read: if !(collection in ["bookstoreListings", "bookstoreContent", "bookstoreEntitlements", "bookstoreOrders", "bookstorePaymentEvents", "bookstoreLedger", "bookstorePayouts", "bookstoreAuthorDrafts", "bookstoreCommercialTerms"]) && !(collection in ["passkeyChallenges", "passkeyCredentials", "passkeyRateLimits"]) && collection != "playgroundEligibility" && !(collection in ["examSchools", "talentEditions", "studentOpportunities"]) && !(collection in ['kiddiesTvVideos','kiddiesTvConfig','kiddiesTvAudit']) && !(collection in ["mindcheckAdultAccess", "mindcheckAccessAudits", "mindcheckTokenLimits", "mindcheckAIConsents"]) && collection != "programmeMaterials" && collection != "programmeWeeklyReports" && collection != "programmeWeeklyReportAudits" && collection != "adminSupportSessions" && collection != "trafficSignIns" && collection != "accountEmailEvents" && !(collection in ["studentVolunteerEvents", "studentVolunteerApplications"]) && collection != "volunteerApplications" && collection != "volunteerAssignments" && collection != "volunteerNotifications" && collection != "volunteerCredentialClaims" && !(collection in ["volunteerCoordinators", "volunteerAllocationDrafts", "volunteerAllocationAudits"]) && !(collection in ["forumRooms", "forumRoomAudits", "forumTopics", "forumReplies", "forumRoomMembers", "forumAccessGrants", "forumGrantAudits", "forumModerationAudits", "forumReports", "forumReleaseControls", "forumReleaseControlAudits"]) && !isHomeLearningReviewCollection(collection) && isSuperAdmin();
       allow delete: if !(collection in ["bookstoreListings", "bookstoreContent", "bookstoreEntitlements", "bookstoreOrders", "bookstorePaymentEvents", "bookstoreLedger", "bookstorePayouts", "bookstoreAuthorDrafts", "bookstoreCommercialTerms"]) && !(collection in ["passkeyChallenges", "passkeyCredentials", "passkeyRateLimits"]) && collection != "playgroundEligibility" && !(collection in ["examSchools", "talentEditions", "studentOpportunities"]) && !(collection in ['kiddiesTvVideos','kiddiesTvConfig','kiddiesTvAudit']) && !(collection in ["mindcheckAdultAccess", "mindcheckAccessAudits", "mindcheckTokenLimits", "mindcheckAIConsents"]) && collection != "programmeMaterials" && collection != "programmeWeeklyReports" && collection != "programmeWeeklyReportAudits" && collection != "adminSupportSessions" && collection != "trafficSignIns" && collection != "accountEmailEvents" && !(collection in ["studentVolunteerEvents", "studentVolunteerApplications"]) && collection != "volunteerApplications" && collection != "volunteerAssignments" && collection != "volunteerNotifications" && collection != "volunteerCredentialClaims" && !(collection in ["volunteerCoordinators", "volunteerAllocationDrafts", "volunteerAllocationAudits"]) && !(collection in ["forumRooms", "forumRoomAudits", "forumTopics", "forumReplies", "forumRoomMembers", "forumAccessGrants", "forumGrantAudits", "forumModerationAudits", "forumReports", "forumReleaseControls", "forumReleaseControlAudits"]) && !isHomeLearningReviewCollection(collection) && isSuperAdmin() && !resource.data.keys().hasAny(["communicationHistory", "lastCommunicationAt"]);
       allow create: if !(collection in ["bookstoreListings", "bookstoreContent", "bookstoreEntitlements", "bookstoreOrders", "bookstorePaymentEvents", "bookstoreLedger", "bookstorePayouts", "bookstoreAuthorDrafts", "bookstoreCommercialTerms"]) && !(collection in ["passkeyChallenges", "passkeyCredentials", "passkeyRateLimits"]) && collection != "playgroundEligibility" && !(collection in ["examSchools", "talentEditions", "studentOpportunities"]) && !(collection in ['kiddiesTvVideos','kiddiesTvConfig','kiddiesTvAudit']) && !(collection in ["mindcheckAdultAccess", "mindcheckAccessAudits", "mindcheckTokenLimits", "mindcheckAIConsents"]) && collection != "programmeMaterials" && collection != "programmeWeeklyReports" && collection != "programmeWeeklyReportAudits" && collection != "adminSupportSessions" && collection != "trafficSignIns" && collection != "accountEmailEvents" && !(collection in ["studentVolunteerEvents", "studentVolunteerApplications"]) && collection != "volunteerApplications" && collection != "volunteerAssignments" && collection != "volunteerNotifications" && collection != "volunteerCredentialClaims" && !(collection in ["volunteerCoordinators", "volunteerAllocationDrafts", "volunteerAllocationAudits"]) && !(collection in ["forumRooms", "forumRoomAudits", "forumTopics", "forumReplies", "forumRoomMembers", "forumAccessGrants", "forumGrantAudits", "forumModerationAudits", "forumReports", "forumReleaseControls", "forumReleaseControlAudits"]) && !isHomeLearningReviewCollection(collection) && isSuperAdmin() &&

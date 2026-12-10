@@ -1,6 +1,6 @@
 import {app,auth} from "../firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
-import {platformRequest} from "./platform-api.js";
+import {platformRequest,uploadBookstoreTestEdition} from "./platform-api.js";
 const $=id=>document.getElementById(id);
 const make=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e};
 const btn=(label,fn)=>{const e=make("button",label);e.type="button";e.addEventListener("click",fn);return e};
@@ -76,6 +76,15 @@ else{
   $("refund-result").textContent="";
   run("refund-reconcile",{reference,refundId},result=>{$("refund-result").textContent="Refund reconciliation: "+result.status+(result.duplicate?" (previously recorded)":"")+". Refresh ledger to see the updated status.";});
  });
+ $("edition-upload-form").addEventListener("submit",async event=>{
+  event.preventDefault();if(!user||busy)return;
+  const form=event.currentTarget,d=new FormData(form),bookId=String(d.get("bookId")||"").trim(),format=String(d.get("format")||""),file=d.get("file");
+  if(!/^[A-Za-z0-9_-]{1,180}$/.test(bookId)||!["pdf","epub"].includes(format)||!(file instanceof File)||file.size<20||file.size>10*1024*1024||d.get("fileReviewed")!=="on"){status("Select a valid reviewed test file up to 10 MB.");return;}
+  const epoch=session,uid=user.uid;busy=true;status("Uploading approved test edition…");$("edition-upload-result").textContent="";
+  try{const result=await uploadBookstoreTestEdition({bookId,format,file,fileReviewed:true});if(epoch!==session||auth.currentUser?.uid!==uid)return;$("edition-upload-result").textContent="Test edition: "+result.status;form.reset();status("Completed in test workspace.");}
+  catch(error){if(epoch===session)status(error.message||"Upload not confirmed.");}
+  finally{if(epoch===session)busy=false;}
+ });
  $("download-revoke-form").addEventListener("submit",event=>{
   event.preventDefault();const form=event.currentTarget,d=new FormData(form);
   const bookId=String(d.get("bookId")||"").trim(),reason=String(d.get("reason")||"").trim();
@@ -85,7 +94,7 @@ else{
  });
  onAuthStateChanged(auth,account=>{
   session++;user=account;busy=false;$("workspace").hidden=!account;
-  $("download-revoke-form").reset();$("download-revoke-result").textContent="";$("refund-form").reset();$("refund-result").textContent="";$("submission").reset();$("chapters").replaceChildren();chapter();
+  $("edition-upload-form").reset();$("edition-upload-result").textContent="";$("download-revoke-form").reset();$("download-revoke-result").textContent="";$("refund-form").reset();$("refund-result").textContent="";$("submission").reset();$("chapters").replaceChildren();chapter();
   for(const id of ["mine","earnings","reviews","inspect","ledger"])$(id).replaceChildren();
   status(account?"Signed in. Test-only author workspace.":"Sign in using the shared account controls.");
   if(account)mine();
