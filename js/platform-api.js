@@ -195,6 +195,12 @@ export const academicResultsApi = {
   download: downloadAcademicResult
 };
 
+export const communityEnrolmentApi = {
+  status: () => platformRequest("/v1/community-enrolment/status"),
+  register: payload => platformRequest("/v1/community-enrolment/register", payload),
+  read: payload => platformRequest("/v1/community-enrolment/read", payload)
+};
+
 export const roleApi = {
   overview: subjectId => platformRequest("/v1/roles/overview", subjectId ? { subjectId } : {}),
   updateSchoolUserStatus: (userId, status) =>
