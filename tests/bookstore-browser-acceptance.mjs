@@ -105,9 +105,15 @@ try{
   await page.getByText(/Payment has not been confirmed/).waitFor();
   assert.equal(await page.locator("#reader").isHidden(),true);
   paid=true;
-  await page.locator("#verify").click();
+  if(width===1280){
+   // Simulate the checkout return URL and delayed sign-in, not a real payment.
+   await page.goto(origin+"/bookstore-pilot.html?reference="+reference);
+   await page.locator("#pilot").waitFor({state:"visible"});
+   await page.evaluate(uid=>window.__setAccount(uid),buyer);
+  }else await page.locator("#verify").click();
   await page.locator("#chapter-body").filter({hasText:manuscript+" one"}).waitFor();
   assert.match(await page.locator("#reader-title").textContent(),/Unlocked/);
+  assert.equal(new URL(page.url()).searchParams.has("reference"),false);
   const unlocked=page.locator("#catalog").getByRole("button",{name:/Open unlocked book/});
   await unlocked.waitFor();
   assert.equal(await page.locator("#catalog .pilot-recover").isHidden(),true);
