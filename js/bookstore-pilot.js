@@ -9,6 +9,7 @@ const validReference=value=>typeof value==="string"&&/^sotest-[a-f0-9]{32}$/.tes
 const request=(action,data)=>platformRequest("/v1/bookstore/test/"+action,data);
 const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
 const button=(text,action)=>{const el=make("button",text);el.type="button";el.addEventListener("click",action);return el};
+const makeSpine=(title,author,access,label,action)=>{const el=button("",action);el.className="pilot-spine";el.setAttribute("aria-label",label+": "+title+", "+author+", "+access);const name=make("span",title),by=make("span",author),price=make("span",access);name.className="pilot-spine-title";by.className="pilot-spine-author";price.className="pilot-spine-access";const text=make("span");text.className="pilot-spine-text";text.append(name,by);el.append(text,price);return el;};
 const isStage=app.options.projectId==="speakout-portal-staging"&&["speakout-portal-staging.web.app","speakout-portal-staging.firebaseapp.com"].includes(location.hostname);
 let user=null,session=0,readerRequest=0,activeBook=null,busy=false,returnedReference=null,readerOrigin=null,downloadBusy=false,lastChapter=-1;
 const current=(epoch,uid)=>epoch===session&&auth.currentUser?.uid===uid;
@@ -54,8 +55,8 @@ async function loadCatalog(epoch){
     for(const row of snapshot.docs){
       const data=row.data();if(!validId(row.id)||data.testCheckoutEnabled!==true||data.currency!=="NGN"||!Number.isSafeInteger(data.priceMinor)||data.priceMinor<100||data.priceMinor>100000000)continue;
       const card=make("article");card.className="book";
-      card.append(make("h3",String(data.title||"Untitled book")),make("p",String(data.author||"SpeakOut")),make("p",String(data.description||"")),make("strong",new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100)),make("p","Test payment only"));
-      const buy=button("Open locked book",()=>{
+      card.setAttribute("aria-label",String(data.title||"Untitled book"));
+      const buy=makeSpine(String(data.title||"Untitled book"),String(data.author||"SpeakOut"),"Locked · "+new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100),"Open locked book",()=>{
         const box=$("purchase-book");box.hidden=false;box.classList.remove("book-fold");
         $("purchase-title").textContent=String(data.title||"Untitled book");
         $("purchase-price").textContent=new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100);
@@ -64,7 +65,7 @@ async function loadCatalog(epoch){
         $("purchase-confirm").focus();
       });
       const recover=button("Recover purchase",()=>payment("recover",{bookId:row.id}));recover.className="secondary";
-      buy.disabled=!user;recover.disabled=!user;card.append(buy,document.createTextNode(" "),recover);grid.append(card);
+      buy.disabled=!user;recover.disabled=!user;recover.classList.add("pilot-recover");card.append(buy,recover);grid.append(card);
     }
     if(!grid.children.length)grid.append(make("p","No test titles are available yet."));
   }catch{if(epoch===session)grid.replaceChildren(make("p","Test catalogue unavailable. Try again later."));}
@@ -77,7 +78,7 @@ async function loadShelf(epoch,uid){
     for(const row of snapshot.docs){
       const entry=row.data();if(entry.mode!=="test"||!validId(row.id)||entry.bookId!==row.id||entry.userId!==uid)continue;
       const card=make("article");card.className="book";
-      card.append(make("h3",String(entry.title||"Purchased book")),make("p","Verified test purchase"),button("Open unlocked book",event=>{readerOrigin=event.currentTarget;void openBook(row.id);}));shelf.append(card);
+      card.append(makeSpine(String(entry.title||"Purchased book"),String(entry.author||"Purchased title"),"Unlocked","Open unlocked book",event=>{readerOrigin=event.currentTarget;void openBook(row.id);}));shelf.append(card);
     }
     if(!shelf.children.length)shelf.append(make("p","No verified test purchases yet."));
   }catch{if(current(epoch,uid))shelf.replaceChildren(make("p","Could not load purchases. Sign in again or retry."));}

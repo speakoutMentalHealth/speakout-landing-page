@@ -13,7 +13,7 @@ const read=path=>readFile(new URL("../"+path,import.meta.url));
 const results=[];
 async function check(name,fn){
  try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
- catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.message);}
+ catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.stack||error.message);}
 }
 const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
 const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
@@ -257,12 +257,19 @@ try{
     assert.equal(await tab.locator("#bookGrid article").count(),1);
     await fitLibrary(width);
     const spine=tab.locator("#bookGrid .shelf-spine").first();
+    await tab.emulateMedia({reducedMotion:width===390?"no-preference":"reduce"});
     await spine.click();
     await tab.locator("#shelfDialog[open]").waitFor();
+    assert.equal(await spine.evaluate(el=>el.classList.contains("is-out")),true,"Selected spine must leave shelf at "+width+"px");
+    if(width===390)await tab.locator("#shelfDialog .shelf-flight").waitFor({state:"attached"});
+    else assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.match(await tab.locator("#shelfBody iframe").getAttribute("src"),/book-reader\.html\?id=/);
-    await tab.getByRole("button",{name:"Close book",exact:true}).click();
+    if(width===1280){await tab.frameLocator("#shelfBody iframe").locator("#backLibraryLink").click();}
+    else await tab.getByRole("button",{name:"Close book",exact:true}).click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
-    assert.equal(await spine.evaluate(el=>el===document.activeElement),true);
+    assert.equal(await spine.evaluate(el=>el.classList.contains("is-out")),false,"Selected spine must return before dialog closes at "+width+"px");
+    assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
+    assert.equal(await spine.evaluate(el=>el===document.activeElement),true,"Keyboard focus must return to selected spine at "+width+"px");
     await tab.getByRole("button",{name:"Catalogue",exact:true}).click();
     await tab.getByRole("link",{name:"View details for "+book.title,exact:true}).click();
     await tab.locator("#bookArea").waitFor({state:"visible"});
@@ -280,6 +287,8 @@ try{
     }
     const next=tab.locator("#nextBtn");await next.focus();await next.press("Enter");
     await tab.locator("#stage").getByText("Second section",{exact:true}).waitFor();
+    assert.equal(await tab.locator("#stage").evaluate(el=>el.classList.contains("reader-page-forward")),true,"Forward page animation must be set at "+width+"px");
+    if(width!==390)assert.equal(await tab.locator("#stage").evaluate(el=>getComputedStyle(el,"::after").display),"none");
     const size=tab.locator("#readerFontButton");
     const before=await tab.locator("#stage").evaluate(el=>getComputedStyle(el).getPropertyValue("--reader-text-size"));
     await size.click();

@@ -28,11 +28,15 @@
 @media(prefers-reduced-motion:reduce){.side{transition:none}.fade-up,.zoom-in,.fade-left{animation:none}}
 </style>
 <link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/student-library-experience.css"><link rel="stylesheet" href="css/reading-prose.css?v=20261206"><link rel="stylesheet" href="css/pages/public-book-experience.css"><style>
-@keyframes readerPageForward{from{opacity:.35;transform:perspective(1200px) rotateY(-22deg);filter:brightness(.92)}to{opacity:1;transform:none;filter:none}}
-@keyframes readerPageBack{from{opacity:.35;transform:perspective(1200px) rotateY(22deg);filter:brightness(.92)}to{opacity:1;transform:none;filter:none}}
-#stage.reader-page-forward{transform-origin:left center;animation:readerPageForward .32s ease both}
-#stage.reader-page-back{transform-origin:right center;animation:readerPageBack .32s ease both}
-@media(prefers-reduced-motion:reduce){#stage.reader-page-forward,#stage.reader-page-back{animation:none}}
+/* Lightweight page leaf: no duplication of manuscript or interaction layer. */
+#stage{position:relative;isolation:isolate;touch-action:pan-y pinch-zoom}
+#stage.reader-page-forward::after,#stage.reader-page-back::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,#ded1ba 0,#fff8e8 8%,#fdf9ef 67%,#c8b292 100%);box-shadow:inset 2px 0 7px #76522b44;backface-visibility:hidden;opacity:0}
+#stage.reader-page-forward::after{transform-origin:left center;animation:readerPageForward .48s ease-in-out both}
+#stage.reader-page-back::after{transform-origin:right center;animation:readerPageBack .48s ease-in-out both}
+@keyframes readerPageForward{0%{opacity:.98;transform:perspective(1150px) rotateY(0deg)}45%{opacity:.86;transform:perspective(1150px) rotateY(-53deg);box-shadow:12px 8px 16px #2b170b44}100%{opacity:0;transform:perspective(1150px) rotateY(-94deg)}}
+@keyframes readerPageBack{0%{opacity:.98;transform:perspective(1150px) rotateY(0deg)}45%{opacity:.86;transform:perspective(1150px) rotateY(53deg);box-shadow:-12px 8px 16px #2b170b44}100%{opacity:0;transform:perspective(1150px) rotateY(94deg)}}
+@media(prefers-reduced-motion:reduce){#stage.reader-page-forward::after,#stage.reader-page-back::after{animation:none;display:none}}
+@media print{#stage::after{display:none!important}}
 </style></head>
 <body class="library-book-reader"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
@@ -755,6 +759,23 @@ mobileSectionsButton.addEventListener("click",()=>readerSidebar.classList.contai
 readerDrawerClose.addEventListener("click",()=>closeReaderMenu({restoreFocus:true}));
 readerDrawerBackdrop.addEventListener("click",()=>closeReaderMenu({restoreFocus:true}));
 window.addEventListener("beforeunload",()=>{if(speechSupported())window.speechSynthesis.cancel()});
+
+// Swipe on the reading surface; retain vertical scroll, pinch zoom and text selection.
+let pageTouch=null;
+stage.addEventListener("pointerdown",event=>{
+  pageTouch=null;
+  if(event.pointerType!=="touch"||!event.isPrimary||event.target.closest?.("a,button,input,select,textarea,[contenteditable]")||readerSidebar.classList.contains("open"))return;
+  if(window.getSelection()?.toString())return;
+  pageTouch={id:event.pointerId,x:event.clientX,y:event.clientY,t:performance.now()};
+});
+stage.addEventListener("pointercancel",()=>{pageTouch=null;});
+stage.addEventListener("pointerup",event=>{
+  const start=pageTouch;pageTouch=null;
+  if(!start||event.pointerId!==start.id||window.getSelection()?.toString())return;
+  const dx=event.clientX-start.x,dy=event.clientY-start.y;
+  if(Math.abs(dx)<75||Math.abs(dx)<Math.abs(dy)*1.8||performance.now()-start.t>900)return;
+  const control=dx<0?nextBtn:prevBtn;if(!control.disabled)control.click();
+});
 
 document.addEventListener("keydown",event=>{
   if(event.key === "Escape" && readerSidebar.classList.contains("open")){event.preventDefault();closeReaderMenu({restoreFocus:true});return}
