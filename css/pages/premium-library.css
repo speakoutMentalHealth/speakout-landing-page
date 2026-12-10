@@ -210,3 +210,15 @@ body.premium-bookstore{background:var(--lib-paper);color:var(--lib-ink);font-fam
 .premium-bookstore button:not(.secondary):not(.pilot-spine){background:var(--lib-forest);border-color:var(--lib-forest)}
 .premium-bookstore .section-head{align-items:center}
 .premium-bookstore .pilot-spine-title{font-family:var(--lib-serif)}
+
+/* Keep all reading actions, but remove duplicated site furniture in the shelf reader. */
+html.library-embedded .library-book-reader{padding:0!important}
+html.library-embedded .library-book-reader .nav,html.library-embedded .library-book-reader .footer{display:none}
+html.library-embedded .library-book-reader .hero{width:100%;margin:0;border-radius:0;background:#16393e!important}
+html.library-embedded .library-book-reader .hero .container{padding:14px 0}
+html.library-embedded .library-book-reader .hero h1{font-size:clamp(1.35rem,3.8vw,2rem);margin:6px 0}
+html.library-embedded .library-book-reader .hero p{font-size:.86rem}
+html.library-embedded .library-book-reader .hero .kicker{font-size:.66rem}
+html.library-embedded .library-book-reader .hero .public-book-main-actions .btn,html.library-embedded .library-book-reader .hero .public-book-share .btn{font-size:.78rem}
+html.library-embedded .library-book-reader main>section:not(.hero){padding:12px 0}
+@media(max-width:620px){html.public-library{scroll-padding-top:124px}.public-library .nav{position:relative}.public-library #books{scroll-margin-top:12px}}
