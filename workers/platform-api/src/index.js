@@ -4,6 +4,7 @@ import { uploadTestEdition, downloadTestEdition } from "./bookstore-editions.js"
 import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
+import { communityEnrolmentRoute } from "./community-enrolment-route.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
@@ -1145,6 +1146,8 @@ async function importSchoolRoster(env, user, data) {
   }
 
   await runTransaction(env, async tx => {
+    const current = await Promise.all(prepared.map(item => tx.get("schoolStudentRoster/" + item.id)));
+    if (current.some(row => row?.source === "community_managed" || row?.managedLearner)) throw Object.assign(new Error("Managed community learner records require the community enrolment workflow."), {status:409});
     for (const item of prepared) {
       tx.set("schoolStudentRoster/" + item.id, item.record);
     }
@@ -3845,6 +3848,7 @@ async function onboardSchoolUser(request, env, data) {
         throw Object.assign(new Error("This student registration number is already linked to another account. Contact your school administrator if this is an error."), { status: 409 });
       }
       rosterStudent = await tx.get(`schoolStudentRoster/${studentLockId}`);
+      if (rosterStudent?.source === "community_managed" || rosterStudent?.managedLearner) throw Object.assign(new Error("This registration requires a community learner identity review."), {status:409});
       if (rosterStudent && clean(rosterStudent.linkedUserId) && clean(rosterStudent.linkedUserId) !== identity.uid) {
         throw Object.assign(new Error("This school roster record is already claimed by another account. Contact your school administrator if this is an error."), { status: 409 });
       }
@@ -4675,6 +4679,7 @@ async function route(request, env, path, data) {
   }
 
   let user = await authenticatedUser(request, env);
+  if (path.startsWith("/v1/community-enrolment/")) return communityEnrolmentRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
   // Same canonical approval guard as all protected routes; no dashboard queries.
   if (path === "/v1/auth/approval-check") return {approved:true,role:clean(user.profile.role)};
   if (path.startsWith("/v1/programme-materials/")) {
@@ -5123,6 +5128,7 @@ async function route(request, env, path, data) {
           const lockId = await sha256Key(`${schoolId}:${registrationNumber}`);
           const lock = await tx.get(`schoolStudentRegistrations/${lockId}`);
           const rosterStudent = await tx.get(`schoolStudentRoster/${lockId}`);
+          if (rosterStudent?.source === "community_managed" || rosterStudent?.managedLearner) throw Object.assign(new Error("This registration requires a community learner identity review."), {status:409});
           if (status === "rejected") {
             if (lock) tx.delete(`schoolStudentRegistrations/${lockId}`);
             if (rosterStudent) {
@@ -5831,7 +5837,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);
@@ -5886,6 +5892,10 @@ export default {
           return json({error:"The exam service is temporarily unavailable. Please try again."}, 503, headers);
         }
         return json({error:error.message}, error.status, headers);
+      }
+      if (path.startsWith("/v1/community-enrolment/")) {
+        const status=error.status || 500;
+        return json({error:status>=500?"Community enrolment unavailable. No change confirmed.":error.message},status,headers);
       }
       if (path.startsWith("/v1/bookstore/")) {
         const status = error.status || 500;
