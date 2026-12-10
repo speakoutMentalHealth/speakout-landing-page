@@ -327,3 +327,21 @@ export const programmeReportsApi = {
 };
 
 export const studentVolunteeringApi=(action,payload={})=>platformRequest("/v1/student-volunteering/"+action,payload);
+
+// Private bookstore files are requested by ID and format; no public URLs are issued.
+export async function uploadBookstoreTestEdition({bookId,format,file,fileReviewed}){
+  if(!(file instanceof File))throw new Error("Select a test edition file.");
+  const form=new FormData();
+  form.append("bookId",bookId);form.append("format",format);form.append("fileReviewed",String(fileReviewed===true));form.append("file",file);
+  const response=await fetch(endpoint("/v1/bookstore/author-test/admin-upload-edition"),{method:"POST",headers:{Authorization:await authorizationHeader()},body:form,credentials:"omit",cache:"no-store"});
+  return parseResponse(response);
+}
+export async function downloadBookstoreTestEdition(bookId,format){
+  const response=await fetch(endpoint("/v1/bookstore/test/download-edition"),{method:"POST",headers:{Authorization:await authorizationHeader(),"Content-Type":"application/json"},body:JSON.stringify({bookId,format}),credentials:"omit",cache:"no-store"});
+  if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.error||"This edition is unavailable.");}
+  const expected=format==="pdf"?"application/pdf":"application/epub+zip";
+  if(response.headers.get("content-type")?.split(";")[0]!==expected)throw new Error("Unexpected edition format.");
+  const blob=await response.blob();
+  if(!blob.size||blob.size>10*1024*1024)throw new Error("Invalid edition size.");
+  return blob;
+}
