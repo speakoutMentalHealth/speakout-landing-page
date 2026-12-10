@@ -224,7 +224,8 @@ try{
   try{
    await proxied.addInitScript(()=>{
     class TestUtterance{constructor(text){this.text=text;}}
-    const control={spoken:0,speak(){this.spoken++;},cancel(){},pause(){},resume(){}};
+    const voices=[{name:"Compact English",lang:"en-GB",voiceURI:"compact",localService:true},{name:"English Enhanced",lang:"en-GB",voiceURI:"enhanced",localService:true},{name:"English Natural",lang:"en-US",voiceURI:"network",localService:false},{name:"French",lang:"fr-FR",voiceURI:"french",localService:true}];
+    const control={spoken:0,last:null,paused:false,getVoices(){return voices},speak(u){this.spoken++;this.last=u;this.paused=false;},cancel(){this.paused=false;},pause(){this.paused=true;},resume(){this.paused=false;}};
     Object.defineProperty(window,"speechSynthesis",{configurable:true,value:control});
     Object.defineProperty(window,"SpeechSynthesisUtterance",{configurable:true,value:TestUtterance});
    });
@@ -376,9 +377,23 @@ try{
     await size.click();
     const after=await tab.locator("#stage").evaluate(el=>getComputedStyle(el).getPropertyValue("--reader-text-size"));
     assert.notEqual(after,before);
+    assert.equal(await tab.locator("#listenVoice option[value='enhanced']").count(),1);
+    assert.equal(await tab.locator("#listenVoice option[value='french']").count(),0);
     await tab.locator("#listenBtn").click();
     assert.equal(await tab.evaluate(()=>speechSynthesis.spoken),1);
+    assert.equal(await tab.evaluate(()=>speechSynthesis.last.voice.voiceURI),"enhanced");
+    assert.equal(await tab.evaluate(()=>speechSynthesis.last.rate),0.9);
+    await tab.locator("#listenBtn").click();
+    assert.equal(await tab.evaluate(()=>speechSynthesis.paused),true);
+    await tab.locator("#listenBtn").click();
+    assert.equal(await tab.evaluate(()=>speechSynthesis.paused),false);
+    await tab.evaluate(()=>{window.oldNarration=speechSynthesis.last});
+    await tab.locator("#listenVoice").selectOption("compact");
+    assert.equal(await tab.evaluate(()=>speechSynthesis.last.voice.voiceURI),"compact");
+    await tab.evaluate(()=>window.oldNarration.onend());
+    assert.equal(await tab.evaluate(()=>speechSynthesis.spoken),2,"Stale utterance must not advance active playback");
     await tab.locator("#stopListenBtn").click();
+    assert.equal(await tab.locator("#listenBtn").getAttribute("aria-pressed"),"false");
     assert.equal(await tab.evaluate(()=>window.__libraryWrites||0),0);
     const back=tab.locator("#backLibraryLink");
     assert.equal(new URL(await back.getAttribute("href"),tab.url()).pathname,"/e-library.html");
