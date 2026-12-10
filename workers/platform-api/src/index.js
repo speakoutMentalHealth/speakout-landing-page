@@ -1,5 +1,6 @@
 import { signedBookstoreWebhook, reconcileTestRefund } from "./bookstore-reconciliation.js";
 import { authorRoute, requireAuthorPilot } from "./bookstore-authors.js";
+import { uploadTestEdition, downloadTestEdition } from "./bookstore-editions.js";
 import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
@@ -4464,6 +4465,16 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if (path === "/v1/bookstore/author-test/admin-upload-edition") {
+    requireAuthorPilot(env);
+    const user=await authenticatedUser(request,env);
+    return uploadTestEdition({env,user,data,get:path=>getDocument(env,path),transaction:fn=>runTransaction(env,fn)});
+  }
+  if (path === "/v1/bookstore/test/download-edition") {
+    requireBookstorePilot(env);
+    const user=await verifiedIdentity(request,env);
+    return downloadTestEdition({env,user,data,get:path=>getDocument(env,path)});
+  }
   if (path.startsWith("/v1/bookstore/author-test/")) {
     requireAuthorPilot(env);
     const action=path.slice("/v1/bookstore/author-test/".length);
