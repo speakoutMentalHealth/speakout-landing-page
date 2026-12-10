@@ -146,14 +146,16 @@
       <div><label for="searchInput">Search books</label><input id="searchInput" class="input" type="search" placeholder="Title, author or topic" autocomplete="off"></div>
       <div><label for="categoryFilter">Topic</label><select class="select" id="categoryFilter"><option value="all">All topics</option></select></div>
       <div><label for="accessFilter">Access</label><select class="select" id="accessFilter"><option value="all">All books</option><option value="free">Free to read</option><option value="paid">Paid listings</option></select></div>
+      <div><label for="sectionFilter">Library section</label><select class="select" id="sectionFilter"><option value="all">All sections</option></select></div>
       <div><label for="sortFilter">Sort by</label><select class="select" id="sortFilter"><option value="featured">Featured</option><option value="newest">Newest</option><option value="title">Title A–Z</option></select></div>
     </div>
     <div class="catalog-toolbar"><p class="catalog-result-count" id="resultCount" aria-live="polite" role="status" aria-atomic="true">Loading books…</p><button class="catalog-reset" id="resetFilters" type="button" disabled>Clear filters</button></div>
   </div>
   <p id="emptyState" class="notice" hidden></p>
   <div id="loadError" class="notice library-error" hidden><p>The catalogue didn’t load. Check your connection and try again.</p><button type="button" class="btn dark" id="retryBooks">Try again</button></div>
-  <div class="collection-bar"><p>Choose a book from the shelf.</p><div class="shelf-switch" role="group" aria-label="Library view"><button id="shelfView" type="button" class="btn ghost" aria-pressed="true">Bookshelf</button><button id="catalogView" type="button" class="btn ghost" aria-pressed="false">Catalogue</button></div></div>
-  <div class="grid g3 catalog-grid shelf-mode" id="bookGrid" aria-busy="true"></div>
+  <div class="collection-bar"><p id="shelfHint">Swipe sideways to explore each section.</p><div class="shelf-switch" role="group" aria-label="Library view"><button id="shelfView" type="button" class="btn ghost" aria-pressed="true">Bookshelf</button><button id="catalogView" type="button" class="btn ghost" aria-pressed="false">Catalogue</button></div></div>
+  <div id="shelfControls" class="shelf-controls" role="group" aria-label="Browse shelves"><button type="button" class="btn ghost" id="shelfPrevious" aria-label="Scroll shelves left">←</button><span id="shelfPosition" aria-live="polite">Explore the shelves</span><button type="button" class="btn ghost" id="shelfNext" aria-label="Scroll shelves right">→</button></div>
+  <div class="grid g3 catalog-grid shelf-mode" id="bookGrid" aria-busy="true" tabindex="0" aria-label="Book collection"></div>
   <dialog class="shelf-dialog" id="shelfDialog" aria-labelledby="shelfTitle"><div class="shelf-book-head"><h2 id="shelfTitle">Book</h2><button id="shelfClose" type="button" class="btn ghost">Close book</button></div><div class="shelf-book-body" id="shelfBody"></div></dialog>
   <button type="button" class="btn ghost library-more" id="moreBooks" hidden>Show more books</button>
 </div></section>
@@ -164,10 +166,11 @@ import { isPublicBook } from "./js/content-visibility.js";
 import { libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent } from "./js/library-content.js";
 const byId = id => document.getElementById(id);
 const search = byId("searchInput"), category = byId("categoryFilter"), access = byId("accessFilter"), sort = byId("sortFilter");
+const sectionFilter = byId("sectionFilter");
 const grid = byId("bookGrid"), status = byId("resultCount"), empty = byId("emptyState"), error = byId("loadError");
 const reset = byId("resetFilters"), more = byId("moreBooks"), retry = byId("retryBooks");
 const pageSize = 18;
-let books = [], shown = pageSize, phase = "loading", shownFilters = "";
+let books = [], shown = pageSize, phase = "loading", shownFilters = "", shelfMode=true;
 const normalize = value => String(value ?? "").trim().toLowerCase();
 const accessOf = book => normalize(book.accessType || "free");
 const categoryOf = book => normalize(book.category) || "general";
@@ -181,6 +184,68 @@ const priceLabel = book => {
   return (currency === "₦" ? "₦" : "") + amount.toLocaleString("en-NG");
 };
 const titleOf = book => String(book.title || "Untitled");
+// Only explicit class metadata determines a class shelf. General reading difficulty is not a school grade.
+function sectionOf(book){
+  const values=[book.schoolClass,book.classLevel,book.gradeLevel,book.grade,book.readingLevel,book.level,book.category];
+  for(const value of values){
+    const text=normalize(value).replace(/[_-]+/g," ").replace(/\s+/g," ");
+    if(!text)continue;
+    const match=text.match(/^(primary|jss|jhs|sss|shs|junior secondary|senior secondary)\s*([1-6])$/);
+    if(match){
+      const n=Number(match[2]),stage=match[1];
+      if(stage==="primary")return {key:"primary-"+n,label:"Primary "+n,order:10+n};
+      if(n<=3&&["jss","jhs","junior secondary"].includes(stage))return {key:"jss-"+n,label:"Junior Secondary "+n,order:20+n};
+      if(n<=3&&["sss","shs","senior secondary"].includes(stage))return {key:"sss-"+n,label:"Senior Secondary "+n,order:30+n};
+    }
+    if(/^(nursery|early years|preschool|kindergarten)(\s*[1-3])?$/.test(text))return {key:text.replace(/ /g,"-"),label:topic(text),order:1};
+    if(["primary","junior secondary","senior secondary","secondary","tertiary","university"].includes(text))return {key:text.replace(/ /g,"-"),label:topic(text),order:45};
+  }
+  const cat=categoryOf(book);
+  if(["fiction","literature","contemporary","contemporary-reading","contemporary-readings","stories","story","general-reading"].includes(cat))return {key:"contemporary",label:"Contemporary readings",order:60};
+  return {key:"topic-"+cat,label:cat==="general"?"General reading":topic(cat),order:70};
+}
+const sectionOrder=(a,b)=>a.order-b.order||a.label.localeCompare(b.label,"en");
+function groupSections(list){
+  const groups=new Map();
+  for(const book of list){
+    const section=sectionOf(book);
+    if(!groups.has(section.key))groups.set(section.key,{...section,books:[]});
+    groups.get(section.key).books.push(book);
+  }
+  return [...groups.values()].sort(sectionOrder);
+}
+function updateSections(){
+  const selected=sectionFilter.value||"all",groups=groupSections(books);
+  sectionFilter.replaceChildren(new Option("All sections","all"),...groups.map(g=>new Option(g.label,g.key)));
+  sectionFilter.value=groups.some(g=>g.key===selected)?selected:"all";
+}
+function shelfMarkup(list){
+  return groupSections(list).map(g=>'<section class="shelf-section" aria-label="'+safe(g.label)+'"><header class="shelf-section-head"><h3>'+safe(g.label)+'</h3><span>'+g.books.length+' '+(g.books.length===1?"book":"books")+' shown</span></header><div class="shelf-section-books">'+g.books.map(card).join("")+'</div></section>').join("");
+}
+function updateShelfControls(){
+  const active=shelfMode&&phase==="ready"&&matchingBooks().length>0;
+  byId("shelfControls").hidden=!active;
+  if(!active)return;
+  const left=grid.scrollLeft||0,max=Math.max(0,(grid.scrollWidth||0)-(grid.clientWidth||0));
+  byId("shelfPrevious").disabled=left<=2;
+  byId("shelfNext").disabled=left>=max-2;
+  const sections=grid.querySelectorAll?.(".shelf-section");
+  if(!sections?.length)return;
+  const box=grid.getBoundingClientRect();
+  const visible=[...sections].find(el=>el.getBoundingClientRect().right>box.left+24);
+  byId("shelfPosition").textContent=visible?.getAttribute("aria-label")||"Explore the shelves";
+}
+function slideShelf(direction){
+  if(!shelfMode)return;
+  grid.scrollBy({left:direction*Math.max(110,grid.clientWidth*.85),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+}
+byId("shelfPrevious").addEventListener("click",()=>slideShelf(-1));
+byId("shelfNext").addEventListener("click",()=>slideShelf(1));
+grid.addEventListener("scroll",updateShelfControls,{passive:true});
+grid.addEventListener("keydown",event=>{
+  if(event.target!==grid)return;
+  if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();slideShelf(event.key==="ArrowLeft"?-1:1);}
+});
 const levelOf = book => String(book.readingLevel || book.difficulty || "").trim().slice(0,36);
 const trimmedDescription = book => {
   const value = String(book.shortDescription || book.description || "").trim();
@@ -220,6 +285,7 @@ function matchingBooks() {
     const hay = normalize([book.title, book.author || book.authorName, topic(categoryOf(book)), levelOf(book), book.tags, book.shortDescription, book.description].filter(Boolean).join(" "));
     return terms.every(term => hay.includes(term)) &&
       (category.value === "all" || categoryOf(book) === category.value) &&
+      (!sectionFilter.value || sectionFilter.value==="all" || sectionOf(book).key===sectionFilter.value) &&
       (access.value === "all" || (access.value === "free" ? accessOf(book) === "free" : accessOf(book) !== "free"));
   });
   return list.sort((a,b) => {
@@ -235,12 +301,14 @@ function updateTopics() {
   category.value = topics.includes(old) ? old : "all";
 }
 function render(append = false) {
-  reset.disabled = !normalize(search.value) && category.value === "all" && access.value === "all" && sort.value === "featured";
+  reset.disabled = !normalize(search.value) && category.value === "all" && access.value === "all" && sort.value === "featured" && (!sectionFilter.value||sectionFilter.value==="all");
   if (phase !== "ready") return;
-  const list = matchingBooks(), visible = list.slice(0,shown);
-  const previouslyVisible = grid.children.length;
-  if (append) grid.insertAdjacentHTML("beforeend", visible.slice(previouslyVisible).map(card).join(""));
-  else grid.innerHTML = visible.map(card).join("");
+  const list = matchingBooks();
+  const ordered=shelfMode?groupSections(list).flatMap(g=>g.books):list;
+  const visible=ordered.slice(0,shown),previousLeft=grid.scrollLeft||0;
+  grid.innerHTML=shelfMode?shelfMarkup(visible):visible.map(card).join("");
+  grid.scrollLeft=append?previousLeft:0;
+  updateShelfControls();
   const count = list.length === 1 ? "1 book" : list.length.toLocaleString("en-NG") + " books";
   status.textContent = visible.length < list.length ? "Showing " + visible.length + " of " + count : count + " found";
   empty.hidden = list.length !== 0;
@@ -251,7 +319,7 @@ function render(append = false) {
   more.textContent = atEnd ? "All matching books shown" : "Show more books";
 }
 function filtersChanged() {
-  const key = [search.value,category.value,access.value,sort.value].join("\n");
+  const key = [search.value,category.value,access.value,sort.value,sectionFilter.value].join("\n");
   if (key === shownFilters && phase === "ready") return;
   shownFilters = key; shown = pageSize; render();
 }
@@ -266,22 +334,23 @@ async function loadBooks() {
     const snapshot = await getDocs(collection(db,"books"));
     books = [];
     snapshot.forEach(doc => { const book = {...doc.data(),id:doc.id}; if (isPublicBook(book)) books.push(book); });
-    updateTopics(); phase = "ready"; render();
+    updateTopics(); updateSections(); phase = "ready"; render();
   } catch {
     phase = "error"; status.textContent = "Catalogue unavailable."; error.hidden = false;
   } finally { grid.setAttribute("aria-busy","false"); }
 }
 search.addEventListener("input",filtersChanged);
-[category,access,sort].forEach(el => el.addEventListener("change",filtersChanged));
-reset.addEventListener("click",() => { search.value = ""; category.value = "all"; access.value = "all"; sort.value = "featured"; filtersChanged(); search.focus(); });
+[category,access,sort,sectionFilter].forEach(el => el.addEventListener("change",filtersChanged));
+reset.addEventListener("click",() => { search.value = ""; category.value = "all"; access.value = "all"; sort.value = "featured"; sectionFilter.value="all"; filtersChanged(); search.focus(); });
 byId("browseFree").addEventListener("click",() => {
-  search.value = ""; category.value = "all"; access.value = "free"; sort.value = "featured";
+  search.value = ""; category.value = "all"; access.value = "free"; sort.value = "featured"; sectionFilter.value="all";
   filtersChanged(); byId("catalogTitle").focus({preventScroll:true});
 });
 more.addEventListener("click",() => {
   if (more.getAttribute("aria-disabled") === "true") return;
-  const previous = grid.children.length;
-  shown += pageSize; render(true); grid.children[previous]?.querySelector(grid.classList.contains("shelf-mode") ? ".shelf-spine" : "a")?.focus();
+  const previous = shown;
+  shown += pageSize; render(true);
+  grid.querySelectorAll?.(".card")[previous]?.querySelector(shelfMode ? ".shelf-spine" : "a")?.focus();
 });
 retry.addEventListener("click",() => { byId("catalogTitle").focus(); void loadBooks(); });
 grid.addEventListener("error", event => { if (event.target instanceof HTMLImageElement) event.target.remove(); }, true);
@@ -289,9 +358,12 @@ grid.addEventListener("error", event => { if (event.target instanceof HTMLImageE
 const dialog = byId("shelfDialog"), shelfBody = byId("shelfBody");
 let shelfOrigin = null, closing = false, shelfFlight = null;
 function setShelfView(on) {
+  shelfMode=on;
   grid.classList.toggle("shelf-mode",on);
   byId("shelfView").setAttribute("aria-pressed",String(on));
   byId("catalogView").setAttribute("aria-pressed",String(!on));
+  byId("shelfHint").textContent=on?"Swipe sideways to explore each section.":"Browse book covers and details.";
+  render();
 }
 byId("shelfView").addEventListener("click",()=>setShelfView(true));
 byId("catalogView").addEventListener("click",()=>setShelfView(false));
