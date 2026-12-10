@@ -256,7 +256,12 @@ try{
     await search.fill(book.title);
     assert.equal(await tab.locator("#bookGrid article").count(),1);
     await fitLibrary(width);
+    assert.ok(await tab.locator(".library-art").isVisible(),"Reading room art missing at "+width);
+    assert.ok(await tab.locator(".nav-links a[aria-current='page']").isVisible(),"Library navigation missing at "+width);
+    assert.equal(await tab.locator(".library-hero h1").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),true,"Premium editorial typography");
+    assert.equal(await tab.locator(".so-mobile-actions").isHidden(),true,"Generic fixed action bar must not obstruct books");
     const spine=tab.locator("#bookGrid .shelf-spine").first();
+    assert.equal(await spine.locator(".spine-price").getAttribute("data-access"),"free");
     await tab.emulateMedia({reducedMotion:width===390?"no-preference":"reduce"});
     await spine.click();
     await tab.locator("#shelfDialog[open]").waitFor();
@@ -271,6 +276,8 @@ try{
     assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.equal(await spine.evaluate(el=>el===document.activeElement),true,"Keyboard focus must return to selected spine at "+width+"px");
     await tab.getByRole("button",{name:"Catalogue",exact:true}).click();
+    await fitLibrary(width);
+    assert.equal(await spine.isHidden(),true,"Catalogue must hide the spine layout");
     await tab.getByRole("link",{name:"View details for "+book.title,exact:true}).click();
     await tab.locator("#bookArea").waitFor({state:"visible"});
     assert.equal((await tab.locator("#heroTitle").textContent()).trim(),book.title);
