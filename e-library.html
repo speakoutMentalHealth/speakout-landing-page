@@ -170,7 +170,7 @@ const sectionFilter = byId("sectionFilter");
 const grid = byId("bookGrid"), status = byId("resultCount"), empty = byId("emptyState"), error = byId("loadError");
 const reset = byId("resetFilters"), more = byId("moreBooks"), retry = byId("retryBooks");
 const pageSize = 18;
-let books = [], shown = pageSize, phase = "loading", shownFilters = "", shelfMode=true;
+let books = [], shown = pageSize, phase = "loading", shownFilters = "", shelfMode=true, totalMatching=0, shelfMoreTimer=null;
 const normalize = value => String(value ?? "").trim().toLowerCase();
 const accessOf = book => normalize(book.accessType || "free");
 const categoryOf = book => normalize(book.category) || "general";
@@ -223,12 +223,12 @@ function shelfMarkup(list){
   return groupSections(list).map(g=>'<section class="shelf-section" aria-label="'+safe(g.label)+'"><header class="shelf-section-head"><h3>'+safe(g.label)+'</h3><span>'+g.books.length+' '+(g.books.length===1?"book":"books")+' shown</span></header><div class="shelf-section-books">'+g.books.map(card).join("")+'</div></section>').join("");
 }
 function updateShelfControls(){
-  const active=shelfMode&&phase==="ready"&&matchingBooks().length>0;
+  const active=shelfMode&&phase==="ready"&&totalMatching>0;
   byId("shelfControls").hidden=!active;
   if(!active)return;
   const left=grid.scrollLeft||0,max=Math.max(0,(grid.scrollWidth||0)-(grid.clientWidth||0));
   byId("shelfPrevious").disabled=left<=2;
-  byId("shelfNext").disabled=left>=max-2&&shown>=matchingBooks().length;
+  byId("shelfNext").disabled=left>=max-2&&shown>=totalMatching;
   const sections=grid.querySelectorAll?.(".shelf-section");
   if(!sections?.length)return;
   const box=grid.getBoundingClientRect();
@@ -238,12 +238,25 @@ function updateShelfControls(){
 function slideShelf(direction){
   if(!shelfMode)return;
   const atEnd=grid.scrollLeft>=grid.scrollWidth-grid.clientWidth-2;
-  if(direction>0&&atEnd&&shown<matchingBooks().length){shown+=pageSize;render(true);}
+  if(direction>0&&atEnd&&shown<totalMatching){shown+=pageSize;render(true);}
   grid.scrollBy({left:direction*Math.max(110,grid.clientWidth*.85),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
 byId("shelfPrevious").addEventListener("click",()=>slideShelf(-1));
 byId("shelfNext").addEventListener("click",()=>slideShelf(1));
-grid.addEventListener("scroll",updateShelfControls,{passive:true});
+grid.addEventListener("scroll",()=>{
+  updateShelfControls();
+  // Load the next local page when a swipe reaches the end. No database refetch.
+  if(!shelfMode||phase!=="ready"||shown>=totalMatching||grid.scrollLeft<=0)return;
+  if(grid.scrollWidth-grid.clientWidth-grid.scrollLeft>12)return;
+  clearTimeout(shelfMoreTimer);
+  shelfMoreTimer=setTimeout(()=>{
+    if(!shelfMode||phase!=="ready"||shown>=totalMatching||byId("shelfDialog").open||
+       grid.scrollLeft<=0||grid.scrollWidth-grid.clientWidth-grid.scrollLeft>12)return;
+    // Do not replace a focused book button during keyboard navigation.
+    if(grid.contains(document.activeElement)&&document.activeElement!==grid)return;
+    shown+=pageSize;render(true);
+  },180);
+},{passive:true});
 if(typeof window!=="undefined")window.addEventListener("resize",updateShelfControls,{passive:true});
 grid.addEventListener("keydown",event=>{
   if(event.target!==grid)return;
@@ -307,6 +320,7 @@ function render(append = false) {
   reset.disabled = !normalize(search.value) && category.value === "all" && access.value === "all" && sort.value === "featured" && (!sectionFilter.value||sectionFilter.value==="all");
   if (phase !== "ready") return;
   const list = matchingBooks();
+  totalMatching=list.length;
   const ordered=shelfMode?groupSections(list).flatMap(g=>g.books):list;
   const visible=ordered.slice(0,shown),previousLeft=grid.scrollLeft||0;
   grid.innerHTML=shelfMode?shelfMarkup(visible):visible.map(card).join("");
