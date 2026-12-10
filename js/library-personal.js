@@ -1,5 +1,5 @@
 import {auth,db} from "../firebase-config.js";
-import {collection,doc,query,limit,getDocsFromServer,getDocFromServer,setDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+import {collection,doc,query,where,limit,getDocsFromServer,getDocFromServer,setDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import {validLibraryId} from "./library-audiobook.js";
 
 function account(){
@@ -35,4 +35,11 @@ export async function loadListeningPosition(id){
 }
 export async function deletePersonalBook(id){
  const uid=account();await deleteDoc(reference(uid,id));checkAccount(uid);
+}
+
+export async function loadReadingHistory(){
+ const uid=account();
+ const rows=await getDocsFromServer(query(collection(db,"readingProgress"),where("userId","==",uid),limit(200)));
+ checkAccount(uid);
+ return rows.docs.map(row=>row.data()).filter(row=>row.type==="book"&&validLibraryId(row.itemId||row.bookId)).map(row=>({id:row.itemId||row.bookId,currentSlideIndex:row.currentSlideIndex,percent:row.percent}));
 }
