@@ -1,0 +1,57 @@
+name: Projected library end-to-end contract
+
+on:
+  pull_request:
+    branches: [draft-public-library-projected-preview]
+    paths:
+      - '.github/workflows/library-worker-browser-contract.yml'
+      - 'tests/library-worker-browser-contract.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: 933970c46110fdfaa5f977b48e41f0216cdf3644
+          persist-credentials: false
+          path: preview
+      - uses: actions/checkout@v4
+        with:
+          ref: 9456f7d63d00f5aef66320513f9461a1c505ead1
+          persist-credentials: false
+          path: worker
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Assemble immutable fixture inputs locally
+        run: |
+          test "$(git -C preview rev-parse HEAD)" = 933970c46110fdfaa5f977b48e41f0216cdf3644
+          test "$(git -C worker rev-parse HEAD)" = 9456f7d63d00f5aef66320513f9461a1c505ead1
+          cp harness/tests/library-worker-browser-contract.mjs preview/tests/
+          for name in library-public-projection library-public-read-route library-public-read-service library-publication-lifecycle; do
+            cp "worker/workers/platform-api/src/$name.js" "preview/workers/platform-api/src/$name.js"
+          done
+      - name: Install pinned browser tooling in a temporary directory
+        run: |
+          mkdir -p "$RUNNER_TEMP/library-contract-tools"
+          cd "$RUNNER_TEMP/library-contract-tools"
+          npm install --ignore-scripts --no-save playwright@1.56.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          ln -s "$RUNNER_TEMP/library-contract-tools/node_modules" "$GITHUB_WORKSPACE/preview/node_modules"
+      - name: Check worker and browser in a network namespace with only loopback
+        run: |
+          sudo unshare --net sh -c '
+            set -eu
+            ip link set lo up
+            runuser -u "$1" -- "$2" "$3" --server-only
+            exec runuser -u "$1" -- "$2" "$3"
+          ' _ "$USER" "$(command -v node)" "$GITHUB_WORKSPACE/preview/tests/library-worker-browser-contract.mjs"
