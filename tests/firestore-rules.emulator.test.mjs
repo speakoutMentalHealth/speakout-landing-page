@@ -1031,3 +1031,29 @@ test("Playground eligibility evidence is server-only including nested records", 
     await assertFails(getDoc(doc(db,"playgroundEligibility/student-play/audits/event-a")));
   }
 });
+
+test("bookstore download editions require a verified test entitlement and explicit release permission",async()=>{
+  await seed("users/download-admin",profile("download-admin","super_admin"));
+  await seed("bookstoreEntitlements/download-buyer/books/download-book",{status:"active",mode:"test"});
+  await seed("bookstoreEntitlements/download-revoked/books/download-book",{status:"revoked",mode:"test"});
+  await seed("bookstoreEntitlements/download-live/books/download-book",{status:"active",mode:"live"});
+  const path="bookstoreContent/download-book/downloads/text";
+  await seed(path,{status:"released",mode:"test",downloadAllowed:true,body:"Synthetic edition"});
+  const buyer=testEnv.authenticatedContext("download-buyer").firestore();
+  const admin=testEnv.authenticatedContext("download-admin").firestore();
+  await assertSucceeds(getDoc(doc(buyer,path)));
+  for(const db of [testEnv.unauthenticatedContext().firestore(),admin,...["download-revoked","download-live","download-other"].map(uid=>testEnv.authenticatedContext(uid).firestore())]){
+    await assertFails(getDoc(doc(db,path)));
+  }
+  for(const db of [buyer,admin]){
+    await assertFails(getDocs(collection(db,"bookstoreContent/download-book/downloads")));
+    await assertFails(updateDoc(doc(db,path),{downloadAllowed:true}));
+    await assertFails(setDoc(doc(db,"bookstoreContent/download-book/downloads/forged"),{status:"released"}));
+  }
+  await seed(path,{status:"released",mode:"test",downloadAllowed:false,body:"Synthetic edition"});
+  await assertFails(getDoc(doc(buyer,path)));
+  await seed(path,{status:"draft",mode:"test",downloadAllowed:true,body:"Synthetic edition"});
+  await assertFails(getDoc(doc(buyer,path)));
+  await seed(path,{status:"released",mode:"live",downloadAllowed:true,body:"Synthetic edition"});
+  await assertFails(getDoc(doc(buyer,path)));
+});

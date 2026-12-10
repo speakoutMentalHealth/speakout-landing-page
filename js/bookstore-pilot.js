@@ -10,10 +10,10 @@ const request=(action,data)=>platformRequest("/v1/bookstore/test/"+action,data);
 const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
 const button=(text,action)=>{const el=make("button",text);el.type="button";el.addEventListener("click",action);return el};
 const isStage=app.options.projectId==="speakout-portal-staging"&&["speakout-portal-staging.web.app","speakout-portal-staging.firebaseapp.com"].includes(location.hostname);
-let user=null,session=0,readerRequest=0,activeBook=null,busy=false,returnedReference=null,readerOrigin=null;
+let user=null,session=0,readerRequest=0,activeBook=null,busy=false,returnedReference=null,readerOrigin=null,downloadBusy=false,lastChapter=-1;
 const current=(epoch,uid)=>epoch===session&&auth.currentUser?.uid===uid;
 function clearReader(){
-  readerRequest++;activeBook=null;$("reader").hidden=true;$("chapter").replaceChildren();
+  readerRequest++;activeBook=null;downloadBusy=false;lastChapter=-1;$("download-book").hidden=true;$("download-book").disabled=false;$("download-status").textContent="";$("reader").hidden=true;$("chapter").replaceChildren();
   for(const id of ["chapter-body","chapter-title","chapter-status","reader-title"])$(id).textContent="";
 }
 function message(text){$("payment-status").textContent=text}
@@ -93,7 +93,7 @@ async function openBook(bookId){
     if(!snap.exists()||item.status!=="active"||item.mode!=="test"||item.userId!==uid||item.bookId!==bookId)throw Error("No active purchase.");
     const chapters=Array.isArray(item.chapters)?item.chapters.filter(ch=>validId(ch?.id)&&typeof ch.title==="string"):[];
     if(!chapters.length)throw Error("Chapter index unavailable. Contact SpeakOut.");
-    activeBook={bookId,chapters};
+    activeBook={bookId,chapters,title:String(item.title||"Purchased book")};$("download-book").hidden=false;
     $("reader-title").textContent=String(item.title||"Purchased book")+" — Unlocked (test)";
     for(const ch of chapters){const option=make("option",ch.title);option.value=ch.id;$("chapter").append(option)}
     $("reader-title").focus();await loadChapter();
@@ -111,8 +111,32 @@ async function loadChapter(){
     const ch=snap.data();if(!snap.exists()||ch.status!=="released"||typeof ch.body!=="string")throw Error();
     $("chapter-title").textContent=activeBook.chapters.find(x=>x.id===chapterId).title;
     // Plain text only: never execute uploaded HTML or embedded scripts.
-    $("chapter-body").textContent=ch.body;$("chapter-status").textContent="";
+    const body=$("chapter-body"),index=$("chapter").selectedIndex;
+    body.textContent=ch.body;$("chapter-status").textContent="";
+    body.classList.remove("page-forward","page-backward");
+    if(lastChapter>=0&&index!==lastChapter){void body.offsetWidth;body.classList.add(index>lastChapter?"page-forward":"page-backward");}
+    lastChapter=index;
   }catch{if(current(epoch,uid)&&token===readerRequest)$("chapter-status").textContent="Chapter unavailable or your access has changed.";}
+}
+async function downloadApprovedText(){
+  if(!isStage||!user||!activeBook||downloadBusy)return;
+  const epoch=session,uid=user.uid,book=activeBook;
+  const stillCurrent=()=>current(epoch,uid)&&activeBook===book;
+  downloadBusy=true;$("download-book").disabled=true;$("download-status").textContent="Checking download permission…";
+  try{
+    // Fetch from the server, never the offline cache. Rules independently check active entitlement and release.
+    const snap=await getDocFromServer(doc(db,"bookstoreContent",book.bookId,"downloads","text"));
+    if(!stillCurrent())return;
+    const edition=snap.data();
+    if(!snap.exists()||edition.status!=="released"||edition.mode!=="test"||edition.downloadAllowed!==true||
+      typeof edition.body!=="string"||!edition.body.trim()||edition.body.length>240000)throw Error("Unavailable");
+    const href=URL.createObjectURL(new Blob([edition.body],{type:"text/plain;charset=utf-8"}));
+    const a=make("a");a.href=href;a.download="speakout-"+book.bookId+".txt";
+    document.body.append(a);
+    try{a.click();$("download-status").textContent="Approved test download started.";}
+    finally{a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);}
+  }catch{if(stillCurrent())$("download-status").textContent="Download is not available for this edition, or access could not be confirmed. You can continue reading if your access is active.";}
+  finally{if(stillCurrent()){downloadBusy=false;$("download-book").disabled=false;}}
 }
 if(!isStage){$("availability").textContent="The test bookstore is available only on the staging site. Use the public e-library to browse books.";}
 else{
@@ -124,6 +148,7 @@ else{
   $("close-reader").addEventListener("click",()=>{
     $("reader").classList.add("book-fold");clearReader();if(readerOrigin?.isConnected)readerOrigin.focus();else $("shelf").scrollIntoView({block:"nearest"});readerOrigin=null;
   });
+  $("download-book").addEventListener("click",downloadApprovedText);
   $("chapter").addEventListener("change",loadChapter);
   $("previous").addEventListener("click",()=>{if(activeBook&&$("chapter").selectedIndex>0){$("chapter").selectedIndex--;loadChapter()}});
   $("next").addEventListener("click",()=>{if(activeBook&&$("chapter").selectedIndex<activeBook.chapters.length-1){$("chapter").selectedIndex++;loadChapter()}});
