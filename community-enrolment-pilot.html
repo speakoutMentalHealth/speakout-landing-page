@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Community learner enrolment pilot | SpeakOut</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="css/portal-ui.css"><style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f7f9fc;color:#14243a}main{max-width:760px;margin:auto;padding:24px 16px}section{background:#fff;border:1px solid #d9e3f0;padding:20px;border-radius:18px;margin:16px 0}label{display:grid;gap:5px;margin:12px 0;font-weight:600}input,select,button{font:inherit;min-height:44px;padding:10px;border:1px solid #b6c5d7;border-radius:8px;max-width:100%}button{background:#0a5fbf;color:white;cursor:pointer}button:disabled{opacity:.6}a{color:#0a5fbf}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f4a21c;outline-offset:2px}[hidden]{display:none!important}#result{overflow-wrap:anywhere;white-space:pre-wrap}p{line-height:1.55}
+</style></head><body><main><a href="school-students.html">Return to student roster</a><h1>Community learner enrolment pilot</h1><p>Staging only. Use synthetic learner records; never enter actual children's information. No sign-in account will be created for a learner.</p><p id="statusBox" role="status" aria-live="polite">Checking pilot eligibility...</p>
+<section id="workspace" hidden><h2>Register a synthetic learner</h2><form id="register"><label>Registration number<input name="registrationNumber" required maxlength="80" autocomplete="off"></label><label>First name<input name="firstName" required maxlength="80" autocomplete="off"></label><label>Last name<input name="lastName" required maxlength="80" autocomplete="off"></label><label>Class<select name="classLevel" required id="classes"></select></label><label>Verified synthetic consent reference<input name="consentRef" required maxlength="128" autocomplete="off"></label><button type="submit">Register learner</button></form>
+<h2>Find a learner by roster ID</h2><form id="lookup"><label>Roster ID<input name="rosterId" required maxlength="128" autocomplete="off"></label><button type="submit">Find learner</button></form><p id="result" role="status" aria-live="polite"></p></section></main>
+<script type="module">
+import {requireRoles} from "./launch-role-guard.js";
+import {communityEnrolmentApi} from "./js/platform-api.js";
+import {SCHOOL_FRAMEWORK_REGISTRY} from "./js/school-framework-registry.js";
+const status=document.getElementById("statusBox"),workspace=document.getElementById("workspace"),result=document.getElementById("result");
+const classes=document.getElementById("classes");
+for(const value of SCHOOL_FRAMEWORK_REGISTRY.frameworks.find(f=>f.id==="ng").stages.flatMap(s=>s.levels)){
+ const option=document.createElement("option");option.value=value;option.textContent=value;classes.append(option);
+}
+requireRoles(["school_admin"],async (user,profile)=>{
+ workspace.hidden=true;
+ if(profile?.role!=="school_admin"||profile.supportMode){status.textContent="Pilot access unavailable.";return;}
+ try{const data=await communityEnrolmentApi.status();if(data.enabled===true&&data.syntheticOnly===true){workspace.hidden=false;status.textContent="Synthetic pilot enabled.";}else status.textContent="Pilot access unavailable.";}
+ catch(error){status.textContent=error.message;}
+});
+function bind(id,action,render){const form=document.getElementById(id);form.addEventListener("submit",async event=>{
+ event.preventDefault();if(workspace.hidden)return;
+ const button=form.querySelector("button");if(button.disabled)return;button.disabled=true;result.textContent="Submitting...";
+ try{const data=await action(Object.fromEntries(new FormData(form)));result.textContent=render(data);form.reset();}
+ catch(error){result.textContent=error.message;}
+ finally{button.disabled=false;}
+});}
+bind("register",communityEnrolmentApi.register,data=>"Registered: "+data.studentId+"\nRoster ID: "+data.rosterId);
+bind("lookup",communityEnrolmentApi.read,data=>data.fullName+" · "+data.classLevel+"\n"+data.studentId);
+</script></body></html>
