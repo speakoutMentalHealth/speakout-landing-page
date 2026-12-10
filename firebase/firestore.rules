@@ -439,6 +439,16 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
+    // Only explicitly rights-approved, released test editions can be downloaded.
+    // The parent bookstoreContent collection is excluded from the admin wildcard.
+    match /bookstoreContent/{bookId}/downloads/{editionId} {
+      allow get: if editionId == "text" && hasBookstoreEntitlement(bookId) &&
+        get(/databases/$(database)/documents/bookstoreEntitlements/$(request.auth.uid)/books/$(bookId)).data.get("mode", "") == "test" &&
+        resource.data.status == "released" && resource.data.get("downloadAllowed", false) == true &&
+        resource.data.get("mode", "") == "test";
+      allow list, write: if false;
+    }
+
     match /bookstoreEntitlements/{uid}/books/{bookId} {
       allow read: if isSignedIn() && request.auth.uid == uid;
       allow write: if false;
