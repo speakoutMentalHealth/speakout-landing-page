@@ -398,7 +398,9 @@ function openShelfBook(book, origin) {
   const id=encodeURIComponent(book.id);
   const reader="book-reader.html?id="+id+"&from=public";
   const detail="book-details.html?id="+id+"&from=public";
-  const seller=!free&&libraryWebUrl(book.purchaseUrl);
+  const purchase=libraryWebUrl(book.purchaseUrl);
+  const seller=!free&&purchase.startsWith("https://")?purchase:"";
+  const embedded=!source&&!seller;
   const info=document.createElement("div");info.className="shelf-book-info";
   const spread=document.createElement("div");spread.className="shelf-spread";
   const jacket=document.createElement("aside");jacket.className="shelf-jacket";jacket.setAttribute("aria-label","Book information");
@@ -414,11 +416,11 @@ function openShelfBook(book, origin) {
   const label=document.createElement("span");label.className="shelf-access-label";label.textContent=free?"Free to read":"Paid listing";
   words.append(label,author,price,description);info.append(words);
   const actions=document.createElement("div");actions.className="shelf-actions";
-  function link(label,href,external=false){const a=document.createElement("a");a.className="btn primary";a.textContent=label;a.href=href;if(external){a.target="_blank";a.rel="noopener noreferrer";}actions.append(a);}
+  function link(label,href,external=false,destination=actions){const a=document.createElement("a");a.className="btn primary";a.textContent=label;a.href=href;if(external){a.target="_blank";a.rel="noopener noreferrer";}destination.append(a);}
   jacket.append(info,actions);spread.append(jacket,reading);shelfBody.replaceChildren(spread);
-  dialog.classList.toggle("has-reader",free&&!source);
-  if(free&&source)link("Read at source ↗",source,true);
-  else if(free){
+  dialog.classList.toggle("has-reader",embedded);
+  if(free&&source)link("Read at source ↗",source,true,reading);
+  else if(embedded){
     link("Open reader in full page",reader);
     const frame=document.createElement("iframe");frame.title="Read "+titleOf(book);frame.src=reader+"&room=1";
     const waiting=document.createElement("p");waiting.className="shelf-reading-loading";waiting.setAttribute("role","status");waiting.textContent="Opening your book…";reading.append(waiting);
@@ -432,7 +434,9 @@ function openShelfBook(book, origin) {
           if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
           const a=event.target.closest?.("a[href]");if(!a)return;
           const url=new URL(a.href,location.href);
-          if(url.origin===location.origin&&url.pathname===new URL("e-library.html",location.href).pathname){event.preventDefault();closeShelfBook();}
+          if(url.origin===location.origin&&url.pathname===new URL("e-library.html",location.href).pathname){event.preventDefault();closeShelfBook();return;}
+          // Keep account/payment actions out of nested frames; the normal route handles them.
+          if(url.origin===location.origin&&["auth.html","payment-history.html","payment-request.html"].includes(url.pathname.split("/").pop())){a.target="_blank";a.rel="noopener noreferrer";}
         });
         doc.addEventListener("keydown",event=>{if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();closeShelfBook();}});
       }catch{/* A navigated external frame is never inspected. */}
@@ -440,8 +444,8 @@ function openShelfBook(book, origin) {
     reading.append(frame);
   }else{
     const heading=document.createElement("h3");heading.textContent="This book is locked";reading.append(heading);
-    const msg=document.createElement("p");msg.textContent=seller?"This title is sold by an external seller. Payment and access are handled by that seller.":"This paid title is not unlocked. Native checkout is not yet available for this listing.";reading.append(msg);
-    if(seller)link("Continue to seller ↗",seller,true);
+    const msg=document.createElement("p");msg.textContent="Purchase this edition through its approved external seller. Payment and access are handled by that seller.";reading.append(msg);
+    link("Continue to seller ↗",seller,true,reading);
   }
   if(free&&source){const heading=document.createElement("h3");heading.textContent="Read at the original source";const msg=document.createElement("p");msg.textContent="This edition is available through its source website.";reading.append(heading,msg);}
   link("Book details",detail);
@@ -461,7 +465,7 @@ function stopShelfFlight(){
 async function animateShelfFlight(spine,cover,returning){
   stopShelfFlight();
   if(!spine?.isConnected||!cover?.isConnected||matchMedia("(prefers-reduced-motion: reduce)").matches||typeof cover.animate!=="function")return Promise.resolve();
-  const a=shelfAnchor||spine.getBoundingClientRect(),b=cover.getBoundingClientRect();
+  const a=returning?spine.getBoundingClientRect():(shelfAnchor||spine.getBoundingClientRect()),b=cover.getBoundingClientRect();
   if(!a.width||!a.height||!b.width||!b.height||b.bottom<0||b.top>innerHeight)return Promise.resolve();
   const flight=document.createElement("div");flight.className="shelf-flight";flight.setAttribute("aria-hidden","true");
   Object.assign(flight.style,{left:b.left+"px",top:b.top+"px",width:b.width+"px",height:b.height+"px"});
