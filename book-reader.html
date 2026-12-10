@@ -127,6 +127,7 @@
 </main>
 <footer class="footer"><div class="container">SpeakOut Mental Health Outreach • SpeakHub Academy · <a href="pages/privacy.html">Privacy &amp; Cookies</a></div></footer>
 <script type="module">
+import { createAudiobookPlayer } from "./js/library-audio-player.js";
 import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
@@ -137,7 +138,6 @@ import { formatReadingHtml } from "./js/reading-format.js";
 import { libraryCoverUrl, libraryChapterSlides, libraryWebUrl } from "./js/library-content.js";
 import { readingLibraryHref } from "./js/library-navigation.js";
 import { librarySignIn } from "./js/library-return.js";
-import { createAudiobookPlayer } from "./js/library-audio-player.js";
 import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
 
 const params = new URLSearchParams(location.search);
@@ -743,6 +743,11 @@ completeBtn.addEventListener("click",async()=>{
 });
 
 // Reader-only accessibility preference; saved course and reading progress remain unchanged.
+const audiobookPlayer=createAudiobookPlayer({root:document,stage,stopSpeech:()=>stopListening(false),getUser:()=>currentUser,
+ nextSection:()=>{if(currentIndex>=slides.length-1)return false;currentIndex++;stopListening(false);renderSlide();void saveProgress();return true;},
+ goToSection:sectionId=>{const index=slides.findIndex(s=>s.id===sectionId);if(index<0)return false;currentIndex=index;stopListening(false);renderSlide();return true;}
+});
+listenBtn.addEventListener("click",()=>audiobookPlayer.pause(),{capture:true});
 const readingTheme=document.getElementById("readingTheme"),readingFocus=document.getElementById("readingFocus"),readingBookmark=document.getElementById("readingBookmark"),readingBookmarkStatus=document.getElementById("readingBookmarkStatus");
 readingTheme.addEventListener("change",()=>{
   const theme=readingTheme.value;
@@ -793,11 +798,7 @@ readerFontButton.addEventListener("click",()=>{
  try{localStorage.setItem(readerFontStorageKey,String(readerFontStep))}catch{ /* Preference remains available for this session. */ }
 });
 printBtn.addEventListener("click",()=>window.print());
-const audiobookPlayer=createAudiobookPlayer({root:document,stage,stopSpeech:()=>stopListening(false),getUser:()=>currentUser,
- nextSection:()=>{if(currentIndex>=slides.length-1)return false;currentIndex++;stopListening(false);renderSlide();void saveProgress();return true;},
- goToSection:sectionId=>{const index=slides.findIndex(s=>s.id===sectionId);if(index<0)return false;currentIndex=index;stopListening(false);renderSlide();return true;}
-});
-listenBtn.addEventListener("click",()=>{audiobookPlayer.pause();toggleListening();});
+listenBtn.addEventListener("click",toggleListening);
 stopListenBtn.addEventListener("click",()=>stopListening());
 listenRate.addEventListener("change",()=>{
   if(speechMode!=="idle"){stopListening(false);toggleListening()}
