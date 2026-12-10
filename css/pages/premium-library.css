@@ -389,3 +389,5 @@ html.library-embedded .library-book-reader .public-book-main-actions .btn,html.l
 }
 @media(prefers-reduced-motion:reduce){.public-library .shelf-section-head{transition:none}}
 @media print{.library-book-reader .reader-comfort{display:none!important}}
+
+.public-library .shelf-section.is-current-room .shelf-section-head{background:linear-gradient(90deg,#235257,#34645d);box-shadow:inset 0 -2px 0 #d5b37e}
