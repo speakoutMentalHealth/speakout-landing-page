@@ -53,3 +53,37 @@ test("unknown or invalid provider fee holds gross for review",()=>{
   const entry=testSaleLedger(order,{fees});assert.equal(entry.status,"fee_review_required");assert.equal(entry.heldMinor,200000);assert.equal(entry.withdrawable,false);
  }
 });
+
+test("download permission requires author opt-in and independent editorial confirmation",async()=>{
+ for(const requested of [false,true]){
+  const f=fixture();await f.route("submit",author,{...input,downloadRequested:requested});
+  await assert.rejects(f.route("admin-review",reviewer,{...approval,downloadApproved:true,downloadRightsReviewed:false}),{status:400});
+  if(!requested){
+   await assert.rejects(f.route("admin-review",reviewer,{...approval,downloadApproved:true,downloadRightsReviewed:true}),{status:400});
+   await f.route("admin-review",reviewer,approval);
+   assert.equal(f.records.has("bookstoreContent/author-draft-a/downloads/text"),false);
+   continue;
+  }
+  await f.route("admin-review",reviewer,{...approval,downloadApproved:true,downloadRightsReviewed:true});
+  const edition=f.records.get("bookstoreContent/author-draft-a/downloads/text");
+  assert.equal(edition.downloadAllowed,true);assert.equal(edition.mode,"test");assert.equal(edition.status,"released");
+  assert.match(edition.body,/Private manuscript/);
+  assert.equal(JSON.stringify(f.records.get("bookstoreListings/author-draft-a")).includes("Private manuscript"),false);
+  assert.equal((await f.route("mine",author)).drafts[0].downloadApproved,true);
+  await assert.rejects(f.route("admin-revoke-download",author,{bookId:approval.bookId,reason:"Test"}),{status:403});
+  await assert.rejects(f.route("admin-revoke-download",{...author,profile:reviewer.profile},{bookId:approval.bookId,reason:"Test"}),{status:403});
+  assert.equal((await f.route("admin-revoke-download",reviewer,{bookId:approval.bookId,reason:"Rights withdrawn"})).status,"revoked");
+  const withdrawn=f.records.get("bookstoreContent/author-draft-a/downloads/text");
+  assert.equal(withdrawn.downloadAllowed,false);assert.equal(withdrawn.status,"withdrawn");assert.equal("body" in withdrawn,false);
+  assert.equal(f.records.get("bookstoreListings/author-draft-a").downloadApproved,false);
+  assert.equal((await f.route("mine",author)).drafts[0].downloadApproved,false);
+  assert.equal(f.records.get("bookstoreContent/author-draft-a/chapters/chapter-1").body,"Private manuscript");
+  assert.equal((await f.route("admin-revoke-download",reviewer,{bookId:approval.bookId,reason:"Repeat"})).status,"already_revoked");
+ }
+});
+test("requesting a downloadable edition does not itself enable it",async()=>{
+ const f=fixture();await f.route("submit",author,{...input,downloadRequested:true});
+ await f.route("admin-review",reviewer,approval);
+ assert.equal(f.records.has("bookstoreContent/author-draft-a/downloads/text"),false);
+ assert.equal(f.records.get("bookstoreListings/author-draft-a").downloadApproved,false);
+});
