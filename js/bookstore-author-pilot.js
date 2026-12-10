@@ -33,26 +33,29 @@ async function run(action,data,render){
  finally{if(epoch===session)busy=false;}
 }
 function mine(){run("mine",{},result=>{
- records("mine",result.drafts,(el,x)=>el.append(make("h3",x.title),make("p",x.status+" · "+money(x.priceMinor)),make("p",x.reviewNote||"")));
+ records("mine",result.drafts,(el,x)=>el.append(make("h3",x.title),make("p",x.status+" · "+money(x.priceMinor)),make("p",x.downloadApproved?"Download approved (test)":x.downloadRequested?"Download requested; not enabled":"Online reading only"),make("p","Book ID: "+x.id),make("p",x.reviewNote||"")));
  ledger("earnings",result.entries);
 });}
 function inspect(bookId){run("admin-inspect",{bookId},result=>{
  const d=result.draft,box=$("inspect");box.replaceChildren(make("h3",d.title),make("p",d.author+" · "+money(d.priceMinor)),make("p",d.description),make("p",d.rightsConfirmed?"Author declared distribution rights. Verify evidence independently.":"Rights not confirmed."));
  for(const ch of d.chapters||[]){const details=make("details"),body=make("p",ch.body);body.style.whiteSpace="pre-wrap";details.append(make("summary",ch.title),body);box.append(details);}
+ box.append(make("p","Book ID: "+bookId),make("p",d.downloadRequested?"Author requested downloadable edition. Verify the separate download rights.":"Author requested online reading only."));
  if(d.status!=="pending")return;
  const review=make("form");review.style.display="grid";
  const editor=make("input");editor.type="checkbox";const editorialLabel=make("label");editorialLabel.append(editor,document.createTextNode(" Editorial review completed"));
  const rights=make("input");rights.type="checkbox";const rightsLabel=make("label");rightsLabel.append(rights,document.createTextNode(" Distribution rights independently reviewed"));
+ const download=make("input");download.type="checkbox";download.disabled=!d.downloadRequested;
+ const downloadLabel=make("label");downloadLabel.append(download,document.createTextNode(" I independently reviewed and approve the author's permission to distribute downloadable test copies."));
  const commission=make("input");commission.type="number";commission.min="0";commission.max="100";commission.step=".01";commission.setAttribute("aria-label","Test commission percentage");commission.placeholder="Test commission %";
  const note=make("textarea");note.maxLength=1000;note.placeholder="Reviewer note";note.setAttribute("aria-label","Reviewer note");
  const decide=decision=>{
    const rate=commission.value.trim();
    if(decision==="approve"&&(!editor.checked||!rights.checked||rate===""||!/^\d+(?:\.\d{1,2})?$/.test(rate)||Number(rate)>100)){status("Complete both confirmations and enter a test commission percentage.");return;}
    if(decision==="reject"&&!note.value.trim()){status("Provide a rejection reason.");return;}
-   run("admin-review",{bookId,decision,reviewNote:note.value,editorialConfirmed:editor.checked,rightsReviewed:rights.checked,testCommissionBps:Math.round(Number(rate)*100)},r=>{box.replaceChildren(make("p","Review: "+r.status));$("reviews").replaceChildren();});
+   run("admin-review",{bookId,decision,reviewNote:note.value,editorialConfirmed:editor.checked,rightsReviewed:rights.checked,downloadApproved:decision==="approve"&&download.checked,downloadRightsReviewed:download.checked,testCommissionBps:Math.round(Number(rate)*100)},r=>{box.replaceChildren(make("p","Review: "+r.status));$("reviews").replaceChildren();});
  };
  review.addEventListener("submit",e=>e.preventDefault());
- review.append(editorialLabel,rightsLabel,make("p","Test-only commission percentage — no production terms are activated."),commission,note,btn("Approve test publication",()=>decide("approve")),btn("Reject submission",()=>decide("reject")));box.append(review);
+ review.append(editorialLabel,rightsLabel,downloadLabel,make("p","Test-only commission percentage — no production terms are activated."),commission,note,btn("Approve test publication",()=>decide("approve")),btn("Reject submission",()=>decide("reject")));box.append(review);
 });}
 if(!stage)status("This workspace is restricted to staging. No live publishing or payouts.");
 else{
@@ -61,7 +64,7 @@ else{
   event.preventDefault();const form=event.currentTarget,d=new FormData(form),price=String(d.get("price")||"");
   if(!/^\d+(?:\.\d{1,2})?$/.test(price)){status("Enter a valid NGN price.");return;}
   const chapters=Array.from($("chapters").children).map(e=>({title:e.querySelector("input").value,body:e.querySelector("textarea").value}));
-  run("submit",{title:d.get("title"),author:d.get("author"),category:d.get("category"),description:d.get("description"),priceMinor:Math.round(Number(price)*100),rightsConfirmed:d.get("rights")==="on",chapters},r=>{form.reset();$("chapters").replaceChildren();chapter();$("mine").replaceChildren(make("p","Submitted: "+r.bookId+". Refresh to see its status."));});
+  run("submit",{title:d.get("title"),author:d.get("author"),category:d.get("category"),description:d.get("description"),priceMinor:Math.round(Number(price)*100),rightsConfirmed:d.get("rights")==="on",downloadRequested:d.get("downloadRequested")==="on",chapters},r=>{form.reset();$("chapters").replaceChildren();chapter();$("mine").replaceChildren(make("p","Submitted: "+r.bookId+". Refresh to see its status."));});
  });
  $("refresh").addEventListener("click",mine);
  $("admin-load").addEventListener("click",()=>run("admin-list",{},r=>records("reviews",r.drafts,(el,x)=>el.append(make("h3",x.title),make("p",x.author+" · "+x.chapterCount+" chapters"),btn("Review manuscript",()=>inspect(x.id))))));
@@ -73,9 +76,16 @@ else{
   $("refund-result").textContent="";
   run("refund-reconcile",{reference,refundId},result=>{$("refund-result").textContent="Refund reconciliation: "+result.status+(result.duplicate?" (previously recorded)":"")+". Refresh ledger to see the updated status.";});
  });
+ $("download-revoke-form").addEventListener("submit",event=>{
+  event.preventDefault();const form=event.currentTarget,d=new FormData(form);
+  const bookId=String(d.get("bookId")||"").trim(),reason=String(d.get("reason")||"").trim();
+  if(!/^[A-Za-z0-9_-]{1,180}$/.test(bookId)||!reason){status("Enter the book ID and reason.");return;}
+  $("download-revoke-result").textContent="";
+  run("admin-revoke-download",{bookId,reason},r=>{$("download-revoke-result").textContent="Download permission: "+r.status;form.reset();});
+ });
  onAuthStateChanged(auth,account=>{
   session++;user=account;busy=false;$("workspace").hidden=!account;
-  $("refund-form").reset();$("refund-result").textContent="";$("submission").reset();$("chapters").replaceChildren();chapter();
+  $("download-revoke-form").reset();$("download-revoke-result").textContent="";$("refund-form").reset();$("refund-result").textContent="";$("submission").reset();$("chapters").replaceChildren();chapter();
   for(const id of ["mine","earnings","reviews","inspect","ledger"])$(id).replaceChildren();
   status(account?"Signed in. Test-only author workspace.":"Sign in using the shared account controls.");
   if(account)mine();

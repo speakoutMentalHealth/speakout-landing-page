@@ -17,10 +17,10 @@ function submission(input){
   const chapters=input.chapters.map((ch,i)=>({id:"chapter-"+(i+1),title:str(ch?.title,200),body:str(ch?.body,30000)}));
   if(chapters.reduce((n,ch)=>n+ch.body.length,0)>220000)fail("Manuscript exceeds this pilot's text limit.");
   // No raw HTML, images or external private file URLs in public projection.
-  return {title:str(input.title,200),author:str(input.author,160),description:str(input.description,2000,20),category:str(input.category,80),priceMinor:input.priceMinor,currency:"NGN",chapters,rightsConfirmed:true};
+  return {title:str(input.title,200),author:str(input.author,160),description:str(input.description,2000,20),category:str(input.category,80),priceMinor:input.priceMinor,currency:"NGN",chapters,rightsConfirmed:true,downloadRequested:input.downloadRequested===true};
 }
 function summary(d){
-  return {id:d.id||d.bookId,title:d.title,author:d.author,description:d.description,category:d.category,priceMinor:d.priceMinor,currency:d.currency,status:d.status,chapterCount:d.chapters?.length||0,reviewNote:d.reviewNote||""};
+  return {id:d.id||d.bookId,title:d.title,author:d.author,description:d.description,category:d.category,priceMinor:d.priceMinor,currency:d.currency,status:d.status,chapterCount:d.chapters?.length||0,downloadRequested:d.downloadRequested===true,downloadApproved:d.downloadApproved===true,reviewNote:d.reviewNote||""};
 }
 export async function authorRoute({action,user,data,transaction,get,query,list,now=()=>new Date().toISOString(),newId=()=>crypto.randomUUID()}){
   const uid=id(user?.uid);
@@ -71,12 +71,32 @@ export async function authorRoute({action,user,data,transaction,get,query,list,n
       const existing=await tx.get("bookstoreListings/"+bookId);
       if(existing)fail("Book already exists.",409);
       const validated=submission(draft);
+      const downloadApproved=data.downloadApproved===true;
+      if(downloadApproved&&(!validated.downloadRequested||data.downloadRightsReviewed!==true))fail("Author request and independent download rights review are required.",400);
+      const downloadBody=downloadApproved?[validated.title,validated.author,...validated.chapters.map(ch=>ch.title+"\n\n"+ch.body)].join("\n\n"):null;
+      if(downloadApproved&&(downloadBody.length>240000||new TextEncoder().encode(downloadBody).length>850000))fail("Download edition exceeds the test size limit.",400);
       const terms={bookId,authorId:id(draft.authorId),commissionBps:data.testCommissionBps,mode:"test",approvedBy:uid,approvedAt:now(),version:1};
       tx.set("bookstoreCommercialTerms/"+bookId,terms);
-      tx.set("bookstoreListings/"+bookId,{title:validated.title,author:validated.author,description:validated.description,category:validated.category,priceMinor:validated.priceMinor,currency:"NGN",status:"published",testCheckoutEnabled:true,commercialTermsRequired:true,chapters:validated.chapters.map(({id,title})=>({id,title}))});
+      tx.set("bookstoreListings/"+bookId,{title:validated.title,author:validated.author,description:validated.description,category:validated.category,priceMinor:validated.priceMinor,currency:"NGN",status:"published",testCheckoutEnabled:true,commercialTermsRequired:true,downloadApproved,chapters:validated.chapters.map(({id,title})=>({id,title}))});
       for(const ch of validated.chapters)tx.set("bookstoreContent/"+bookId+"/chapters/"+ch.id,{status:"released",body:ch.body});
-      tx.set(path,{...draft,status:"approved",reviewNote,reviewedBy:uid,reviewedAt:now()});
+      if(downloadApproved)tx.set("bookstoreContent/"+bookId+"/downloads/text",{status:"released",mode:"test",downloadAllowed:true,body:downloadBody,approvedBy:uid,approvedAt:now()});
+      tx.set(path,{...draft,status:"approved",downloadApproved,reviewNote,reviewedBy:uid,reviewedAt:now()});
       return {status:"approved",bookId};
+    });
+  }
+  if(action==="admin-revoke-download"){
+    admin(user);
+    const bookId=id(data?.bookId),reason=str(data?.reason,1000);
+    return transaction(async tx=>{
+      const path="bookstoreAuthorDrafts/"+bookId,listingPath="bookstoreListings/"+bookId,editionPath="bookstoreContent/"+bookId+"/downloads/text";
+      const draft=await tx.get(path),listing=await tx.get(listingPath),edition=await tx.get(editionPath);
+      if(!draft||draft.mode!=="test"||draft.status!=="approved"||!listing||!edition||edition.mode!=="test")fail("Approved test download not found.",404);
+      if(draft.authorId===uid)fail("Authors cannot review their own downloads.",403);
+      if(edition.downloadAllowed!==true)return {status:"already_revoked",bookId};
+      tx.set(editionPath,{status:"withdrawn",mode:"test",downloadAllowed:false,revokedBy:uid,revokedAt:now(),reason});
+      tx.set(listingPath,{...listing,downloadApproved:false});
+      tx.set(path,{...draft,downloadApproved:false,downloadRevokedBy:uid,downloadRevokedAt:now(),downloadRevocationReason:reason});
+      return {status:"revoked",bookId};
     });
   }
   if(action==="admin-reconciliation"){
