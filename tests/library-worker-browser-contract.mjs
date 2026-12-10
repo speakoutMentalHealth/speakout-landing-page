@@ -172,7 +172,7 @@ if (process.argv.includes("--server-only")) {
     await page.locator("#searchInput").fill("Midnight Lantern");
     await page.getByRole("link",{name:"View details for Midnight Lantern"}).click();
     await page.locator("#readOnlineButton").click();
-    await page.getByText(text,{exact:true}).waitFor();
+    await page.locator("#stage").getByText(text,{exact:true}).waitFor();
     const freshLink = page.url();
     assert.equal(new URL(freshLink).searchParams.get("id"),id);
     assert.equal(new URL(freshLink).searchParams.get("from"),"public");
