@@ -1,0 +1,42 @@
+name: Bookstore Browser Acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "bookstore-pilot.html"
+      - "bookstore-author-pilot.html"
+      - "js/bookstore-*.js"
+      - "js/platform-api.js"
+      - "css/pages/bookstore-pilot.css"
+      - "workers/platform-api/src/bookstore-*.js"
+      - "tests/bookstore-browser-acceptance.mjs"
+      - ".github/workflows/bookstore-browser-acceptance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser tooling
+        run: |
+          npm ci
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run isolated bookstore browser acceptance
+        run: node tests/bookstore-browser-acceptance.mjs
+      - name: Preserve synthetic browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookstore-browser-${{ github.run_id }}
+          path: artifacts/bookstore-browser
+          retention-days: 7
+          if-no-files-found: warn
