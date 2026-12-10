@@ -10,7 +10,7 @@ const request=(action,data)=>platformRequest("/v1/bookstore/test/"+action,data);
 const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
 const button=(text,action)=>{const el=make("button",text);el.type="button";el.addEventListener("click",action);return el};
 const isStage=app.options.projectId==="speakout-portal-staging"&&["speakout-portal-staging.web.app","speakout-portal-staging.firebaseapp.com"].includes(location.hostname);
-let user=null,session=0,readerRequest=0,activeBook=null,busy=false;
+let user=null,session=0,readerRequest=0,activeBook=null,busy=false,returnedReference=null,readerOrigin=null;
 const current=(epoch,uid)=>epoch===session&&auth.currentUser?.uid===uid;
 function clearReader(){
   readerRequest++;activeBook=null;$("reader").hidden=true;$("chapter").replaceChildren();
@@ -23,7 +23,7 @@ function paymentResult(result){
   if(validReference(result.reference))$("reference").value=result.reference;
   if(result.status==="refunded"){clearReader();message("This test purchase has been fully refunded and reading access withdrawn.");return;}
   if(result.status==="paid"||result.status==="owned"){
-    message("Purchase verified. Open the book from My purchased books.");return;
+    message("Payment verified. Your book is unlocked.");return;
   }
   if(result.status==="awaiting_payment"&&result.checkoutUrl){
     const url=new URL(result.checkoutUrl);
@@ -42,6 +42,7 @@ async function payment(action,data){
   try{const result=await request(action,data);if(!current(epoch,uid))return;
     paymentResult(result);
     if(["paid","owned","refunded"].includes(result.status))await loadShelf(epoch,uid);
+    if(current(epoch,uid)&&["paid","owned"].includes(result.status)&&validId(result.bookId))await openBook(result.bookId);
   }catch(error){if(current(epoch,uid))message(error.message||"Payment could not be confirmed. Keep your original reference.");}
   finally{if(current(epoch,uid)){busy=false;$("verify").disabled=false;}}
 }
@@ -54,7 +55,14 @@ async function loadCatalog(epoch){
       const data=row.data();if(!validId(row.id)||data.testCheckoutEnabled!==true||data.currency!=="NGN"||!Number.isSafeInteger(data.priceMinor)||data.priceMinor<100||data.priceMinor>100000000)continue;
       const card=make("article");card.className="book";
       card.append(make("h3",String(data.title||"Untitled book")),make("p",String(data.author||"SpeakOut")),make("p",String(data.description||"")),make("strong",new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100)),make("p","Test payment only"));
-      const buy=button("Start test checkout",()=>payment("initialize",{bookId:row.id}));
+      const buy=button("Open locked book",()=>{
+        const box=$("purchase-book");box.hidden=false;box.classList.remove("book-fold");
+        $("purchase-title").textContent=String(data.title||"Untitled book");
+        $("purchase-price").textContent=new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN"}).format(data.priceMinor/100);
+        $("purchase-confirm").onclick=()=>{readerOrigin=buy;box.hidden=true;void payment("initialize",{bookId:row.id});};
+        $("purchase-close").onclick=()=>{box.hidden=true;buy.focus();};
+        $("purchase-confirm").focus();
+      });
       const recover=button("Recover purchase",()=>payment("recover",{bookId:row.id}));recover.className="secondary";
       buy.disabled=!user;recover.disabled=!user;card.append(buy,document.createTextNode(" "),recover);grid.append(card);
     }
@@ -69,7 +77,7 @@ async function loadShelf(epoch,uid){
     for(const row of snapshot.docs){
       const entry=row.data();if(entry.mode!=="test"||!validId(row.id)||entry.bookId!==row.id||entry.userId!==uid)continue;
       const card=make("article");card.className="book";
-      card.append(make("h3",String(entry.title||"Purchased book")),make("p","Verified test purchase"),button("Read book",()=>openBook(row.id)));shelf.append(card);
+      card.append(make("h3",String(entry.title||"Purchased book")),make("p","Verified test purchase"),button("Open unlocked book",event=>{readerOrigin=event.currentTarget;void openBook(row.id);}));shelf.append(card);
     }
     if(!shelf.children.length)shelf.append(make("p","No verified test purchases yet."));
   }catch{if(current(epoch,uid))shelf.replaceChildren(make("p","Could not load purchases. Sign in again or retry."));}
@@ -77,7 +85,7 @@ async function loadShelf(epoch,uid){
 async function openBook(bookId){
   if(!user||!validId(bookId))return;
   clearReader();const epoch=session,uid=user.uid,token=++readerRequest;
-  $("reader").hidden=false;$("reader-title").textContent="Opening book…";
+  $("reader").classList.remove("book-fold");$("reader").hidden=false;$("reader-title").textContent="Checking book access…";
   try{
     const snap=await getDocFromServer(doc(db,"bookstoreEntitlements",uid,"books",bookId));
     if(!current(epoch,uid)||token!==readerRequest)return;
@@ -86,7 +94,7 @@ async function openBook(bookId){
     const chapters=Array.isArray(item.chapters)?item.chapters.filter(ch=>validId(ch?.id)&&typeof ch.title==="string"):[];
     if(!chapters.length)throw Error("Chapter index unavailable. Contact SpeakOut.");
     activeBook={bookId,chapters};
-    $("reader-title").textContent=String(item.title||"Purchased book");
+    $("reader-title").textContent=String(item.title||"Purchased book")+" — Unlocked (test)";
     for(const ch of chapters){const option=make("option",ch.title);option.value=ch.id;$("chapter").append(option)}
     $("reader-title").focus();await loadChapter();
   }catch{if(current(epoch,uid)&&token===readerRequest){$("reader-title").textContent="Book unavailable";$("chapter-status").textContent="Access could not be confirmed. Sign in and try again.";}}
@@ -110,20 +118,22 @@ if(!isStage){$("availability").textContent="The test bookstore is available only
 else{
   $("availability").textContent="Test bookstore. Native production checkout is disabled.";$("pilot").hidden=false;
   const params=new URLSearchParams(location.search);const returned=params.get("reference")||params.get("trxref");
-  if(validReference(returned))$("reference").value=returned;
+  if(validReference(returned)){$("reference").value=returned;returnedReference=returned;}
   if(params.has("reference")||params.has("trxref"))history.replaceState(null,"",location.pathname);
   $("recovery").addEventListener("submit",event=>{event.preventDefault();const reference=$("reference").value.trim();if(validReference(reference))payment("verify",{reference});else message("Enter a valid test purchase reference.");});
-  $("close-reader").addEventListener("click",clearReader);
+  $("close-reader").addEventListener("click",()=>{
+    $("reader").classList.add("book-fold");clearReader();if(readerOrigin?.isConnected)readerOrigin.focus();else $("shelf").scrollIntoView({block:"nearest"});readerOrigin=null;
+  });
   $("chapter").addEventListener("change",loadChapter);
   $("previous").addEventListener("click",()=>{if(activeBook&&$("chapter").selectedIndex>0){$("chapter").selectedIndex--;loadChapter()}});
   $("next").addEventListener("click",()=>{if(activeBook&&$("chapter").selectedIndex<activeBook.chapters.length-1){$("chapter").selectedIndex++;loadChapter()}});
   $("text-size").addEventListener("change",()=>{$("chapter-body").className="reading "+$("text-size").value;});
   onAuthStateChanged(auth,account=>{
-    session++;user=account;busy=false;clearReader();clearCheckout();message("");$("verify").disabled=!account;
+    session++;user=account;busy=false;clearReader();clearCheckout();$("purchase-book").hidden=true;$("purchase-confirm").onclick=null;readerOrigin=null;message("");$("verify").disabled=!account;
     $("identity").textContent=account?"Signed in with a test account.":"Sign in to start or recover a purchase.";
     $("login").hidden=!!account;
     $("shelf").replaceChildren(make("p",account?"Loading purchases…":"Sign in to see purchased books."));
     loadCatalog(session);
-    if(account)loadShelf(session,account.uid);
+    if(account){loadShelf(session,account.uid);if(returnedReference){const reference=returnedReference;returnedReference=null;void payment("verify",{reference});}}
   });
 }

@@ -256,6 +256,14 @@ try{
     await search.fill(book.title);
     assert.equal(await tab.locator("#bookGrid article").count(),1);
     await fitLibrary(width);
+    const spine=tab.locator("#bookGrid .shelf-spine").first();
+    await spine.click();
+    await tab.locator("#shelfDialog[open]").waitFor();
+    assert.match(await tab.locator("#shelfBody iframe").getAttribute("src"),/book-reader\.html\?id=/);
+    await tab.getByRole("button",{name:"Close book",exact:true}).click();
+    await tab.locator("#shelfDialog").waitFor({state:"hidden"});
+    assert.equal(await spine.evaluate(el=>el===document.activeElement),true);
+    await tab.getByRole("button",{name:"Catalogue",exact:true}).click();
     await tab.getByRole("link",{name:"View details for "+book.title,exact:true}).click();
     await tab.locator("#bookArea").waitFor({state:"visible"});
     assert.equal((await tab.locator("#heroTitle").textContent()).trim(),book.title);
