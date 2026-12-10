@@ -211,6 +211,12 @@ try{
    shortDescription:"A synthetic wellbeing workbook for browser acceptance.",
    chapters:["First section","Second section","Last section"].map(title=>({title,content:"<p>"+("Reading fixture with practice prompts and clear printable words. ".repeat(115))+"</p>"}))
   };
+  const shelfFixtures=[
+   {...book,id:"primary-one",title:"Very Long Primary Mathematics and Creative Problem Solving Workbook",author:"SpeakOut Mental Health Outreach",schoolClass:"Primary 1"},
+   {...book,id:"primary-two",title:"Primary Two English Language and Comprehension",author:"SpeakOut Mental Health Outreach",schoolClass:"Primary 2"},
+   {...book,id:"contemporary",title:"Contemporary Reading and Reflective Story Collection",author:"An exceptionally long author name for typography containment",category:"fiction"},
+   {...book,id:"financial",title:"Budgeting and Cash-Flow Workbook",author:"SpeakOut Mental Health Outreach",category:"financial-literacy"}
+  ];
   let unexpectedWrites=0;
   const proxied=await browser.newContext({reducedMotion:"reduce"});
   try{
@@ -238,7 +244,8 @@ try{
      "export const getDoc=async ref=>ref.group==='books'&&ref.id===book.id?snap:{exists:()=>false};",
      "export const collection=(_db,group)=>({group});",
      "export const query=collection=>collection; export const where=()=>({});",
-     "export const getDocs=async ref=>{const docs=ref.group==='books'?[snap]:[];return {docs,forEach:fn=>docs.forEach(fn)};};",
+     "const fixtures="+JSON.stringify(shelfFixtures)+";",
+     "export const getDocs=async ref=>{const docs=ref.group==='books'?[snap,...fixtures.map(item=>({id:item.id,data:()=>item,exists:()=>true}))]:[];return {docs,forEach:fn=>docs.forEach(fn)};};",
      "export const setDoc=async()=>{window.__libraryWrites=(window.__libraryWrites||0)+1;throw Error('Guest cannot write');}; export const serverTimestamp=()=>0;"
     ].join("\n"));
     return route.abort();
@@ -250,6 +257,25 @@ try{
     const res=await tab.goto(origin+"/e-library.html",{waitUntil:"domcontentloaded"});
     assert.ok(res?.ok(),"Public catalogue unavailable");
     await tab.locator("#bookGrid article").first().waitFor();
+    assert.equal(await tab.locator("#bookGrid .shelf-section").count(),5);
+    assert.equal(await tab.locator("#bookGrid .shelf-section-head h3").first().textContent(),"Primary 1");
+    await fitLibrary(width);
+    assert.equal(await tab.locator("#bookGrid").evaluate(el=>el.scrollWidth>el.clientWidth),true);
+    const contained=await tab.locator("#bookGrid .shelf-spine").evaluateAll(spines=>spines.every(spine=>{
+     const outer=spine.getBoundingClientRect();
+     return [".spine-text",".spine-price"].every(selector=>{
+      const inner=spine.querySelector(selector).getBoundingClientRect();
+      return inner.left>=outer.left-1&&inner.right<=outer.right+1&&inner.top>=outer.top-1&&inner.bottom<=outer.bottom+1;
+     });
+    }));
+    assert.equal(contained,true,"Long titles and author names stay inside spines at "+width+"px");
+    await tab.getByRole("button",{name:"Scroll shelves right"}).click();
+    await tab.waitForFunction(()=>document.getElementById("bookGrid").scrollLeft>0);
+    await tab.locator("#sectionFilter").selectOption("primary-2");
+    assert.equal(await tab.locator("#bookGrid article").count(),1);
+    assert.equal(await tab.locator("#bookGrid .shelf-section-head h3").textContent(),"Primary 2");
+    await tab.locator("#sectionFilter").selectOption("all");
+    if(width===390)await tab.screenshot({path:evidence+"/horizontal-reading-rooms-mobile.png",fullPage:true});
     const search=tab.getByRole("searchbox",{name:"Search books",exact:true});
     await search.fill("not-a-fixture");
     assert.equal(await tab.locator("#bookGrid article").count(),0);
