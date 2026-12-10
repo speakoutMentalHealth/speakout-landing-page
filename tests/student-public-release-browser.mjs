@@ -215,7 +215,9 @@ try{
    {...book,id:"primary-one",title:"Very Long Primary Mathematics and Creative Problem Solving Workbook",author:"SpeakOut Mental Health Outreach",schoolClass:"Primary 1"},
    {...book,id:"primary-two",title:"Primary Two English Language and Comprehension",author:"SpeakOut Mental Health Outreach",schoolClass:"Primary 2"},
    {...book,id:"contemporary",title:"Contemporary Reading and Reflective Story Collection",author:"An exceptionally long author name for typography containment",category:"fiction"},
-   {...book,id:"financial",title:"Budgeting and Cash-Flow Workbook",author:"SpeakOut Mental Health Outreach",category:"financial-literacy"}
+   {...book,id:"financial",title:"Budgeting and Cash-Flow Workbook",author:"SpeakOut Mental Health Outreach",category:"financial-literacy"},
+   {...book,id:"external-paid",title:"External Paid Reading Fixture",accessType:"paid",price:1500,currency:"NGN",purchaseUrl:"https://example.com/book-checkout",category:"mental-health",chapters:[]},
+   {...book,id:"native-premium",title:"Native Premium Reading Fixture",accessType:"premium",price:1500,currency:"NGN",category:"mental-health"}
   ];
   let unexpectedWrites=0;
   const proxied=await browser.newContext({reducedMotion:"reduce"});
@@ -241,7 +243,7 @@ try{
      "const book="+JSON.stringify(book)+";",
      "const snap={ id:book.id, data:()=>book, exists:()=>true };",
      "export const doc=(_db,group,id)=>({group,id});",
-     "export const getDoc=async ref=>ref.group==='books'&&ref.id===book.id?snap:{exists:()=>false};",
+     "export const getDoc=async ref=>{if(ref.group!=='books')return {exists:()=>false};const item=[book,...fixtures].find(row=>row.id===ref.id);return item?{id:item.id,data:()=>item,exists:()=>true}:{exists:()=>false};};",
      "export const collection=(_db,group)=>({group});",
      "export const query=collection=>collection; export const where=()=>({});",
      "const fixtures="+JSON.stringify(shelfFixtures)+";",
@@ -279,6 +281,23 @@ try{
     const search=tab.getByRole("searchbox",{name:"Search books",exact:true});
     await search.fill("not-a-fixture");
     assert.equal(await tab.locator("#bookGrid article").count(),0);
+    await search.fill("External Paid Reading Fixture");
+    await tab.locator("#bookGrid .shelf-spine").click();
+    await tab.locator("#shelfDialog[open]").waitFor();
+    assert.equal(await tab.locator("#shelfDialog iframe").count(),0,"External seller is never embedded");
+    const seller=tab.locator("#shelfDialog a").filter({hasText:"Continue to seller"});
+    assert.equal(await seller.getAttribute("href"),"https://example.com/book-checkout");
+    assert.equal(await seller.getAttribute("target"),"_blank");
+    await tab.locator("#shelfClose").click();
+    await tab.locator("#shelfDialog").waitFor({state:"hidden"});
+    await search.fill("Native Premium Reading Fixture");
+    await tab.locator("#bookGrid .shelf-spine").click();
+    const gate=tab.frameLocator("#shelfBody iframe");
+    await gate.getByRole("heading",{name:"Sign in to unlock this book"}).waitFor();
+    assert.equal(await gate.locator("#shell").isHidden(),true,"Guest premium reader stays locked");
+    assert.equal(await gate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),"auth.html");
+    await tab.locator("#shelfClose").click();
+    await tab.locator("#shelfDialog").waitFor({state:"hidden"});
     await search.fill(book.title);
     assert.equal(await tab.locator("#bookGrid article").count(),1);
     await fitLibrary(width);
@@ -295,6 +314,9 @@ try{
     if(width===390)await tab.locator("#shelfDialog .shelf-flight").waitFor({state:"attached"});
     else assert.equal(await tab.locator("#shelfDialog .shelf-flight").count(),0);
     assert.match(await tab.locator("#shelfBody iframe").getAttribute("src"),/book-reader\.html\?id=/);
+    await tab.frameLocator("#shelfBody iframe").locator("#stage").waitFor();
+    assert.equal(await tab.locator("#shelfDialog").evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}),true,"Open reading spread fits viewport");
+    if(width===390)await tab.screenshot({path:evidence+"/immersive-book-mobile.png"});
     if(width===1280){await tab.frameLocator("#shelfBody iframe").locator("#backLibraryLink").click();}
     else await tab.getByRole("button",{name:"Close book",exact:true}).click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
