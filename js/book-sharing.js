@@ -1,0 +1,4 @@
+import {bookDonationPlan} from "./book-sharing-model.js";
+const el=id=>document.getElementById(id),keys=["total","good","damaged","unknownEdition"];
+function render(){try{const p=bookDonationPlan(Object.fromEntries(keys.map(k=>[k,Number(el(k).value)])));for(const k of ["reviewCandidates","conditionReview","editionReview","approved"])el(k+"Result").textContent=p[k];el("summary").textContent="These are self-reported estimates only. Every book requires intake and review before allocation or lending.";el("print").disabled=false;}catch(e){for(const k of ["reviewCandidates","conditionReview","editionReview","approved"])el(k+"Result").textContent="—";el("summary").textContent=e.message;el("print").disabled=true;}}
+for(const k of keys)el(k).addEventListener("input",render);el("print").addEventListener("click",()=>window.print());render();
