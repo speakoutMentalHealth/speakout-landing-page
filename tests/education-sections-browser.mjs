@@ -28,6 +28,38 @@ async function setup(options = {}, width = 390, hash = "") {
 }
 const reports = [];
 try {
+  // Practical models run locally; stub only the shared account UI in this synthetic test.
+  for(const width of [320,1280]){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      await context.route("**/js/account-controls.js",route=>route.fulfill({contentType:"application/javascript",body:""}));
+      const page=await context.newPage();await page.goto(base+"/virtual-labs.html");
+      await page.getByRole("button",{name:"Open Fraction studio",exact:true}).click();
+      await page.getByText("2/4 = 1/2 = 50% of the whole.",{exact:true}).waitFor();
+      await page.locator("#control-parts").focus();await page.keyboard.press("ArrowRight");
+      assert.match(await page.locator("#result").textContent(),/2\/5/);
+      await page.getByLabel("One half",{exact:true}).check();await page.getByRole("button",{name:"Check answer",exact:true}).click();
+      assert.match(await page.locator("#feedback").textContent(),/^Correct/);
+      await page.getByRole("button",{name:"Reset experiment",exact:true}).click();
+      assert.match(await page.locator("#result").textContent(),/2\/4/);
+      await page.getByRole("button",{name:"Open Balance and moments",exact:true}).click();
+      assert.match(await page.locator("#result").textContent(),/Balanced/);
+      await page.locator("#control-leftForce").focus();await page.keyboard.press("ArrowRight");
+      assert.match(await page.locator("#result").textContent(),/left side turns downward/);
+      await page.getByRole("button",{name:"Open Virtual circuit",exact:true}).click();
+      assert.match(await page.locator("#result").textContent(),/Current: 2 A/);
+      await page.getByLabel("Virtual switch",{exact:true}).selectOption("Open");
+      assert.match(await page.locator("#result").textContent(),/Current: 0 A/);
+      await page.getByRole("button",{name:"Open Logic gate studio",exact:true}).click();
+      await page.getByLabel("Logic gate",{exact:true}).selectOption("NOT");
+      assert.equal(await page.getByLabel("Input B",{exact:true}).isDisabled(),true);
+      assert.match(await page.locator("#result").textContent(),/NOT output: 0/);
+      await page.addScriptTag({path:require.resolve("axe-core/axe.min.js")});
+      assert.deepEqual(await page.evaluate(async()=>{const r=await axe.run(document.querySelector("main"),{runOnly:{type:"tag",values:["wcag2a","wcag2aa"]}});return r.violations.map(v=>v.id)}),[], "Virtual labs accessibility "+width);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      await page.screenshot({path:evidence+"/virtual-labs-"+width+".png",fullPage:true});
+    }finally{await context.close();}
+  }
   for(const width of [320,390,768,1280]) {
     const {context,page}=await setup({},width,'?stage=nursery');
     assert.equal(await page.getByRole('link',{name:'Open learning unit',exact:true}).count(),6);
