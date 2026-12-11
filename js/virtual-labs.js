@@ -13,7 +13,7 @@ function labelledRange([id,label,min,max,value]){
  const out=node("output",String(value));out.htmlFor=input.id;out.id="value-"+id;input.setAttribute("aria-describedby",out.id);
  wrap.append(l,input,out);el("controls").append(wrap);input.addEventListener("input",()=>readControls());return input;
 }
-function selectField(id,label,values,initial){const l=node("label",label);l.htmlFor="control-"+id;const s=node("select","");s.id=l.htmlFor;for(const v of values){const o=node("option",String(v));o.value=String(v);s.append(o);}s.value=String(initial);l.append(s);el("controls").append(l);s.addEventListener("change",()=>readControls());return s;}
+function selectField(id,label,values,initial){const l=node("label",label);l.htmlFor="control-"+id;const s=node("select","");s.id=l.htmlFor;for(const v of values){const o=node("option",String(v));o.value=String(v);s.append(o);}s.value=String(initial);const field=node("div","","select-field");field.append(l,s);el("controls").append(field);s.addEventListener("change",()=>readControls());return s;}
 const fmt=v=>Number(v.toFixed(3)).toString();
 function drawFraction(m){const bar=node("div","","fraction-bar");bar.style.gridTemplateColumns="repeat("+m.parts+",minmax(0,1fr))";for(let i=0;i<m.parts;i++)bar.append(node("div","",i<m.selected?"part filled":"part"));el("visual").append(bar,node("p",m.selected+" / "+m.parts,"visual-label"));}
 function drawBalance(m){const stage=node("div","","beam-stage"),beam=node("div","","beam");beam.style.transform="rotate("+(m.tilt==="left"?-10:m.tilt==="right"?10:0)+"deg)";beam.append(node("span",m.left+" N·m"),node("span",m.right+" N·m"));stage.append(beam,node("div","","pivot"));el("visual").append(stage,node("p","Beam: "+m.tilt,"visual-label"));}
