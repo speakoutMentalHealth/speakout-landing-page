@@ -22,7 +22,8 @@ test("public overview has valid local links, no data access and transparent deve
   assert.ok(existsSync(new URL("../"+href.split("#")[0],import.meta.url)),href);
  }
  assert.match(page,/<script type="module" src="js\/account-controls\.js"><\/script>/);
- assert.doesNotMatch(page.replace('<script type="module" src="js/account-controls.js"></script>',""),/<script|firebase|fetch\(|<form/i);
+ assert.doesNotMatch(page.replace('<script type="module" src="js/account-controls.js"></script>',"").replace('<script type="module" src="js/education-campus-directory.js"></script>',""),/<script|firebase|fetch\(|<form/i);
+ assert.doesNotMatch(read("js/education-campus-directory.js"),/fetch\(|firebase|localStorage|sessionStorage|XMLHttpRequest|innerHTML/);
  assert.match(page,/Not yet available as a learner service/);
  assert.match(page,/Full curriculum coverage, formal accreditation and complete production readiness are not claimed/);
  assert.match(page,/physical pilot has not yet been launched/);
