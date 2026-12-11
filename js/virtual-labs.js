@@ -41,7 +41,7 @@ function open(lab){
  for(const button of el("catalogue").querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.lab===lab.id));
  setup();resetQuiz();el("lab-title").focus();
 }
-for(const lab of LABS){const card=node("article","","lab-card"),b=node("button","Open "+lab.title);b.type="button";b.dataset.lab=lab.id;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>open(lab));card.append(node("span",lab.subject,"category"),node("h3",lab.title),node("p",lab.summary),node("p",lab.stage+" · supplementary","muted"),b);el("catalogue").append(card);}
+for(const lab of LABS){const card=node("article","","lab-card"),b=node("button","Open "+lab.title);b.type="button";b.dataset.lab=lab.id;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>open(lab));card.dataset.lab=lab.id;const art=node("div",({fractions:"½",balance:"N·m",circuit:"V / Ω",logic:"0  1"})[lab.id],"edu-lab-card-art");art.setAttribute("aria-hidden","true");card.append(art,node("span",lab.subject,"category"),node("h3",lab.title),node("p",lab.summary),node("p",lab.stage+" · supplementary","muted"),b);el("catalogue").append(card);}
 el("reset").addEventListener("click",()=>{if(active){setup();resetQuiz();el("reset").focus();}});
 el("check").addEventListener("click",()=>{if(!active||choice===null){el("feedback").textContent="Choose an answer first.";return;}const result=checkUnderstanding(active.id,choice);el("feedback").textContent=(result.correct?"Correct. ":"Not quite. ")+result.explanation;});
-el("menu").addEventListener("click",()=>{const open=el("lab-nav").classList.toggle("is-open");el("menu").setAttribute("aria-expanded",String(open));});
+

@@ -28,6 +28,55 @@ async function setup(options = {}, width = 390, hash = "") {
 }
 const reports = [];
 try {
+  // Education design v2: local public UI, no real account or production data.
+  for(const width of [320,390,1280]){
+    const context=await browser.newContext({viewport:{width,height:900}});
+    try{
+      await context.route("**/js/account-controls.js",route=>route.fulfill({contentType:"application/javascript",body:""}));
+      const page=await context.newPage();
+      for(const file of ["school-without-walls.html","digital-school.html","virtual-labs.html","guided-study-studio.html","community-learning-centre.html","used-books-sharing.html"]){
+        await page.goto(base+"/"+file);
+        assert.equal(await page.locator(".edu-navigation [aria-current=page]").count(),1,file);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,file+" horizontal overflow at "+width);
+        await page.screenshot({path:evidence+"/education-v2-"+file.replace(".html","")+"-"+width+".png",fullPage:true});
+      }
+      await page.goto(base+"/school-without-walls.html");
+      assert.equal(await page.locator(".edu-feature").count(),6);
+      assert.equal(await page.locator(".edu-department-detail").count(),15);
+      await page.locator("#digital-school summary").click();
+      assert.equal(await page.locator("#digital-school details").getAttribute("open"),"");
+      await page.goto(base+"/digital-school.html#ng-primary");
+      await page.waitForFunction(()=>document.querySelector("#stage").value==="ng-primary"&&document.querySelector("#classLevel").value==="Primary 1");
+      await page.getByRole("button",{name:"Junior secondary JSS 1–3",exact:true}).click();
+      assert.equal(await page.locator("#stage").inputValue(),"ng-jss");
+      await page.getByRole("button",{name:"Primary Primary 1–6",exact:true}).click();
+      await page.getByLabel("Search this classroom’s topics",{exact:true}).fill("not-a-real-topic");
+      await page.getByText("No topics match your search. Clear the filter to see available samples.",{exact:true}).waitFor();
+      await page.getByRole("button",{name:"Clear search",exact:true}).click();
+      assert.ok(await page.locator("#resources .resource").count()>0);
+      await page.goto(base+"/community-learning-centre.html");
+      await page.waitForFunction(()=>document.querySelector("#learnersResult").textContent==="90");
+      await page.getByLabel("Learning groups",{exact:true}).fill("3");
+      assert.equal(await page.locator("#learnersResult").textContent(),"45");
+      await page.getByRole("button",{name:"Reset example values",exact:true}).click();
+      assert.equal(await page.locator("#learnersResult").textContent(),"90");
+      assert.equal(await page.locator("#edu-composition progress").count(),6);
+      await page.goto(base+"/used-books-sharing.html");
+      await page.waitForFunction(()=>document.querySelector("#reviewCandidatesResult").textContent==="15");
+      await page.getByLabel("Damaged or uncertain condition",{exact:true}).fill("");
+      assert.equal(await page.locator("#print").isDisabled(),true);
+      await page.getByRole("button",{name:"Reset example values",exact:true}).click();
+      assert.equal(await page.locator("#print").isDisabled(),false);
+      assert.equal(await page.locator("#edu-composition progress").count(),3);
+      await page.goto(base+"/guided-study-studio.html");
+      await page.getByLabel("Available examples",{exact:true}).selectOption("logic");
+      await page.getByLabel("0",{exact:true}).check();
+      await page.getByRole("button",{name:"Check answer",exact:true}).click();
+      assert.match(await page.locator("#feedback").textContent(),/^Correct/);
+      await page.addScriptTag({path:require.resolve("axe-core/axe.min.js")});
+      assert.deepEqual(await page.evaluate(async()=>{const r=await axe.run(document.querySelector("main"),{runOnly:{type:"tag",values:["wcag2a","wcag2aa"]}});return r.violations.map(v=>v.id)}),[], "Guided study accessibility "+width);
+    }finally{await context.close();}
+  }
   // Practical models run locally; stub only the shared account UI in this synthetic test.
   for(const width of [320,1280]){
     const context=await browser.newContext({viewport:{width,height:900}});
