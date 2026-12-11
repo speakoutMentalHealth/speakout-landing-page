@@ -1091,3 +1091,18 @@ test("institutional finance records and nested grants deny direct clients",async
   await assertFails(getDoc(doc(db,"institutionalFinance/v1/access/finance-admin")));
  }
 });
+
+
+test("reserved library metadata is visible while manuscripts require current approved membership",async()=>{
+ const listing={title:"Reserved workbook",status:"published",accessType:"members",contentVersion:"v1",price:0};
+ await seed("books/reserved-book",listing);await seed("memberLibraryContent/reserved-book",{status:"released",contentVersion:"v1",chapters:[{title:"Private",body:"Private fixture"}]});
+ await seed("users/member-a",profile("member-a","student"));await seed("users/pending-a",{...profile("pending-a","student"),status:"pending"});await seed("users/admin-a",profile("admin-a","super_admin"));
+ const guest=testEnv.unauthenticatedContext().firestore(),member=testEnv.authenticatedContext("member-a").firestore(),pending=testEnv.authenticatedContext("pending-a").firestore(),admin=testEnv.authenticatedContext("admin-a").firestore(),unknown=testEnv.authenticatedContext("unknown-a").firestore();
+ for(const db of [guest,member,pending,admin,unknown])await assertSucceeds(getDoc(doc(db,"books/reserved-book")));
+ for(const db of [guest,pending,unknown])await assertFails(getDoc(doc(db,"memberLibraryContent/reserved-book")));
+ await assertSucceeds(getDoc(doc(member,"memberLibraryContent/reserved-book")));
+ for(const db of [member,admin]){await assertFails(getDocs(collection(db,"memberLibraryContent")));await assertFails(setDoc(doc(db,"memberLibraryContent/forged"),{status:"released"}));await assertFails(updateDoc(doc(db,"memberLibraryContent/reserved-book"),{contentVersion:"v2"}));await assertFails(updateDoc(doc(db,"books/reserved-book"),{accessType:"free"}));await assertFails(deleteDoc(doc(db,"books/reserved-book")));await assertFails(setDoc(doc(db,"books/member-forged"),listing));}
+ await seed("books/reserved-book",{...listing,contentVersion:"v2"});await assertFails(getDoc(doc(member,"memberLibraryContent/reserved-book")));
+ await seed("books/reserved-book",{...listing,status:"draft"});await assertFails(getDoc(doc(member,"memberLibraryContent/reserved-book")));
+ await seed("books/reserved-book",listing);await seed("users/member-a",{...profile("member-a","student"),status:"suspended"});await assertFails(getDoc(doc(member,"memberLibraryContent/reserved-book")));
+});

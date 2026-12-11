@@ -286,9 +286,9 @@ try{
     await tab.locator("#bookGrid .shelf-spine").click();
     await tab.locator("#shelfDialog[open]").waitFor();
     assert.equal(await tab.locator("#shelfDialog iframe").count(),0,"External seller is never embedded");
-    const seller=tab.locator("#shelfDialog a").filter({hasText:"Continue to seller"});
-    assert.equal(await seller.getAttribute("href"),"https://example.com/book-checkout");
-    assert.equal(await seller.getAttribute("target"),"_blank");
+    const seller=tab.locator("#shelfDialog a").filter({hasText:"View purchase options"});
+    assert.match(await seller.getAttribute("href"),/^book-details\.html\?id=external-paid/);
+    assert.equal(await tab.locator('#shelfDialog a[href="https://example.com/book-checkout"]').count(),0);
     await tab.locator("#shelfClose").click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
     await search.fill("Native Premium Reading Fixture");
@@ -405,7 +405,7 @@ try{
     const {readingLibraryHref}=await import("/js/library-navigation.js");
     return ["student","parent","teacher"].map(role=>[readingLibraryHref({role}),readingLibraryHref({role},true)]);
    });
-   assert.deepEqual(roleRoutes,["student","parent","teacher"].map(role=>[role+"-library.html","e-library.html"]));
+   assert.deepEqual(roleRoutes,["student","parent","teacher"].map(()=>["e-library.html","e-library.html"]));
    assert.equal(unexpectedWrites,0,"Guest issued an unexpected non-GET request");
    return "320/390/1280px; real page markup and handlers, fixture catalogue and anonymous auth; read-aloud control exercised with a speech mock (no native audio or physical phones).";
   }finally{await proxied.close();}

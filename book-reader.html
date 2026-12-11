@@ -137,6 +137,7 @@ import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { formatReadingHtml } from "./js/reading-format.js";
 import { libraryCoverUrl, libraryChapterSlides, libraryWebUrl } from "./js/library-content.js";
 import { readingLibraryHref } from "./js/library-navigation.js";
+import { libraryAccess,canReadLibraryBook,memberManuscript } from "./js/library-access-policy.js";
 import { librarySignIn } from "./js/library-return.js";
 import { narrationLanguage, rankNarrationVoices, splitNarrationText } from "./js/library-narration.js";
 import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
@@ -354,16 +355,7 @@ async function loadProfile(user){
   }
 }
 
-function canAccess(resource){
-  const access = normalize(resource.accessType || "free");
-
-  if(access === "free") return true;
-  if(preview) return false;
-  if(currentProfile?.premiumAccess === true || currentProfile?.premium === true) return true;
-  if(["admin","super_admin"].includes(normalize(currentProfile?.role))) return true;
-
-  return false;
-}
+function canAccess(resource){return canReadLibraryBook(resource,currentUser,currentProfile,preview);}
 
 function htmlToSlides(resource){
   const html = resource.readerHtml || resource.contentHtml || resource.content || `
@@ -654,7 +646,8 @@ function renderPrintableGuide(){
   `;
 }
 
-async function loadItem(){
+let readingEpoch=0;
+async function loadItem(epoch=readingEpoch){
   if(!id){
     showBookLoadIssue(loading, "This book link is incomplete.");
     return;
@@ -662,6 +655,7 @@ async function loadItem(){
 
   try{
     const snap = await getDoc(doc(db,"books",id));
+    if(epoch!==readingEpoch)return;
 
     if(!snap.exists()){
       showBookLoadIssue(loading, "This book could not be found.");
@@ -681,7 +675,8 @@ async function loadItem(){
     }
     const allowed = canAccess(item);
 
-    if(normalize(item.accessType || "free") !== "free" && !allowed && !preview){
+    const member=libraryAccess(item)==="members";
+    if(libraryAccess(item)!=="free" && !allowed && (!preview||member)){
       heroTitle.textContent=item.title||"Book access";
       heroDesc.textContent=item.shortDescription||item.description||"Choose how to access this resource.";
       const insideRoom=fromPublic&&params.get("room")==="1"&&window.parent!==window;
@@ -695,24 +690,33 @@ async function loadItem(){
       loading.innerHTML = `
         <div class="notice warn reader-access-gate">
           <span class="reader-access-symbol" aria-hidden="true">◇</span>
-          <h2>${currentUser?"Unlock this book":"Sign in to unlock this book"}</h2>
-          <p>${currentUser?"Your account does not currently have full access. Follow the available access instructions. Existing manual requests require administrator verification.":"Create a SpeakOut account or sign in to check your paid access. Free books remain available without signing in."}</p>
-          ${currentUser?`<a class="btn gold" href="${escapeHtml(paymentHref)}"${topLink}>${paymentLabel}</a>`:`<a class="btn gold" href="${escapeHtml(librarySignIn("book-reader.html",item.id))}"${topLink}>Sign in or create an account</a>`}
-          <a class="btn softBtn" href="book-reader.html?id=${encodeURIComponent(item.id)}&preview=1${publicSuffix}${insideRoom?"&room=1":""}">Preview</a>
+          <h2>${currentUser?(member?"Approved account required":"Unlock this book"):"Sign in to unlock this book"}</h2>
+          <p>${member?"This reserved title is free with an approved SpeakOut account. No payment is required.":currentUser?"Your account does not currently have full access. Follow the available access instructions. Existing manual requests require administrator verification.":"Create a SpeakOut account or sign in to check your paid access. Free books remain available without signing in."}</p>
+          ${currentUser?(member?`<a class="btn gold" href="auth.html"${topLink}>Account access</a>`:`<a class="btn gold" href="${escapeHtml(paymentHref)}"${topLink}>${paymentLabel}</a>`):`<a class="btn gold" href="${escapeHtml(librarySignIn("book-reader.html",item.id))}"${topLink}>Sign in or create an account</a>`}
+          ${member?'':`<a class="btn softBtn" href="book-reader.html?id=${encodeURIComponent(item.id)}&preview=1${publicSuffix}${insideRoom?"&room=1":""}">Preview</a>`}
           ${insideRoom?'<p class="reader-gate-note">Return to this open book after completing account or payment steps. Reopen it to check any newly approved access.</p>':""}
         </div>
       `;
       return;
     }
 
-    slides = preview && !allowed ? [{title:"Resource preview",body:`<p>${escapeHtml(item.shortDescription || item.description || "Full reading requires premium access.")}</p>`}] : normalizeSlides(item);
+    if(member){
+      // A server read, not a local-cache read. The rules independently require approved membership.
+      const {getDocFromServer}=await import("https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js");
+      if(epoch!==readingEpoch||!currentUser||!canAccess(item))return;
+      const privateSnap=await getDocFromServer(doc(db,"memberLibraryContent",item.id));
+      if(epoch!==readingEpoch||!currentUser||!canAccess(item))return;
+      const chapters=privateSnap.exists()?memberManuscript(item,privateSnap.data()):null;
+      if(!chapters){showBookLoadIssue(loading,"This reserved edition is not currently released.");return;}
+      slides=normalizeSlides({...item,chapters});
+    }else slides = preview && !allowed ? [{title:"Resource preview",body:`<p>${escapeHtml(item.shortDescription || item.description || "Full reading requires premium access.")}</p>`}] : normalizeSlides(item);
 
     document.title = `${item.title || "Book"} | SpeakOut Reader`;
     heroTitle.textContent = item.title || "Interactive Learning";
     heroDesc.textContent = item.shortDescription || item.description || "Interactive SpeakOut learning resource.";
     authorMeta.textContent = `Author: ${item.author || item.authorName || "SpeakOut"}`;
     readTimeMeta.textContent = `Read time: ${item.readingTime || item.readTime || item.estimatedRead || "Self-paced"}`;
-    accessMeta.textContent = `Access: ${normalize(item.accessType || "free") === "free" ? "Free" : "Premium"}`;
+    accessMeta.textContent = `Access: ${libraryAccess(item)==="members"?"Members only · free":libraryAccess(item)==="free"?"Free":"Premium"}`;
     heroMeta.style.display = "flex";
     detailsLink.hidden = false;
     shareBook.setBook(item.id);
@@ -731,6 +735,7 @@ async function loadItem(){
       await loadProgress();
     }
 
+    if(epoch!==readingEpoch)return;
     loading.style.display = "none";
     shell.style.display = "grid";
     document.querySelector(".mobile-reader-tools").hidden = false;
@@ -739,6 +744,7 @@ async function loadItem(){
     renderPrintableGuide();
 
   }catch(error){
+    if(epoch!==readingEpoch)return;
     console.error("Book reader error:", error);
     showBookLoadIssue(loading, "Could not load this book. Check your connection and try again.", loadItem);
   }
@@ -891,6 +897,7 @@ document.addEventListener("keydown",event=>{
 });
 
 onAuthStateChanged(auth,async user=>{
+  const epoch=++readingEpoch;
   stopListening(false);
   shell.style.display = "none";
   document.querySelector(".mobile-reader-tools").hidden = true;
@@ -910,9 +917,12 @@ onAuthStateChanged(auth,async user=>{
   slides = [];
   item = null;
   currentUser = user || null;
-  currentProfile = await loadProfile(user);
+  const profile=await loadProfile(user);
+  if(epoch!==readingEpoch)return;
+  currentProfile=profile;
   renderNav(currentProfile);
-  await loadItem();
+  await loadItem(epoch);
+  if(epoch!==readingEpoch)return;
   readerStatus.textContent = !currentUser && !preview ? "You can read without an account. Sign in only if you want to save progress." : "";
 });
 

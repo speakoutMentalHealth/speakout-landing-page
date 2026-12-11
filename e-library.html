@@ -140,12 +140,12 @@
   <div class="library-art" aria-hidden="true"><div class="art-book"><span>WELLBEING</span></div><div class="art-book"><span>KNOWLEDGE</span></div><div class="art-book"><span>GROWTH</span></div><div class="art-book"><span>DISCOVERY</span></div><div class="art-book"><span>LEARNING</span></div></div>
 </div></section>
 <section class="library-catalogue" id="books" aria-labelledby="catalogTitle"><div class="container">
-  <div class="catalog-section-heading"><div><span class="label">The reading room</span><h2 id="catalogTitle" tabindex="-1">Explore the collection</h2><p>Discover by title, author or subject. Choose a book to begin.</p></div><div class="library-legend" aria-label="Book access legend"><span><i class="legend-dot" aria-hidden="true"></i> Free to read</span><span><i class="legend-dot paid" aria-hidden="true"></i> Paid listing</span></div></div>
+  <div class="catalog-section-heading"><div><span class="label">The reading room</span><h2 id="catalogTitle" tabindex="-1">Explore the collection</h2><p>Discover by title, author or subject. Choose a book to begin.</p></div><div class="library-legend" aria-label="Book access legend"><span><i class="legend-dot" aria-hidden="true"></i> Free to read</span><span><i class="legend-dot paid" aria-hidden="true"></i> Members only · free with approved account</span><span><i class="legend-dot paid" aria-hidden="true"></i> Paid listing</span></div></div>
   <div class="panel library-filters" aria-label="Catalogue filters" role="group">
     <div class="controls-grid">
       <div><label for="searchInput">Search books</label><input id="searchInput" class="input" type="search" placeholder="Title, author or topic" autocomplete="off"></div>
       <div><label for="categoryFilter">Topic</label><select class="select" id="categoryFilter"><option value="all">All topics</option></select></div>
-      <div><label for="accessFilter">Access</label><select class="select" id="accessFilter"><option value="all">All books</option><option value="free">Free to read</option><option value="paid">Paid listings</option></select></div>
+      <div><label for="accessFilter">Access</label><select class="select" id="accessFilter"><option value="all">All books</option><option value="free">Free to read</option><option value="members">Members only</option><option value="paid">Paid listings</option></select></div>
       <div><label for="sectionFilter">Library section</label><select class="select" id="sectionFilter"><option value="all">All sections</option></select></div>
       <div><label for="sortFilter">Sort by</label><select class="select" id="sortFilter"><option value="featured">Featured</option><option value="newest">Newest</option><option value="title">Title A–Z</option></select></div>
     </div>
@@ -163,6 +163,7 @@
 </main><footer class="footer"><div class="container"><span>SpeakOut Mental Health Outreach · The E-Library</span><nav aria-label="Library footer"><a href="portal.html">Portal</a><a href="pages/privacy.html">Privacy</a><a href="pages/contact.html">Contact</a><a href="pages/donate.html">Support us</a></nav></div></footer>
 <script type="module">
 import { isPublicBook } from "./js/content-visibility.js";
+import { libraryAccess } from "./js/library-access-policy.js";
 import { libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent } from "./js/library-content.js";
 const byId = id => document.getElementById(id);
 const search = byId("searchInput"), category = byId("categoryFilter"), access = byId("accessFilter"), sort = byId("sortFilter");
@@ -174,12 +175,13 @@ let books = [], shown = pageSize, phase = "loading", shownFilters = "", shelfMod
 let savedOnly=false,savedBooks=new Set();
 try{const stored=JSON.parse(sessionStorage.getItem("speakout.library.saved")||"[]");if(Array.isArray(stored))savedBooks=new Set(stored.filter(x=>typeof x==="string"&&x.length<=180).slice(0,200));}catch{}
 const normalize = value => String(value ?? "").trim().toLowerCase();
-const accessOf = book => normalize(book.accessType || "free");
+const accessOf = book => libraryAccess(book);
 const categoryOf = book => normalize(book.category) || "general";
 const topic = value => value.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\bNgo\b/, "NGO");
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
 const priceLabel = book => {
   if (accessOf(book) === "free") return "Free";
+  if (accessOf(book) === "members") return "Members only";
   const amount = Number(book.price), currency = String(book.currency || "NGN").trim().toUpperCase();
   if (!Number.isFinite(amount) || amount <= 0) return "Paid listing";
   if (/^[A-Z]{3}$/.test(currency)) return new Intl.NumberFormat("en-NG", {style:"currency",currency,maximumFractionDigits:2}).format(amount);
@@ -273,12 +275,12 @@ const trimmedDescription = book => {
 function card(book) {
   const cover = libraryCoverUrl(book.coverUrl) || libraryCoverUrl(book.coverImage);
   const purchase = libraryWebUrl(book.purchaseUrl);
-  const external = accessOf(book) !== "free" && purchase.startsWith("https://");
+  const external = accessOf(book) === "paid" && purchase.startsWith("https://");
   const download = accessOf(book) === "free" && !hasLibraryReaderContent(book) && libraryReadingUrl(book);
-  const internalFree = accessOf(book) === "free" && !download;
+  const internalFree = (accessOf(book) === "free" && !download) || accessOf(book) === "members";
   const id = encodeURIComponent(book.id), name = safe(titleOf(book));
   const primary = external
-    ? '<a class="btn gold" href="' + safe(purchase) + '" target="_blank" rel="noopener noreferrer" aria-label="Visit seller for ' + name + ' (opens in a new tab)">Visit seller ↗</a>'
+    ? '<a class="btn gold" href="book-details.html?id=' + id + '&amp;from=public">View purchase options</a>'
     : download
     ? '<a class="btn primary" href="' + safe(download) + '" target="_blank" rel="noopener noreferrer" aria-label="Read ' + name + ' at the source (opens in a new tab)">Read at source ↗</a>'
     : internalFree
@@ -306,7 +308,7 @@ function matchingBooks() {
     return terms.every(term => hay.includes(term)) &&
       (category.value === "all" || categoryOf(book) === category.value) &&
       (!sectionFilter.value || sectionFilter.value==="all" || sectionOf(book).key===sectionFilter.value) &&
-      (access.value === "all" || (access.value === "free" ? accessOf(book) === "free" : accessOf(book) !== "free"));
+      (access.value === "all" || accessOf(book) === access.value);
   });
   return list.sort((a,b) => {
     if (sort.value === "title") return alphabetical(a,b);
@@ -431,7 +433,7 @@ function openShelfBook(book, origin) {
   const author=document.createElement("strong");author.textContent=String(book.author||book.authorName||"SpeakOut");
   const price=document.createElement("p");price.textContent=priceLabel(book);
   const description=document.createElement("p");description.textContent=trimmedDescription(book);
-  const label=document.createElement("span");label.className="shelf-access-label";label.textContent=free?"Free to read":"Paid listing";
+  const label=document.createElement("span");label.className="shelf-access-label";label.textContent=free?"Free to read":accessOf(book)==="members"?"Members only":"Paid listing";
   words.append(label,author,price,description);info.append(words);
   const actions=document.createElement("div");actions.className="shelf-actions";
   function link(label,href,external=false,destination=actions){const a=document.createElement("a");a.className="btn primary";a.textContent=label;a.href=href;if(external){a.target="_blank";a.rel="noopener noreferrer";}destination.append(a);}
@@ -462,8 +464,8 @@ function openShelfBook(book, origin) {
     reading.append(frame);
   }else{
     const heading=document.createElement("h3");heading.textContent="This book is locked";reading.append(heading);
-    const msg=document.createElement("p");msg.textContent="Purchase this edition through its approved external seller. Payment and access are handled by that seller.";reading.append(msg);
-    link("Continue to seller ↗",seller,true,reading);
+    const msg=document.createElement("p");msg.textContent="Sign in to SpeakOut to view the purchase option. The external seller handles payment and access.";reading.append(msg);
+    link("View purchase options",detail,false,reading);
   }
   if(free&&source){const heading=document.createElement("h3");heading.textContent="Read at the original source";const msg=document.createElement("p");msg.textContent="This edition is available through its source website.";reading.append(heading,msg);}
   link("Book details",detail);
