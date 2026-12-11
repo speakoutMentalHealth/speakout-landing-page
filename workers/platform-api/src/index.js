@@ -4,6 +4,7 @@ import { uploadTestEdition, downloadTestEdition } from "./bookstore-editions.js"
 import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
+import { academicSummaryPilotRoute } from "./academic-summary-pilot.js";
 import { communityEnrolmentRoute } from "./community-enrolment-route.js";
 import { parentMembershipPilotRoute, requireLegacyParentApprovalAllowed } from "./parent-membership-pilot.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
@@ -4686,6 +4687,19 @@ async function route(request, env, path, data) {
   let user = await authenticatedUser(request, env);
   // Same canonical approval guard as all protected routes; no dashboard queries.
   if (path === "/v1/auth/approval-check") return {approved:true,role:clean(user.profile.role)};
+  if (path.startsWith("/v1/academic-summary-pilot/")) {
+    const privateHeaders={"cache-control":"private, no-store"};
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging"||env.COMMUNITY_ACADEMIC_SYNTHETIC_PILOT!=="true")return json({error:"Synthetic preview unavailable."},503,privateHeaders);
+    try {
+      const pilotUser=await authenticatedUser(request,env);
+      const result=await academicSummaryPilotRoute({path,data,user:pilotUser,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
+      return json(result,200,privateHeaders);
+    } catch(error) {
+      const capacity=error.firestoreStatus==="RESOURCE_EXHAUSTED"||error.providerFailure?.status==="RESOURCE_EXHAUSTED";
+      const status=capacity?429:[400,403,404,409,503].includes(error.status)?error.status:503;
+      return json({error:status===429?"Database capacity temporarily unavailable.":status===400?"Invalid preview request.":"Synthetic preview unavailable or not assigned."},status,{...privateHeaders,...(capacity?{"retry-after":"300"}:{})});
+    }
+  }
   if (path.startsWith("/v1/community-enrolment/")) return communityEnrolmentRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
   if (path.startsWith("/v1/programme-materials/")) {
     return programmeMaterialsRoute({path, data, user, env, getDocument, queryDocumentsByField, transactionalSet, runTransaction, sha1Hex, sha1Base64Url});
