@@ -166,6 +166,10 @@ textarea{min-height:100px;resize:vertical}
 <input id="purchaseUrl" placeholder="https://selar.co/..." type="url"/>
 </div>
 </div>
+<div class="field" id="freeRightsField">
+<label><input id="freeDistributionAttestation" type="checkbox" required aria-describedby="freeRightsHelp"/> I own or have permission to let SpeakOut distribute this book, including its cover and any third-party material, for free.</label>
+<small id="freeRightsHelp">This is a private submission for review. Approval does not publish the book.</small>
+</div>
 <div class="notice warn">
       Submit only books you have the right to distribute or sell. Paid books link out to your own Selar, Amazon or other listing — SpeakOut does not process payments and never takes a cut.
     </div>
@@ -178,8 +182,8 @@ textarea{min-height:100px;resize:vertical}
 <h2>What happens next?</h2>
 <ul class="check">
 <li>Your submission is saved as Pending Review.</li>
-<li>A SpeakOut admin checks the details and cover.</li>
-<li>Approved books appear in the public E-Library.</li>
+<li>A SpeakOut reviewer checks the information. Free-book approval also requires an editorial and rights review.</li>
+<li>An approved free book remains private until a separate publication step. Approved external listings can appear in the public E-Library.</li>
 <li>You'll keep full ownership and control of your book.</li>
 </ul>
 <div class="actions">
@@ -241,6 +245,9 @@ coverFile.addEventListener("change",()=>{
 
 function updateAccessFields(){
   paidFields.classList.toggle("show",accessPaid.checked);
+  $("freeRightsField").hidden=accessPaid.checked;
+  $("freeRightsField").style.display=accessPaid.checked?"none":"";
+  $("freeDistributionAttestation").required=!accessPaid.checked;
 }
 accessFree.addEventListener("change",updateAccessFields);
 accessPaid.addEventListener("change",updateAccessFields);
@@ -272,6 +279,7 @@ submissionForm.addEventListener("submit",async event=>{
     const audience=[...document.querySelectorAll('.check-row input[type="checkbox"]:checked')].map(el=>el.value);
     if(!audience.length)audience.push("general");
 
+    if(!isPaid&&!$("freeDistributionAttestation").checked)throw new Error("Confirm you have permission for free distribution before submitting.");
     if(isPaid){
       if(!price||Number(price)<=0)throw new Error("Enter a price for a paid book.");
       if(!purchaseUrl)throw new Error("Enter the link where readers can buy your book.");
@@ -294,6 +302,7 @@ submissionForm.addEventListener("submit",async event=>{
       description,
       coverUrl,
       accessType:isPaid?"paid":"free",
+      ...(!isPaid?{freeDistributionAttestation:true}:{}),
       price:isPaid?Number(price):0,
       currency:isPaid?currency:"₦",
       purchasePlatform:isPaid?purchasePlatform:"",
@@ -310,10 +319,12 @@ submissionForm.addEventListener("submit",async event=>{
     });
 
     resultBox.className="notice ok";
-    resultBox.innerHTML="<strong>Submission received.</strong><br>Your book is now pending SpeakOut review. You'll see it in the E-Library once approved.";
+    resultBox.textContent=isPaid
+      ?"Submission received. Your external listing is pending review."
+      :"Submission received. Your free book is pending private review and has not been published.";
     submissionForm.reset();
     coverPreview.style.display="none";coverPreview.removeAttribute("src");
-    paidFields.classList.remove("show");
+    updateAccessFields();
     submitButton.textContent="Submit Another Book";
 
   }catch(error){
