@@ -73,6 +73,11 @@ a.card .btn{margin-top:auto}
 .stat strong{font-size:clamp(1.5rem,3vw,2.1rem)}
 a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3px}
 .hero a:focus-visible,.footer a:focus-visible{outline-color:#fff}
+#education-workspace{scroll-margin-top:110px;padding:20px 0}
+#education-workspace[hidden]{display:none}
+.education-gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+#education-workspace .actions .btn{min-height:44px;white-space:normal;text-align:center}
+#education-workspace .card h3{margin-top:0}
 @media(max-width:1100px){.g6,.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.actions{flex-wrap:wrap}}
 @media(max-width:560px){.nav{position:static}.g3,.g2,.g4:not(.stats-grid){grid-template-columns:1fr}.card,.panel{padding:14px;border-radius:20px}section{padding:22px 0}.hero{margin-top:12px}.hero .container{width:88%}.stat span{font-size:.85rem}.links .btn{width:auto}.stat{min-height:88px}}
 @media(prefers-reduced-motion:reduce){.links{scroll-behavior:auto}}
@@ -91,6 +96,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 </a>
 <nav class="links" aria-label="Admin destinations">
 <a class="btn dark" href="admin-dashboard.html" aria-current="page">Dashboard</a>
+<a class="btn soft" href="#education-workspace">Education</a>
 <a class="btn soft" href="admin-schools.html">Schools</a>
 <a class="btn soft" href="facilitator-materials.html">Programme Materials</a>
 <a class="btn soft" href="admin-users.html">Users</a>
@@ -129,6 +135,29 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 <div class="card stat"><strong id="externalCertCount">—</strong><span>External Certs Pending</span></div>
 <div class="card stat"><strong id="bookSubmissionCount">—</strong><span>Book Submissions Pending</span></div>
 </div>
+<section id="education-workspace" aria-labelledby="education-workspace-heading" hidden>
+<span class="label">School Without Walls</span>
+<h2 id="education-workspace-heading">Education operations workspace</h2>
+<p>Existing management tools in one place. Foundation status describes repository implementation, not production readiness.</p>
+<div class="grid g3">
+<article class="card"><h3>Institutions and people</h3><p>Manage existing schools, user approvals and facilitator coordination.</p><div class="actions"><a class="btn soft" href="admin-schools.html">Schools</a><a class="btn soft" href="admin-users.html">Users</a><a class="btn soft" href="admin-volunteers.html">Volunteers</a></div></article>
+<article class="card"><h3>Curriculum and learning</h3><p>Review curriculum references, existing courses and digital library content.</p><div class="actions"><a class="btn soft" href="national-curriculum.html">Curriculum</a><a class="btn soft" href="admin-courses.html">Courses</a><a class="btn soft" href="admin-books.html">Books</a><a class="btn soft" href="admin-content-review.html">Content review</a></div></article>
+<article class="card"><h3>Programme delivery</h3><p>Use existing programme materials and weekly operational reports.</p><div class="actions"><a class="btn soft" href="facilitator-materials.html">Materials</a><a class="btn soft" href="programme-weekly-reports.html">Weekly reports</a><a class="btn soft" href="admin-student-volunteering.html">Student volunteering</a></div></article>
+<article class="card"><h3>Assessment and credentials</h3><p>Open existing examinations, talent discovery and credential tools. Each retains its own access controls.</p><div class="actions"><a class="btn soft" href="exams.html">Exams</a><a class="btn soft" href="talent.html">Talent</a><a class="btn soft" href="admin-certificates.html">Certificates</a><a class="btn soft" href="admin-credentials.html">Credentials</a></div></article>
+<article class="card"><h3>Community and safeguarding</h3><p>Existing adult forum administration only; new Playground is not activated.</p><div class="actions"><a class="btn soft" href="admin-forum.html">Forum rooms</a><a class="btn soft" href="admin-forum-access.html">Access</a><a class="btn soft" href="admin-forum-review.html">Moderation</a></div></article>
+<article class="card"><h3>Partnerships and impact</h3><p>Review existing partnership, reporting and payment management tools. No new accounting system is activated.</p><div class="actions"><a class="btn soft" href="admin-partners.html">Partners</a><a class="btn soft" href="admin-impact.html">Impact</a><a class="btn soft" href="admin-reports.html">Reports</a><a class="btn soft" href="admin-payments.html">Payments</a></div></article>
+</div>
+<div class="panel" style="margin-top:16px">
+<h3>Implementation and release gates</h3>
+<p>These foundations have merged code, but the related operational interfaces and end-to-end acceptance are still required. No live learner, inventory or Playground totals are implied.</p>
+<div class="education-gates">
+<div class="mini-item"><h3>Parent membership and managed learners</h3><p>Verified consent, approval routes and enrolment interfaces</p><span class="pill">Integration required</span></div>
+<div class="mini-item"><h3>Offline learning and community academic ledger</h3><p>Trusted pack issuance, upload/review routes and academic history</p><span class="pill">Integration required</span></div>
+<div class="mini-item"><h3>Playground role separation</h3><p>Room issuance, server content authorization and moderation acceptance</p><span class="pill">Integration required</span></div>
+<div class="mini-item"><h3>Physical textbooks and projector custody</h3><p>Transactional inventory, booking locks and staff workflows</p><span class="pill">Integration required</span></div>
+<div class="mini-item"><h3>Unified central reporting</h3><p>Scoped aggregate service, reconciliation and privacy review</p><span class="pill">Integration required</span></div>
+</div></div>
+</section>
 <div class="grid g4" style="margin-top:18px">
 <a class="card" href="admin-mindcheck-access.html"><h3>MindCheck AI Pilot</h3><p>Review adult eligibility separately from volunteer approval and revoke AI access.</p><span class="btn soft">Review AI Access</span></a>
 <a class="card" href="admin-forum-access.html"><h3>Community Member Access</h3><p>Review adult eligibility, grant private-room access and assign scoped moderators.</p><span class="btn soft">Review Members</span></a>
@@ -198,32 +227,33 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 <span class="btn dark">Open Reports</span>
 </a>
 </div>
+<p class="metric-help">The following lists show up to eight records per collection, not the complete queue or most recent records. Open the relevant management area for the full list. Records without a status may be excluded by the existing filters.</p>
 <div class="grid g3" style="margin-top:18px">
 <div class="panel">
 <span class="label">Pending Users</span>
-<h2>Users needing approval</h2>
+<h2>Non-approved accounts preview</h2>
 <div class="mini-list" id="pendingUsers"></div>
 </div>
 <div class="panel">
 <span class="label">Schools</span>
-<h2>Recent school records</h2>
+<h2>School records preview</h2>
 <div class="mini-list" id="recentSchools"></div>
 </div>
 <div class="panel">
 <span class="label">Payments</span>
-<h2>Pending payment reviews</h2>
+<h2>Non-approved payments preview</h2>
 <div class="mini-list" id="pendingPayments"></div>
 </div>
 </div>
 <div class="grid g2" style="margin-top:18px">
 <div class="panel">
 <span class="label">Contributor Review</span>
-<h2>Pending contributors</h2>
+<h2>Non-approved contributor applications</h2>
 <div class="mini-list" id="pendingContributors"></div>
 </div>
 <div class="panel">
 <span class="label">Content Review</span>
-<h2>Recent content</h2>
+<h2>Content preview</h2>
 <div class="mini-list" id="recentContent"></div>
 </div>
 </div>
@@ -243,6 +273,7 @@ import {
 import {
   collection,
   getDocs,
+  getCountFromServer,
   query,
   where,
   doc,
@@ -250,6 +281,8 @@ import {
   limit
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { requireRoles } from "./launch-role-guard.js";
+
+const PREVIEW_LIMIT = 8;
 
 function show(message, type = ""){
   statusBox.textContent = message;
@@ -277,8 +310,8 @@ function itemCard(title, meta, tags = ""){
 
 async function countCollection(name){
   try{
-    const snap = await getDocs(collection(db, name));
-    return snap.size || 0;
+    const snap = await getCountFromServer(collection(db, name));
+    return snap.data().count;
   }catch(error){
     return "—";
   }
@@ -290,10 +323,10 @@ async function requireAdmin(callback){
 
 async function countPendingExternalCerts(){
   try{
-    const snap = await getDocs(
+    const snap = await getCountFromServer(
       query(collection(db, "externalLearningRecords"), where("status", "==", "pending_review"))
     );
-    return snap.size || 0;
+    return snap.data().count;
   }catch(error){
     return "—";
   }
@@ -301,10 +334,10 @@ async function countPendingExternalCerts(){
 
 async function countPendingBookSubmissions(){
   try{
-    const snap = await getDocs(
+    const snap = await getCountFromServer(
       query(collection(db, "bookSubmissions"), where("status", "==", "pending"))
     );
-    return snap.size || 0;
+    return snap.data().count;
   }catch(error){
     return "—";
   }
@@ -326,7 +359,7 @@ async function loadPendingUsers(){
     const snap = await getDocs(
       query(
         collection(db, "users"),
-        where("status", "!=", "approved")
+        where("status", "!=", "approved"), limit(PREVIEW_LIMIT)
       )
     );
 
@@ -341,7 +374,7 @@ async function loadPendingUsers(){
       );
     });
 
-    pendingUsers.innerHTML = html || "<div class='notice ok'>No pending users.</div>";
+    pendingUsers.innerHTML = html || "<div class='notice ok'>No matching non-approved accounts.</div>";
 
   }catch(error){
     pendingUsers.innerHTML = "<div class='notice warn'>Could not load pending users.</div>";
@@ -350,7 +383,7 @@ async function loadPendingUsers(){
 
 async function loadSchools(){
   try{
-    const snap = await getDocs(collection(db, "schools"));
+    const snap = await getDocs(query(collection(db, "schools"), limit(PREVIEW_LIMIT)));
     let html = "";
 
     snap.forEach(d => {
@@ -374,7 +407,7 @@ async function loadPayments(){
     const snap = await getDocs(
       query(
         collection(db, "payments"),
-        where("status", "!=", "approved")
+        where("status", "!=", "approved"), limit(PREVIEW_LIMIT)
       )
     );
 
@@ -389,7 +422,7 @@ async function loadPayments(){
       );
     });
 
-    pendingPayments.innerHTML = html || "<div class='notice ok'>No pending payments.</div>";
+    pendingPayments.innerHTML = html || "<div class='notice ok'>No matching non-approved payments.</div>";
 
   }catch(error){
     pendingPayments.innerHTML = "<div class='notice warn'>Could not load payments.</div>";
@@ -401,7 +434,7 @@ async function loadContributors(){
     const snap = await getDocs(
       query(
         collection(db, "contributorApplications"),
-        where("status", "!=", "approved")
+        where("status", "!=", "approved"), limit(PREVIEW_LIMIT)
       )
     );
 
@@ -416,7 +449,7 @@ async function loadContributors(){
       );
     });
 
-    pendingContributors.innerHTML = html || "<div class='notice ok'>No pending contributors.</div>";
+    pendingContributors.innerHTML = html || "<div class='notice ok'>No matching non-approved contributors.</div>";
 
   }catch(error){
     pendingContributors.innerHTML = "<div class='notice warn'>Could not load contributors.</div>";
@@ -425,8 +458,8 @@ async function loadContributors(){
 
 async function loadRecentContent(){
   try{
-    const bookSnap = await getDocs(collection(db, "books"));
-    const courseSnap = await getDocs(collection(db, "courses"));
+    const bookSnap = await getDocs(query(collection(db, "books"), limit(PREVIEW_LIMIT)));
+    const courseSnap = await getDocs(query(collection(db, "courses"), limit(PREVIEW_LIMIT)));
 
     let html = "";
 
@@ -461,7 +494,9 @@ logoutLink.addEventListener("click", async e => {
   location.href = "auth.html";
 });
 
-requireAdmin(async () => {
+requireAdmin(async (user, profile) => {
+  const workspace = document.getElementById("education-workspace");
+  if (profile?.status === "approved" && ["admin","super_admin"].includes(profile.role) && !profile.supportMode) workspace.hidden = false;
   await loadCounts();
   await loadPendingUsers();
   await loadSchools();
