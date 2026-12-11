@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL(path,root),"utf8");
 
 const pages=[
   "student-dashboard.html","teacher-dashboard.html","parent-dashboard.html",
-  "my-courses.html","my-library.html","progress.html","certificates.html",
+  "my-courses.html","progress.html","certificates.html",
   "learning-portfolio.html","credential-passport.html","certificate-center.html",
   "course-details.html","external-learning-submit.html"
 ];
@@ -80,3 +80,5 @@ test("extracted learner modules use valid imports and parse after import removal
     assert.doesNotThrow(()=>new Function(stripped),helper);
   }
 });
+
+test("the legacy library alias has no separate learner runtime",()=>{const h=read("my-library.html");assert.match(h,/rel="canonical" href="e-library.html"/);assert.match(h,/content="0;url=e-library.html"/);assert.doesNotMatch(h,/<script|<style|<form/);});

@@ -1,4 +1,5 @@
 import { libraryCoverUrl, libraryWebUrl } from "./library-content.js";
+import { memberBookMetadata } from "./library-access-policy.js";
 
 const normalize = value => String(value ?? "").trim().toLowerCase();
 const hasText = value => typeof value === "string" && value.trim().length > 0;
@@ -100,6 +101,13 @@ export function bookReadiness(item = {}) {
 
   const hasAuthor = hasText(item.author) || hasText(item.authorName);
   const hasCover = hasSafeAssetPath(item.coverUrl) || hasSafeAssetPath(item.coverImage);
+  // Members-only listings deliberately contain metadata rather than the private manuscript.
+  if(normalize(item.accessType)==="members"){
+    if(!memberBookMetadata(item))reasons.push("Member listing must contain only approved metadata and a content version");
+    if(!hasAuthor)reasons.push("Add an author");
+    if(!hasCover)reasons.push("Add a safe cover image");
+    return {ready:reasons.length===0,reasons,wordCount:0,minimumWords:0,kind:"member-book-listing"};
+  }
   // External paid listings are reviewed catalogue entries, not hosted manuscripts.
   // Their private full text remains with the seller; never require it in a public record.
   if (normalize(item.accessType) === "paid" && hasText(item.purchaseUrl)) {

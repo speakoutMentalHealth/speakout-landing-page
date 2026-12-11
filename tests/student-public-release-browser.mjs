@@ -65,7 +65,7 @@ try{
   return "18 page/viewport checks; no auth or media playback";
  });
  await check("shared student foundation, active dock and light/dark readability",async()=>{
-  const samples=["pages/student-advantage.html","pages/student-learning.html","pages/student-support-money.html","pages/student-course-academic-presentations.html","student-dashboard.html","student-library.html","student-volunteering.html"];
+  const samples=["pages/student-advantage.html","pages/student-learning.html","pages/student-support-money.html","pages/student-course-academic-presentations.html","student-dashboard.html","student-volunteering.html"];
   for(const width of [390,1280]){
    await page.setViewportSize({width,height:844});
    for(const path of samples){
@@ -84,7 +84,7 @@ try{
     await fit();
    }
   }
-  return "14 static page/viewport checks; shared tokens, theme palette, active dock; no authenticated data access";
+  return "12 static page/viewport checks; shared tokens, theme palette, active dock; library aliases verified separately; no authenticated data access";
  });
  await check("Academy and academic shared design at phone and desktop widths",async()=>{
   for(const width of [320,390,1280]){
@@ -217,7 +217,8 @@ try{
    {...book,id:"contemporary",title:"Contemporary Reading and Reflective Story Collection",author:"An exceptionally long author name for typography containment",category:"fiction"},
    {...book,id:"financial",title:"Budgeting and Cash-Flow Workbook",author:"SpeakOut Mental Health Outreach",category:"financial-literacy"},
    {...book,id:"external-paid",title:"External Paid Reading Fixture",accessType:"paid",price:1500,currency:"NGN",purchaseUrl:"https://example.com/book-checkout",category:"mental-health",chapters:[]},
-   {...book,id:"native-premium",title:"Native Premium Reading Fixture",accessType:"premium",price:1500,currency:"NGN",category:"mental-health"}
+   {...book,id:"native-premium",title:"Native Premium Reading Fixture",accessType:"premium",price:1500,currency:"NGN",category:"mental-health"},
+   {id:"reserved-fixture",title:"Reserved Members Workbook Fixture",author:"SpeakOut",category:"mental-health",status:"published",accessType:"members",price:0,contentVersion:"v1",coverUrl:"images/logo.png",shortDescription:"Metadata-only reserved title"}
   ];
   let unexpectedWrites=0;
   const proxied=await browser.newContext({reducedMotion:"reduce"});
@@ -286,9 +287,9 @@ try{
     await tab.locator("#bookGrid .shelf-spine").click();
     await tab.locator("#shelfDialog[open]").waitFor();
     assert.equal(await tab.locator("#shelfDialog iframe").count(),0,"External seller is never embedded");
-    const seller=tab.locator("#shelfDialog a").filter({hasText:"Continue to seller"});
-    assert.equal(await seller.getAttribute("href"),"https://example.com/book-checkout");
-    assert.equal(await seller.getAttribute("target"),"_blank");
+    const seller=tab.locator("#shelfDialog a").filter({hasText:"View purchase options"});
+    assert.match(await seller.getAttribute("href"),/^book-details\.html\?id=external-paid/);
+    assert.equal(await tab.locator('#shelfDialog a[href="https://example.com/book-checkout"]').count(),0);
     await tab.locator("#shelfClose").click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
     await search.fill("Native Premium Reading Fixture");
@@ -297,6 +298,14 @@ try{
     await gate.getByRole("heading",{name:"Sign in to unlock this book"}).waitFor();
     assert.equal(await gate.locator("#shell").isHidden(),true,"Guest premium reader stays locked");
     assert.equal(new URL(await gate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),origin).searchParams.get("libraryReturn"),"/book-reader.html?id=native-premium");
+    await tab.locator("#shelfClose").click();
+    await tab.locator("#shelfDialog").waitFor({state:"hidden"});
+    await search.fill("Reserved Members Workbook Fixture");
+    await tab.locator("#bookGrid .shelf-spine").click();
+    const reservedGate=tab.frameLocator("#shelfBody iframe");
+    await reservedGate.getByRole("heading",{name:"Sign in to unlock this book"}).waitFor();
+    assert.equal(await reservedGate.locator("#shell").isHidden(),true);
+    assert.equal(new URL(await reservedGate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),origin).searchParams.get("libraryReturn"),"/book-reader.html?id=reserved-fixture");
     await tab.locator("#shelfClose").click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
     await search.fill(book.title);
@@ -401,11 +410,16 @@ try{
     await tab.locator("#bookGrid article").first().waitFor();
     if(width!==320)await tab.screenshot({path:evidence+"/public-library-"+width+".png",fullPage:false});
    }
+   for(const alias of ["student-library.html","teacher-library.html","parent-library.html","my-library.html","learning/library.html","learning/e-library.html","learning/my-library.html","portal/library/index.html"]){
+    await tab.goto(origin+"/"+alias,{waitUntil:"domcontentloaded"});await tab.waitForURL(url=>url.pathname==="/e-library.html");
+    await tab.locator("#bookGrid article").first().waitFor();
+    assert.equal(await tab.locator(".library-hero h1").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),true,alias);
+   }
    const roleRoutes=await tab.evaluate(async()=>{
     const {readingLibraryHref}=await import("/js/library-navigation.js");
     return ["student","parent","teacher"].map(role=>[readingLibraryHref({role}),readingLibraryHref({role},true)]);
    });
-   assert.deepEqual(roleRoutes,["student","parent","teacher"].map(role=>[role+"-library.html","e-library.html"]));
+   assert.deepEqual(roleRoutes,["student","parent","teacher"].map(()=>["e-library.html","e-library.html"]));
    assert.equal(unexpectedWrites,0,"Guest issued an unexpected non-GET request");
    return "320/390/1280px; real page markup and handlers, fixture catalogue and anonymous auth; read-aloud control exercised with a speech mock (no native audio or physical phones).";
   }finally{await proxied.close();}

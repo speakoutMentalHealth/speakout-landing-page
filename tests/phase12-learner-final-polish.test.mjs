@@ -5,7 +5,7 @@ import test from "node:test";
 const root=new URL("../",import.meta.url);
 const read=path=>readFileSync(new URL(path,root),"utf8");
 
-const compactPortalPages=["my-courses.html","my-library.html","progress.html","certificates.html"];
+const compactPortalPages=["my-courses.html","progress.html","certificates.html"];
 
 test("compact learner pages use centralized role navigation instead of duplicated menu markup",()=>{
   for(const page of compactPortalPages){
@@ -19,7 +19,6 @@ test("compact learner pages use centralized role navigation instead of duplicate
 test("compact learner modules render navigation through one shared role-nav helper",()=>{
   const expected={
     "js/learner/my-courses.js":"Courses",
-    "js/learner/my-library.js":"Library",
     "js/learner/progress.js":"Progress",
     "js/learner/certificates.js":"Certificates"
   };
@@ -67,13 +66,7 @@ test("learner pages no longer depend on external Google fonts",()=>{
   }
 });
 
-test("library waits for authenticated user before reading protected content",()=>{
-  const source=read("js/learner/my-library.js");
-  assert.match(source,/SO\.onAuthStateChanged\(SO\.auth,async user/u);
-  assert.match(source,/if\(!user\)return/u);
-  assert.match(source,/await renderLearnerNav\(user,"Library"\)/u);
-  assert.match(source,/await load\(\)/u);
-});
+test("library catalogue stays public but the reserved reader waits for approved authentication and protected storage",()=>{const alias=read("my-library.html"),reader=read("book-reader.html"),policy=read("js/library-access-policy.js"),rules=read("firebase/firestore.rules");assert.match(alias,/content="0;url=e-library.html"/);assert.match(reader,/onAuthStateChanged\(auth,async user/);assert.match(reader,/if\(epoch!==readingEpoch\|\|!currentUser\|\|!canAccess\(item\)\)return;/);assert.match(reader,/getDocFromServer\(doc\(db,"memberLibraryContent",item.id\)\)/);assert.match(policy,/profile\?\.status!=="approved"/);assert.match(rules,/match \/memberLibraryContent\/\{bookId\}[\s\S]*?allow get: if isApproved\(\)/);});
 
 
 test("role dashboards reuse shared formatting helpers instead of maintaining three copies",()=>{

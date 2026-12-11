@@ -38,10 +38,10 @@ test("legacy nested learner routes redirect to canonical organized pages",()=>{
 
   assert.match(courses,/data-redirect-target="\.\.\/my-courses\.html"/u);
   assert.match(courses,/rel="canonical" href="\.\.\/my-courses\.html"/u);
-  assert.match(library,/data-redirect-target="\.\.\/my-library\.html"/u);
-  assert.match(library,/rel="canonical" href="\.\.\/my-library\.html"/u);
+  assert.match(library,/content="0;url=\.\.\/e-library\.html"/u);
+  assert.match(library,/rel="canonical" href="\.\.\/e-library\.html"/u);
   assert.match(courses,/js\/learner\/legacy-redirect\.js/u);
-  assert.match(library,/js\/learner\/legacy-redirect\.js/u);
+  assert.doesNotMatch(library,/<script/u);
   assert.doesNotMatch(courses,/dashboard-shared|fonts\.googleapis|SO\.getAll/u);
   assert.doesNotMatch(library,/dashboard-shared|fonts\.googleapis|SO\.getAll/u);
   assert.match(redirect,/destination\.search=window\.location\.search/u);
