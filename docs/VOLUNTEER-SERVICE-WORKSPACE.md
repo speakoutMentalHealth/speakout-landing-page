@@ -1,0 +1,2 @@
+# Volunteer and facilitator centre
+Dedicated public centre and approved-role service directory. Reuses existing volunteer qualification, student volunteer events, programme assignment/materials and report workflows; does not create certificates, grant facilitator status, enroll learners or allocate staff. Existing destination authorization remains responsible for scope. No new database queries beyond existing approved profile guard; no listeners or writes. Community deployment and independent safeguarding/qualification review remain outstanding.
