@@ -133,7 +133,7 @@ test("legacy portal aliases redirect to their maintained routes", async () => {
   const redirects = new Map(firebase.hosting.redirects.map(item => [item.source, item]));
   const expected = new Map([
     ["/portal/courses/**", "/my-courses.html"],
-    ["/portal/library/**", "/my-library.html"],
+    ["/portal/library/**", "/e-library.html"],
     ["/portal/progress/**", "/progress.html"],
     ["/portal/certificates/**", "/certificates.html"],
     ["/portal/workshops/**", "/workshops.html"],
@@ -333,14 +333,15 @@ test("public catalogues only render complete published learning content", async 
     const runtime = (await Promise.all(sources.map(source => readFile(path.join(root, source), "utf8")))).join("\n");
     assert.match(runtime, /isPublicCourse/u, file);
   }
+  for (const alias of ["my-library.html","student-library.html","teacher-library.html","parent-library.html"]) {
+    const source=await readFile(path.join(root,alias),"utf8");
+    assert.match(source,/content="0;url=e-library.html"/u,alias);
+    assert.doesNotMatch(source,/<script/u,alias);
+  }
   const bookRuntimes = new Map([
     ["e-library.html", ["e-library.html"]],
-    ["my-library.html", ["my-library.html", "js/learner/my-library.js"]],
     ["book-details.html", ["book-details.html"]],
     ["book-reader.html", ["book-reader.html"]],
-    ["teacher-library.html", ["teacher-library.html"]],
-    ["student-library.html", ["student-library.html"]],
-    ["parent-library.html", ["parent-library.html"]],
   ]);
   for (const [file, sources] of bookRuntimes) {
     const runtime = (await Promise.all(sources.map(source => readFile(path.join(root, source), "utf8")))).join("\n");

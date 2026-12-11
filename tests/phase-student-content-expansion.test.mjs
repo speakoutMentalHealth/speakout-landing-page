@@ -33,7 +33,8 @@ test("free reading collection links are distinct publisher destinations",()=>{
  const links=[...page.matchAll(/href="(https:\/\/[^"]+)" rel="noreferrer"/g)].map(m=>m[1]);
  assert.equal(links.length,84);assert.equal(new Set(links).size,84);
  assert.ok(links.every(url=>["openstax.org","www.africanstorybook.org","storybooksafricanlanguages.net.globalstorybooks.net"].includes(new URL(url).hostname)));
- assert.match(read("student-library.html"),/href="pages\/student-reading-collections\.html"/);
+ assert.match(read("student-library.html"),/content="0;url=e-library.html"/);
+ assert.match(read("e-library.html"),/href="pages\/student-reading-collections\.html"/);
 });
 
 test("Free OpenLearn courses use 26 distinct provider destinations",()=>{

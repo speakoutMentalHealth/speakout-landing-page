@@ -65,7 +65,7 @@ try{
   return "18 page/viewport checks; no auth or media playback";
  });
  await check("shared student foundation, active dock and light/dark readability",async()=>{
-  const samples=["pages/student-advantage.html","pages/student-learning.html","pages/student-support-money.html","pages/student-course-academic-presentations.html","student-dashboard.html","student-library.html","student-volunteering.html"];
+  const samples=["pages/student-advantage.html","pages/student-learning.html","pages/student-support-money.html","pages/student-course-academic-presentations.html","student-dashboard.html","student-volunteering.html"];
   for(const width of [390,1280]){
    await page.setViewportSize({width,height:844});
    for(const path of samples){
@@ -84,7 +84,7 @@ try{
     await fit();
    }
   }
-  return "14 static page/viewport checks; shared tokens, theme palette, active dock; no authenticated data access";
+  return "12 static page/viewport checks; shared tokens, theme palette, active dock; library aliases verified separately; no authenticated data access";
  });
  await check("Academy and academic shared design at phone and desktop widths",async()=>{
   for(const width of [320,390,1280]){
@@ -400,6 +400,11 @@ try{
     await back.click();await tab.waitForURL(url=>url.pathname==="/e-library.html");
     await tab.locator("#bookGrid article").first().waitFor();
     if(width!==320)await tab.screenshot({path:evidence+"/public-library-"+width+".png",fullPage:false});
+   }
+   for(const alias of ["student-library.html","teacher-library.html","parent-library.html","my-library.html","learning/library.html","learning/e-library.html","learning/my-library.html","portal/library/index.html"]){
+    await tab.goto(origin+"/"+alias,{waitUntil:"domcontentloaded"});await tab.waitForURL(url=>url.pathname==="/e-library.html");
+    await tab.locator("#bookGrid article").first().waitFor();
+    assert.equal(await tab.locator(".library-hero h1").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),true,alias);
    }
    const roleRoutes=await tab.evaluate(async()=>{
     const {readingLibraryHref}=await import("/js/library-navigation.js");
