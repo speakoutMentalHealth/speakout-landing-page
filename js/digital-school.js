@@ -9,6 +9,7 @@ function setClasses(){const s=FRAMEWORKS.find(f=>f.id===framework.value)?.stages
 function setSubjects(){el("topicSearch").value="";const s=subjectStructure(selected());options(subject,[["","All resource areas"],...s.subjects.map(x=>[x.name,x.name])]);subject.disabled=!s.subjects.length;render();}
 function render(){
  const sel=selected(),structure=subjectStructure(sel),list=el("subjects"),resources=el("resources");
+ for(const b of el("stageShortcuts").querySelectorAll("button"))b.setAttribute("aria-pressed",String(framework.value==="ng"&&stage.value===b.dataset.stage));
  list.replaceChildren();resources.replaceChildren();
  el("selection").textContent=sel?[sel.framework.label,sel.stage.label,sel.classLevel].filter(Boolean).join(" / "):"Classroom selection unavailable.";
  const notes={"recorded-subject-framework":"Recorded national subject offerings by class group. Subject and lesson outcome mapping still requires educator review.","provisional-early-years":"Provisional developmental areas, not an official Nursery 1–3 syllabus. Exact age and class placement require review.","separate-framework-pending":"England is a separate planning pathway. Subject and lesson mappings have not yet been prepared; Nigerian resources are not presented as aligned to it.","programme-specific":"Tertiary learning requires the appropriate programme, qualification and institution standards. No universal tertiary syllabus or approved degree content is implied.","unavailable":"No verified subject structure is available for this selection."};
@@ -27,4 +28,7 @@ function render(){
 async function load(){if(loadState==="loading"&&catalogue!==null)return;loadState="loading";render();try{
  const response=await fetch("data/home-learning-catalog.json");if(!response.ok)throw Error("Unavailable");const data=await response.json();if(!Array.isArray(data.resources))throw Error("Invalid catalogue");catalogue=data;loadState="ready";
  }catch{loadState="failed";}render();}
-framework.addEventListener("change",setStages);stage.addEventListener("change",setClasses);level.addEventListener("change",setSubjects);subject.addEventListener("change",render);el("topicSearch").addEventListener("input",render);el("clearTopic").addEventListener("click",()=>{el("topicSearch").value="";render();el("topicSearch").focus();});el("retry").addEventListener("click",load);setStages();load();
+framework.addEventListener("change",setStages);stage.addEventListener("change",setClasses);level.addEventListener("change",setSubjects);subject.addEventListener("change",render);el("topicSearch").addEventListener("input",render);el("clearTopic").addEventListener("click",()=>{el("topicSearch").value="";render();el("topicSearch").focus();});el("retry").addEventListener("click",load);
+function openStage(id,focus=false){const f=FRAMEWORKS.find(f=>f.id==="ng");if(!f?.stages.some(s=>s.id===id))return;framework.value="ng";setStages();stage.value=id;setClasses();if(focus)stage.focus();}
+for(const b of el("stageShortcuts").querySelectorAll("button"))b.addEventListener("click",()=>openStage(b.dataset.stage,true));
+setStages();openStage(location.hash.slice(1));window.addEventListener("hashchange",()=>openStage(location.hash.slice(1)));load();
