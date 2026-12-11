@@ -43,6 +43,18 @@ try {
       await page.goto(base+"/school-without-walls.html");
       assert.equal(await page.locator(".edu-feature").count(),6);
       assert.equal(await page.locator(".edu-department-detail").count(),15);
+      assert.equal(await page.locator(".department:visible").count(),15);
+      await page.getByRole("button",{name:"Learning",exact:true}).click();
+      assert.equal(await page.locator(".department:visible").count(),7);
+      await page.getByLabel("Find a department",{exact:true}).fill("Virtual Laboratories");
+      assert.equal(await page.locator(".department:visible").count(),1);
+      assert.equal(await page.locator("#labs").isVisible(),true);
+      await page.getByLabel("Find a department",{exact:true}).fill("no-such-department");
+      assert.equal(await page.locator("#departmentEmpty").isVisible(),true);
+      await page.getByRole("button",{name:"Clear",exact:true}).click();
+      assert.equal(await page.locator(".department:visible").count(),15);
+      assert.equal(await page.locator(".edu-navigation [aria-current=page]").count(),1);
+      await page.screenshot({path:evidence+"/campus-v3-"+width+".png",fullPage:false});
       await page.locator("#digital-school summary").click();
       assert.equal(await page.locator("#digital-school details").getAttribute("open"),"");
       await page.goto(base+"/digital-school.html#ng-primary");
