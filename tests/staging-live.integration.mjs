@@ -225,6 +225,44 @@ try {
     cleanupPaths.push(path);
   }
 
+  // Cross-feature release regression: use existing synthetic accounts and
+  // two uniquely named staging-only documents. Never enable the private pilots.
+  const reservedId = `integration-reserved-${suffix}`;
+  const listingPath = `books/${reservedId}`;
+  const manuscriptPath = `memberLibraryContent/${reservedId}`;
+  const listing = { title: "Synthetic reserved workbook", author: "Acceptance fixture", status: "published", accessType: "members", price: 0, contentVersion: "v1", coverUrl: "images/logo.png" };
+  const manuscript = { status: "released", contentVersion: "v1", chapters: ["One","Two","Three"].map(title => ({title,body:"Synthetic acceptance content only."})) };
+  for (const [path,data] of [[listingPath,listing],[manuscriptPath,manuscript]]) {
+    cleanupPaths.push(path);
+    const seeded=await firestore(path,{method:"PATCH",data});
+    assert.equal(seeded.response.ok,true,"Unable to seed synthetic reserved edition");
+  }
+  const publicListing=await fetch(`${firestoreBase}/${listingPath}`,{signal:AbortSignal.timeout(15000)});
+  assert.equal(publicListing.status,200,"Guests must discover reserved titles");
+  const listingData=decodedFields((await publicListing.json()).fields);
+  assert.equal(listingData.accessType,"members");
+  assert.equal(Object.hasOwn(listingData,"chapters"),false);
+  const guestBody=await fetch(`${firestoreBase}/${manuscriptPath}`,{signal:AbortSignal.timeout(15000)});
+  assert.ok([401,403].includes(guestBody.status),"Guest manuscript read must be denied");
+  const memberBody=await firestore(manuscriptPath,{token:learner.idToken});
+  assert.equal(memberBody.response.status,200,"Approved signed-in reader must receive reserved content");
+  assert.deepEqual(memberBody.data.chapters,manuscript.chapters);
+  const changed=await firestore(manuscriptPath,{method:"PATCH",token:admin.idToken,data:{...manuscript,contentVersion:"forbidden"}});
+  assert.equal(changed.response.status,403,"Client admin must not alter private manuscript");
+  // The new private pilot flags must remain off during normal release acceptance.
+  // Accept only a closed-pilot 503, not a successful read or unrelated missing route.
+  for(const [path,token] of [
+    ["/v1/playground-pilot/catalog",learner.idToken],
+    ["/v1/academic-summary-pilot/read",schoolAdmin.idToken],
+    ["/v1/institutional-fund-pilot/read",admin.idToken]
+  ]){
+    const denied=await worker(path,token,{});
+    assert.equal(denied.response.status,503,path+" must remain closed without explicit activation");
+    assert.match(denied.response.headers.get("cache-control")||"",/no-store/);
+    assert.match(denied.body.error||"",/Synthetic preview unavailable/i);
+  }
+  console.log("PASS: unified library membership boundary and three disabled private pilot routes");
+  
   // Exercise the actual verified-JWT -> receipt -> Firestore -> admin response flow.
   const authClaims = JSON.parse(Buffer.from(admin.idToken.split(".")[1], "base64url").toString("utf8"));
   const accountKey = createHash("sha256").update(`${projectId}:${admin.localId}`).digest("hex");
