@@ -1074,3 +1074,20 @@ test("community academic records and nested consent evidence deny all direct cli
   await assertFails(getDoc(doc(db,"communityAcademic/v1/consents/consent-a")));
  }
 });
+
+
+test("institutional finance records and nested grants deny direct clients",async()=>{
+ await seed("users/finance-admin",profile("finance-admin","super_admin"));
+ await seed("users/finance-staff",profile("finance-staff","admin"));
+ await seed("institutionalFinance/v1/funds/fund-a",{balanceMinor:100});
+ await seed("institutionalFinance/v1/access/finance-admin",{active:true});
+ for(const uid of ["finance-admin","finance-staff"]){
+  const db=testEnv.authenticatedContext(uid).firestore();
+  const fund=doc(db,"institutionalFinance/v1/funds/fund-a");
+  await assertFails(getDoc(fund));
+  await assertFails(updateDoc(fund,{balanceMinor:0}));
+  await assertFails(deleteDoc(fund));
+  await assertFails(setDoc(doc(db,"institutionalFinance/v1/evidence/forged"),{status:"verified"}));
+  await assertFails(getDoc(doc(db,"institutionalFinance/v1/access/finance-admin")));
+ }
+});
