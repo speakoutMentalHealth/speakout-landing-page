@@ -5,6 +5,7 @@ import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } 
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
 import { communityEnrolmentRoute } from "./community-enrolment-route.js";
+import { parentMembershipPilotRoute, requireLegacyParentApprovalAllowed } from "./parent-membership-pilot.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
@@ -4605,6 +4606,10 @@ async function route(request, env, path, data) {
       transaction: fn => runTransaction(env, fn), digest: sha256Key
     });
   }
+  if (path.startsWith("/v1/parent-membership-pilot/")) {
+    const identity=await verifiedIdentity(request,env);
+    return parentMembershipPilotRoute({path,data,uid:identity.uid,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
+  }
   if (path === "/v1/onboarding/school-user") {
     return onboardSchoolUser(request, env, data);
   }
@@ -5041,6 +5046,7 @@ async function route(request, env, path, data) {
         throw Object.assign(new Error("This account cannot manage the requested parent-child link."), { status: 403 });
       }
 
+      if(nextStatus==="approved") await requireLegacyParentApprovalAllowed({tx,env,parentId:link.parentId});
       const parent = await tx.get("users/" + safeId(link.parentId, "parent identifier"));
       const student = await tx.get("users/" + safeId(link.studentId, "student identifier"));
       if (!parent || normalized(parent.role) !== "parent") {
@@ -5108,6 +5114,7 @@ async function route(request, env, path, data) {
         throw Object.assign(new Error("This account role cannot be managed here."), { status: 403 });
       }
       const now = new Date().toISOString();
+      if(status==="approved"&&normalized(target.role)==="parent") await requireLegacyParentApprovalAllowed({tx,env,parentId:targetUserId});
       const verificationStatus =
         status === "approved" ? "verified" :
         status === "rejected" ? "rejected" :
@@ -5837,7 +5844,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);
@@ -5892,6 +5899,10 @@ export default {
           return json({error:"The exam service is temporarily unavailable. Please try again."}, 503, headers);
         }
         return json({error:error.message}, error.status, headers);
+      }
+      if (path.startsWith("/v1/parent-membership-pilot/")) {
+        const status=error.status || 500;
+        return json({error:status>=500?"Parent membership pilot unavailable. No change confirmed.":error.message},status,headers);
       }
       if (path.startsWith("/v1/community-enrolment/")) {
         const status=error.status || 500;
