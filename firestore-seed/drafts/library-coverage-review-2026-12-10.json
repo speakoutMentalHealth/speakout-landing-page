@@ -1,0 +1,372 @@
+{
+  "source": "Repository source snapshot, not live Firestore; not publication approval",
+  "status": "review-required",
+  "curriculumReferences": {
+    "Nigeria": "https://nerdc.gov.ng/content_manager/new_curriculum_home.html",
+    "England": "https://www.gov.uk/government/collections/national-curriculum"
+  },
+  "academicResources": [
+    {
+      "id": "nursery-counting",
+      "level": "Nursery",
+      "subject": "Numeracy",
+      "topic": "Counting one to five",
+      "source": "early-years-counting-pack.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "primary-1-3-maths",
+      "level": "Primary 1–3",
+      "subject": "Mathematics",
+      "topic": "Counting, place value and arithmetic",
+      "source": "primary-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "primary-1-3-english",
+      "level": "Primary 1–3",
+      "subject": "English",
+      "topic": "Phonics, sentences and comprehension",
+      "source": "primary-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "primary-4-6-maths",
+      "level": "Primary 4–6",
+      "subject": "Mathematics",
+      "topic": "Multiplication, fractions and percentages",
+      "source": "upper-primary-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "primary-4-6-english",
+      "level": "Primary 4–6",
+      "subject": "English",
+      "topic": "Comprehension, writing and evidence",
+      "source": "upper-primary-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "jss-1-3-mathematics",
+      "level": "JSS 1–3",
+      "subject": "Mathematics",
+      "topic": "Integers, algebra and linear equations",
+      "source": "junior-secondary-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "jss-1-3-english",
+      "level": "JSS 1–3",
+      "subject": "English",
+      "topic": "Reading, formal language and evidence",
+      "source": "junior-secondary-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "ss-1-3-mathematics",
+      "level": "SS 1–3",
+      "subject": "Mathematics",
+      "topic": "Linear functions, quadratics and probability",
+      "source": "senior-secondary-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "ss-1-3-english",
+      "level": "SS 1–3",
+      "subject": "English",
+      "topic": "Coherent paragraphs, summary writing and argument",
+      "source": "senior-secondary-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "jss-1-3-basic-science",
+      "level": "JSS 1–3",
+      "subject": "Basic Science",
+      "topic": "Living things, mixtures and ecosystems",
+      "source": "secondary-science-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "ss-1-3-biology",
+      "level": "SS 1–3",
+      "subject": "Biology",
+      "topic": "Cells, photosynthesis and inheritance",
+      "source": "secondary-science-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "primary-1-3-basic-science",
+      "level": "Primary 1–3",
+      "subject": "Basic Science",
+      "topic": "Senses, plants and states of matter",
+      "source": "primary-science-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "primary-4-6-basic-science",
+      "level": "Primary 4–6",
+      "subject": "Basic Science",
+      "topic": "Weather, food chains and forces",
+      "source": "primary-science-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "primary-1-3-social-studies",
+      "level": "Primary 1–3",
+      "subject": "Social Studies",
+      "topic": "Community helpers, responsibility and local services",
+      "source": "social-civic-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "primary-4-6-social-studies",
+      "level": "Primary 4–6",
+      "subject": "Social Studies",
+      "topic": "Cooperation, environment and school participation",
+      "source": "social-civic-home-learning-packs.html",
+      "status": "unreviewed"
+    },
+    {
+      "id": "jss-1-3-civic-education",
+      "level": "JSS 1–3",
+      "subject": "Civic Education",
+      "topic": "Respect, service and constructive communication",
+      "source": "social-civic-home-learning-packs.html",
+      "status": "unreviewed"
+    }
+  ],
+  "starterBooks": [
+    {
+      "id": "understanding-stress-student-guide",
+      "title": "Understanding Stress: A Student Guide",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": true,
+      "access": "free"
+    },
+    {
+      "id": "emotional-intelligence-young-leaders",
+      "title": "Emotional Intelligence for Young Leaders",
+      "category": "leadership",
+      "sourceStatus": "active",
+      "hasInlineText": true,
+      "access": "free"
+    },
+    {
+      "id": "digital-safety-social-media-pressure",
+      "title": "Digital Safety and Social Media Pressure",
+      "category": "digital-skills",
+      "sourceStatus": "active",
+      "hasInlineText": true,
+      "access": "free"
+    },
+    {
+      "id": "teacher-guide-student-warning-signs",
+      "title": "Teacher Guide: Recognizing Student Warning Signs",
+      "category": "teacher-training",
+      "sourceStatus": "active",
+      "hasInlineText": true,
+      "access": "free"
+    },
+    {
+      "id": "parent-guide-listening-without-shaming",
+      "title": "Parent Guide: Listening Without Shaming",
+      "category": "parent-training",
+      "sourceStatus": "active",
+      "hasInlineText": true,
+      "access": "free"
+    },
+    {
+      "id": "mental-health-club-starter-handbook",
+      "title": "Mental Health Club Starter Handbook",
+      "category": "ngo-community",
+      "sourceStatus": "active",
+      "hasInlineText": true,
+      "access": "free"
+    },
+    {
+      "id": "author-think-about-yourself-first",
+      "title": "Think About Yourself \"First\"",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-101-mental-health-schools",
+      "title": "101 on Mental Health for Schools",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-see-finish",
+      "title": "See Finish",
+      "category": "general",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-our-fathers",
+      "title": "Our Fathers",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-my-fears-in-marriage",
+      "title": "My Fears in Marriage",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "free"
+    },
+    {
+      "id": "author-who-are-you-trying-to-impress",
+      "title": "Who Are You Trying to Impress",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-world-from-my-point-of-view",
+      "title": "The World From My Point of View",
+      "category": "general",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "free"
+    },
+    {
+      "id": "author-a-depressed-generation",
+      "title": "A Depressed Generation",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-a-z-of-mental-health",
+      "title": "A-Z of Mental Health",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-man-behind-the-mask",
+      "title": "The Man Behind the Mask",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-teens-and-depression",
+      "title": "Teens and Depression: The Battle Ahead",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-knowing-when-to-let-go",
+      "title": "Knowing When to Let Go",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-price-for-peace",
+      "title": "The Price for Peace",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-speak-and-be-heard",
+      "title": "Speak!: And Be Heard",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "author-empath-bible",
+      "title": "Empath Bible",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "curated-48-laws-of-power",
+      "title": "The 48 Laws of Power",
+      "category": "leadership",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "curated-start-with-why",
+      "title": "Start With Why",
+      "category": "leadership",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "curated-atomic-habits",
+      "title": "Atomic Habits",
+      "category": "general",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "curated-7-habits-highly-effective-people",
+      "title": "The 7 Habits of Highly Effective People",
+      "category": "leadership",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "curated-rich-dad-poor-dad",
+      "title": "Rich Dad Poor Dad",
+      "category": "financial-literacy",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "curated-mans-search-for-meaning",
+      "title": "Man's Search for Meaning",
+      "category": "mental-health",
+      "sourceStatus": "active",
+      "hasInlineText": false,
+      "access": "paid"
+    },
+    {
+      "id": "pd-as-a-man-thinketh",
+      "title": "As a Man Thinketh",
+      "category": "general",
+      "sourceStatus": "active",
+      "hasInlineText": true,
+      "access": "free"
+    },
+    {
+      "id": "pd-acres-of-diamonds",
+      "title": "Acres of Diamonds",
+      "category": "general",
+      "sourceStatus": "active",
+      "hasInlineText": true,
+      "access": "free"
+    }
+  ]
+}

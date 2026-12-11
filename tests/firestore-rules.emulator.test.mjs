@@ -6,7 +6,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment
 } from "@firebase/rules-unit-testing";
-import { doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, query, where, limit, setDoc, updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
 
 const PROJECT_ID = "demo-speakout-rules";
 const rules = readFileSync(new URL("../firebase/firestore.rules", import.meta.url), "utf8");
@@ -1090,4 +1090,26 @@ test("institutional finance records and nested grants deny direct clients",async
   await assertFails(setDoc(doc(db,"institutionalFinance/v1/evidence/forged"),{status:"verified"}));
   await assertFails(getDoc(doc(db,"institutionalFinance/v1/access/finance-admin")));
  }
+});
+
+test("private personal library requires owner approval and cannot issue entitlements", async ()=>{
+ await seed("users/reader-a",profile("reader-a","student"));
+ await seed("users/reader-b",profile("reader-b","student"));
+ await seed("users/admin",profile("admin","super_admin"));
+ const own=testEnv.authenticatedContext("reader-a").firestore(),other=testEnv.authenticatedContext("reader-b").firestore(),admin=testEnv.authenticatedContext("admin").firestore(),guest=testEnv.unauthenticatedContext().firestore();
+ const path="libraryPersonal/reader-a/books/book-one";
+ await assertSucceeds(setDoc(doc(own,path),{favorite:true,updatedAt:serverTimestamp()}));
+ await assertSucceeds(setDoc(doc(own,path),{sectionId:"chapter-1",voiceId:"bf_emma",seconds:42,updatedAt:serverTimestamp()},{merge:true}));
+ await assertSucceeds(getDoc(doc(own,path)));
+ await assertSucceeds(getDocs(query(collection(own,"libraryPersonal/reader-a/books"),limit(200))));
+ await assertFails(getDocs(collection(own,"libraryPersonal/reader-a/books")));
+ for(const db of [other,admin,guest]){
+  await assertFails(getDoc(doc(db,path)));
+  await assertFails(setDoc(doc(db,path),{favorite:true,updatedAt:serverTimestamp()}));
+  await assertFails(deleteDoc(doc(db,path)));
+ }
+ await assertFails(setDoc(doc(own,path),{favorite:true,entitlement:"active",updatedAt:serverTimestamp()}));
+ await assertFails(setDoc(doc(own,path),{sectionId:"chapter-1",seconds:42,updatedAt:serverTimestamp()}));
+ await assertFails(setDoc(doc(own,path),{sectionId:"chapter-1",voiceId:"bf_emma",seconds:-1,updatedAt:serverTimestamp()}));
+ await assertSucceeds(deleteDoc(doc(own,path)));
 });

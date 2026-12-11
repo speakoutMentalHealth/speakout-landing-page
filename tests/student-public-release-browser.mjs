@@ -372,6 +372,10 @@ try{
     await tab.locator("#readingTheme").selectOption("paper");
     await tab.locator("#readingBookmark").click();
     assert.match(await tab.locator("#readingBookmarkStatus").textContent(),/Sign in to save/);
+    await tab.locator("#openAudiobook").click();
+    await tab.locator("#audiobookStatus").filter({hasText:/No reviewed audiobook recording/}).waitFor();
+    assert.equal(await tab.locator("#chapterAudio").isHidden(),true,"No media player for unpublished chapter recordings");
+    assert.equal(await tab.locator("#chapterAudio").getAttribute("src"),null);
     const size=tab.locator("#readerFontButton");
     const before=await tab.locator("#stage").evaluate(el=>getComputedStyle(el).getPropertyValue("--reader-text-size"));
     await size.click();

@@ -153,7 +153,7 @@
   </div>
   <p id="emptyState" class="notice" hidden></p>
   <div id="loadError" class="notice library-error" hidden><p>The catalogue didn’t load. Check your connection and try again.</p><button type="button" class="btn dark" id="retryBooks">Try again</button></div>
-  <div class="personal-shelf-bar" role="group" aria-label="Personal shelf"><button type="button" class="btn ghost" id="allShelfBooks" aria-pressed="true">All books</button><button type="button" class="btn ghost" id="savedShelfBooks" aria-pressed="false">My saved books</button><button type="button" class="btn ghost" id="clearShelfBooks">Clear saved books</button><span id="savedShelfStatus" role="status">Saved books stay in this browsing session.</span></div><div class="collection-bar"><p id="shelfHint">Swipe sideways to explore each section.</p><div class="shelf-switch" role="group" aria-label="Library view"><button id="shelfView" type="button" class="btn ghost" aria-pressed="true">Bookshelf</button><button id="catalogView" type="button" class="btn ghost" aria-pressed="false">Catalogue</button></div></div>
+  <div class="personal-shelf-bar" role="group" aria-label="Personal shelf"><button type="button" class="btn ghost" id="allShelfBooks" aria-pressed="true">All books</button><button type="button" class="btn ghost" id="savedShelfBooks" aria-pressed="false">My saved books</button><button type="button" class="btn ghost" id="clearShelfBooks">Clear saved books</button><button type="button" class="btn ghost" id="accountShelfBooks" aria-pressed="false">My account library</button><button type="button" class="btn ghost" id="historyShelfBooks" aria-pressed="false">Reading history</button><button type="button" class="btn ghost" id="relatedShelfBooks" aria-pressed="false">Explore related books</button><span id="savedShelfStatus" role="status">Saved books stay in this browsing session.</span></div><div class="collection-bar"><p id="shelfHint">Swipe sideways to explore each section.</p><div class="shelf-switch" role="group" aria-label="Library view"><button id="shelfView" type="button" class="btn ghost" aria-pressed="true">Bookshelf</button><button id="catalogView" type="button" class="btn ghost" aria-pressed="false">Catalogue</button></div></div>
   <div id="shelfControls" class="shelf-controls" role="group" aria-label="Browse shelves" hidden><button type="button" class="btn ghost" id="shelfPrevious" aria-label="Scroll shelves left">←</button><span id="shelfPosition" aria-live="polite">Explore the shelves</span><button type="button" class="btn ghost" id="shelfNext" aria-label="Scroll shelves right">→</button></div>
   <div class="grid g3 catalog-grid shelf-mode" id="bookGrid" aria-busy="true" tabindex="0" aria-label="Book collection"></div>
   <dialog class="shelf-dialog" id="shelfDialog" aria-labelledby="shelfTitle"><div class="shelf-book-head"><div class="shelf-heading"><span class="shelf-room-label" id="shelfRoom">Reading room</span><h2 id="shelfTitle">Book</h2></div><div class="shelf-head-actions"><button id="shelfExpand" type="button" class="btn ghost" aria-pressed="false">Expand</button><button id="shelfClose" type="button" class="btn ghost">Close book</button></div></div><div class="shelf-book-body" id="shelfBody"></div></dialog>
@@ -171,7 +171,7 @@ const grid = byId("bookGrid"), status = byId("resultCount"), empty = byId("empty
 const reset = byId("resetFilters"), more = byId("moreBooks"), retry = byId("retryBooks");
 const pageSize = 18;
 let books = [], shown = pageSize, phase = "loading", shownFilters = "", shelfMode=true, totalMatching=0, shelfMoreTimer=null;
-let savedOnly=false,savedBooks=new Set();
+let savedOnly=false,savedBooks=new Set(),accountView="",accountRows=new Map(),historyRows=new Map(),personalEpoch=0,accountUid=null,accountAuth=null,accountWatch=null;
 try{const stored=JSON.parse(sessionStorage.getItem("speakout.library.saved")||"[]");if(Array.isArray(stored))savedBooks=new Set(stored.filter(x=>typeof x==="string"&&x.length<=180).slice(0,200));}catch{}
 const normalize = value => String(value ?? "").trim().toLowerCase();
 const accessOf = book => normalize(book.accessType || "free");
@@ -300,8 +300,12 @@ const when = book => Number(book.createdAt?.seconds) || 0;
 const alphabetical = (a,b) => titleOf(a).localeCompare(titleOf(b),"en", {sensitivity:"base"}) || String(a.id).localeCompare(String(b.id),"en");
 function matchingBooks() {
   const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+  const related=accountView==="related"?relatedCategories():null;
   const list = books.filter(book => {
     if(savedOnly&&!savedBooks.has(book.id))return false;
+    if(accountView==="account"&&!accountRows.has(book.id))return false;
+    if(accountView==="history"&&!historyRows.has(book.id))return false;
+    if(related&&!related.has(categoryOf(book)))return false;
     const hay = normalize([book.title, book.author || book.authorName, topic(categoryOf(book)), levelOf(book), book.tags, book.shortDescription, book.description].filter(Boolean).join(" "));
     return terms.every(term => hay.includes(term)) &&
       (category.value === "all" || categoryOf(book) === category.value) &&
@@ -333,7 +337,7 @@ function render(append = false) {
   const count = list.length === 1 ? "1 book" : list.length.toLocaleString("en-NG") + " books";
   status.textContent = visible.length < list.length ? "Showing " + visible.length + " of " + count : count + " found";
   empty.hidden = list.length !== 0;
-  empty.textContent = savedOnly&&!list.length?"No saved books match. Open a free book and select Save to my shelf.":books.length ? "No books match those filters. Try another search or clear the filters." : "No books are published in the public catalogue yet.";
+  empty.textContent = accountView&&!list.length?"No matching books in this account collection. Clear your search or choose All books.":savedOnly&&!list.length?"No saved books match. Open a free book and select Save to my shelf.":books.length ? "No books match those filters. Try another search or clear the filters." : "No books are published in the public catalogue yet.";
   more.hidden = list.length <= pageSize;
   const atEnd = visible.length >= list.length;
   more.setAttribute("aria-disabled",String(atEnd));
@@ -380,8 +384,45 @@ function updateSavedShelf(){
   try{sessionStorage.setItem("speakout.library.saved",JSON.stringify([...savedBooks].slice(0,200)));}catch{}
   byId("savedShelfStatus").textContent=savedBooks.size+" saved · This browsing session only";
 }
+function relatedCategories(){
+  return new Set(books.filter(b=>savedBooks.has(b.id)||accountRows.get(b.id)?.favorite===true).map(categoryOf));
+}
+function refreshAccountButtons(){
+  for(const [id,mode] of [["accountShelfBooks","account"],["historyShelfBooks","history"],["relatedShelfBooks","related"]])byId(id).setAttribute("aria-pressed",String(accountView===mode));
+}
+async function personalModule(){
+  const [{auth},{onAuthStateChanged},m]=await Promise.all([import("./firebase-config.js"),import("https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js"),import("./js/library-personal.js")]);
+  accountAuth=auth;
+  if(!accountWatch)accountWatch=onAuthStateChanged(auth,user=>{
+    if(accountUid&&user?.uid!==accountUid){
+      personalEpoch++;accountUid=null;accountRows.clear();historyRows.clear();accountView="";refreshAccountButtons();showSavedShelf(false);byId("savedShelfStatus").textContent="Account changed. Personal library cleared from this page.";
+      if(dialog.open)closeShelfBook();
+    }
+  });
+  if(!auth.currentUser)throw Error("Sign in with an approved account to use your account library.");
+  accountUid=auth.currentUser.uid;
+  return m;
+}
+async function openAccountShelf(mode){
+  const epoch=++personalEpoch;
+  byId("savedShelfStatus").textContent="Loading account library…";
+  try{
+    const m=await personalModule();
+    const rows=mode==="history"?await m.loadReadingHistory():(await m.loadPersonalShelf()).rows;
+    if(epoch!==personalEpoch||accountAuth?.currentUser?.uid!==accountUid)return;
+    if(mode==="history")historyRows=new Map(rows.map(r=>[r.id,r]));
+    else accountRows=new Map(rows.filter(r=>r.favorite===true||r.sectionId).map(r=>[r.id,r]));
+    savedOnly=false;accountView=mode;refreshAccountButtons();byId("allShelfBooks").setAttribute("aria-pressed","false");byId("savedShelfBooks").setAttribute("aria-pressed","false");shown=pageSize;render();
+    byId("savedShelfStatus").textContent=mode==="history"?"Your saved reading history":"Your private account library (up to 200 entries)";
+  }catch(e){if(epoch===personalEpoch)byId("savedShelfStatus").textContent=e.message||"Could not load account library.";}
+}
+byId("accountShelfBooks").addEventListener("click",()=>void openAccountShelf("account"));
+byId("historyShelfBooks").addEventListener("click",()=>void openAccountShelf("history"));
+byId("relatedShelfBooks").addEventListener("click",()=>{
+  personalEpoch++;accountView="related";savedOnly=false;refreshAccountButtons();byId("allShelfBooks").setAttribute("aria-pressed","false");byId("savedShelfBooks").setAttribute("aria-pressed","false");shown=pageSize;render();byId("savedShelfStatus").textContent="Related topics from books you explicitly saved.";
+});
 function showSavedShelf(on){
-  savedOnly=on;byId("allShelfBooks").setAttribute("aria-pressed",String(!on));byId("savedShelfBooks").setAttribute("aria-pressed",String(on));
+  personalEpoch++;accountView="";refreshAccountButtons();savedOnly=on;byId("allShelfBooks").setAttribute("aria-pressed",String(!on));byId("savedShelfBooks").setAttribute("aria-pressed",String(on));
   shown=pageSize;render();
 }
 byId("allShelfBooks").addEventListener("click",()=>showSavedShelf(false));
@@ -471,6 +512,20 @@ function openShelfBook(book, origin) {
     const save=document.createElement("button");save.type="button";save.className="btn softBtn";
     function labelSave(){save.textContent=savedBooks.has(book.id)?"Remove from my shelf":"Save to my shelf";save.setAttribute("aria-pressed",String(savedBooks.has(book.id)));}
     labelSave();save.addEventListener("click",()=>{if(savedBooks.has(book.id))savedBooks.delete(book.id);else if(savedBooks.size<200)savedBooks.add(book.id);updateSavedShelf();labelSave();});actions.append(save);
+    const accountSave=document.createElement("button");accountSave.type="button";accountSave.className="btn softBtn";accountSave.textContent="Save to account library";
+    accountSave.addEventListener("click",async()=>{
+      const epoch=shelfEpoch;accountSave.disabled=true;
+      try{
+        const m=await personalModule();await m.setPersonalFavorite(book.id,true);
+        if(epoch!==shelfEpoch||accountAuth?.currentUser?.uid!==accountUid)return;
+        accountRows.set(book.id,{...accountRows.get(book.id),id:book.id,favorite:true});accountSave.textContent="Saved to account";
+      }catch(e){if(epoch===shelfEpoch)accountSave.textContent=e.message||"Could not save";}
+      finally{if(epoch===shelfEpoch)accountSave.disabled=false;}
+    });actions.append(accountSave);
+    if(accountRows.has(book.id)){
+      const remove=document.createElement("button");remove.type="button";remove.className="btn ghost";remove.textContent="Remove account entry";
+      remove.addEventListener("click",async()=>{const epoch=shelfEpoch;remove.disabled=true;try{const m=await personalModule();await m.deletePersonalBook(book.id);if(epoch===shelfEpoch){accountRows.delete(book.id);remove.textContent="Removed from account";}}catch(e){if(epoch===shelfEpoch){remove.textContent=e.message||"Could not remove";remove.disabled=false;}}});actions.append(remove);
+    }
   }
   dialog.classList.add("shelf-opening");
   dialog.showModal();
@@ -519,7 +574,7 @@ function finishShelfClose(){
   if(dialog.open)dialog.close();
   closing=false;
   if(origin?.isConnected)origin.focus({preventScroll:true});
-  if(savedOnly)render(true);
+  if(savedOnly||accountView)render(true);
 }
 function closeShelfBook(){
   if(!dialog.open||closing)return;

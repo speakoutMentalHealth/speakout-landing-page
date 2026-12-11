@@ -37,7 +37,7 @@
 @keyframes readerPageBack{0%{opacity:.98;transform:perspective(1150px) rotateY(0deg)}45%{opacity:.86;transform:perspective(1150px) rotateY(53deg);box-shadow:-12px 8px 16px #2b170b44}100%{opacity:0;transform:perspective(1150px) rotateY(94deg)}}
 @media(prefers-reduced-motion:reduce){#stage.reader-page-forward::after,#stage.reader-page-back::after{animation:none;display:none}}
 @media print{#stage::after{display:none!important}}
-</style><link rel="stylesheet" href="css/pages/premium-library.css"></head>
+</style><link rel="stylesheet" href="css/pages/premium-library.css"><link rel="stylesheet" href="css/pages/library-audiobook.css"></head>
 <body class="library-book-reader"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
 <div class="container nav-inner">
@@ -109,6 +109,7 @@
 <span class="listen-status" id="listenStatus" aria-live="polite">Ready to read aloud.</span>
 </div>
 </div>
+<section id="audiobookArea" class="audiobook-area" aria-label="Chapter audiobook"><button id="openAudiobook" class="btn softBtn" type="button" hidden>Open audiobook player</button><div id="audiobookPanel" hidden><h3>Chapter audiobook</h3><label for="audiobookVoice">Recorded narrator</label><select id="audiobookVoice"></select><audio id="chapterAudio" controls preload="none" aria-label="Chapter audio recording"></audio><div class="audiobook-actions"><button id="audioBack" type="button" class="btn softBtn">−15s</button><button id="audioForward" type="button" class="btn softBtn">+15s</button><label>Speed <select id="audiobookSpeed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select></label><label><input type="checkbox" id="audiobookContinuous"> Continuous chapters</label><button class="btn softBtn" type="button" id="audioSave">Save listening position</button><button class="btn softBtn" type="button" id="audioResume">Resume saved audio</button></div><p id="audiobookStatus" role="status"></p></div></section>
 <div class="slide-stage" id="stage" tabindex="-1"></div>
 <div class="slide-actions">
 <button class="btn ghost" id="prevBtn" type="button">Previous</button>
@@ -128,6 +129,7 @@
 </main>
 <footer class="footer"><div class="container">SpeakOut Mental Health Outreach • SpeakHub Academy · <a href="pages/privacy.html">Privacy &amp; Cookies</a></div></footer>
 <script type="module">
+import { createAudiobookPlayer } from "./js/library-audio-player.js";
 import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
@@ -626,6 +628,7 @@ function renderSlide(){
     stage.classList.add(currentIndex>lastRenderedBookIndex?"reader-page-forward":"reader-page-back");
   }
   lastRenderedBookIndex=currentIndex;
+  audiobookPlayer.sectionChanged(preview?null:item,slide);
   renderToc();
   updateProgress();
   mobileSectionPosition.textContent=`Section ${currentIndex+1} of ${slides.length} • ${slideReadMinutes(slide)} min read`;
@@ -786,6 +789,11 @@ completeBtn.addEventListener("click",async()=>{
 });
 
 // Reader-only accessibility preference; saved course and reading progress remain unchanged.
+const audiobookPlayer=createAudiobookPlayer({root:document,stage,stopSpeech:()=>stopListening(false),getUser:()=>currentUser,
+ nextSection:()=>{if(currentIndex>=slides.length-1)return false;currentIndex++;stopListening(false);renderSlide();void saveProgress();return true;},
+ goToSection:sectionId=>{const index=slides.findIndex(s=>s.id===sectionId);if(index<0)return false;currentIndex=index;stopListening(false);renderSlide();return true;}
+});
+listenBtn.addEventListener("click",()=>audiobookPlayer.pause(),{capture:true});
 const readingTheme=document.getElementById("readingTheme"),readingFocus=document.getElementById("readingFocus"),readingBookmark=document.getElementById("readingBookmark"),readingBookmarkStatus=document.getElementById("readingBookmarkStatus");
 readingTheme.addEventListener("change",()=>{
   const theme=readingTheme.value;
@@ -891,7 +899,7 @@ document.addEventListener("keydown",event=>{
 });
 
 onAuthStateChanged(auth,async user=>{
-  stopListening(false);
+  audiobookPlayer.reset();stopListening(false);
   shell.style.display = "none";
   document.querySelector(".mobile-reader-tools").hidden = true;
   loading.style.display = "block";
