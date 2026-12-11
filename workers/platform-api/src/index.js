@@ -4679,9 +4679,9 @@ async function route(request, env, path, data) {
   }
 
   let user = await authenticatedUser(request, env);
-  if (path.startsWith("/v1/community-enrolment/")) return communityEnrolmentRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
   // Same canonical approval guard as all protected routes; no dashboard queries.
   if (path === "/v1/auth/approval-check") return {approved:true,role:clean(user.profile.role)};
+  if (path.startsWith("/v1/community-enrolment/")) return communityEnrolmentRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
   if (path.startsWith("/v1/programme-materials/")) {
     return programmeMaterialsRoute({path, data, user, env, getDocument, queryDocumentsByField, transactionalSet, runTransaction, sha1Hex, sha1Base64Url});
   }
