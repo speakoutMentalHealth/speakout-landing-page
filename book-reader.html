@@ -923,7 +923,7 @@ onAuthStateChanged(auth,async user=>{
   renderNav(currentProfile);
   await loadItem(epoch);
   if(epoch!==readingEpoch)return;
-  readerStatus.textContent = !currentUser && !preview ? "You can read without an account. Sign in only if you want to save progress." : "";
+  readerStatus.textContent = !currentUser && !preview && item && libraryAccess(item)==="free" ? "You can read without an account. Sign in only if you want to save progress." : "";
 });
 
 if(!speechSupported()){

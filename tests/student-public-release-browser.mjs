@@ -217,7 +217,8 @@ try{
    {...book,id:"contemporary",title:"Contemporary Reading and Reflective Story Collection",author:"An exceptionally long author name for typography containment",category:"fiction"},
    {...book,id:"financial",title:"Budgeting and Cash-Flow Workbook",author:"SpeakOut Mental Health Outreach",category:"financial-literacy"},
    {...book,id:"external-paid",title:"External Paid Reading Fixture",accessType:"paid",price:1500,currency:"NGN",purchaseUrl:"https://example.com/book-checkout",category:"mental-health",chapters:[]},
-   {...book,id:"native-premium",title:"Native Premium Reading Fixture",accessType:"premium",price:1500,currency:"NGN",category:"mental-health"}
+   {...book,id:"native-premium",title:"Native Premium Reading Fixture",accessType:"premium",price:1500,currency:"NGN",category:"mental-health"},
+   {id:"reserved-fixture",title:"Reserved Members Workbook Fixture",author:"SpeakOut",category:"mental-health",status:"published",accessType:"members",price:0,contentVersion:"v1",coverUrl:"images/logo.png",shortDescription:"Metadata-only reserved title"}
   ];
   let unexpectedWrites=0;
   const proxied=await browser.newContext({reducedMotion:"reduce"});
@@ -297,6 +298,14 @@ try{
     await gate.getByRole("heading",{name:"Sign in to unlock this book"}).waitFor();
     assert.equal(await gate.locator("#shell").isHidden(),true,"Guest premium reader stays locked");
     assert.equal(new URL(await gate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),origin).searchParams.get("libraryReturn"),"/book-reader.html?id=native-premium");
+    await tab.locator("#shelfClose").click();
+    await tab.locator("#shelfDialog").waitFor({state:"hidden"});
+    await search.fill("Reserved Members Workbook Fixture");
+    await tab.locator("#bookGrid .shelf-spine").click();
+    const reservedGate=tab.frameLocator("#shelfBody iframe");
+    await reservedGate.getByRole("heading",{name:"Sign in to unlock this book"}).waitFor();
+    assert.equal(await reservedGate.locator("#shell").isHidden(),true);
+    assert.equal(new URL(await reservedGate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),origin).searchParams.get("libraryReturn"),"/book-reader.html?id=reserved-fixture");
     await tab.locator("#shelfClose").click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
     await search.fill(book.title);
