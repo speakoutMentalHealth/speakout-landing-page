@@ -18,6 +18,7 @@ import { programmeMaterialsRoute } from "./programme-materials.js";
 import { programmeReportsRoute } from "./programme-reports.js";
 import { trafficWindow, signInReceipt, loginSummary, mindCheckSummary } from "./admin-traffic.js";
 import { validateCoordinator, fairCandidates, modelInput, validateModelDraft } from "./volunteer-allocation.js";
+import { institutionalFundPilotRoute } from "./institutional-fund-pilot.js";
 import { SUPPORT_SESSION_MS, requireActiveSupportSession } from "./support-session.js";
 import { isApprovedProfile } from "../../../js/profile-approval.js";
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from "jose";
@@ -4699,6 +4700,18 @@ async function route(request, env, path, data) {
     return pilotRoute({path,data,user,env,get:p=>getDocument(env,p),transaction:fn=>runTransaction(env,fn)});
   }
 
+  if (path.startsWith("/v1/institutional-fund-pilot/")) {
+    const privateHeaders={"cache-control":"private, no-store"};
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging"||env.INSTITUTIONAL_FINANCE_SYNTHETIC_PILOT!=="true")return json({error:"Synthetic preview unavailable."},503,privateHeaders);
+    try {
+      const result=await institutionalFundPilotRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn)});
+      return json(result,200,privateHeaders);
+    } catch(error) {
+      const capacity=error.firestoreStatus==="RESOURCE_EXHAUSTED"||error.providerFailure?.status==="RESOURCE_EXHAUSTED";
+      const status=capacity?429:[400,403,404,409,503].includes(error.status)?error.status:503;
+      return json({error:status===429?"Database capacity temporarily unavailable.":status===400?"Invalid preview request.":"Synthetic preview unavailable or not assigned."},status,{...privateHeaders,...(capacity?{"retry-after":"300"}:{})});
+    }
+  }
   if (path === "/v1/admin/support/school/start") {
     if (!isSuperAdminUser(user)) {
       throw Object.assign(new Error("Super Admin access required."), { status: 403 });
