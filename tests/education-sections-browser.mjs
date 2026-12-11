@@ -42,6 +42,9 @@ try {
       }
       await page.goto(base+"/school-without-walls.html");
       assert.equal(await page.locator(".edu-feature").count(),6);
+      assert.equal(await page.locator(".department").count(),0);
+      await page.getByRole("link",{name:"All departments",exact:true}).click();
+      await page.waitForURL("**/education-departments.html");
       assert.equal(await page.locator(".edu-department-detail").count(),15);
       assert.equal(await page.locator(".department:visible").count(),15);
       await page.getByRole("button",{name:"Learning",exact:true}).click();
@@ -57,11 +60,13 @@ try {
       await page.screenshot({path:evidence+"/campus-v3-"+width+".png",fullPage:false});
       await page.locator("#digital-school summary").click();
       assert.equal(await page.locator("#digital-school details").getAttribute("open"),"");
-      await page.goto(base+"/digital-school.html#ng-primary");
-      await page.waitForFunction(()=>document.querySelector("#stage").value==="ng-primary"&&document.querySelector("#classLevel").value==="Primary 1");
-      await page.getByRole("button",{name:"Junior secondary JSS 1–3",exact:true}).click();
-      assert.equal(await page.locator("#stage").inputValue(),"ng-jss");
-      await page.getByRole("button",{name:"Primary Primary 1–6",exact:true}).click();
+      await page.goto(base+"/digital-school.html");
+      await page.getByRole("link",{name:"Primary Primary 1–6",exact:true}).click();
+      await page.waitForURL("**/digital-classroom.html?framework=ng&stage=ng-primary");
+      await page.getByRole("link",{name:"Primary 1 Explore subjects and resource structure",exact:true}).click();
+      await page.waitForURL("**/digital-classroom.html?framework=ng&stage=ng-primary&class=Primary+1");
+      await page.getByRole("link",{name:"All supplementary resources Browse existing group-level materials",exact:true}).click();
+      await page.waitForURL("**/digital-subject.html?*");
       await page.getByLabel("Search this classroom’s topics",{exact:true}).fill("not-a-real-topic");
       await page.getByText("No topics match your search. Clear the filter to see available samples.",{exact:true}).waitFor();
       await page.getByRole("button",{name:"Clear search",exact:true}).click();
@@ -95,7 +100,8 @@ try {
     try{
       await context.route("**/js/account-controls.js",route=>route.fulfill({contentType:"application/javascript",body:""}));
       const page=await context.newPage();await page.goto(base+"/virtual-labs.html");
-      await page.getByRole("button",{name:"Open Fraction studio",exact:true}).click();
+      await page.getByRole("link",{name:"Open Fraction studio",exact:true}).click();
+      await page.waitForURL("**/virtual-lab-activity.html?lab=*");
       await page.getByText("2/4 = 1/2 = 50% of the whole.",{exact:true}).waitFor();
       await page.locator("#control-parts").focus();await page.keyboard.press("ArrowRight");
       assert.match(await page.locator("#result").textContent(),/2\/5/);
@@ -103,15 +109,21 @@ try {
       assert.match(await page.locator("#feedback").textContent(),/^Correct/);
       await page.getByRole("button",{name:"Reset experiment",exact:true}).click();
       assert.match(await page.locator("#result").textContent(),/2\/4/);
-      await page.getByRole("button",{name:"Open Balance and moments",exact:true}).click();
+      await page.getByRole("link",{name:"Choose another laboratory ↑",exact:true}).click();
+      await page.getByRole("link",{name:"Open Balance and moments",exact:true}).click();
+      await page.waitForURL("**/virtual-lab-activity.html?lab=*");
       assert.match(await page.locator("#result").textContent(),/Balanced/);
       await page.locator("#control-leftForce").focus();await page.keyboard.press("ArrowRight");
       assert.match(await page.locator("#result").textContent(),/left side turns downward/);
-      await page.getByRole("button",{name:"Open Virtual circuit",exact:true}).click();
+      await page.getByRole("link",{name:"Choose another laboratory ↑",exact:true}).click();
+      await page.getByRole("link",{name:"Open Virtual circuit",exact:true}).click();
+      await page.waitForURL("**/virtual-lab-activity.html?lab=*");
       assert.match(await page.locator("#result").textContent(),/Current: 2 A/);
       await page.getByLabel("Virtual switch",{exact:true}).selectOption("Open");
       assert.match(await page.locator("#result").textContent(),/Current: 0 A/);
-      await page.getByRole("button",{name:"Open Logic gate studio",exact:true}).click();
+      await page.getByRole("link",{name:"Choose another laboratory ↑",exact:true}).click();
+      await page.getByRole("link",{name:"Open Logic gate studio",exact:true}).click();
+      await page.waitForURL("**/virtual-lab-activity.html?lab=*");
       await page.getByLabel("Logic gate",{exact:true}).selectOption("NOT");
       assert.equal(await page.getByLabel("Input B",{exact:true}).isDisabled(),true);
       assert.match(await page.locator("#result").textContent(),/NOT output: 0/);

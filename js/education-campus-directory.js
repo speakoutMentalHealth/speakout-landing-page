@@ -12,10 +12,7 @@ function render(){
  count.textContent=visible+" of "+cards.length+" departments";empty.hidden=visible!==0;reset.disabled=category==="all"&&!query;
 }
 function clear(){category="all";search.value="";render();}
-function revealHash(){const id=location.hash.slice(1);const target=cards.find(card=>card.id===id);if(target?.hidden){clear();target.scrollIntoView({block:"start"});}}
 search.addEventListener("input",render);
 reset.addEventListener("click",()=>{clear();search.focus();});
 for(const button of filter.querySelectorAll("[data-category]"))button.addEventListener("click",()=>{category=button.dataset.category;render();});
-for(const a of document.querySelectorAll(".department-nav a"))a.addEventListener("click",()=>{if(cards.some(card=>card.id===a.hash.slice(1)&&card.hidden))clear();});
-window.addEventListener("hashchange",revealHash);
-filter.hidden=false;render();revealHash();
+filter.hidden=false;render();
