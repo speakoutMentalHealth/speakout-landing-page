@@ -1,4 +1,5 @@
 import { signedBookstoreWebhook, reconcileTestRefund } from "./bookstore-reconciliation.js";
+import { playgroundPilotRoute } from "./playground-pilot-route.js";
 import { authorRoute, requireAuthorPilot } from "./bookstore-authors.js";
 import { uploadTestEdition, downloadTestEdition } from "./bookstore-editions.js";
 import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
@@ -4470,6 +4471,19 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if (path.startsWith("/v1/playground-pilot/")) {
+    const privateHeaders={"cache-control":"private, no-store"};
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging"||env.PLAYGROUND_SYNTHETIC_PILOT!=="true")return json({error:"Synthetic preview unavailable."},503,privateHeaders);
+    try {
+      const pilotUser=await authenticatedUser(request,env);
+      const result=await playgroundPilotRoute({path,data,user:pilotUser,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
+      return json(result,200,privateHeaders);
+    } catch(error) {
+      const capacity=error.firestoreStatus==="RESOURCE_EXHAUSTED"||error.providerFailure?.status==="RESOURCE_EXHAUSTED";
+      const status=capacity?429:[400,403,404,409,503].includes(error.status)?error.status:503;
+      return json({error:status===429?"Database capacity temporarily unavailable.":status===400?"Invalid preview request.":"Synthetic preview unavailable or not assigned."},status,{...privateHeaders,...(capacity?{"retry-after":"300"}:{})});
+    }
+  }
   if (path === "/v1/bookstore/author-test/admin-upload-edition") {
     requireAuthorPilot(env);
     const user=await authenticatedUser(request,env);
