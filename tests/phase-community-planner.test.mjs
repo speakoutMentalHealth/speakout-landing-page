@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {planCommunity} from "../js/community-planner-model.js";
+test("one-space rotation accounts for transitions and fair minimum allocation",()=>{assert.deepEqual(planCommunity({minutes:180,sessionMinutes:45,transition:5,days:5,groups:6,learnersPerGroup:15}),{daily:3,weeklySlots:15,learners:90,minimumSessionsPerGroup:2,groupsWithExtraSession:3,minutesPerGroup:90});});
+test("unserved groups and invalid inputs are handled",()=>{assert.equal(planCommunity({minutes:60,sessionMinutes:120,transition:0,days:1,groups:12,learnersPerGroup:1}).minimumSessionsPerGroup,0);assert.throws(()=>planCommunity({minutes:0,sessionMinutes:20,transition:0,days:1,groups:1,learnersPerGroup:1}),RangeError);});
