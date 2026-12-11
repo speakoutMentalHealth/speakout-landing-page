@@ -6,7 +6,7 @@ function options(select,entries){select.replaceChildren();for(const [value,label
 function selected(){return classroomSelection(framework.value,stage.value,level.value);}
 function setStages(){const f=FRAMEWORKS.find(f=>f.id===framework.value);options(stage,f.stages.map(s=>[s.id,s.label]));setClasses();}
 function setClasses(){const s=FRAMEWORKS.find(f=>f.id===framework.value)?.stages.find(s=>s.id===stage.value);options(level,s.levels.length?s.levels.map(v=>[v,v]):[["","Programme-specific — classes not yet mapped"]]);level.disabled=!s.levels.length;setSubjects();}
-function setSubjects(){const s=subjectStructure(selected());options(subject,[["","All resource areas"],...s.subjects.map(x=>[x.name,x.name])]);subject.disabled=!s.subjects.length;render();}
+function setSubjects(){el("topicSearch").value="";const s=subjectStructure(selected());options(subject,[["","All resource areas"],...s.subjects.map(x=>[x.name,x.name])]);subject.disabled=!s.subjects.length;render();}
 function render(){
  const sel=selected(),structure=subjectStructure(sel),list=el("subjects"),resources=el("resources");
  list.replaceChildren();resources.replaceChildren();
@@ -17,8 +17,8 @@ function render(){
  el("retry").hidden=loadState!=="failed";
  if(loadState==="loading"){el("resourceStatus").textContent="Loading existing supplementary catalogue…";return;}
  if(loadState==="failed"){el("resourceStatus").textContent="Catalogue unavailable. No resource count can be confirmed. Retry or use Home Learning.";return;}
- const found=classroomResources(sel,catalogue,subject.value);
- el("resourceStatus").textContent=found.length?found.length+" supplementary resource group"+(found.length===1?"":"s")+" found.":structure.groupLabel?"No matching sample resources in the current catalogue; development remains outstanding.":"No curriculum-specific resource mapping is available for this pathway.";
+ const all=classroomResources(sel,catalogue,subject.value);const query=el("topicSearch").value.trim().toLowerCase();const found=all.filter(item=>!query||[item.topic,item.subject,item.relatedSubject].some(v=>v.toLowerCase().includes(query)));
+ el("resourceStatus").textContent=found.length?found.length+" supplementary resource group"+(found.length===1?"":"s")+" found.":structure.groupLabel?(query&&all.length?"No topics match your search. Clear the filter to see available samples.":"No matching sample resources in the current catalogue; development remains outstanding."):"No curriculum-specific resource mapping is available for this pathway.";
  for(const item of found){
   const card=node("article","","resource");card.append(node("span",item.status,"tag"),node("h3",item.topic),node("p",item.level+" · "+item.subject),node("p","Related subject: "+item.relatedSubject+" (candidate association only).","muted"));
   const a=node("a","Open existing learning pack");a.href=item.url;card.append(a);resources.append(card);
@@ -27,4 +27,4 @@ function render(){
 async function load(){if(loadState==="loading"&&catalogue!==null)return;loadState="loading";render();try{
  const response=await fetch("data/home-learning-catalog.json");if(!response.ok)throw Error("Unavailable");const data=await response.json();if(!Array.isArray(data.resources))throw Error("Invalid catalogue");catalogue=data;loadState="ready";
  }catch{loadState="failed";}render();}
-framework.addEventListener("change",setStages);stage.addEventListener("change",setClasses);level.addEventListener("change",setSubjects);subject.addEventListener("change",render);el("retry").addEventListener("click",load);setStages();load();
+framework.addEventListener("change",setStages);stage.addEventListener("change",setClasses);level.addEventListener("change",setSubjects);subject.addEventListener("change",render);el("topicSearch").addEventListener("input",render);el("clearTopic").addEventListener("click",()=>{el("topicSearch").value="";render();el("topicSearch").focus();});el("retry").addEventListener("click",load);setStages();load();
