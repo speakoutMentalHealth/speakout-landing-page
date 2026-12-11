@@ -1,0 +1,8 @@
+// Fixed, author-written examples; not AI output or curriculum approval.
+export const LESSONS=[
+ {id:"fractions",subject:"Mathematics",title:"Equivalent fractions",example:"Two out of four equal pieces is the same amount as one out of two.",steps:["Draw four equal boxes and shade two.","Regroup them into two equal pairs.","One of the two pairs is shaded: 2/4 = 1/2."],question:"Which is equal to 1/2?",choices:["1/4","3/6","4/6"],answer:1,why:"3/6 simplifies to 1/2 because both terms can be divided by 3.",link:"virtual-labs.html"},
+ {id:"moments",subject:"Science",title:"Forces and turning effects",example:"A 2 N force acting 3 m from a pivot has a moment of 6 N·m.",steps:["Identify force in newtons.","Identify perpendicular distance in metres.","Multiply the two to calculate the turning effect."],question:"What is the moment of 4 N at 2 m?",choices:["2 N·m","6 N·m","8 N·m"],answer:2,why:"Moment = 4 × 2 = 8 N·m.",link:"virtual-labs.html"},
+ {id:"logic",subject:"Computing",title:"Boolean logic",example:"An AND gate returns 1 only when both inputs are 1.",steps:["Identify the gate.","Write the two inputs, each either 0 or 1.","Apply the gate rule to obtain the output."],question:"What is AND(1,0)?",choices:["0","1","2"],answer:0,why:"AND requires both inputs to be 1, so the output is 0.",link:"virtual-labs.html"}
+];
+export function lesson(id){return LESSONS.find(x=>x.id===id)||null}
+export function practice(id,index){const l=lesson(id);if(!l||!Number.isInteger(index)||index<0||index>=l.choices.length)throw new RangeError("Choose a provided answer.");return {correct:index===l.answer,explanation:l.why}}
