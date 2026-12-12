@@ -29,14 +29,13 @@ test("the shared role gate handles missing, pending, and wrong-role sessions wit
   assert.match(guard, /speakoutManualLogout/u);
 });
 
-test("primary role destinations use the centralized gate", () => {
+test("primary private role destinations use the centralized gate", () => {
+  for(const role of ["student","teacher","parent"]){const alias=read(role+"-library.html");assert.match(alias,/content="0;url=e-library.html"/u);assert.doesNotMatch(alias,/<script/u);}
+  assert.match(read("book-reader.html"),/canReadLibraryBook\(resource,currentUser,currentProfile,preview\)/u);
   const expected = {
     "student-dashboard.html": "student",
-    "student-library.html": "student",
     "teacher-dashboard.html": "teacher",
-    "teacher-library.html": "teacher",
     "parent-dashboard.html": "parent",
-    "parent-library.html": "parent",
     "school-dashboard.html": "school_admin",
   };
 

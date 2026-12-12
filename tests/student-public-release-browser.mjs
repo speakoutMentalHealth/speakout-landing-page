@@ -15,7 +15,7 @@ async function check(name,fn){
  try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
  catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.stack||error.message);}
 }
-const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
+const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","library-welcome.html","css/pages/library-welcome.css","css/pages/living-library.css","images/living-library-room.svg","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
 const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
 const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
 assert.equal(new Set(coursePaths).size,30);
@@ -65,7 +65,7 @@ try{
   return "18 page/viewport checks; no auth or media playback";
  });
  await check("shared student foundation, active dock and light/dark readability",async()=>{
-  const samples=["pages/student-advantage.html","pages/student-learning.html","pages/student-support-money.html","pages/student-course-academic-presentations.html","student-dashboard.html","student-library.html","student-volunteering.html"];
+  const samples=["pages/student-advantage.html","pages/student-learning.html","pages/student-support-money.html","pages/student-course-academic-presentations.html","student-dashboard.html","student-volunteering.html"];
   for(const width of [390,1280]){
    await page.setViewportSize({width,height:844});
    for(const path of samples){
@@ -84,7 +84,7 @@ try{
     await fit();
    }
   }
-  return "14 static page/viewport checks; shared tokens, theme palette, active dock; no authenticated data access";
+  return "12 static page/viewport checks; shared tokens, theme palette, active dock; library aliases verified separately; no authenticated data access";
  });
  await check("Academy and academic shared design at phone and desktop widths",async()=>{
   for(const width of [320,390,1280]){
@@ -217,7 +217,8 @@ try{
    {...book,id:"contemporary",title:"Contemporary Reading and Reflective Story Collection",author:"An exceptionally long author name for typography containment",category:"fiction"},
    {...book,id:"financial",title:"Budgeting and Cash-Flow Workbook",author:"SpeakOut Mental Health Outreach",category:"financial-literacy"},
    {...book,id:"external-paid",title:"External Paid Reading Fixture",accessType:"paid",price:1500,currency:"NGN",purchaseUrl:"https://example.com/book-checkout",category:"mental-health",chapters:[]},
-   {...book,id:"native-premium",title:"Native Premium Reading Fixture",accessType:"premium",price:1500,currency:"NGN",category:"mental-health"}
+   {...book,id:"native-premium",title:"Native Premium Reading Fixture",accessType:"premium",price:1500,currency:"NGN",category:"mental-health"},
+   {id:"reserved-fixture",title:"Reserved Members Workbook Fixture",author:"SpeakOut",category:"mental-health",status:"published",accessType:"members",price:0,contentVersion:"v1",coverUrl:"images/logo.png",shortDescription:"Metadata-only reserved title"}
   ];
   let unexpectedWrites=0;
   const proxied=await browser.newContext({reducedMotion:"reduce"});
@@ -257,8 +258,22 @@ try{
    const fitLibrary=async width=>assert.ok(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal overflow at "+width+"px: "+tab.url());
    for(const width of [320,390,1280]){
     await tab.setViewportSize({width,height:844});
-    const res=await tab.goto(origin+"/e-library.html",{waitUntil:"domcontentloaded"});
-    assert.ok(res?.ok(),"Public catalogue unavailable");
+    const welcome=await tab.goto(origin+"/library-welcome.html",{waitUntil:"domcontentloaded"});
+    assert.ok(welcome?.ok(),"Library entrance unavailable");
+    await fitLibrary(width);
+    const artwork=tab.locator(".welcome-architecture");
+    assert.ok(await artwork.isVisible(),"Reading room art missing from entrance at "+width);
+    assert.match(await artwork.evaluate(el=>getComputedStyle(el).backgroundImage),/living-library-room\.svg/);
+    assert.ok((await tab.request.get(origin+"/images/living-library-room.svg")).ok(),"Reading room artwork asset unavailable");
+    assert.equal(await tab.locator("#welcome-title").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),true,"Entrance editorial typography");
+    assert.equal(await tab.locator(".welcome-doors a").count(),4,"All four library destinations must remain available");
+    const enter=tab.getByRole("link",{name:"Enter the library",exact:true});
+    assert.ok(await enter.isVisible(),"Library entrance CTA missing at "+width);
+    await enter.click();
+    await tab.waitForURL(url=>url.pathname==="/e-library.html");
+    await tab.waitForLoadState("domcontentloaded");
+    assert.ok(await tab.locator(".catalogue-back").isVisible(),"Catalogue entrance return missing at "+width);
+    assert.equal(await tab.locator(".catalogue-back").getAttribute("href"),"library-welcome.html");
     await tab.locator("#bookGrid article").first().waitFor();
     assert.equal(await tab.locator("#bookGrid .shelf-section").count(),5);
     assert.equal(await tab.locator("#bookGrid .shelf-section-head h3").first().textContent(),"Primary 1");
@@ -286,9 +301,9 @@ try{
     await tab.locator("#bookGrid .shelf-spine").click();
     await tab.locator("#shelfDialog[open]").waitFor();
     assert.equal(await tab.locator("#shelfDialog iframe").count(),0,"External seller is never embedded");
-    const seller=tab.locator("#shelfDialog a").filter({hasText:"Continue to seller"});
-    assert.equal(await seller.getAttribute("href"),"https://example.com/book-checkout");
-    assert.equal(await seller.getAttribute("target"),"_blank");
+    const seller=tab.locator("#shelfDialog a").filter({hasText:"View purchase options"});
+    assert.match(await seller.getAttribute("href"),/^book-details\.html\?id=external-paid/);
+    assert.equal(await tab.locator('#shelfDialog a[href="https://example.com/book-checkout"]').count(),0);
     await tab.locator("#shelfClose").click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
     await search.fill("Native Premium Reading Fixture");
@@ -299,10 +314,18 @@ try{
     assert.equal(new URL(await gate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),origin).searchParams.get("libraryReturn"),"/book-reader.html?id=native-premium");
     await tab.locator("#shelfClose").click();
     await tab.locator("#shelfDialog").waitFor({state:"hidden"});
+    await search.fill("Reserved Members Workbook Fixture");
+    await tab.locator("#bookGrid .shelf-spine").click();
+    const reservedGate=tab.frameLocator("#shelfBody iframe");
+    await reservedGate.getByRole("heading",{name:"Sign in to unlock this book"}).waitFor();
+    assert.equal(await reservedGate.locator("#shell").isHidden(),true);
+    assert.equal(new URL(await reservedGate.getByRole("link",{name:"Sign in or create an account"}).getAttribute("href"),origin).searchParams.get("libraryReturn"),"/book-reader.html?id=reserved-fixture");
+    await tab.locator("#shelfClose").click();
+    await tab.locator("#shelfDialog").waitFor({state:"hidden"});
     await search.fill(book.title);
     assert.equal(await tab.locator("#bookGrid article").count(),1);
     await fitLibrary(width);
-    assert.ok(await tab.locator(".library-art").isVisible(),"Reading room art missing at "+width);
+    assert.ok(await tab.locator(".catalogue-entrance").isVisible(),"Focused catalogue heading missing at "+width);
     assert.ok(await tab.locator(".nav-links a[aria-current='page']").isVisible(),"Library navigation missing at "+width);
     assert.equal(await tab.locator(".library-hero h1").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),true,"Premium editorial typography");
     assert.equal(await tab.locator(".so-mobile-actions").isHidden(),true,"Generic fixed action bar must not obstruct books");
@@ -405,11 +428,16 @@ try{
     await tab.locator("#bookGrid article").first().waitFor();
     if(width!==320)await tab.screenshot({path:evidence+"/public-library-"+width+".png",fullPage:false});
    }
+   for(const alias of ["student-library.html","teacher-library.html","parent-library.html","my-library.html","learning/library.html","learning/e-library.html","learning/my-library.html","portal/library/index.html"]){
+    await tab.goto(origin+"/"+alias,{waitUntil:"domcontentloaded"});await tab.waitForURL(url=>url.pathname==="/e-library.html");
+    await tab.locator("#bookGrid article").first().waitFor();
+    assert.equal(await tab.locator(".library-hero h1").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),true,alias);
+   }
    const roleRoutes=await tab.evaluate(async()=>{
     const {readingLibraryHref}=await import("/js/library-navigation.js");
     return ["student","parent","teacher"].map(role=>[readingLibraryHref({role}),readingLibraryHref({role},true)]);
    });
-   assert.deepEqual(roleRoutes,["student","parent","teacher"].map(role=>[role+"-library.html","e-library.html"]));
+   assert.deepEqual(roleRoutes,["student","parent","teacher"].map(()=>["e-library.html","e-library.html"]));
    assert.equal(unexpectedWrites,0,"Guest issued an unexpected non-GET request");
    return "320/390/1280px; real page markup and handlers, fixture catalogue and anonymous auth; read-aloud control exercised with a speech mock (no native audio or physical phones).";
   }finally{await proxied.close();}

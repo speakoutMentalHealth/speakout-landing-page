@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Parent membership pilot | SpeakOut</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="css/portal-ui.css"><style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f7f9fc;color:#14243a}main{max-width:700px;margin:auto;padding:24px 16px}section{background:#fff;border:1px solid #d9e3f0;padding:20px;border-radius:16px;margin:16px 0}label{display:grid;gap:6px;margin:12px 0;font-weight:600}input,select,button{font:inherit;min-height:44px;padding:10px;border:1px solid #b6c5d7;border-radius:8px;max-width:100%}button{background:#0a5fbf;color:white;cursor:pointer}button:disabled{opacity:.6}a{color:#0a5fbf}:focus-visible{outline:3px solid #f4a21c;outline-offset:2px}[hidden]{display:none!important}p{line-height:1.55;overflow-wrap:anywhere}
+</style></head><body><main><a href="auth.html">Return to sign-in</a><h1>Parent membership pilot</h1><p>Synthetic staging accounts only. Do not enter real family information or production credentials. Pending parents can request their assigned link but cannot search for children.</p><p id="statusBox" role="status" aria-live="polite">Checking staging configuration...</p>
+<section id="login" hidden><h2>Sign in to the pilot</h2><form id="signIn"><label>Synthetic account email<input name="email" type="email" autocomplete="username" required></label><label>Synthetic password<input name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form></section>
+<section id="parent" hidden><h2>Parent request</h2><p>Request a review of your assigned synthetic parent-child relationship.</p><button id="request" type="button">Request verification</button></section>
+<section id="reviewer" hidden><h2>School review</h2><form id="review"><label>Invited synthetic parent account ID<input name="parentId" required maxlength="128" autocomplete="off"></label><label>Decision<select name="decision"><option value="rejected">Reject</option><option value="approved">Approve using independently verified evidence</option></select></label><button type="submit">Submit decision</button></form></section><button id="logout" hidden type="button">Sign out of pilot</button></main>
+<script type="module">
+import {app,auth} from "./firebase-config.js";
+import {signInWithEmailAndPassword,setPersistence,inMemoryPersistence,signOut} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+import {parentMembershipPilotApi as api} from "./js/platform-api.js";
+const el=id=>document.getElementById(id),status=el("statusBox");
+if(app.options.projectId!=="speakout-portal-staging"){status.textContent="Unavailable outside synthetic staging.";}
+else {
+ el("login").hidden=false;status.textContent="Use an assigned synthetic staging account.";
+ const clear=()=>{el("parent").hidden=true;el("reviewer").hidden=true;};
+ const refresh=async()=>{clear();const data=await api.status();if(data.syntheticOnly!==true)throw Error("Pilot unavailable.");
+  if(data.mode==="parent"){el("parent").hidden=false;el("request").disabled=data.status==="approved";status.textContent="Membership: "+data.status;}
+  else if(data.mode==="reviewer"){el("reviewer").hidden=false;status.textContent="Assigned school reviewer.";}
+  else throw Error("Pilot unavailable.");};
+ el("signIn").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector("button");if(b.disabled)return;b.disabled=true;clear();
+  const data=new FormData(form);try{await setPersistence(auth,inMemoryPersistence);await signInWithEmailAndPassword(auth,String(data.get("email")),String(data.get("password")));form.reset();await refresh();el("login").hidden=true;el("logout").hidden=false;}
+  catch(error){await signOut(auth).catch(()=>{});form.reset();clear();status.textContent="Unable to access the assigned pilot. Check credentials and eligibility.";}
+  finally{b.disabled=false;}});
+ el("request").addEventListener("click",async()=>{const b=el("request");if(b.disabled)return;b.disabled=true;try{await api.request();await refresh();}catch(error){status.textContent=error.message;b.disabled=false;}});
+ el("review").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector("button");if(b.disabled)return;b.disabled=true;
+  try{const r=await api.review(Object.fromEntries(new FormData(form)));status.textContent="Decision recorded: "+r.status;form.reset();}
+  catch(error){status.textContent=error.message;}finally{b.disabled=false;}});
+ el("logout").addEventListener("click",async()=>{clear();try{await signOut(auth);el("logout").hidden=true;el("login").hidden=false;status.textContent="Signed out.";}catch{status.textContent="Sign-out unsuccessful. Try again.";}});
+}
+</script></body></html>

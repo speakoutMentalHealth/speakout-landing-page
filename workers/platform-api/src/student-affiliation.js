@@ -35,6 +35,7 @@ export async function requestStudentAffiliation({
           claim?.userId === uid) return { status, schoolName: profile.pendingAffiliationSchoolName };
       reject(409, "A school verification request is already pending.");
     }
+    if (roster?.source === "community_managed" || roster?.managedLearner) reject(409,"This registration requires a community learner identity review.");
     if ((claim && claim.userId !== uid) ||
         (roster && (roster.schoolId !== school.id ||
           (roster.linkedUserId && roster.linkedUserId !== uid) ||
@@ -105,6 +106,7 @@ export async function reviewStudentAffiliation({
     return { status: decision };
   }
 
+  if (roster?.source === "community_managed" || roster?.managedLearner) reject(409,"This registration requires a community learner identity review.");
   if (!institution || !["approved", "active"].includes(institution.status) || institution.schoolCode !== claim.schoolCode ||
       roster?.schoolId !== schoolId || !["pre_enrolled", "active", "claim_pending"].includes(roster.status) ||
       (roster.linkedUserId && roster.linkedUserId !== targetId) || !roster.classLevel) {

@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL(path,root),"utf8");
 
 const learnerPages=[
   "student-dashboard.html","teacher-dashboard.html","parent-dashboard.html",
-  "my-courses.html","my-library.html","progress.html","certificates.html",
+  "my-courses.html","progress.html","certificates.html",
   "learning-portfolio.html","credential-passport.html","certificate-center.html",
   "course-details.html","external-learning-submit.html"
 ];
@@ -101,3 +101,5 @@ test("shared learner system contains premium desktop tablet and mobile primitive
   assert.match(css,/@media\(max-width:760px\)/u);
   assert.match(css,/\.initially-hidden\{display:none\}/u);
 });
+
+test("the legacy library alias has no separate learner runtime",()=>{const h=read("my-library.html");assert.match(h,/rel="canonical" href="e-library.html"/);assert.match(h,/content="0;url=e-library.html"/);assert.doesNotMatch(h,/<script|<style|<form/);});

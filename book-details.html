@@ -747,6 +747,8 @@ import { isPublicBook } from "./js/content-visibility.js";
 import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { libraryWebUrl, libraryCoverUrl, libraryReadingUrl, hasLibraryReaderContent } from "./js/library-content.js";
 import { readingLibraryHref } from "./js/library-navigation.js";
+import { libraryAccess, canReadLibraryBook } from "./js/library-access-policy.js";
+import { librarySignIn } from "./js/library-return.js";
 import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
 
 
@@ -941,6 +943,7 @@ function audienceArray(value){
 
 
 function money(item){
+  if(libraryAccess(item)==="members")return "Members only · free";
 
   return normalize(
     item.accessType ||
@@ -1060,45 +1063,7 @@ async function loadProfile(user){
 }
 
 
-function canAccess(book){
-
-  const access =
-    normalize(
-      book.accessType ||
-      "free"
-    );
-
-  if(access === "free"){
-    return true;
-  }
-
-  if(preview){
-    return false;
-  }
-
-  if(
-    currentProfile?.premiumAccess === true ||
-    currentProfile?.premium === true
-  ){
-    return true;
-  }
-
-  if(
-    [
-      "admin",
-      "super_admin"
-    ].includes(
-      normalize(
-        currentProfile?.role
-      )
-    )
-  ){
-    return true;
-  }
-
-  return false;
-}
-
+function canAccess(book){return canReadLibraryBook(book,currentUser,currentProfile,preview);}
 
 function renderBook(book){
 
@@ -1323,17 +1288,23 @@ function renderBook(book){
 
 
   const purchaseUrl =
-    libraryWebUrl(book.purchaseUrl).startsWith("https://") ? libraryWebUrl(book.purchaseUrl) : "";
+    currentUser && currentProfile?.status==="approved" && libraryAccess(book)==="paid" && libraryWebUrl(book.purchaseUrl).startsWith("https://") ? libraryWebUrl(book.purchaseUrl) : "";
+  const member=libraryAccess(book)==="members";
+  const accountGate=libraryAccess(book)!=="free"&&(!currentUser||currentProfile?.status!=="approved");
 
-  const hasReaderContent = hasLibraryReaderContent(book);
+  const hasReaderContent = member || hasLibraryReaderContent(book);
   const readingUrl = allowed ? libraryReadingUrl(book) : "";
 
   const downloadOnlyUrl =
     (!purchaseUrl && !hasReaderContent && readingUrl) || "";
 
 
+  const accountMessage=currentUser?"Approved account required":"Sign in or create an account";
+  const accountLink=currentUser?"auth.html":librarySignIn("book-details.html",book.id);
   heroActions.innerHTML =
-    purchaseUrl
+    accountGate
+    ? `<a class="btn gold" href="${escapeHtml(accountLink)}">${accountMessage}</a>`
+    : purchaseUrl
     ? `
       <a
         class="btn gold"
@@ -1389,7 +1360,9 @@ function renderBook(book){
 
 
   actions.innerHTML =
-    purchaseUrl
+    accountGate
+    ? `<a class="btn gold" href="${escapeHtml(accountLink)}">${accountMessage}</a><a class="btn ghost" id="backButton" href="${escapeHtml(libraryFor(currentProfile))}">Back to Library</a>`
+    : purchaseUrl
     ? `
       <a
         class="btn gold"
@@ -1464,6 +1437,8 @@ function renderBook(book){
     `;
 
 
+  if(member)premiumNote.textContent="This free reserved title requires an approved SpeakOut account. No payment is required.";
+  else if(accountGate)premiumNote.textContent="Sign in with an approved account to view the available access options.";
   premiumNote.style.display =
     (allowed || purchaseUrl || downloadOnlyUrl)
     ? "none"
@@ -1980,7 +1955,7 @@ async function loadBook(){
     );
 
 
-    if(currentUser){
+    if(currentUser && canAccess(currentBook)){
 
       try{
 

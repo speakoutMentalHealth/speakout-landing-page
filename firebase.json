@@ -68,7 +68,7 @@
       },
       {
         "source": "/portal/library/**",
-        "destination": "/my-library.html",
+        "destination": "/e-library.html",
         "type": 302
       },
       {

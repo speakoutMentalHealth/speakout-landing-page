@@ -1,26 +1,3 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
-test("student library keeps free-first browse, canonical access and working filter controls", () => {
- const page = read("student-library.html");
- assert.match(page, /id="resetLibraryFilters"/);
- assert.match(page, /accessFilter\.value = "free"/);
- assert.match(page, /libraryCoverUrl\(book\.coverUrl\)/);
- assert.match(page, /cover\.addEventListener\("error", fallback/);
- assert.match(page, /book-details\.html\?id=\$\{id\}/);
- assert.match(page, /isPublicBook\(item\) && canDisplayBook/);
- assert.match(page, /retry\.addEventListener\("click"/);
-});
-test("reading controls and account actions remain on dedicated pages", () => {
- const details = read("book-details.html"), reader = read("book-reader.html");
- for (const page of [details,reader]) {
-   assert.match(page, /data-account-slot/);
-   assert.match(page, /css\/pages\/student-library-experience\.css/);
- }
- for (const id of ["readerFontButton","listenBtn","mobileSectionsButton","completeBtn","printBtn"]) {
-   assert.equal([...reader.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
- }
- assert.match(reader, /mobile-reader-tools" aria-label="Mobile reader navigation" hidden/);
- assert.match(reader, /preview \|\| !currentUser \|\| !item \|\| !canAccess\(item\)/);
-});
+import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+test("student and all other account routes use the same premium catalogue",()=>{for(const p of ["student-library.html","teacher-library.html","parent-library.html","my-library.html"])assert.match(read(p),/content="0;url=e-library.html"/);const h=read("e-library.html");assert.match(h,/id="resetFilters"/);assert.match(h,/libraryCoverUrl\(book.coverUrl\)/);assert.match(h,/id="retryBooks"/);assert.match(h,/id="accessFilter"/);});
+test("reading controls and account actions remain on dedicated pages",()=>{const details=read("book-details.html"),reader=read("book-reader.html");for(const h of [details,reader]){assert.match(h,/data-account-slot/);assert.match(h,/css\/pages\/student-library-experience\.css/);}for(const id of ["readerFontButton","listenBtn","mobileSectionsButton","completeBtn","printBtn"])assert.equal([...reader.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);assert.match(reader,/mobile-reader-tools" aria-label="Mobile reader navigation" hidden/);assert.match(reader,/preview \|\| !currentUser \|\| !item \|\| !canAccess\(item\)/);});

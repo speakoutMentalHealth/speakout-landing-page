@@ -5,7 +5,7 @@ import path from 'node:path';
 import {bookReadiness} from '../js/content-visibility.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const files=['learning-hub.html','my-learning.html','my-library.html','pages/academy.html','pages/resources.html'];
+const files=['learning-hub.html','my-learning.html','e-library.html','pages/academy.html','pages/resources.html'];
 const read=p=>readFile(path.join(root,p),'utf8');
 const hrefs=html=>[...html.matchAll(/\bhref=["']([^"'#]+)(?:#[^"']*)?["']/g)].map(x=>x[1]);
 let checked=0;

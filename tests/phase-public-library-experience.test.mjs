@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { publicBookUrl, publicBookShareControls } from '../js/public-book-experience.js';
 import { readingLibraryHref } from '../js/library-navigation.js';
+import {libraryAccess} from '../js/library-access-policy.js';
 import { isPublicBook } from '../js/content-visibility.js';
 import { libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent } from '../js/library-content.js';
 const html = readFileSync(new URL('../e-library.html', import.meta.url), 'utf8');
@@ -26,7 +27,7 @@ function harness(rows, { offline = false } = {}) {
   for (const k of ['accessFilter','categoryFilter']) nodes[k].value='all';
   nodes.sortFilter.value='featured';
   const sandbox = {document:{getElementById:id=>nodes[id]}, Option:class { constructor(text,value){ Object.assign(this,{text,value}); } },
-    isPublicBook, libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent, HTMLImageElement:class {}, loadModule: async url => url.includes('firebase-config') ?
+    isPublicBook, libraryAccess, libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent, HTMLImageElement:class {}, loadModule: async url => url.includes('firebase-config') ?
       {db:{},app:{options:{projectId:'test-only'}}} : {collection:(_,key)=>key,getDocs:async key=>{assert.equal(key,'books');calls++;if(offline)throw Error('offline');return Object.entries(rows).map(([id,book])=>({id,data:()=>book}));}} };
   vm.runInNewContext(script,sandbox);
   return { nodes, ready:sandbox.ready, get calls(){return calls;}, get active(){return active;}, restore(){offline=false;} };
@@ -45,7 +46,8 @@ test('free books remain readable, paid items link to the seller, and hidden or u
   await t.ready;
   const {bookGrid: grid, resultCount:status, searchInput:search, accessFilter:access, resetFilters:reset, browseFree:shortcut, emptyState:empty}=t.nodes;
   assert.match(grid.innerHTML,/book-reader\.html\?id=free&amp;from=public"/);
-  assert.match(grid.innerHTML,/href="https:\/\/books\.example\.com\/listing" target="_blank" rel="noopener noreferrer"/);
+  assert.match(grid.innerHTML,/href="book-details\.html\?id=paid&amp;from=public"/);
+  assert.doesNotMatch(grid.innerHTML,/books\.example\.com\/listing/);
   assert.match(grid.innerHTML,/₦1,500/);
   assert.doesNotMatch(grid.innerHTML,/book-reader\.html\?id=paid|Hidden Draft|Unsafe Listing|not-a-document-id/);
   search.value='QA PAID'; search.events.input();
@@ -80,12 +82,12 @@ test('a failed catalogue load can be retried without changing access', async () 
   assert.equal(t.calls,2);
 });
 
-test('public return destination is preserved across the reader and details without changing private role routes', () => {
+test('public return destination is preserved across the reader and details for every account role', () => {
   assert.equal(readingLibraryHref(null), 'e-library.html');
   assert.equal(readingLibraryHref({role:'user'}), 'e-library.html');
-  assert.equal(readingLibraryHref({role:'student'}), 'student-library.html');
-  assert.equal(readingLibraryHref({role:'parent'}), 'parent-library.html');
-  assert.equal(readingLibraryHref({role:'teacher'}), 'teacher-library.html');
+  assert.equal(readingLibraryHref({role:'student'}), 'e-library.html');
+  assert.equal(readingLibraryHref({role:'parent'}), 'e-library.html');
+  assert.equal(readingLibraryHref({role:'teacher'}), 'e-library.html');
   for (const role of ['student','teacher','parent','admin']) {
     assert.equal(readingLibraryHref({role}, true), 'e-library.html');
   }

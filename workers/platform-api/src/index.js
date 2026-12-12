@@ -1,9 +1,13 @@
 import { signedBookstoreWebhook, reconcileTestRefund } from "./bookstore-reconciliation.js";
+import { playgroundPilotRoute } from "./playground-pilot-route.js";
 import { authorRoute, requireAuthorPilot } from "./bookstore-authors.js";
 import { uploadTestEdition, downloadTestEdition } from "./bookstore-editions.js";
 import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } from "./bookstore-payments.js";
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
+import { academicSummaryPilotRoute } from "./academic-summary-pilot.js";
+import { communityEnrolmentRoute } from "./community-enrolment-route.js";
+import { parentMembershipPilotRoute, requireLegacyParentApprovalAllowed } from "./parent-membership-pilot.js";
 import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
@@ -16,6 +20,7 @@ import { programmeMaterialsRoute } from "./programme-materials.js";
 import { programmeReportsRoute } from "./programme-reports.js";
 import { trafficWindow, signInReceipt, loginSummary, mindCheckSummary } from "./admin-traffic.js";
 import { validateCoordinator, fairCandidates, modelInput, validateModelDraft } from "./volunteer-allocation.js";
+import { institutionalFundPilotRoute } from "./institutional-fund-pilot.js";
 import { SUPPORT_SESSION_MS, requireActiveSupportSession } from "./support-session.js";
 import { isApprovedProfile } from "../../../js/profile-approval.js";
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from "jose";
@@ -1145,6 +1150,8 @@ async function importSchoolRoster(env, user, data) {
   }
 
   await runTransaction(env, async tx => {
+    const current = await Promise.all(prepared.map(item => tx.get("schoolStudentRoster/" + item.id)));
+    if (current.some(row => row?.source === "community_managed" || row?.managedLearner)) throw Object.assign(new Error("Managed community learner records require the community enrolment workflow."), {status:409});
     for (const item of prepared) {
       tx.set("schoolStudentRoster/" + item.id, item.record);
     }
@@ -3845,6 +3852,7 @@ async function onboardSchoolUser(request, env, data) {
         throw Object.assign(new Error("This student registration number is already linked to another account. Contact your school administrator if this is an error."), { status: 409 });
       }
       rosterStudent = await tx.get(`schoolStudentRoster/${studentLockId}`);
+      if (rosterStudent?.source === "community_managed" || rosterStudent?.managedLearner) throw Object.assign(new Error("This registration requires a community learner identity review."), {status:409});
       if (rosterStudent && clean(rosterStudent.linkedUserId) && clean(rosterStudent.linkedUserId) !== identity.uid) {
         throw Object.assign(new Error("This school roster record is already claimed by another account. Contact your school administrator if this is an error."), { status: 409 });
       }
@@ -4465,6 +4473,19 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if (path.startsWith("/v1/playground-pilot/")) {
+    const privateHeaders={"cache-control":"private, no-store"};
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging"||env.PLAYGROUND_SYNTHETIC_PILOT!=="true")return json({error:"Synthetic preview unavailable."},503,privateHeaders);
+    try {
+      const pilotUser=await authenticatedUser(request,env);
+      const result=await playgroundPilotRoute({path,data,user:pilotUser,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
+      return json(result,200,privateHeaders);
+    } catch(error) {
+      const capacity=error.firestoreStatus==="RESOURCE_EXHAUSTED"||error.providerFailure?.status==="RESOURCE_EXHAUSTED";
+      const status=capacity?429:[400,403,404,409,503].includes(error.status)?error.status:503;
+      return json({error:status===429?"Database capacity temporarily unavailable.":status===400?"Invalid preview request.":"Synthetic preview unavailable or not assigned."},status,{...privateHeaders,...(capacity?{"retry-after":"300"}:{})});
+    }
+  }
   if (path === "/v1/bookstore/author-test/admin-upload-edition") {
     requireAuthorPilot(env);
     const user=await authenticatedUser(request,env);
@@ -4601,6 +4622,10 @@ async function route(request, env, path, data) {
       transaction: fn => runTransaction(env, fn), digest: sha256Key
     });
   }
+  if (path.startsWith("/v1/parent-membership-pilot/")) {
+    const identity=await verifiedIdentity(request,env);
+    return parentMembershipPilotRoute({path,data,uid:identity.uid,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
+  }
   if (path === "/v1/onboarding/school-user") {
     return onboardSchoolUser(request, env, data);
   }
@@ -4677,6 +4702,20 @@ async function route(request, env, path, data) {
   let user = await authenticatedUser(request, env);
   // Same canonical approval guard as all protected routes; no dashboard queries.
   if (path === "/v1/auth/approval-check") return {approved:true,role:clean(user.profile.role)};
+  if (path.startsWith("/v1/academic-summary-pilot/")) {
+    const privateHeaders={"cache-control":"private, no-store"};
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging"||env.COMMUNITY_ACADEMIC_SYNTHETIC_PILOT!=="true")return json({error:"Synthetic preview unavailable."},503,privateHeaders);
+    try {
+      const pilotUser=await authenticatedUser(request,env);
+      const result=await academicSummaryPilotRoute({path,data,user:pilotUser,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
+      return json(result,200,privateHeaders);
+    } catch(error) {
+      const capacity=error.firestoreStatus==="RESOURCE_EXHAUSTED"||error.providerFailure?.status==="RESOURCE_EXHAUSTED";
+      const status=capacity?429:[400,403,404,409,503].includes(error.status)?error.status:503;
+      return json({error:status===429?"Database capacity temporarily unavailable.":status===400?"Invalid preview request.":"Synthetic preview unavailable or not assigned."},status,{...privateHeaders,...(capacity?{"retry-after":"300"}:{})});
+    }
+  }
+  if (path.startsWith("/v1/community-enrolment/")) return communityEnrolmentRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
   if (path.startsWith("/v1/programme-materials/")) {
     return programmeMaterialsRoute({path, data, user, env, getDocument, queryDocumentsByField, transactionalSet, runTransaction, sha1Hex, sha1Base64Url});
   }
@@ -4689,6 +4728,18 @@ async function route(request, env, path, data) {
     return pilotRoute({path,data,user,env,get:p=>getDocument(env,p),transaction:fn=>runTransaction(env,fn)});
   }
 
+  if (path.startsWith("/v1/institutional-fund-pilot/")) {
+    const privateHeaders={"cache-control":"private, no-store"};
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging"||env.INSTITUTIONAL_FINANCE_SYNTHETIC_PILOT!=="true")return json({error:"Synthetic preview unavailable."},503,privateHeaders);
+    try {
+      const result=await institutionalFundPilotRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn)});
+      return json(result,200,privateHeaders);
+    } catch(error) {
+      const capacity=error.firestoreStatus==="RESOURCE_EXHAUSTED"||error.providerFailure?.status==="RESOURCE_EXHAUSTED";
+      const status=capacity?429:[400,403,404,409,503].includes(error.status)?error.status:503;
+      return json({error:status===429?"Database capacity temporarily unavailable.":status===400?"Invalid preview request.":"Synthetic preview unavailable or not assigned."},status,{...privateHeaders,...(capacity?{"retry-after":"300"}:{})});
+    }
+  }
   if (path === "/v1/admin/support/school/start") {
     if (!isSuperAdminUser(user)) {
       throw Object.assign(new Error("Super Admin access required."), { status: 403 });
@@ -5036,6 +5087,7 @@ async function route(request, env, path, data) {
         throw Object.assign(new Error("This account cannot manage the requested parent-child link."), { status: 403 });
       }
 
+      if(nextStatus==="approved") await requireLegacyParentApprovalAllowed({tx,env,parentId:link.parentId});
       const parent = await tx.get("users/" + safeId(link.parentId, "parent identifier"));
       const student = await tx.get("users/" + safeId(link.studentId, "student identifier"));
       if (!parent || normalized(parent.role) !== "parent") {
@@ -5103,6 +5155,7 @@ async function route(request, env, path, data) {
         throw Object.assign(new Error("This account role cannot be managed here."), { status: 403 });
       }
       const now = new Date().toISOString();
+      if(status==="approved"&&normalized(target.role)==="parent") await requireLegacyParentApprovalAllowed({tx,env,parentId:targetUserId});
       const verificationStatus =
         status === "approved" ? "verified" :
         status === "rejected" ? "rejected" :
@@ -5123,6 +5176,7 @@ async function route(request, env, path, data) {
           const lockId = await sha256Key(`${schoolId}:${registrationNumber}`);
           const lock = await tx.get(`schoolStudentRegistrations/${lockId}`);
           const rosterStudent = await tx.get(`schoolStudentRoster/${lockId}`);
+          if (rosterStudent?.source === "community_managed" || rosterStudent?.managedLearner) throw Object.assign(new Error("This registration requires a community learner identity review."), {status:409});
           if (status === "rejected") {
             if (lock) tx.delete(`schoolStudentRegistrations/${lockId}`);
             if (rosterStudent) {
@@ -5831,7 +5885,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);
@@ -5886,6 +5940,14 @@ export default {
           return json({error:"The exam service is temporarily unavailable. Please try again."}, 503, headers);
         }
         return json({error:error.message}, error.status, headers);
+      }
+      if (path.startsWith("/v1/parent-membership-pilot/")) {
+        const status=error.status || 500;
+        return json({error:status>=500?"Parent membership pilot unavailable. No change confirmed.":error.message},status,headers);
+      }
+      if (path.startsWith("/v1/community-enrolment/")) {
+        const status=error.status || 500;
+        return json({error:status>=500?"Community enrolment unavailable. No change confirmed.":error.message},status,headers);
       }
       if (path.startsWith("/v1/bookstore/")) {
         const status = error.status || 500;

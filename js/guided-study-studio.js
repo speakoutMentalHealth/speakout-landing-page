@@ -1,0 +1,6 @@
+import {LESSONS,lesson,practice} from "./guided-study-model.js";
+const el=id=>document.getElementById(id),n=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
+let active=null;
+for(const l of LESSONS){const o=n("option",l.subject+" — "+l.title);o.value=l.id;el("topic").append(o);}
+function render(){active=lesson(el("topic").value);el("lesson-title").textContent=active.title;el("example").textContent=active.example;el("steps").replaceChildren(...active.steps.map(s=>n("li",s)));el("question").textContent=active.question;el("answers").replaceChildren();for(let i=0;i<active.choices.length;i++){const l=n("label","");l.className="choice";const r=n("input","");r.type="radio";r.name="answer";r.value=String(i);l.append(r,n("span",active.choices[i]));el("answers").append(l);}el("feedback").textContent="Select an answer to receive practice feedback.";el("related").href=active.link;}
+el("topic").addEventListener("change",render);el("check").addEventListener("click",()=>{const r=el("answers").querySelector("input:checked");if(!r){el("feedback").textContent="Select an answer first.";return;}const result=practice(active.id,Number(r.value));el("feedback").textContent=(result.correct?"Correct. ":"Not quite. ")+result.explanation;});render();

@@ -195,6 +195,18 @@ export const academicResultsApi = {
   download: downloadAcademicResult
 };
 
+export const parentMembershipPilotApi = {
+  status: () => platformRequest("/v1/parent-membership-pilot/status"),
+  request: () => platformRequest("/v1/parent-membership-pilot/request"),
+  review: payload => platformRequest("/v1/parent-membership-pilot/review",payload)
+};
+
+export const communityEnrolmentApi = {
+  status: () => platformRequest("/v1/community-enrolment/status"),
+  register: payload => platformRequest("/v1/community-enrolment/register", payload),
+  read: payload => platformRequest("/v1/community-enrolment/read", payload)
+};
+
 export const roleApi = {
   overview: subjectId => platformRequest("/v1/roles/overview", subjectId ? { subjectId } : {}),
   updateSchoolUserStatus: (userId, status) =>
