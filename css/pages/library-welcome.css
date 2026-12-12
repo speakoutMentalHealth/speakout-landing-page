@@ -11,3 +11,13 @@ main{width:min(1440px,calc(100% - 36px));margin:auto}.welcome-room{isolation:iso
 @media(max-width:1000px){.welcome-doors{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-architecture{background-position:120px center}.welcome-content{max-width:670px}}
 @media(max-width:650px){main{width:calc(100% - 20px)}.welcome-header,.welcome-footer{width:calc(100% - 32px)}.welcome-header{padding:10px 0;gap:8px}.welcome-brand img{width:36px;height:36px}.welcome-brand strong{font-size:1rem}.welcome-brand small{font-size:.59rem}.welcome-header nav{gap:9px}.welcome-header nav a{font-size:.76rem}.welcome-login{padding:7px 10px}.welcome-room{min-height:0;display:block;border-radius:16px}.welcome-architecture{position:relative;aspect-ratio:900/420;background-size:cover;background-position:center 46%;border-bottom:1px solid #a9926a55}.welcome-room::before{display:none}.welcome-content{padding:26px 20px 36px}.welcome-content h1{font-size:clamp(2.45rem,10vw,4rem);line-height:1.04;margin-bottom:15px}.welcome-eyebrow{margin-bottom:12px}.welcome-content>p:not(.welcome-eyebrow){font-size:.96rem;margin:0 0 12px}.welcome-actions{margin:18px 0 12px}.welcome-button{flex:1 1 100%;min-height:48px}.welcome-caption{display:none}.welcome-doors{grid-template-columns:1fr;gap:8px;margin:12px 0 18px}.welcome-doors a{min-height:76px;padding:12px 14px}.welcome-footer{gap:4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;transform:none!important}.welcome-skip:not(:focus){top:-100px}}
+
+/* Keep shared account actions inline, with a working sign-in fallback. */
+.welcome-account{display:flex;align-items:center;min-width:0}
+.welcome-account .welcome-login{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;font-weight:650}
+.welcome-account:has(.speakout-account) .welcome-login-fallback{display:none}
+.welcome-header .welcome-account .speakout-account{padding:0;background:transparent;border:0;gap:5px;width:auto;max-width:100%;color:var(--ink);font-family:inherit}
+.welcome-header .welcome-account .speakout-account-action{background:#173c43;color:white;border:1px solid #173c43;border-radius:8px;font:650 .88rem/1.3 system-ui,sans-serif;padding:9px 16px}
+.welcome-header .welcome-account .speakout-account-action:hover{background:#28545a}
+.welcome-header .welcome-account [hidden]{display:none!important}
+@media(max-width:650px){.welcome-header .welcome-account .speakout-account-action,.welcome-account .welcome-login{font-size:.76rem;padding:7px 10px}}
