@@ -13,6 +13,9 @@ on:
       - "student-activity.html"
       - "student-library.html"
       - "e-library.html"
+      - "library-welcome.html"
+      - "css/pages/library-welcome.css"
+      - "css/pages/living-library.css"
       - "book-details.html"
       - "book-reader.html"
       - "css/pages/premium-library.css"
@@ -69,7 +72,15 @@ jobs:
         run: |
           npm ci
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          # Hosted Ubuntu runners may already have every required Chromium library.
+          # Prove the browser works before invoking apt, which can fail on unrelated
+          # third-party package repositories. Never skip the actual acceptance suite.
+          npx playwright install chromium
+          smoke='import { chromium } from "playwright"; const browser = await chromium.launch({headless:true}); try { const page = await browser.newPage(); await page.goto("about:blank"); } finally { await browser.close(); }'
+          if ! node --input-type=module -e "$smoke"; then
+            npx playwright install-deps chromium
+            node --input-type=module -e "$smoke"
+          fi
       - name: Start local static server
         if: github.event_name != 'workflow_run'
         run: |
