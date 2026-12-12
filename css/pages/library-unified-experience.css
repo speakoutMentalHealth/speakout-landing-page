@@ -1,0 +1,79 @@
+/* Shared library shell: opt-in only. Component-owned reader themes, shelf animations,
+ * dialogs, payment gates, auth states and visibility remain under their original rules. */
+@import url("../design-system.css");
+body[data-so-experience="library"]{
+ --lib-paper:var(--so-ui-canvas);--lib-white:var(--so-ui-surface);--lib-ink:var(--so-ui-ink);
+ --lib-muted:var(--so-ui-muted);--lib-line:var(--so-ui-line);--lib-forest:var(--so-ui-primary);
+ --lib-serif:var(--so-ui-heading);--lib-sans:var(--so-ui-font);
+ --paper:var(--so-ui-canvas);--ink:var(--so-ui-ink);--line:var(--so-ui-line);
+ background-color:var(--so-ui-canvas);color:var(--so-ui-ink);font-family:var(--so-ui-font)!important;
+}
+@media screen{
+ body[data-so-experience="library"] :is(header.nav,.welcome-header,header:has(>.wrap.nav)){
+  background:var(--so-ui-surface)!important;border-bottom:1px solid var(--so-ui-line)!important;box-shadow:none!important;
+ }
+ body[data-so-experience="library"] .welcome-header{
+  width:100%;padding:12px max(16px,calc((100% - var(--so-ui-content))/2));box-sizing:border-box;
+ }
+ body[data-so-experience="library"] :is(.nav-inner,.welcome-header,header>.wrap.nav){gap:12px;min-height:64px;flex-wrap:wrap}
+ body[data-so-experience="library"] :is(.brand,.welcome-brand){min-width:0;color:var(--so-ui-primary)}
+ body[data-so-experience="library"] :is(.brand,.welcome-brand) img{width:40px;height:40px;object-fit:contain;border-radius:50%;flex-shrink:0}
+ body[data-so-experience="library"] :is(.brand h2,.brand strong,.welcome-brand strong){color:var(--so-ui-primary)!important;font-family:var(--so-ui-font)}
+ body[data-so-experience="library"] :is(.brand p,.welcome-brand small){color:#785931!important}
+ body[data-so-experience="library"] :is(.nav-links,.links,.welcome-header nav:not(.speakout-account)) a{
+  min-height:var(--so-ui-tap)!important;display:inline-flex;align-items:center;
+  border-radius:var(--so-ui-radius-control)!important;font-family:var(--so-ui-font)!important;
+ }
+ body[data-so-experience="library"] :is(.nav-links,.links) a:not(.dark){background:var(--so-ui-surface-soft)!important;color:var(--so-ui-primary)!important;border-color:var(--so-ui-line)!important}
+ body[data-so-experience="library"] :is(.nav-links,.links) a.dark,body[data-so-experience="library"] .welcome-login{
+  background:var(--so-ui-primary)!important;color:var(--so-ui-primary-text)!important;
+ }
+ body[data-so-experience="library"] :is(.nav-links,.links,.welcome-header nav) a[aria-current="page"]{
+  box-shadow:inset 0 -2px var(--so-ui-primary);font-weight:750;
+ }
+ body[data-so-experience="library"] .speakout-account{background:var(--so-ui-surface)!important;color:var(--so-ui-ink)!important;border-color:var(--so-ui-line)!important;font-family:var(--so-ui-font)!important}
+ body[data-so-experience="library"] .speakout-account .speakout-account-action{
+  background:var(--so-ui-primary)!important;color:var(--so-ui-primary-text)!important;border:1px solid var(--so-ui-primary)!important;
+  min-height:var(--so-ui-tap);border-radius:var(--so-ui-radius-control)!important;font-family:var(--so-ui-font)!important;
+ }
+ body[data-so-experience="library"] .speakout-account .speakout-account-action:hover{background:var(--so-ui-primary-hover)!important}
+ body[data-so-experience="library"] :is(header,footer) :focus-visible{outline:3px solid var(--so-ui-focus);outline-offset:3px}
+ body[data-so-experience="library"] :is(.footer,.welcome-footer){
+  background:var(--so-ui-surface)!important;color:var(--so-ui-muted)!important;border-top:1px solid var(--so-ui-line)!important;
+ }
+ body[data-so-experience="library"] :is(.footer,.welcome-footer) a{color:var(--so-ui-primary)!important;text-decoration:underline;text-underline-offset:3px}
+ /* Author submission used the legacy portal palette and hid its navigation on phones.
+  * Retain every field, status and paid-field toggle; restyle only this explicit template. */
+ body[data-so-experience="library"].library-author{
+  --navy:var(--so-ui-primary);--blue:var(--so-ui-primary);--soft:var(--so-ui-surface-soft);
+  --gold:var(--so-ui-accent);--ink:var(--so-ui-ink);--muted:var(--so-ui-muted);
+  --line:var(--so-ui-line);--bg:var(--so-ui-canvas);--shadow:var(--so-ui-shadow);
+  background:var(--so-ui-canvas)!important;
+ }
+ .library-author[data-so-experience="library"] .hero{
+  width:min(var(--so-ui-content),calc(100% - 24px));margin:12px auto 0;
+  border-radius:var(--so-ui-radius-hero)!important;background:var(--so-ui-hero)!important;overflow:hidden;
+ }
+ .library-author[data-so-experience="library"] .hero::after{display:none}
+ .library-author[data-so-experience="library"] .hero .container{padding:clamp(24px,5vw,44px) 0!important}
+ .library-author[data-so-experience="library"] .hero h1{font:400 clamp(2rem,5vw,3.5rem)/1.1 var(--so-ui-heading)!important;letter-spacing:-.035em!important;color:#fff7e7!important;overflow-wrap:anywhere}
+ .library-author[data-so-experience="library"] .hero .kicker{background:transparent!important;color:var(--so-ui-accent)!important;padding-inline:0}
+ .library-author[data-so-experience="library"] .hero p{color:#e2e9e4!important}
+ .library-author[data-so-experience="library"] .panel{background:var(--so-ui-surface)!important;border-color:var(--so-ui-line)!important;border-radius:var(--so-ui-radius)!important;box-shadow:var(--so-ui-shadow)!important;min-width:0}
+ .library-author[data-so-experience="library"] .panel h2{font:400 clamp(1.35rem,3vw,1.9rem)/1.2 var(--so-ui-heading)!important;color:var(--so-ui-ink)!important}
+ .library-author[data-so-experience="library"] .label{background:var(--so-ui-surface-soft)!important;color:var(--so-ui-primary)!important}
+ .library-author[data-so-experience="library"] :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:var(--so-ui-surface)!important;color:var(--so-ui-ink)!important;border:1px solid var(--so-ui-control-line)!important;border-radius:var(--so-ui-radius-control)!important;min-height:var(--so-ui-tap);max-width:100%}
+ .library-author[data-so-experience="library"] :is(.check-row label,.access-toggle label){min-height:var(--so-ui-tap);background:var(--so-ui-surface-soft)!important;color:var(--so-ui-ink)!important;border-color:var(--so-ui-line)!important}
+ .library-author[data-so-experience="library"] .btn{border-radius:var(--so-ui-radius-control)!important;min-height:var(--so-ui-tap)}
+ .library-author[data-so-experience="library"] .btn.gold{background:var(--so-ui-accent)!important;color:var(--so-ui-accent-text)!important}
+ .library-author[data-so-experience="library"] .btn.soft{background:var(--so-ui-surface-soft)!important;color:var(--so-ui-primary)!important}
+ .library-author[data-so-experience="library"] :is(input,textarea,select,button,a):focus-visible{outline:3px solid var(--so-ui-focus)!important;outline-offset:3px}
+ .library-author[data-so-experience="library"] .grid{grid-template-columns:minmax(0,1fr) minmax(0,320px)}
+ .library-author[data-so-experience="library"] .access-toggle{flex-wrap:wrap}
+ .library-author[data-so-experience="library"] .access-toggle label{flex:1 1 140px}
+ .library-author[data-so-experience="library"] .links{display:flex!important;flex-wrap:wrap!important}
+ /* Preserve native reader focus modes and embedded chrome hiding. */
+ html.library-embedded body[data-so-experience="library"] :is(header.nav,.footer){display:none}
+ @media(max-width:850px){.library-author[data-so-experience="library"] .grid{grid-template-columns:minmax(0,1fr)}}
+ @media(max-width:620px){body[data-so-experience="library"] :is(.brand,.welcome-brand) img{width:36px;height:36px}}
+}

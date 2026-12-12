@@ -1,0 +1,29 @@
+/* SpeakOut Unified Experience v1 — library pilot; opt-in via a feature stylesheet.
+ * These semantic tokens can be inherited by future product templates. No global component resets. */
+:root{
+ --so-ui-version:1;
+ --so-ui-canvas:#f7f4ed;
+ --so-ui-surface:#fffdf8;
+ --so-ui-surface-soft:#e8eeea;
+ --so-ui-ink:#152b38;
+ --so-ui-muted:#52646b;
+ --so-ui-line:#dfd9cd;
+ --so-ui-control-line:#8b9d99;
+ --so-ui-primary:#173c43;
+ --so-ui-primary-hover:#28545a;
+ --so-ui-primary-text:#ffffff;
+ --so-ui-accent:#e7bd7e;
+ --so-ui-accent-text:#322416;
+ --so-ui-focus:#0b6570;
+ --so-ui-focus-on-dark:#ffe0a2;
+ --so-ui-heading:Georgia,"Times New Roman",serif;
+ --so-ui-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --so-ui-hero:linear-gradient(120deg,#112f36,#21484d);
+ --so-ui-radius:12px;
+ --so-ui-radius-hero:18px;
+ --so-ui-radius-control:9px;
+ --so-ui-tap:44px;
+ --so-ui-content:1240px;
+ --so-ui-shadow:0 8px 24px #25322a0e;
+}
+@media print{:root{--so-ui-shadow:none}}
