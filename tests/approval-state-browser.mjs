@@ -268,7 +268,7 @@ try {
       const body=await apiResponse.json().catch(()=>({}));
       const p=body?.providerFailure||{};
       const safe=value=>typeof value==='string'&&/^[A-Za-z0-9_./:-]{1,110}$/.test(value)?value:'unavailable';
-      const capacity={httpStatus:429,service:safe(p.service),status:safe(p.status),reason:safe(p.reason),quotaMetric:safe(p.quotaMetric),quotaLimit:safe(p.quotaLimit)};
+      const capacity={httpStatus:429,workerCode:safe(body?.code),cfRay:safe(apiResponse.headers.get("cf-ray")),service:safe(p.service),status:safe(p.status),reason:safe(p.reason),quotaMetric:safe(p.quotaMetric),quotaLimit:safe(p.quotaLimit)};
       await writeFile(`${artifactsDir}/approval-capacity-failure.json`,JSON.stringify(capacity,null,2));
       throw Error("Staging capacity blocked approval checks (HTTP 429): "+JSON.stringify(capacity)+". Approval is unverified. Inspect quota and request metrics before rerunning; no automatic retry.");
     }
