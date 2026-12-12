@@ -97,19 +97,20 @@ tr.row{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
 </section>
 <section>
 <div class="container">
-<div class="notice" id="statusBox">Checking admin access...</div>
+<div class="notice" id="statusBox" role="status" aria-live="polite">Checking admin access...</div>
+<p>Account, course and certificate totals use server counts. Activity, completion trends, search and CSV reflect only the progress records loaded below.</p>
 <div class="grid g5">
 <div class="card metric"><strong id="usersCount">0</strong><span>Users</span></div>
-<div class="card metric"><strong id="activeLearners">0</strong><span>Active Learners</span></div>
-<div class="card metric"><strong id="progressCount">0</strong><span>Progress Records</span></div>
-<div class="card metric"><strong id="completedCount">0</strong><span>Completed</span></div>
+<div class="card metric"><strong id="activeLearners">0</strong><span>Active Learners (loaded)</span></div>
+<div class="card metric"><strong id="progressCount">0</strong><span>Progress Records (loaded)</span></div>
+<div class="card metric"><strong id="completedCount">0</strong><span>Completed (loaded)</span></div>
 <div class="card metric"><strong id="certsCount">0</strong><span>Certificates</span></div>
 </div>
 <div class="grid g4" style="margin-top:16px">
 <div class="card metric"><strong id="coursesCount">0</strong><span>Courses</span></div>
-<div class="card metric"><strong id="avgCompletion">0%</strong><span>Avg Completion</span></div>
-<div class="card metric"><strong id="inProgressCount">0</strong><span>In Progress</span></div>
-<div class="card metric"><strong id="notStartedCount">0</strong><span>Not Started</span></div>
+<div class="card metric"><strong id="avgCompletion">0%</strong><span>Avg Completion (loaded)</span></div>
+<div class="card metric"><strong id="inProgressCount">0</strong><span>In Progress (loaded)</span></div>
+<div class="card metric"><strong id="notStartedCount">0</strong><span>Not Started (loaded)</span></div>
 </div>
 </div>
 </section>
@@ -132,13 +133,15 @@ tr.row{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
 </select>
 </div>
 <div class="actions" style="margin-top:14px">
-<button class="btn gold" id="exportBtn">Export CSV</button>
-<button class="btn soft" id="refreshBtn">Refresh</button>
+<button class="btn gold" id="exportBtn" disabled>Export loaded records (CSV)</button>
+<button class="btn soft" id="refreshBtn" disabled>Refresh report</button>
+<button class="btn soft" id="moreBtn" disabled>Load next 50 records</button>
+<p id="pageInfo" aria-live="polite">No records loaded.</p>
 </div>
 </div>
 <div class="panel">
 <span class="label">Recent Completions</span>
-<h2>Latest Completed Courses</h2>
+<h2>Latest Completed Courses (loaded)</h2>
 <div class="mini-list" id="recentCompletions"></div>
 </div>
 </div>
@@ -147,12 +150,12 @@ tr.row{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
 <div class="container grid g2">
 <div class="panel">
 <span class="label">Top Courses</span>
-<h2>Most Active Courses</h2>
+<h2>Most Active Courses (loaded)</h2>
 <div class="mini-list" id="topCourses"></div>
 </div>
 <div class="panel">
 <span class="label">Learners</span>
-<h2>Most Active Learners</h2>
+<h2>Most Active Learners (loaded)</h2>
 <div class="mini-list" id="topLearners"></div>
 </div>
 </div>
@@ -204,22 +207,33 @@ import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/
 import {
   collection,
   doc,
-  getDoc,
-  onSnapshot,
-  updateDoc,
-  serverTimestamp
+  getDocFromServer,
+  getDocsFromServer,
+  getCountFromServer,
+  query,
+  orderBy,
+  documentId,
+  startAfter,
+  limit
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { requireRoles } from "./launch-role-guard.js";
 
 let USERS = [];
 let PROGRESS = [];
 let COURSES = [];
-let CERTS = [];
-
-let unsubUsers = null;
-let unsubProgress = null;
-let unsubCourses = null;
-let unsubCerts = null;
+let totals = {users:null,courses:null,certificates:null};
+const PAGE_SIZE = 50;
+let cursor = null, hasMore = false, busy = false, actorUid = "";
+const userCache = new Map(), courseCache = new Map();
+const pageInfo = document.getElementById("pageInfo");
+const moreBtn = document.getElementById("moreBtn");
+function isCurrentActor(){return !!actorUid && auth.currentUser?.uid === actorUid;}
+function updateControls(){
+  const allowed=isCurrentActor() && !busy;
+  refreshBtn.disabled=!allowed;
+  moreBtn.disabled=!allowed || !hasMore;
+  exportBtn.disabled=!allowed || !PROGRESS.length;
+}
 
 function safe(value){return String(value || "—").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
 function normalize(value){return (value || "").toString().toLowerCase().trim();}
@@ -270,7 +284,7 @@ function getUserEmail(r){
 
 function updateCourseFilter(){
   const current = courseFilter.value;
-  const options = COURSES.map(c=>`<option value="${c.id}">${safe(c.title || c.id)}</option>`).join("");
+  const options = [...new Set(PROGRESS.map(r=>r.courseId).filter(Boolean))].map(id=>`<option value="${safe(id)}">${safe(getCourseTitle(PROGRESS.find(r=>r.courseId===id && r.courseTitle)||{courseId:id}))}</option>`).join("");
   courseFilter.innerHTML = `<option value="all">All Courses</option>${options}`;
   if([...courseFilter.options].some(o=>o.value===current)) courseFilter.value = current;
 }
@@ -296,12 +310,12 @@ function updateStats(){
   const notStarted = PROGRESS.filter(r=>statusFromRecord(r)==="not_started");
   const avg = PROGRESS.length ? Math.round(PROGRESS.reduce((s,r)=>s + Number(r.percent || r.progress || 0),0) / PROGRESS.length) : 0;
 
-  usersCount.textContent = num(USERS.length);
+  usersCount.textContent = totals.users === null ? "—" : num(totals.users);
   activeLearners.textContent = num(activeUserIds.size);
   progressCount.textContent = num(PROGRESS.length);
   completedCount.textContent = num(completed.length);
-  certsCount.textContent = num(CERTS.length);
-  coursesCount.textContent = num(COURSES.length);
+  certsCount.textContent = totals.certificates === null ? "—" : num(totals.certificates);
+  coursesCount.textContent = totals.courses === null ? "—" : num(totals.courses);
   avgCompletion.textContent = avg + "%";
   inProgressCount.textContent = num(inProgress.length);
   notStartedCount.textContent = num(notStarted.length);
@@ -326,7 +340,7 @@ function renderRows(){
         <td>${badge(status)}</td>
         <td>${safe(cert)}</td>
         <td>${dateText(r.updatedAt || r.completedAt || r.createdAt)}</td>
-        <td><button class="btn gold" data-view="${r.id}">View</button></td>
+        <td><button class="btn gold" data-view="${safe(r.id)}">View</button></td>
       </tr>
     `;
   }).join("") || `<tr><td colspan="9">No progress records found.</td></tr>`;
@@ -411,33 +425,68 @@ function renderAll(){
   updateStats();
   renderRows();
   renderAnalytics();
-  show("Progress dashboard loaded.","ok");
+  pageInfo.textContent = `${PROGRESS.length} progress records loaded. ${hasMore ? "Load more to extend search and analytics." : "No further records in this report."}`;
 }
 
-function startRealtime(){
-  if(unsubUsers) unsubUsers();
-  if(unsubProgress) unsubProgress();
-  if(unsubCourses) unsubCourses();
-  if(unsubCerts) unsubCerts();
-
-  unsubUsers = onSnapshot(collection(db,"users"),snap=>{
-    USERS=[]; snap.forEach(d=>USERS.push({id:d.id,...d.data()})); renderAll();
-  });
-
-  unsubProgress = onSnapshot(collection(db,"userProgress"),snap=>{
-    PROGRESS=[]; snap.forEach(d=>PROGRESS.push({id:d.id,...d.data()})); renderAll();
-  });
-
-  unsubCourses = onSnapshot(collection(db,"courses"),snap=>{
-    COURSES=[]; snap.forEach(d=>COURSES.push({id:d.id,...d.data()})); renderAll();
-  });
-
-  unsubCerts = onSnapshot(collection(db,"certificates"),snap=>{
-    CERTS=[]; snap.forEach(d=>CERTS.push({id:d.id,...d.data()})); renderAll();
-  });
+// Explicit, bounded server reads. No continuous listeners or persistent private cache.
+async function readTotal(name){
+  try{return (await getCountFromServer(collection(db,name))).data().count;}
+  catch{return null;}
+}
+function validDocId(id){return typeof id==="string" && id.length>0 && !id.includes("/") && id!=="." && id!=="..";}
+async function resolveReferences(records, field, collectionName, cache, needed){
+  const ids=[...new Set(records.filter(needed).map(r=>r[field]).filter(validDocId))].filter(id=>!cache.has(id));
+  // At most PAGE_SIZE individual documents, with bounded concurrent requests.
+  for(let i=0;i<ids.length;i+=8){
+    if(!isCurrentActor())throw Error("Account changed");
+    await Promise.all(ids.slice(i,i+8).map(async id=>{
+      const snap=await getDocFromServer(doc(db,collectionName,id));
+      cache.set(id,snap.exists()?{...snap.data(),id}:null);
+    }));
+  }
+}
+async function loadReport(reset=false){
+  if(busy || !isCurrentActor() || (!reset && !hasMore))return;
+  busy=true;updateControls();
+  show("Loading progress records…");
+  if(reset){
+    cursor=null;hasMore=false;PROGRESS=[];USERS=[];COURSES=[];
+    userCache.clear();courseCache.clear();
+    totals={users:null,courses:null,certificates:null};
+    progressModal.style.display="none";
+    renderAll();
+  }
+  try{
+    const clauses=[orderBy(documentId()),limit(PAGE_SIZE)];
+    if(cursor)clauses.push(startAfter(cursor));
+    const snap=await getDocsFromServer(query(collection(db,"userProgress"),...clauses));
+    const records=snap.docs.map(d=>({...d.data(),id:d.id}));
+    await resolveReferences(records,"userId","users",userCache,r=>!r.userName||!r.userEmail);
+    await resolveReferences(records,"courseId","courses",courseCache,r=>!r.courseTitle);
+    if(reset){
+      const [users,courses,certificates]=await Promise.all(["users","courses","certificates"].map(readTotal));
+      totals={users,courses,certificates};
+    }
+    if(!isCurrentActor())return;
+    USERS=[...userCache.values()].filter(Boolean);
+    COURSES=[...courseCache.values()].filter(Boolean);
+    const known=new Set(PROGRESS.map(r=>r.id));
+    PROGRESS.push(...records.filter(r=>!known.has(r.id)));
+    cursor=snap.docs.at(-1)||cursor;
+    hasMore=snap.size===PAGE_SIZE;
+    renderAll();
+    const missing=Object.values(totals).some(v=>v===null);
+    show(missing?"Report loaded; some global counts are unavailable.":"Progress report loaded. Refresh for current records.",missing?"warn":"ok");
+  }catch(error){
+    if(isCurrentActor()){
+      show("Unable to load progress records. No additional records were added; use Refresh to retry.","bad");
+      if(reset){hasMore=false;pageInfo.textContent="Report unavailable.";}
+    }
+  }finally{busy=false;updateControls();}
 }
 
 function exportCSV(){
+  if(!isCurrentActor() || busy)return;
   const data = filteredProgress();
   const lines = [["User","Email","Course","CourseId","Progress","Status","Updated"]];
 
@@ -458,7 +507,7 @@ function exportCSV(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "speakout-progress-report.csv";
+  a.download = "speakout-progress-loaded-records.csv";
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -467,11 +516,12 @@ searchInput.addEventListener("input",renderRows);
 statusFilter.addEventListener("change",renderRows);
 courseFilter.addEventListener("change",renderRows);
 exportBtn.addEventListener("click",exportCSV);
-refreshBtn.addEventListener("click",startRealtime);
+refreshBtn.addEventListener("click",()=>loadReport(true));
+moreBtn.addEventListener("click",()=>loadReport(false));
 closeModal.addEventListener("click",()=>progressModal.style.display="none");
 logoutBtn.addEventListener("click",async()=>{await signOut(auth);location.href="auth.html";});
 
-requireAdmin(startRealtime);
+requireAdmin(user=>{actorUid=user.uid;return loadReport(true);});
 </script>
 <script defer="" src="portal-ui.js"></script>
 <script type="module" src="js/account-controls.js"></script>
