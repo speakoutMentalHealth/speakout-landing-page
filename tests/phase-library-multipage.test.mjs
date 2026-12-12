@@ -10,7 +10,10 @@ test('library welcome is a separate lightweight destination with working documen
   assert.match(entrance,/href="e-library\.html\?access=free"/);
   assert.match(entrance,/href="e-library\.html\?view=covers"/);
   assert.match(entrance,/href="e-library\.html\?saved=1"/);
-  assert.doesNotMatch(entrance,/<script\b|<iframe\b/);
+  assert.deepEqual([...entrance.matchAll(/<script type="module" src="([^"]+)"><\/script>/g)].map(m=>m[1]),["js/account-controls.js"]);
+  assert.equal((entrance.match(/<script\b/g)||[]).length,1);
+  assert.doesNotMatch(entrance,/<iframe\b|firebase-firestore|getDocs\(/);
+  assert.match(entrance,/data-account-slot/);
   for(const [,href] of entrance.matchAll(/href="([^"]+)"/g)){
     if(href.startsWith('#')||href.startsWith('https:'))continue;
     assert.ok(existsSync(new URL('../'+href.split(/[?#]/)[0],import.meta.url)),href);
