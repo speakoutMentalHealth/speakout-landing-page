@@ -121,7 +121,7 @@
 .public-library .shelf-flight-leaf{position:absolute;inset:3px 2px 3px 5px;border:1px solid #bca887;background:repeating-linear-gradient(0deg,#fef8e8 0 4px,#e9d9bd 5px 6px);box-shadow:inset 4px 0 8px #6d49294d}
 .public-library .shelf-book-body iframe{border:1px solid #bba47e;border-radius:3px;box-shadow:0 3px 0 #d4c2a5,0 6px 0 #bda786,0 9px 12px #6f503322}
 @media(prefers-reduced-motion:reduce){.public-library .shelf-mode .shelf-spine:not(.is-out):is(:hover,:focus-visible){transform:none}.public-library .shelf-flight{display:none}}
-</style><link rel="stylesheet" href="css/pages/premium-library.css"></head><body><a class="skip-link" href="#main-content">Skip to main content</a>
+</style><link rel="stylesheet" href="css/pages/premium-library.css"><link rel="stylesheet" href="css/pages/living-library.css"></head><body class="living-library"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav"><div class="container nav-inner">
 <a class="brand" href="portal.html"><img alt="SpeakOut" decoding="async" fetchpriority="high" height="1254" loading="eager" src="logo.png" width="1254"/><div><strong>SpeakOut Library</strong><p>Read · Learn · Grow</p></div></a>
 <nav class="nav-links" aria-label="SpeakOut navigation">
@@ -140,7 +140,7 @@
   <div class="library-art" aria-hidden="true"><div class="art-book"><span>WELLBEING</span></div><div class="art-book"><span>KNOWLEDGE</span></div><div class="art-book"><span>GROWTH</span></div><div class="art-book"><span>DISCOVERY</span></div><div class="art-book"><span>LEARNING</span></div></div>
 </div></section>
 <section class="library-catalogue" id="books" aria-labelledby="catalogTitle"><div class="container">
-  <div class="catalog-section-heading"><div><span class="label">The reading room</span><h2 id="catalogTitle" tabindex="-1">Explore the collection</h2><p>Discover by title, author or subject. Choose a book to begin.</p></div><div class="library-legend" aria-label="Book access legend"><span><i class="legend-dot" aria-hidden="true"></i> Free to read</span><span><i class="legend-dot paid" aria-hidden="true"></i> Members only · free with approved account</span><span><i class="legend-dot paid" aria-hidden="true"></i> Paid listing</span></div></div>
+  <div class="living-discovery"><div class="living-paths"><span class="living-eyebrow">A little inspiration</span><h2>Find your next chapter.</h2><p>Read to understand yourself, explore something new, or build knowledge at your own pace.</p><div class="living-links"><a href="#searchInput"><strong>Find something worth reading</strong><small>Search by title, author or topic.</small><span aria-hidden="true">↗</span></a><a href="pages/student-reading-collections.html"><strong>Explore free reading collections</strong><small>Discover resources for your learning journey.</small><span aria-hidden="true">↗</span></a><a href="learning-hub.html"><strong>Take your learning further</strong><small>Visit the SpeakOut Learning Hub.</small><span aria-hidden="true">↗</span></a></div></div><article class="living-spotlight" id="livingSpotlight" hidden aria-labelledby="livingSpotlightTitle"><div class="living-cover" id="livingSpotlightCover" aria-hidden="true">◇</div><div><span class="living-eyebrow">A book to discover · Free to read</span><h2 id="livingSpotlightTitle"></h2><p id="livingSpotlightAuthor"></p><p id="livingSpotlightDescription"></p><a class="btn primary" id="livingSpotlightLink">Explore this book</a></div></article></div><div class="catalog-section-heading"><div><span class="label">The reading room</span><h2 id="catalogTitle" tabindex="-1">Explore the collection</h2><p>Discover by title, author or subject. Choose a book to begin.</p></div><div class="library-legend" aria-label="Book access legend"><span><i class="legend-dot" aria-hidden="true"></i> Free to read</span><span><i class="legend-dot paid" aria-hidden="true"></i> Members only · free with approved account</span><span><i class="legend-dot paid" aria-hidden="true"></i> Paid listing</span></div></div>
   <div class="panel library-filters" aria-label="Catalogue filters" role="group">
     <div class="controls-grid">
       <div><label for="searchInput">Search books</label><input id="searchInput" class="input" type="search" placeholder="Title, author or topic" autocomplete="off"></div>
@@ -346,8 +346,26 @@ function filtersChanged() {
   if (key === shownFilters && phase === "ready") return;
   shownFilters = key; shown = pageSize; render();
 }
+// Select a real public free book from the catalogue already loaded; no new reads.
+function updateLivingSpotlight(){
+  const panel=byId("livingSpotlight");
+  if(!panel || !panel.isConnected)return;
+  panel.hidden=true;
+  const book=books.filter(b=>accessOf(b)==="free"&&(hasLibraryReaderContent(b)||libraryReadingUrl(b))).sort((a,b)=>Number(b.featured===true)-Number(a.featured===true)||when(b)-when(a)||alphabetical(a,b))[0];
+  if(!book)return;
+  const title=byId("livingSpotlightTitle"),author=byId("livingSpotlightAuthor"),description=byId("livingSpotlightDescription"),link=byId("livingSpotlightLink"),cover=byId("livingSpotlightCover");
+  title.textContent=titleOf(book);
+  author.textContent=String(book.author||book.authorName||"SpeakOut");
+  description.textContent=trimmedDescription(book)||"Discover this free title in the SpeakOut catalogue.";
+  link.href="book-details.html?id="+encodeURIComponent(book.id)+"&from=public";
+  cover.replaceChildren(document.createTextNode("◇"));
+  const url=libraryCoverUrl(book.coverUrl)||libraryCoverUrl(book.coverImage);
+  if(url){const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>img.remove(),{once:true});img.src=url;cover.append(img);}
+  panel.hidden=false;
+}
 async function loadBooks() {
   phase = "loading"; error.hidden = true; byId("shelfControls").hidden=true;
+  if(byId("livingSpotlight"))byId("livingSpotlight").hidden=true;
   status.textContent = "Loading books…"; grid.setAttribute("aria-busy","true");
   try {
     const [{db,app},{collection,getDocs}] = await Promise.all([
@@ -358,6 +376,7 @@ async function loadBooks() {
     books = [];
     snapshot.forEach(doc => { const book = {...doc.data(),id:doc.id}; if (isPublicBook(book)) books.push(book); });
     updateTopics(); updateSections(); phase = "ready"; render();
+    try{updateLivingSpotlight();}catch{const panel=byId("livingSpotlight");if(panel)panel.hidden=true;}
   } catch {
     phase = "error"; status.textContent = "Catalogue unavailable."; error.hidden = false;
   } finally { grid.setAttribute("aria-busy","false"); }
