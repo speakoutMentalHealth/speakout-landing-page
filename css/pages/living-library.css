@@ -1,0 +1,47 @@
+/* Living Library: public catalogue only. Existing reader, entitlements and data layer are unchanged. */
+html.public-library.living-library{--lib-paper:#f7f5ef;--lib-ink:#142c3c;--lib-forest:#153941;--lib-brass:#c69b62;--lib-line:#dedbd1}
+.living-library .library-hero{width:min(1440px,calc(100% - 36px));margin:20px auto 0;border-radius:24px;background:radial-gradient(ellipse at 80% 40%,#365b62 0,transparent 55%),linear-gradient(115deg,#0b2634,#153b42);box-shadow:0 18px 55px #132c3822}
+.living-library .library-hero .container{width:calc(100% - 72px);padding:clamp(28px,4vw,58px) 0}
+.living-library .library-hero-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,58px)}
+.living-library .library-hero h1{font-size:clamp(2.5rem,4.7vw,4.85rem)!important;line-height:1.06!important;max-width:13ch}
+.living-library .library-hero .kicker{letter-spacing:.16em}
+.living-library .library-art{display:block;width:100%;max-width:none;min-height:0;height:auto;aspect-ratio:900/640;padding:0;transform:none;border:1px solid #bfa37465;border-radius:18px;background:#152c36 url('../../images/living-library-room.svg') center/cover no-repeat;box-shadow:0 20px 45px #06131b70;overflow:hidden;animation:living-arrival .65s ease-out both}
+.living-library .library-art::before,.living-library .library-art::after{display:none}
+.living-library .library-art .art-book{display:none}
+.living-library .library-hero-actions .primary{background:linear-gradient(135deg,#f1cd93,#dfae68);color:#302317}
+.living-library .library-hero-actions .btn{padding:12px 21px;min-height:48px}
+.living-library .library-catalogue{padding:clamp(26px,4vw,50px) 0}
+.living-library .living-discovery{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin:0 0 32px}
+.living-library .living-paths,.living-library .living-spotlight{min-width:0;border:1px solid #e0d8c9;border-radius:18px;background:#fffdf8;padding:clamp(16px,2.4vw,25px);box-shadow:0 8px 26px #302b200a}
+.living-library .living-eyebrow{display:block;color:#79562c;font-size:.7rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.living-library .living-discovery h2{font:400 clamp(1.5rem,2.8vw,2.1rem)/1.12 var(--lib-serif);color:#193b43;letter-spacing:-.025em;margin:0 0 8px}
+.living-library .living-discovery p{font-size:.94rem;color:#435c61;line-height:1.55;margin:0 0 12px}
+.living-library .living-links{display:grid;gap:6px}
+.living-library .living-links a{min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 12px;background:#f3f4ec;border:1px solid #e1e4d9;border-radius:10px;color:#244b49;transition:background .18s}
+.living-library .living-links a strong{font-size:.92rem}
+.living-library .living-links a small{grid-column:1;font-size:.79rem;color:#506361}
+.living-library .living-links a span{grid-column:2;grid-row:1 / 3;font-size:1.15rem}
+.living-library .living-spotlight{display:grid;grid-template-columns:minmax(75px,105px) minmax(0,1fr);gap:16px;align-items:center;background:linear-gradient(125deg,#e9eee5,#fffaf0)}
+.living-library .living-cover{display:grid;place-items:center;position:relative;width:100%;aspect-ratio:3/4;border-radius:4px 8px 8px 4px;border-left:4px solid #142d38;background:linear-gradient(145deg,#345963,#18323c);box-shadow:3px 2px 0 #e7d5ad,6px 5px 0 #c6b58e,8px 9px 14px #222a2335;color:#f3d7a2;font:400 1.6rem/1 var(--lib-serif);overflow:hidden}
+.living-library .living-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#1b3540}
+.living-library .living-spotlight h2{overflow-wrap:anywhere;font-size:clamp(1.35rem,2.4vw,1.8rem)}
+.living-library .living-spotlight .btn{width:auto;min-height:44px}
+.living-library .catalog-section-heading{align-items:flex-start}
+.living-library .library-legend{white-space:normal;flex:0 1 430px;gap:8px 12px}
+.living-library .controls-grid{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr))}
+.living-library .library-filters{border-radius:16px;padding:clamp(12px,2vw,20px)}
+.living-library .catalog-grid.shelf-mode{background:linear-gradient(180deg,#d8cbbb,#eae2d5);border-radius:16px;padding:14px}
+.living-library .shelf-section{border-radius:12px 12px 5px 5px}
+.living-library .shelf-section-head{min-height:54px;background:linear-gradient(90deg,#163941,#2d5351)}
+.living-library .catalog-grid:not(.shelf-mode) .card{border-radius:16px;padding:16px}
+.living-library .catalog-grid:not(.shelf-mode) .cover{height:240px;background:radial-gradient(ellipse at 50% 75%,#c6c4b6,#eeeee7 70%)}
+.living-library .catalog-grid:not(.shelf-mode) .cover img{height:210px}
+.living-library .library-footer-card .panel{border-radius:16px}
+.living-library :focus-visible{outline:3px solid #0b6570;outline-offset:3px}
+.living-library .library-hero :focus-visible,.living-library .shelf-mode :focus-visible{outline-color:#ffe0a2}
+@keyframes living-arrival{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(hover:hover){.living-library .living-links a:hover{background:#e4ede3}.living-library .catalog-grid:not(.shelf-mode) .card:hover{box-shadow:0 12px 24px #25322a1a}}
+@media(max-width:1000px){.living-library .controls-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.living-library .controls-grid>div:first-child{grid-column:1/-1}}
+@media(max-width:760px){.living-library .library-hero{width:calc(100% - 20px);border-radius:16px;margin-top:10px}.living-library .library-hero .container{width:calc(100% - 32px);padding:24px 0}.living-library .library-hero-layout,.living-library .living-discovery{grid-template-columns:minmax(0,1fr)}.living-library .library-hero h1{font-size:clamp(2.25rem,8vw,3.4rem)!important;max-width:16ch}.living-library .library-art{height:auto;max-width:100%;aspect-ratio:900/520}.living-library .catalog-section-heading{display:block}.living-library .living-discovery{gap:10px;margin-bottom:24px}.living-library .living-spotlight{grid-template-columns:85px minmax(0,1fr)}.living-library .library-legend{margin-top:12px}.living-library .hero-note{align-items:flex-start}.living-library .hero-note::before{flex:0 0 7px;margin-top:5px}}
+@media(max-width:350px){.living-library .controls-grid{grid-template-columns:1fr}.living-library .living-spotlight{grid-template-columns:64px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.living-library .library-art,.living-library .living-links a{animation:none!important;transition:none!important;transform:none!important}}
