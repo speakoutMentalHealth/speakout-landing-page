@@ -74,6 +74,8 @@ body.so-public-home.so-premium-pilot{
 .so-premium-pilot #ecosystem-heading{scroll-margin-top:140px}
 .so-premium-pilot .so-ecosystem-grid a:nth-child(1) .so-ecosystem-index{background:linear-gradient(#0b326a70,#0b326a95),url('../../images/hero-africa.webp') center/cover}
 .so-premium-pilot .so-ecosystem-grid a:nth-child(2) .so-ecosystem-index{color:#fff;background:linear-gradient(#0b326a70,#0b326a95),url('../../images/speakhub.webp') center/cover}
-.so-premium-pilot .so-ecosystem-grid a:nth-child(6) .so-ecosystem-index{color:#fff;background:linear-gradient(#0b326a70,#0b326a95),url('../../images/school-club.webp') center/cover}
 .so-premium-pilot .so-ecosystem-grid a:nth-child(7) .so-ecosystem-index{background:linear-gradient(#0b326a70,#0b326a95),url('../../images/community.webp') center/cover}
 @media(max-width:380px){.so-premium-pilot .pilot-phone{position:relative;right:auto;bottom:auto;width:100%;max-width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center;border-radius:15px;padding:9px;margin-top:12px}.so-premium-pilot .pilot-phone img{width:36px;grid-column:1;grid-row:1}.so-premium-pilot .pilot-phone strong{grid-column:2 / 4;margin:0;text-align:left}.so-premium-pilot .pilot-phone .pilot-action{margin:0}.so-premium-pilot .pilot-phone .pilot-action:first-of-type{grid-column:2}.so-premium-pilot .pilot-device-screen,.so-premium-pilot .pilot-stage .pilot-device-bar{padding-right:16px}.so-premium-pilot .hero-dashboard{padding:0}.so-premium-pilot .pilot-device-base{margin:0}.so-premium-pilot .pilot-preview-label{margin-top:12px}}
+
+.so-premium-pilot .pilot-related{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.so-premium-pilot .pilot-related a{display:inline-flex;align-items:center;min-height:44px;color:#0752a5;font-size:.84rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
