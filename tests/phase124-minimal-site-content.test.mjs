@@ -44,7 +44,7 @@ test('Homepage adds exactly one concise ecosystem navigation section, not duplic
   const destinations = [...sections[0][0].matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   assert.equal(destinations.length, 8);
   assert.equal(new Set(destinations).size, 8);
-  for (const route of ['pages/student-advantage.html','pages/academy.html','tv.html','kiddies-tv.html','auth.html']) {
+  for (const route of ['pages/student-advantage-intro.html','pages/academy.html','tv.html','kiddies-tv.html','auth.html']) {
     assert.ok(destinations.includes(route), route);
   }
 });

@@ -1,7 +1,8 @@
+import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const read=p=>readFileSync(new URL("../"+studentWorkspaceSource(p),import.meta.url),"utf8");
 const bank=JSON.parse(read("data/student-practice-bank-v1.json"));
 test("original practice is balanced, distinct and has worked explanations",()=>{
  assert.equal(bank.length,300);

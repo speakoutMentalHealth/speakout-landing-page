@@ -1,7 +1,8 @@
+import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const read=path=>readFileSync(new URL("../"+studentWorkspaceSource(path),import.meta.url),"utf8");
 
 test("student home, profile and activity are independent authenticated pages",()=>{
  const home=read("student-dashboard.html"),profile=read("student-profile.html"),activity=read("student-activity.html");

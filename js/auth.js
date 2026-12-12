@@ -1,4 +1,5 @@
 import { libraryReturn } from "./library-return.js";
+import {studentReturn} from "./student-workspace-policy.js";
 import { forumReturn } from "./forum-entry.js";
 import { selectPanel } from "./auth-access.js";
 import { isApprovedProfile } from "./profile-approval.js";
@@ -205,7 +206,8 @@ async function redirectByUserRole(user){
   }
   const forumDestination = forumReturn(location.search, profile);
   const libraryDestination = libraryReturn(location.search);
-  window.location.replace(forumDestination ? projectUrl(forumDestination) : libraryDestination ? projectUrl(libraryDestination) : dashboardForRole(profile.role));
+  const studentDestination=studentReturn(location.search,profile);
+  window.location.replace(forumDestination ? projectUrl(forumDestination) : libraryDestination ? projectUrl(libraryDestination) : studentDestination ? projectUrl(studentDestination) : dashboardForRole(profile.role));
 }
 
 async function handleLogin(event){

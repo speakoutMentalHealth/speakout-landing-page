@@ -2,6 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "speakout-platform-api-staging",
   "main": "src/index.js",
+  "rules": [{"type":"Text","globs":["**/*.html"],"fallthrough":true}],
   "compatibility_date": "2026-09-09",
   "compatibility_flags": ["nodejs_compat"],
   "secrets": {

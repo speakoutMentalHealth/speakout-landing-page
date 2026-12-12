@@ -147,7 +147,8 @@ async function run() {
             result:{cognitive:86,composite:74,domains:{abstract:{points:9,maximum:10}},rank:null,awards:[]}} : {saved:true};
         return route.fulfill({json});
       }
-      const path = resolve(__dirname,"..",pathname.slice(1));
+      const privateRoute=pathname.startsWith("/pages/student-")&&pathname.endsWith(".html")&&!["/pages/student-reading-collections.html","/pages/student-advantage-intro.html"].includes(pathname);
+      const path = resolve(__dirname,"..",privateRoute?"workers/platform-api/private/student-pages/"+pathname.split("/").pop():pathname.slice(1));
       try { return await route.fulfill({path,body:await readFile(path)}); }
       catch { return route.fulfill({status:404,body:""}); }
     });

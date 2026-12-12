@@ -1,7 +1,8 @@
+import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const read=path=>readFileSync(new URL("../"+studentWorkspaceSource(path),import.meta.url),"utf8");
 function simulate(source,search=""){
  const node=()=>({hidden:false,value:"",textContent:"",children:[],classList:{toggle(){},remove(){}},events:{},addEventListener(name,fn){this.events[name]=fn},setAttribute(name,value){this[name]=value},focus(){this.focused=true},blur(){},querySelector(){return null},appendChild(){},insertAdjacentHTML(position,html){this.children.push(...[...html.matchAll(/<a class="discovery-(?:media|series)-card/g)].map(()=>node()))},set innerHTML(html){this.children=[];this.insertAdjacentHTML("beforeend",html)}});
  const nodes=Object.fromEntries(["tvSearch","emptyResults","resultCount","resultTitle","resultEyebrow","clearSearch","showEverything","seriesGroup","videoGroup","audioGroup","liveGroup","seriesResults","videoResults","audioResults","liveResults"].map(id=>[id,node()]));

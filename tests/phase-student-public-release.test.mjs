@@ -1,8 +1,9 @@
+import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {isOpenOpportunity,nextOpportunityExpiry} from "../js/student-opportunity-expiry.js";
-const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const read=p=>readFileSync(new URL("../"+studentWorkspaceSource(p),import.meta.url),"utf8");
 test("open listings fail closed on malformed deadlines and expire at the exact cutoff",()=>{
  const rows=[{deadlineAt:100},{deadlineAt:200},{deadlineAt:"300"},{},null];
  assert.deepEqual(rows.filter(row=>isOpenOpportunity(row,100)),[{deadlineAt:200}]);
