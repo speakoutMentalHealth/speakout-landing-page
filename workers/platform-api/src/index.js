@@ -5941,6 +5941,10 @@ export default {
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
       }
+      if(path==="/v1/student-workspace/page"){
+        const status=[401,403,404].includes(error.status)?error.status:503;
+        return json({error:status===401?"Authentication required.":status===403?"Approved student account required.":"Workspace unavailable."},status,headers);
+      }
       if (path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/")) {
         if (error.firestoreStatus || !error.status || error.status >= 500) {
           return json({error:"The exam service is temporarily unavailable. Please try again."}, 503, headers);

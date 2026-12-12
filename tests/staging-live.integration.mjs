@@ -227,9 +227,9 @@ try {
 
   // Reuse existing staging identities to validate actual protected HTML delivery.
   const studentPath="/pages/student-advantage.html";
-  const anonymousPage=await worker("/v1/student-workspace/page","",{path:studentPath});
-  assert.equal(anonymousPage.response.status,401,"Guest workspace must be denied");
-  assert.equal(anonymousPage.body.html,undefined);
+  const anonymousPage=await fetch(workerBase+"/v1/student-workspace/page",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({path:studentPath})});
+  assert.equal(anonymousPage.status,401,"Guest workspace must be denied");
+  assert.equal((await anonymousPage.json()).html,undefined);
   const parentPage=await worker("/v1/student-workspace/page",parent.idToken,{path:studentPath});
   assert.equal(parentPage.response.status,403,"Unassigned role must not receive student workspace");
   assert.equal(parentPage.body.html,undefined);

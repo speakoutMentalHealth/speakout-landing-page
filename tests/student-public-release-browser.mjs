@@ -10,7 +10,7 @@ if(live)assert.equal(origin,"https://speaakout-portal.web.app");
 else assert.equal(origin,"http://127.0.0.1:4173");
 const evidence="artifacts/student-public-release";
 await mkdir(evidence,{recursive:true});
-const report={commit:process.env.STUDENT_RELEASE_SHA||"unknown",origin,mode:live?"deployed-public":"local-public",checks:[],limitations:["Anonymous public routes only. Authenticated accounts, real video playback, editorial approval, publisher rights and clinical consent require separate acceptance. External CDN requests blocked for the isolated browser interactions."]};
+const report={commit:process.env.STUDENT_RELEASE_SHA||"unknown",origin,mode:live?"deployed-public":"local-public",checks:[],limitations:["Public access boundaries and isolated authorized-template fixtures. Real approved accounts, video playback, editorial approval, publisher rights and clinical consent require separate acceptance. External CDN requests blocked for the isolated browser interactions."]};
 const read=path=>readFile(new URL("../"+path,import.meta.url));
 const results=[];
 async function check(name,fn){
