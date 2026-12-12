@@ -1,0 +1,13 @@
+.audiobook-area{margin:0 0 16px;min-width:0}
+.audiobook-area [hidden]{display:none!important}
+.audiobook-area #audiobookPanel{background:#fffdf8;border:1px solid #d9d1c1;border-radius:12px;padding:16px}
+.audiobook-area h3{font-family:Georgia,serif;color:#193f40;margin:0 0 12px}
+.audiobook-area audio{display:block;width:100%;max-width:100%;margin:12px 0}
+.audiobook-area label{font-size:.83rem;color:#43565a;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.audiobook-area select{min-height:44px;min-width:0;max-width:100%;font:inherit;border:1px solid #b7c4bf;border-radius:8px;padding:6px;background:white}
+.audiobook-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.audiobook-actions .btn{min-height:44px;width:auto;font-size:.8rem}
+.audiobook-area p{font-size:.83rem;color:#43565a}
+.reading-prose .audiobook-highlight{outline:2px solid #b58b50;background:#f5e8c9!important;color:#253c3e!important;border-radius:4px}
+@media(max-width:620px){.audiobook-actions .btn{flex:1 1 100px}.audiobook-area #audiobookPanel{padding:12px}.audiobook-area select{font-size:16px}}
+@media print{.audiobook-area{display:none!important}}
