@@ -15,7 +15,7 @@ async function check(name,fn){
  try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
  catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.stack||error.message);}
 }
-const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","library-welcome.html","css/pages/library-welcome.css","css/pages/living-library.css","images/living-library-room.svg","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
+const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","library-welcome.html","css/pages/library-welcome.css","css/pages/living-library.css","images/living-library-room.svg", "css/design-system.css","css/pages/library-unified-experience.css","submit-book.html","bookstore-pilot.html","bookstore-author-pilot.html","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
 const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
 const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
 assert.equal(new Set(coursePaths).size,30);
@@ -49,6 +49,31 @@ try{
   return route.continue();
  });
  const page=await context.newPage();page.setDefaultTimeout(12000);
+ await check("unified library shell across connected pages and viewport widths",async()=>{
+  for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:844});
+   for(const path of ["library-welcome.html","e-library.html","book-details.html","book-reader.html","submit-book.html","bookstore-pilot.html","bookstore-author-pilot.html"]){
+    const response=await page.goto(origin+"/"+path,{waitUntil:"domcontentloaded"});
+    assert.ok(response?.ok(),path);
+    await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue("--so-ui-version").trim()==="1");
+    assert.equal(await page.locator("body").getAttribute("data-so-experience"),"library",path);
+    const actual=await page.evaluate(()=>{
+     const body=getComputedStyle(document.body),header=document.querySelector("body>header");
+     return {canvas:body.getPropertyValue("--so-ui-canvas").trim(),primary:body.getPropertyValue("--so-brand-blue").trim(),accent:body.getPropertyValue("--so-brand-orange").trim(),header:header&&getComputedStyle(header).backgroundColor,fit:document.documentElement.scrollWidth<=innerWidth+1};
+    });
+    assert.equal(actual.canvas,"#f7f4ed",path);assert.equal(actual.primary,"#075bbb",path);assert.equal(actual.accent,"#f59c13",path);
+    assert.equal(actual.header,"rgb(255, 253, 248)",path+" shared header");
+    assert.ok(actual.fit,path+" horizontal overflow at "+width);
+    if(path==="submit-book.html"){
+     assert.ok(await page.getByRole("link",{name:"Catalogue",exact:true}).isVisible(),"Author return navigation at "+width);
+     assert.ok(await page.locator(".hero h1").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),"Author typography");
+     assert.equal(await page.locator("#submissionForm").count(),1);
+    }
+    if(width===390)await page.screenshot({path:evidence+"/unified-"+path.replace(".html","")+".png",fullPage:false});
+   }
+  }
+  return "Seven linked surfaces at 320, 390 and 1280 px; shared tokens, chrome and author navigation. External calls blocked.";
+ });
  async function visit(path){
   const response=await page.goto(origin+"/"+path,{waitUntil:"domcontentloaded",timeout:30000});
   assert.ok(response&&response.ok(),path);
