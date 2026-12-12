@@ -82,7 +82,7 @@ try{
      return route.continue();
     });
     const p=await c.newPage();await p.goto(origin+routePath,{waitUntil:"domcontentloaded"});
-    if(mode==="approved"){await p.locator(".sa-dock").waitFor({state:"visible"});assert.equal(await p.locator("[data-student-access]").count(),0);}
+    if(mode==="approved"){await p.locator(".sa-dock").waitFor({state:"visible"});assert.equal(await p.locator("[data-student-access]").count(),0);await p.getByRole("navigation",{name:"Account",exact:true}).getByRole("button",{name:"Logout",exact:true}).waitFor({state:"visible"});}
     else{await p.waitForFunction(m=>document.getElementById("student-access-status")?.textContent.includes(m),mode==="guest"?"Sign in with an approved":mode==="unavailable"?"We could not verify access":"Access is restricted");assert.equal(await p.locator(".sa-dock").count(),0);}
     assert.equal(calls,mode==="guest"?0:1,mode);
    }finally{await c.close();}
