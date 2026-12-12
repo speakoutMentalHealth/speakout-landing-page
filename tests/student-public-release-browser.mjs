@@ -15,7 +15,7 @@ async function check(name,fn){
  try{const detail=await fn();report.checks.push({name,status:"passed",detail:detail??null});console.log("PASS",name);}
  catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.stack||error.message);}
 }
-const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
+const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","library-welcome.html","css/pages/library-welcome.css","css/pages/living-library.css","images/living-library-room.svg","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
 const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
 const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
 assert.equal(new Set(coursePaths).size,30);
@@ -258,8 +258,22 @@ try{
    const fitLibrary=async width=>assert.ok(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal overflow at "+width+"px: "+tab.url());
    for(const width of [320,390,1280]){
     await tab.setViewportSize({width,height:844});
-    const res=await tab.goto(origin+"/e-library.html",{waitUntil:"domcontentloaded"});
-    assert.ok(res?.ok(),"Public catalogue unavailable");
+    const welcome=await tab.goto(origin+"/library-welcome.html",{waitUntil:"domcontentloaded"});
+    assert.ok(welcome?.ok(),"Library entrance unavailable");
+    await fitLibrary(width);
+    const artwork=tab.locator(".welcome-architecture");
+    assert.ok(await artwork.isVisible(),"Reading room art missing from entrance at "+width);
+    assert.match(await artwork.evaluate(el=>getComputedStyle(el).backgroundImage),/living-library-room\.svg/);
+    assert.ok((await tab.request.get(origin+"/images/living-library-room.svg")).ok(),"Reading room artwork asset unavailable");
+    assert.equal(await tab.locator("#welcome-title").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),true,"Entrance editorial typography");
+    assert.equal(await tab.locator(".welcome-doors a").count(),4,"All four library destinations must remain available");
+    const enter=tab.getByRole("link",{name:"Enter the library",exact:true});
+    assert.ok(await enter.isVisible(),"Library entrance CTA missing at "+width);
+    await enter.click();
+    await tab.waitForURL(url=>url.pathname==="/e-library.html");
+    await tab.waitForLoadState("domcontentloaded");
+    assert.ok(await tab.locator(".catalogue-back").isVisible(),"Catalogue entrance return missing at "+width);
+    assert.equal(await tab.locator(".catalogue-back").getAttribute("href"),"library-welcome.html");
     await tab.locator("#bookGrid article").first().waitFor();
     assert.equal(await tab.locator("#bookGrid .shelf-section").count(),5);
     assert.equal(await tab.locator("#bookGrid .shelf-section-head h3").first().textContent(),"Primary 1");
@@ -311,7 +325,7 @@ try{
     await search.fill(book.title);
     assert.equal(await tab.locator("#bookGrid article").count(),1);
     await fitLibrary(width);
-    assert.ok(await tab.locator(".library-art").isVisible(),"Reading room art missing at "+width);
+    assert.ok(await tab.locator(".catalogue-entrance").isVisible(),"Focused catalogue heading missing at "+width);
     assert.ok(await tab.locator(".nav-links a[aria-current='page']").isVisible(),"Library navigation missing at "+width);
     assert.equal(await tab.locator(".library-hero h1").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),true,"Premium editorial typography");
     assert.equal(await tab.locator(".so-mobile-actions").isHidden(),true,"Generic fixed action bar must not obstruct books");
