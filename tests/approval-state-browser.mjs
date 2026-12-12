@@ -260,16 +260,15 @@ try {
       status: definition.status,
       approved: definition.legacyApproved
     });
-    cases.push({ ...definition, user });
-  }
-
-  for (const testCase of cases) {
+    // Probe each newly seeded identity before allocating any further fixtures.
+    // If staging capacity is exhausted, leave the remaining accounts uncreated.
+    const testCase = { ...definition, user };
     const apiResponse = await workerApprovalProbe(testCase.user, testCase.role);
     if(apiResponse.status===429){
       const body=await apiResponse.json().catch(()=>({}));
       const p=body?.providerFailure||{};
       const safe=value=>typeof value==='string'&&/^[A-Za-z0-9_./:-]{1,110}$/.test(value)?value:'unavailable';
-      const capacity={httpStatus:429,service:safe(p.service),status:safe(p.status),reason:safe(p.reason),quotaMetric:safe(p.quotaMetric),quotaLimit:safe(p.quotaLimit)};
+      const capacity={httpStatus:429,workerCode:safe(body?.code),cfRay:safe(apiResponse.headers.get("cf-ray")),service:safe(p.service),status:safe(p.status),reason:safe(p.reason),quotaMetric:safe(p.quotaMetric),quotaLimit:safe(p.quotaLimit)};
       await writeFile(`${artifactsDir}/approval-capacity-failure.json`,JSON.stringify(capacity,null,2));
       throw Error("Staging capacity blocked approval checks (HTTP 429): "+JSON.stringify(capacity)+". Approval is unverified. Inspect quota and request metrics before rerunning; no automatic retry.");
     }
@@ -281,6 +280,7 @@ try {
     } else {
       assert.equal(apiResponse.status, 403, `${testCase.label} bypassed Platform API approval enforcement`);
     }
+    cases.push(testCase);
   }
 
   browser = await chromium.launch({ headless: true });
