@@ -45,3 +45,18 @@ html.public-library body.living-library{--lib-paper:#f7f5ef;--lib-ink:#142c3c;--
 @media(max-width:760px){.living-library .library-hero{width:calc(100% - 20px);border-radius:16px;margin-top:10px}.living-library .library-hero .container{width:calc(100% - 32px);padding:24px 0}.living-library .library-hero-layout,.living-library .living-discovery{grid-template-columns:minmax(0,1fr)}.living-library .library-hero h1{font-size:clamp(2.25rem,8vw,3.4rem)!important;max-width:16ch}.living-library .library-art{height:auto;max-width:100%;aspect-ratio:900/520}.living-library .catalog-section-heading{display:block}.living-library .living-discovery{gap:10px;margin-bottom:24px}.living-library .living-spotlight{grid-template-columns:85px minmax(0,1fr)}.living-library .library-legend{margin-top:12px}.living-library .hero-note{align-items:flex-start}.living-library .hero-note::before{flex:0 0 7px;margin-top:5px}}
 @media(max-width:350px){.living-library .controls-grid{grid-template-columns:1fr}.living-library .living-spotlight{grid-template-columns:64px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.living-library .library-art,.living-library .living-links a{animation:none!important;transition:none!important;transform:none!important}}
+
+/* The entrance is now a separate page. Keep this catalogue task-focused. */
+.living-library .library-hero.catalogue-entrance{border-radius:16px;margin:12px auto 0}
+.living-library .catalogue-entrance .container{padding:clamp(16px,2.6vw,30px) 0}
+.living-library .catalogue-entrance .library-hero-layout{grid-template-columns:minmax(0,1fr) auto;gap:18px}
+.living-library .catalogue-entrance h1{font-size:clamp(1.8rem,3.6vw,3rem)!important;max-width:none;margin:8px 0}
+.living-library .catalogue-entrance p{font-size:.92rem;margin:0;max-width:52ch}
+.living-library .catalogue-entrance .catalogue-back{display:table;min-height:44px;padding:10px 0;color:#f5d6a1;text-decoration:underline;text-underline-offset:3px;font-size:.86rem}
+.living-library .catalogue-entrance .library-hero-actions{align-items:center;justify-content:flex-end}
+.living-library .catalogue-entrance .library-hero-actions .btn{font-size:.84rem;min-height:44px;padding:9px 14px}
+.living-library .catalogue-discovery{margin-top:20px}
+.living-library .catalogue-discovery .living-spotlight{max-width:740px}
+.living-library .catalogue-discovery:has(.living-spotlight[hidden]){margin:0}
+.living-library .library-catalogue{padding-top:24px}
+@media(max-width:760px){.living-library .catalogue-entrance .library-hero-layout{grid-template-columns:minmax(0,1fr);gap:12px}.living-library .catalogue-entrance .library-hero-actions{justify-content:flex-start}.living-library .catalogue-entrance h1{font-size:clamp(1.8rem,7vw,2.5rem)!important}.living-library .catalogue-entrance .container{padding:12px 0 18px}.living-library .library-catalogue{padding-top:18px}}
