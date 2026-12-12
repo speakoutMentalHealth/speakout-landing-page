@@ -260,10 +260,9 @@ try {
       status: definition.status,
       approved: definition.legacyApproved
     });
-    cases.push({ ...definition, user });
-  }
-
-  for (const testCase of cases) {
+    // Probe each newly seeded identity before allocating any further fixtures.
+    // If staging capacity is exhausted, leave the remaining accounts uncreated.
+    const testCase = { ...definition, user };
     const apiResponse = await workerApprovalProbe(testCase.user, testCase.role);
     if(apiResponse.status===429){
       const body=await apiResponse.json().catch(()=>({}));
@@ -281,6 +280,7 @@ try {
     } else {
       assert.equal(apiResponse.status, 403, `${testCase.label} bypassed Platform API approval enforcement`);
     }
+    cases.push(testCase);
   }
 
   browser = await chromium.launch({ headless: true });
