@@ -123,7 +123,7 @@
 @media(prefers-reduced-motion:reduce){.public-library .shelf-mode .shelf-spine:not(.is-out):is(:hover,:focus-visible){transform:none}.public-library .shelf-flight{display:none}}
 </style><link rel="stylesheet" href="css/pages/premium-library.css"><link rel="stylesheet" href="css/pages/living-library.css"></head><body class="living-library"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav"><div class="container nav-inner">
-<a class="brand" href="portal.html"><img alt="SpeakOut" decoding="async" fetchpriority="high" height="1254" loading="eager" src="logo.png" width="1254"/><div><strong>SpeakOut Library</strong><p>Read · Learn · Grow</p></div></a>
+<a class="brand" href="library-welcome.html"><img alt="SpeakOut" decoding="async" fetchpriority="high" height="1254" loading="eager" src="logo.png" width="1254"/><div><strong>SpeakOut Library</strong><p>Read · Learn · Grow</p></div></a>
 <nav class="nav-links" aria-label="SpeakOut navigation">
 <a class="btn softBtn" href="portal.html">Portal</a>
 <a class="btn softBtn" href="e-library.html" aria-current="page">E-Library</a>
@@ -132,15 +132,12 @@
 <a class="btn dark" href="auth.html">Login</a>
 </nav></div></header>
 <main id="main-content" tabindex="-1">
-<section class="hero library-hero" aria-labelledby="libraryTitle"><div class="container library-hero-layout">
-  <div><span class="kicker">The SpeakOut E-Library</span><h1 id="libraryTitle">A world of knowledge.<br><em>A place to grow.</em></h1>
-  <p>Explore books on mental health, education and everyday life. Discover a new perspective, one page at a time.</p>
-  <div class="library-hero-actions"><a class="btn primary" href="#books">Browse books</a><a class="btn ghost" href="#books" id="browseFree">Find free books</a></div>
-  <aside class="hero-note" aria-label="Interactive reading features">Read or listen where supported. No account needed for free public reading.</aside></div>
-  <div class="library-art" aria-hidden="true"><div class="art-book"><span>WELLBEING</span></div><div class="art-book"><span>KNOWLEDGE</span></div><div class="art-book"><span>GROWTH</span></div><div class="art-book"><span>DISCOVERY</span></div><div class="art-book"><span>LEARNING</span></div></div>
+<section class="hero library-hero catalogue-entrance" aria-labelledby="libraryTitle"><div class="container library-hero-layout">
+<div><a class="catalogue-back" href="library-welcome.html">← Library entrance</a><span class="kicker">The Reading Room</span><h1 id="libraryTitle">Find your next chapter.</h1><p>Search by title, author or subject. Browse the shelves, choose a book and start reading.</p></div>
+<div class="library-hero-actions"><a class="btn ghost" href="library-welcome.html">Explore library destinations</a><button class="btn primary" type="button" id="browseFree">Filter to free books</button></div>
 </div></section>
 <section class="library-catalogue" id="books" aria-labelledby="catalogTitle"><div class="container">
-  <div class="living-discovery"><div class="living-paths"><span class="living-eyebrow">A little inspiration</span><h2>Find your next chapter.</h2><p>Read to understand yourself, explore something new, or build knowledge at your own pace.</p><div class="living-links"><a href="#searchInput"><strong>Find something worth reading</strong><small>Search by title, author or topic.</small><span aria-hidden="true">↗</span></a><a href="pages/student-reading-collections.html"><strong>Explore free reading collections</strong><small>Discover resources for your learning journey.</small><span aria-hidden="true">↗</span></a><a href="learning-hub.html"><strong>Take your learning further</strong><small>Visit the SpeakOut Learning Hub.</small><span aria-hidden="true">↗</span></a></div></div><article class="living-spotlight" id="livingSpotlight" hidden aria-labelledby="livingSpotlightTitle"><div class="living-cover" id="livingSpotlightCover" aria-hidden="true">◇</div><div><span class="living-eyebrow">A book to discover · Free to read</span><h2 id="livingSpotlightTitle"></h2><p id="livingSpotlightAuthor"></p><p id="livingSpotlightDescription"></p><a class="btn primary" id="livingSpotlightLink">Explore this book</a></div></article></div><div class="catalog-section-heading"><div><span class="label">The reading room</span><h2 id="catalogTitle" tabindex="-1">Explore the collection</h2><p>Discover by title, author or subject. Choose a book to begin.</p></div><div class="library-legend" aria-label="Book access legend"><span><i class="legend-dot" aria-hidden="true"></i> Free to read</span><span><i class="legend-dot paid" aria-hidden="true"></i> Members only · free with approved account</span><span><i class="legend-dot paid" aria-hidden="true"></i> Paid listing</span></div></div>
+  <div class="catalog-section-heading"><div><span class="label">The reading room</span><h2 id="catalogTitle" tabindex="-1">Explore the collection</h2><p>Discover by title, author or subject. Choose a book to begin.</p></div><div class="library-legend" aria-label="Book access legend"><span><i class="legend-dot" aria-hidden="true"></i> Free to read</span><span><i class="legend-dot paid" aria-hidden="true"></i> Members only · free with approved account</span><span><i class="legend-dot paid" aria-hidden="true"></i> Paid listing</span></div></div>
   <div class="panel library-filters" aria-label="Catalogue filters" role="group">
     <div class="controls-grid">
       <div><label for="searchInput">Search books</label><input id="searchInput" class="input" type="search" placeholder="Title, author or topic" autocomplete="off"></div>
@@ -158,6 +155,7 @@
   <div class="grid g3 catalog-grid shelf-mode" id="bookGrid" aria-busy="true" tabindex="0" aria-label="Book collection"></div>
   <dialog class="shelf-dialog" id="shelfDialog" aria-labelledby="shelfTitle"><div class="shelf-book-head"><div class="shelf-heading"><span class="shelf-room-label" id="shelfRoom">Reading room</span><h2 id="shelfTitle">Book</h2></div><div class="shelf-head-actions"><button id="shelfExpand" type="button" class="btn ghost" aria-pressed="false">Expand</button><button id="shelfClose" type="button" class="btn ghost">Close book</button></div></div><div class="shelf-book-body" id="shelfBody"></div></dialog>
   <button type="button" class="btn ghost library-more" id="moreBooks" hidden>Show more books</button>
+<div class="catalogue-discovery"><article class="living-spotlight" id="livingSpotlight" hidden aria-labelledby="livingSpotlightTitle"><div class="living-cover" id="livingSpotlightCover" aria-hidden="true">◇</div><div><span class="living-eyebrow">A book to discover · Free to read</span><h2 id="livingSpotlightTitle"></h2><p id="livingSpotlightAuthor"></p><p id="livingSpotlightDescription"></p><a class="btn primary" id="livingSpotlightLink">Explore this book</a></div></article></div>
 </div></section>
 <section class="library-footer-card"><aside class="catalog-jump" aria-label="More learning options"><div class="container panel"><div><span class="label">For authors</span><h2>Give your words a home.</h2><p>Submit your book for editorial and rights review, or discover more learning resources.</p></div><div class="library-hero-actions"><a class="btn softBtn" href="submit-book.html">Submit your book</a><a class="btn ghost" href="speakhub.html">Explore courses</a><a class="btn ghost" href="pages/student-reading-collections.html">Free reading collections</a><a class="btn ghost" href="learning-hub.html">Learning Hub</a><a class="btn ghost" href="my-learning.html#materials">Class materials</a><a class="btn ghost" href="my-courses.html">My courses</a><a class="btn ghost" id="bookstorePilotLink" href="bookstore-pilot.html" hidden>Staging bookstore pilot</a></div></div></aside></section>
 </main><footer class="footer"><div class="container"><span>SpeakOut Mental Health Outreach · The E-Library</span><nav aria-label="Library footer"><a href="portal.html">Portal</a><a href="pages/privacy.html">Privacy</a><a href="pages/contact.html">Contact</a><a href="pages/donate.html">Support us</a></nav></div></footer>
@@ -560,6 +558,13 @@ grid.addEventListener("click",event=>{
   if(book)openShelfBook(book,spine);
 });
 
+// Deep links only select existing client-side views; they never grant book access.
+if(typeof location!=="undefined"&&typeof URLSearchParams!=="undefined"){
+  const initialView=new URLSearchParams(location.search);
+  if(["free","members","paid"].includes(initialView.get("access")))access.value=initialView.get("access");
+  if(initialView.get("view")==="covers")setShelfView(false);
+  if(initialView.get("saved")==="1")showSavedShelf(true);
+}
 void loadBooks();
 </script><div aria-label="Quick actions" class="so-mobile-actions"><a class="secondary" href="pages/contact.html">Contact SpeakOut</a><a class="primary" href="pages/donate.html">Support the Mission</a></div><script type="module" src="js/account-controls.js"></script>
 </body></html>
