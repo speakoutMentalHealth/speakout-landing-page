@@ -59,9 +59,9 @@ try{
     assert.equal(await page.locator("body").getAttribute("data-so-experience"),"library",path);
     const actual=await page.evaluate(()=>{
      const body=getComputedStyle(document.body),header=document.querySelector("body>header");
-     return {canvas:body.getPropertyValue("--so-ui-canvas").trim(),primary:body.getPropertyValue("--so-ui-primary").trim(),header:header&&getComputedStyle(header).backgroundColor,fit:document.documentElement.scrollWidth<=innerWidth+1};
+     return {canvas:body.getPropertyValue("--so-ui-canvas").trim(),primary:body.getPropertyValue("--so-brand-blue").trim(),accent:body.getPropertyValue("--so-brand-orange").trim(),header:header&&getComputedStyle(header).backgroundColor,fit:document.documentElement.scrollWidth<=innerWidth+1};
     });
-    assert.equal(actual.canvas,"#f7f4ed",path);assert.equal(actual.primary,"#173c43",path);
+    assert.equal(actual.canvas,"#f7f4ed",path);assert.equal(actual.primary,"#075bbb",path);assert.equal(actual.accent,"#f59c13",path);
     assert.equal(actual.header,"rgb(255, 253, 248)",path+" shared header");
     assert.ok(actual.fit,path+" horizontal overflow at "+width);
     if(path==="submit-book.html"){
