@@ -1,8 +1,9 @@
+import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildGrowthPlan } from "../js/student-growth-plans.js";
-const read = path => readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const read = path => readFileSync(new URL("../"+studentWorkspaceSource(path),import.meta.url),"utf8");
 test("growth pathways are bounded, actionable and use a valid timeframe",()=>{
  for(const focus of ["skills","study","career","community","talent","reading"]) for(const period of [7,30]){
   const p=buildGrowthPlan(focus,period);

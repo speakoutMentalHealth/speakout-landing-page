@@ -1,3 +1,5 @@
+import {studentWorkspaceSource} from "./student-workspace-source.mjs";
+import {studentWorkspaceRoutes,isStudentWorkspaceRoute} from "../js/student-workspace-policy.js";
 import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -8,7 +10,7 @@ if(live)assert.equal(origin,"https://speaakout-portal.web.app");
 else assert.equal(origin,"http://127.0.0.1:4173");
 const evidence="artifacts/student-public-release";
 await mkdir(evidence,{recursive:true});
-const report={commit:process.env.STUDENT_RELEASE_SHA||"unknown",origin,mode:live?"deployed-public":"local-public",checks:[],limitations:["Anonymous public routes only. Authenticated accounts, real video playback, editorial approval, publisher rights and clinical consent require separate acceptance. External CDN requests blocked for the isolated browser interactions."]};
+const report={commit:process.env.STUDENT_RELEASE_SHA||"unknown",origin,mode:live?"deployed-public":"local-public",checks:[],limitations:["Public access boundaries and isolated authorized-template fixtures. Real approved accounts, video playback, editorial approval, publisher rights and clinical consent require separate acceptance. External CDN requests blocked for the isolated browser interactions."]};
 const read=path=>readFile(new URL("../"+path,import.meta.url));
 const results=[];
 async function check(name,fn){
@@ -16,7 +18,7 @@ async function check(name,fn){
  catch(error){report.checks.push({name,status:"failed",detail:String(error.message).slice(0,500)});results.push(name);console.error("FAIL",name,error.stack||error.message);}
 }
 const core=["css/pages/institutional-experience.css","teacher-dashboard.html","parent-dashboard.html","school-dashboard.html","volunteer-dashboard.html","school-students.html","school-parents.html","school-teachers.html","school-users.html","css/pages/student-learning-foundation.css","speakhub.html","my-learning.html","my-library.html","my-courses.html","course-details.html","exams.html","talent.html","student-progress.html","student-link-requests.html","css/pages/student-design-foundation.css","css/pages/student-experience.css","css/pages/student-dashboard-experience.css","css/pages/role-dashboard.css","css/pages/student-library-experience.css","css/student-volunteering.css","student-dashboard.html","student-profile.html","student-activity.html","student-library.html","student-volunteering.html","e-library.html","library-welcome.html","css/pages/library-welcome.css","css/pages/living-library.css","images/living-library-room.svg", "css/design-system.css","css/pages/library-unified-experience.css","submit-book.html","bookstore-pilot.html","bookstore-author-pilot.html","book-details.html","js/library-navigation.js","book-reader.html","course-player.html","course-viewer.html","js/safe-dom.js","js/reading-format.js","css/reading-prose.css","pages/student-advantage.html","pages/student-learning.html","pages/student-reading-collections.html","pages/student-free-courses.html","pages/student-short-courses.html","pages/student-original-lessons.html","pages/student-subject-practice.html","pages/student-talent.html","pages/student-support.html","pages/student-growth.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-opportunities.html","talent-practice-library.html","data/student-practice-bank-v1.json","js/student-practice-library.js","js/student-reading-filters.js","js/student-learning-discovery.js","js/student-short-course.js","js/student-opportunity-hub.js","js/student-opportunity-expiry.js"];
-const catalogue=(await read("pages/student-short-courses.html")).toString("utf8");
+const catalogue=(await read(studentWorkspaceSource("pages/student-short-courses.html"))).toString("utf8");
 const coursePaths=[...catalogue.matchAll(/href="student-course-([a-z-]+)\.html"/g)].map(m=>"pages/student-course-"+m[1]+".html");
 assert.equal(new Set(coursePaths).size,30);
 async function verifyFiles(host,paths){
@@ -35,7 +37,7 @@ async function verifyFiles(host,paths){
  assert.equal(failures.length,0,failures.join("; "));
  return paths.length+" exact file comparisons";
 }
-await check("hosting bytes match tested checkout",()=>verifyFiles(origin,[...core,...coursePaths]));
+await check("hosting bytes match tested checkout",()=>verifyFiles(origin,[...new Set([...core,...coursePaths,...studentWorkspaceRoutes.map(p=>p.slice(1)),"pages/student-advantage-intro.html","css/pages/student-access-intro.css","js/student-workspace-gateway.js","js/student-workspace-policy.js"])]));
 if(live)await check("official domain matches the deployed checkout",()=>verifyFiles("https://speakoutmentalhealth.org",core.filter(p=>p.endsWith(".html"))));
 const bank=JSON.parse((await read("data/student-practice-bank-v1.json")).toString("utf8"));
 const browser=await chromium.launch();
@@ -49,6 +51,50 @@ try{
   return route.continue();
  });
  const page=await context.newPage();page.setDefaultTimeout(12000);
+ await check("public Student Advantage introduction and direct member route boundaries",async()=>{
+  for(const path of ["/pages/student-advantage-intro.html",...studentWorkspaceRoutes]){
+   const response=await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+   assert.ok(response?.ok(),path);assert.equal(await page.locator("[data-student-access]").count(),1,path);
+   assert.equal(await page.locator(".sa-dock,#opportunity-list,[data-lesson-complete]").count(),0,path);
+   assert.ok(await page.locator("#student-sign-in").isVisible(),path);
+   assert.ok(await page.locator("#student-join").isVisible(),path);
+  }
+  return "Public introduction and 46 direct member routes return only the access gateway with external auth blocked.";
+ });
+ await check("student gateway login, denied and approved delivery using isolated browser fixtures",async()=>{
+  const routePath="/pages/student-advantage.html",fixtureApi="https://student-workspace-fixture.invalid";
+  for(const mode of ["guest","pending","wrong-role","unavailable","approved"]){
+   const c=await browser.newContext({viewport:{width:390,height:844}});
+   let calls=0;
+   try{
+    await c.route("**/*",async route=>{
+     const req=route.request(),url=new URL(req.url());
+     if(url.origin===origin&&url.pathname==="/js/firebase-config.js")return route.fulfill({contentType:"text/javascript",body:'export const auth={currentUser:'+(mode==="guest"?'null':'{uid:"fixture",getIdToken:async()=>"fixture-token"}')+'};export const db={};'});
+     if(url.origin===origin&&url.pathname==="/js/platform-config.js")return route.fulfill({contentType:"text/javascript",body:'export const PLATFORM_API_BASE='+JSON.stringify(fixtureApi)+';'});
+     if(url.hostname==="www.gstatic.com"&&url.pathname.endsWith("/firebase-auth.js"))return route.fulfill({contentType:"text/javascript",body:'export function onAuthStateChanged(auth,cb){queueMicrotask(()=>cb(auth.currentUser));return ()=>{};}export async function signOut(){}'});
+     if(url.origin===fixtureApi){
+      const headers={"access-control-allow-origin":origin,"access-control-allow-methods":"POST,OPTIONS","access-control-allow-headers":"authorization,content-type","cache-control":"private, no-store"};
+      if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
+      calls++;assert.equal(req.headers().authorization,"Bearer fixture-token");assert.equal(req.postDataJSON().path,routePath);
+      return route.fulfill({status:mode==="approved"?200:mode==="unavailable"?503:403,headers,json:mode==="approved"?{path:routePath,html:(await read(studentWorkspaceSource(routePath.slice(1)))).toString("utf8")}:{error:"Fixture denied"}});
+     }
+     if(url.origin!==origin||!["GET","HEAD"].includes(req.method()))return route.abort();
+     return route.continue();
+    });
+    const p=await c.newPage();await p.goto(origin+routePath,{waitUntil:"domcontentloaded"});
+    if(mode==="approved"){await p.locator(".sa-dock").waitFor({state:"visible"});assert.equal(await p.locator("[data-student-access]").count(),0);await p.getByRole("navigation",{name:"Account",exact:true}).getByRole("button",{name:"Logout",exact:true}).waitFor({state:"visible"});}
+    else{await p.waitForFunction(m=>document.getElementById("student-access-status")?.textContent.includes(m),mode==="guest"?"Sign in with an approved":mode==="unavailable"?"We could not verify access":"Access is restricted");assert.equal(await p.locator(".sa-dock").count(),0);}
+    assert.equal(calls,mode==="guest"?0:1,mode);
+   }finally{await c.close();}
+  }
+  return "Five isolated auth/API cases; real staging validates the token and role checks separately.";
+ });
+ // Existing layout/content checks use explicitly authorized-template fixtures.
+ await context.route("**/pages/student-*.html",async route=>{
+  const url=new URL(route.request().url());
+  if(url.origin===origin&&isStudentWorkspaceRoute(url.pathname))return route.fulfill({contentType:"text/html",body:await read(studentWorkspaceSource(url.pathname.slice(1)))});
+  return route.fallback();
+ });
  await check("unified library shell across connected pages and viewport widths",async()=>{
   for(const width of [320,390,1280]){
    await page.setViewportSize({width,height:844});
@@ -80,14 +126,14 @@ try{
   await page.locator("main h1").first().waitFor();
  }
  async function fit(){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Horizontal overflow at "+page.url());}
- await check("responsive public navigation at 320/390/1280px",async()=>{
+ await check("responsive authorized-template navigation at 320/390/1280px",async()=>{
   for(const width of [320,390,1280]){
    await page.setViewportSize({width,height:844});
    for(const path of ["pages/student-advantage.html","pages/student-learning.html","pages/student-media.html","pages/student-wellbeing.html","pages/student-support.html","pages/student-talent.html"]){
     await visit(path);await fit();
    }
   }
-  return "18 page/viewport checks; no auth or media playback";
+  return "18 authorized-template page/viewport checks; no live auth or media playback";
  });
  await check("shared student foundation, active dock and light/dark readability",async()=>{
   const samples=["pages/student-advantage.html","pages/student-learning.html","pages/student-support-money.html","pages/student-course-academic-presentations.html","student-dashboard.html","student-volunteering.html"];

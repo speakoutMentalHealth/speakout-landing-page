@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - "pages/student-*.html"
+      - "workers/platform-api/private/student-pages/**"
+      - "js/student-workspace-*.js"
+      - "css/pages/student-access-intro.css"
       - "js/student-*.js"
       - "css/pages/student-*.css"
       - "css/pages/role-dashboard.css"

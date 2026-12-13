@@ -225,6 +225,22 @@ try {
     cleanupPaths.push(path);
   }
 
+  // Reuse existing staging identities to validate actual protected HTML delivery.
+  const studentPath="/pages/student-advantage.html";
+  const anonymousPage=await fetch(workerBase+"/v1/student-workspace/page",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({path:studentPath})});
+  assert.equal(anonymousPage.status,401,"Guest workspace must be denied");
+  assert.equal((await anonymousPage.json()).html,undefined);
+  const parentPage=await worker("/v1/student-workspace/page",parent.idToken,{path:studentPath});
+  assert.equal(parentPage.response.status,403,"Unassigned role must not receive student workspace");
+  assert.equal(parentPage.body.html,undefined);
+  const approvedPage=await worker("/v1/student-workspace/page",learner.idToken,{path:studentPath});
+  assert.equal(approvedPage.response.status,200,"Approved student receives workspace");
+  assert.match(approvedPage.response.headers.get("cache-control")||"",/no-store/);
+  assert.match(approvedPage.body.html,/Explore your space/);
+  const deniedPath=await worker("/v1/student-workspace/page",learner.idToken,{path:"/pages/../admin-dashboard.html"});
+  assert.equal(deniedPath.response.status,404);
+  console.log("PASS: student workspace HTML authentication, role, allowlist and no-store boundary");
+
   // Cross-feature release regression: use existing synthetic accounts and
   // two uniquely named staging-only documents. Never enable the private pilots.
   const reservedId = `integration-reserved-${suffix}`;

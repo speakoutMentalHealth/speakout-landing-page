@@ -52,3 +52,9 @@ test("public assessment availability reports only delivery switches, without gra
     assert.deepEqual(await response.json(),expected);
   }
 });
+
+
+test("student workspace guest requests fail closed with private no-store and no template data",async()=>{
+ const response=await worker.fetch(new Request("https://worker.example.test/v1/student-workspace/page",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:"/pages/student-advantage.html"})}),{});
+ assert.equal(response.status,401);assert.equal(response.headers.get("cache-control"),"private, no-store");assert.equal((await response.json()).html,undefined);
+});

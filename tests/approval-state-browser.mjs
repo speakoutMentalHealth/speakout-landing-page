@@ -280,6 +280,12 @@ try {
     } else {
       assert.equal(apiResponse.status, 403, `${testCase.label} bypassed Platform API approval enforcement`);
     }
+    // One extra bounded probe, reusing a pending student. No new identities or writes.
+    if(testCase.label==="student-pending"){
+      const denied=await fetch(workerBase+"/v1/student-workspace/page",{method:"POST",headers:{authorization:"Bearer "+user.idToken,"content-type":"application/json"},body:JSON.stringify({path:"/pages/student-advantage.html"})});
+      assert.equal(denied.status,403,"Pending profile must not receive student workspace");
+      assert.equal((await denied.json()).html,undefined);
+    }
     cases.push(testCase);
   }
 

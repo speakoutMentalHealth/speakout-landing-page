@@ -1,7 +1,8 @@
+import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const read=path=>readFileSync(new URL("../"+studentWorkspaceSource(path),import.meta.url),"utf8");
 const ids=["reading-confidence","maths-everyday","study-strategies","research-writing","science-discovery","community-care","algebra-problem-solving","data-graphs","career-evidence","enterprise-basics","self-discovery","digital-citizenship-primary","communication-conflict","environment-projects","programming-foundations","project-delivery","story-creation","time-and-organisation","creative-design","numbers-and-patterns","geometry-measurement","english-composition","chemistry-foundations","electricity-concepts","personal-budgeting","statistics-interpretation","spreadsheet-analysis","digital-privacy-security","academic-presentations","service-design"];
 test("thirty separate original courses each include four substantive lessons, examples, activities and self-checks",()=>{
  const index=read("pages/student-short-courses.html");

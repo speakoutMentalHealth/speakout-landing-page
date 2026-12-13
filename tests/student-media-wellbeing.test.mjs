@@ -1,7 +1,8 @@
+import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const read=path=>readFileSync(new URL("../"+studentWorkspaceSource(path),import.meta.url),"utf8");
 test("Student media pathways use existing approved age-filtered collection",()=>{
  const media=read("pages/student-media.html");
  for(const age of ["0-2","3-5","6-9","10-12","13-17"])assert.ok(media.includes('href="../kiddies-tv.html?age='+age+'"'));
