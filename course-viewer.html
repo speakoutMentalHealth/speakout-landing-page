@@ -133,6 +133,21 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
 const id = new URLSearchParams(location.search).get("id");
+const status=document.getElementById("status");
+const lessonList=document.getElementById("lessonList");
+const lessonBody=document.getElementById("lessonBody");
+const lessonActions=document.getElementById("lessonActions");
+const quizBox=document.getElementById("quizBox");
+const roleNav=document.getElementById("roleNav");
+const progressBar=document.getElementById("progressBar");
+const progressText=document.getElementById("progressText");
+const certificateLink=document.getElementById("certificateLink");
+const heroTitle=document.getElementById("heroTitle");
+const heroDesc=document.getElementById("heroDesc");
+const detailsLink=document.getElementById("detailsLink");
+const prevBtn=document.getElementById("prevBtn");
+const nextBtn=document.getElementById("nextBtn");
+const completeBtn=document.getElementById("completeBtn");
 
 let course = null;
 let lessons = [];
@@ -287,7 +302,8 @@ async function loadLessons(){
   return result;
 }
 
-async function load(){
+async function load(attempt,uid){
+  const stillAuthorized=()=>attempt===accessGeneration&&auth.currentUser?.uid===uid&&currentUser?.uid===uid;
   if(!id){
     status.textContent = "No course selected.";
     status.className = "notice bad";
@@ -295,6 +311,7 @@ async function load(){
   }
 
   const cSnap = await getDoc(doc(db,"courses",id));
+  if(!stillAuthorized())return;
 
   if(!cSnap.exists()){
     status.textContent = "Course not found.";
@@ -304,7 +321,9 @@ async function load(){
 
   course = {id:cSnap.id,...cSnap.data()};
   if(!hasPublicStatus(course)){status.textContent="This course is not published.";status.className="notice warn";return;}
-  lessons = await loadLessons();
+  const loadedLessons = await loadLessons();
+  if(!stillAuthorized())return;
+  lessons=loadedLessons;
 
   if(!lessons.length){
     status.textContent = "No lessons found for this course yet.";
@@ -314,7 +333,7 @@ async function load(){
   }
 
   await loadProgress();
-  render();
+  if(stillAuthorized())render();
 }
 
 prevBtn.onclick = () => {
@@ -351,7 +370,7 @@ onAuthStateChanged(auth, async user => {
   if(attempt!==accessGeneration||auth.currentUser?.uid!==user.uid)return;
   if(!isApprovedProfile(profile)){clearViewer("Your account must be approved before you can access this course.");return;}
   authorizedUid=user.uid;currentUser=user;currentProfile=profile;renderNav(profile);
-  await load();
+  await load(attempt,user.uid);
  }catch(error){if(attempt===accessGeneration)clearViewer("Could not verify or load this course. Please try again.");}
 },()=>{clearViewer("Account verification unavailable.");});
 </script>

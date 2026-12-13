@@ -19,7 +19,7 @@ test("legacy course viewer checks fresh canonical approval and published status 
  const html=read("course-viewer.html");
  assert.match(html,/getDocFromServer\(doc\(db,"users",user.uid\)\)/);
  assert.match(html,/if\(!isApprovedProfile\(profile\)\)/);
- assert.ok(html.indexOf("if(!isApprovedProfile(profile))")<html.lastIndexOf("await load();"));
+ assert.ok(html.indexOf("if(!isApprovedProfile(profile))")<html.lastIndexOf("await load(attempt,user.uid);"));
  assert.match(html,/if\(!hasPublicStatus\(course\)\)/);
  assert.match(html,/clearViewer\("Sign in again to continue."\)/);
  assert.match(read("js/auth.js"),/academyReturn\(location.search,profile\)/);
