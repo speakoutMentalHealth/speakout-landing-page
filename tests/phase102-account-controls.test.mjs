@@ -1,3 +1,4 @@
+import {isAcademyWorkspaceRoute} from "../js/academy-workspace-policy.js";
 import {isStudentWorkspaceRoute} from "../js/student-workspace-policy.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -65,13 +66,15 @@ test("every maintained page with a header loads account controls at the right de
   for(const path of walk(root)){
     const name=relative(root,path);if(/^(seed-|cleanup-)/.test(name))continue;
     const source=readFileSync(path,'utf8');if(!source.includes('<header'))continue;
-    const script=source.match(/<script type="module" src="([^"]*js\/account-controls\.js)(\?studentGateway=1)?"><\/script>/);
+    const script=source.match(/<script type="module" src="([^"]*js\/account-controls\.js)(\?(?:student|academy)Gateway=1)?"><\/script>/);
     assert.ok(script,`${name} needs account controls`);
     // Worker templates are delivered at the original /pages/ URL, not their storage path.
     const prefix="workers/platform-api/private/student-pages/";
-    const served=name.startsWith(prefix)?"pages/"+name.slice(prefix.length):name;
+    const academyPrefix="workers/platform-api/private/academy-pages/";
+    const served=name.startsWith(prefix)?"pages/"+name.slice(prefix.length):name.startsWith(academyPrefix)?"pages/"+name.slice(academyPrefix.length):name;
     if(name.startsWith(prefix))assert.ok(isStudentWorkspaceRoute("/"+served),name);
-    if(script[2]){assert.ok(isStudentWorkspaceRoute("/"+name),name);assert.match(source,/data-student-access="workspace"/);}
+    if(name.startsWith(academyPrefix))assert.ok(isAcademyWorkspaceRoute("/"+served),name);
+    if(script[2]){assert.ok(isStudentWorkspaceRoute("/"+name)||isAcademyWorkspaceRoute("/"+name),name);assert.match(source,/data-(student|academy)-access="workspace"/);}
     assert.equal(resolve(dirname(resolve(root,served)),script[1]),resolve(root,'js/account-controls.js'),name);checked++;
   }
   assert.ok(checked>140);

@@ -285,6 +285,8 @@ try {
       const denied=await fetch(workerBase+"/v1/student-workspace/page",{method:"POST",headers:{authorization:"Bearer "+user.idToken,"content-type":"application/json"},body:JSON.stringify({path:"/pages/student-advantage.html"})});
       assert.equal(denied.status,403,"Pending profile must not receive student workspace");
       assert.equal((await denied.json()).html,undefined);
+      const academyDenied=await fetch(workerBase+"/v1/academy-workspace/page",{method:"POST",headers:{authorization:"Bearer "+user.idToken,"content-type":"application/json"},body:JSON.stringify({path:"/pages/academy-native-lessons.html"})});
+      assert.equal(academyDenied.status,403);assert.equal((await academyDenied.json()).html,undefined);
     }
     cases.push(testCase);
   }
