@@ -1,3 +1,4 @@
+import {isAcademyWorkspaceRoute} from "../js/academy-workspace-policy.js";
 import {readFile} from "node:fs/promises";
 import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import {isStudentWorkspaceRoute} from "../js/student-workspace-policy.js";
@@ -14,6 +15,7 @@ async function fixture(user,fail=false){
   const context=await browser.newContext();
   await context.route('**/*',async route=>{
     const request=route.request(),url=new URL(request.url());
+    if(url.origin===new URL(base).origin&&isAcademyWorkspaceRoute(url.pathname))return route.fulfill({contentType:"text/html",body:await readFile(new URL("../workers/platform-api/private/academy-pages/"+url.pathname.split("/").pop(),import.meta.url),"utf8")});
     if(url.origin===new URL(base).origin&&isStudentWorkspaceRoute(url.pathname))return route.fulfill({contentType:"text/html",body:await readFile(new URL("../"+studentWorkspaceSource(url.pathname.slice(1)),import.meta.url),"utf8")});
     if(url.pathname==='/js/firebase-config.js')return route.fulfill({contentType:'text/javascript',body:`export const auth={};export const db={};`});
     if(url.hostname==='www.gstatic.com'&&url.pathname.endsWith('/firebase-auth.js'))return route.fulfill({contentType:'text/javascript',body:`

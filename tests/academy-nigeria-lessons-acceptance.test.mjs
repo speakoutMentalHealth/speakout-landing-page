@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const {lessons}=JSON.parse(readFileSync(new URL('../data/academy-native-lessons.json',import.meta.url),'utf8'));
+const {lessons}=JSON.parse(readFileSync(new URL('../workers/platform-api/private/academy-native-lessons.json',import.meta.url),'utf8'));
 const newLessons=lessons.filter(l=>l.contentBatch==='nigeria-complete-lessons-2026-10');
 test('Nigeria content batch has twelve distinct navigable lesson drafts',()=>{
  assert.equal(newLessons.length,12);

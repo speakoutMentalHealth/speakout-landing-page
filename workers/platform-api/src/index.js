@@ -6,6 +6,8 @@ import { requireBookstorePilot, makePaystackTestClient, bookstorePaymentRoute } 
 import { studentOpportunityRoute } from "./student-opportunities.js";
 import {studentWorkspacePage} from "./student-workspace-access.js";
 import {canEnterStudentWorkspace} from "../../../js/student-workspace-policy.js";
+import {canEnterAcademyWorkspace} from "../../../js/academy-workspace-policy.js";
+import {academyWorkspacePage} from "./academy-workspace-access.js";
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
 import { academicSummaryPilotRoute } from "./academic-summary-pilot.js";
 import { communityEnrolmentRoute } from "./community-enrolment-route.js";
@@ -4475,6 +4477,12 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if(path==="/v1/academy-workspace/page"){
+    const user=await authenticatedUser(request,env);
+    if(!canEnterAcademyWorkspace(user.profile))return academyWorkspacePage(user,data,{},null);
+    const {academyWorkspacePages,academyNativeData}=await import("./academy-workspace-pages.js");
+    return academyWorkspacePage(user,data,academyWorkspacePages,academyNativeData);
+  }
   if(path==="/v1/student-workspace/page"){
     const user=await authenticatedUser(request,env);
     if(!canEnterStudentWorkspace(user.profile))return studentWorkspacePage(user,data,{});
@@ -5894,7 +5902,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if(path==="/v1/student-workspace/page")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/student-workspace/page"||path==="/v1/academy-workspace/page")Object.assign(headers,{"cache-control":"private, no-store"});
     if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
@@ -5944,6 +5952,10 @@ export default {
           429,
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
+      }
+      if(path==="/v1/academy-workspace/page"){
+        const status=[401,403,404].includes(error.status)?error.status:503;
+        return json({error:status===401?"Authentication required.":status===403?"Approved learning account required.":"Workspace unavailable."},status,headers);
       }
       if(path==="/v1/student-workspace/page"){
         const status=[401,403,404].includes(error.status)?error.status:503;

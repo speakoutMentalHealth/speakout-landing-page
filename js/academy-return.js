@@ -1,8 +1,10 @@
 import {isApprovedProfile} from "./profile-approval.js";
-const plain=new Set(["/speakhub.html","/my-learning.html","/pages/academy-subject-discovery.html","/pages/academy-native-catalogue.html","/pages/primary-learning-home.html","/pages/primary-learning-preview.html"]);
+import {academyWorkspaceTarget} from "./academy-workspace-policy.js";
+const plain=new Set(["/speakhub.html","/my-learning.html","/pages/primary-learning-home.html","/pages/primary-learning-preview.html"]);
 const course=new Set(["/course-details.html","/course-player.html","/course-viewer.html"]);
 export function academyDestination(raw){
  if(typeof raw!=="string"||raw.length>500||!raw.startsWith("/")||raw.startsWith("//")||raw.includes("\\")||raw.includes("#"))return "";
+ const native=academyWorkspaceTarget(raw);if(native)return native.slice(1);
  const [path,query=""]=raw.split("?");
  if(raw.split("?").length>2)return "";
  if(plain.has(path))return query?"":path.slice(1);

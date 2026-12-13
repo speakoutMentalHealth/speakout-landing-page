@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const data = JSON.parse(read('data/academy-native-lessons.json'));
+const data = JSON.parse(read('workers/platform-api/private/academy-native-lessons.json'));
 const batch = data.lessons.filter(l => l.contentBatch === 'nigeria-complete-lessons-2026-10');
 const context = vm.createContext({URL});
 vm.runInContext(read('js/academy-native-content.js'), context);
@@ -110,14 +110,14 @@ test('markup-like lesson content is text and pending source URLs cannot inject s
   assert.equal(nodes.find(n=>n.textContent.startsWith('Creator channel')).href,undefined);
 });
 test('native practice retains isolated draft sync and catalogue deep links', () => {
-  const page=read('pages/academy-native-lessons.html');
+  const page=read('workers/platform-api/private/academy-pages/academy-native-lessons.html');
   assert.ok(page.includes("kind:'unreviewed-draft-practice'"));
   assert.ok(page.includes("'academyDraftPractice'"));
   assert.ok(page.includes("profile.data().status==='approved'"));
   assert.ok(page.includes("answered!==l.questions.length"));
   assert.ok(page.includes('AcademyNativeContent.renderExtras(content,l)'));
   assert.ok(!page.includes("l.video.reviewStatus==='approved'"));
-  const catalogue=read('pages/academy-subject-materials.html');
+  const catalogue=read('workers/platform-api/private/academy-pages/academy-subject-materials.html');
   assert.ok(catalogue.includes('AcademyNativeContent.filterLessons'));
   assert.ok(catalogue.includes("params.get('level')"));
   assert.ok(catalogue.includes('Native lesson catalogue is temporarily unavailable'));

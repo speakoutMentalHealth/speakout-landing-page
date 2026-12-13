@@ -1,3 +1,5 @@
+import {academyWorkspaceRoutes} from "../js/academy-workspace-policy.js";
+import {academyWorkspacePage} from "../workers/platform-api/src/academy-workspace-access.js";
 import {studentWorkspaceSource} from "./student-workspace-source.mjs";
 import {studentWorkspaceRoutes,isStudentWorkspaceRoute} from "../js/student-workspace-policy.js";
 import assert from "node:assert/strict";
@@ -51,6 +53,52 @@ try{
   return route.continue();
  });
  const page=await context.newPage();page.setDefaultTimeout(12000);
+ await check("native Academy public gates and removed data URL",async()=>{
+  for(const width of [320,390,1280]){
+   await page.setViewportSize({width,height:844});
+   for(const path of academyWorkspaceRoutes){
+    const response=await page.goto(origin+path,{waitUntil:"domcontentloaded"});
+    assert.ok(response?.ok(),path);assert.equal(await page.locator("[data-academy-access]").count(),1,path);
+    assert.equal(await page.locator("#academy-native-data,#lesson").count(),0,path);
+    assert.ok(await page.locator("#academy-sign-in").isVisible(),path);
+    assert.ok(await page.locator("#academy-join").isVisible(),path);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+" overflow at "+width);
+   }
+  }
+  assert.ok((await fetch(origin+"/data/academy-native-lessons.json")).status>=400,"Old lesson JSON must not be served");
+  if(live)assert.ok((await fetch(origin+"/workers/platform-api/private/academy-native-lessons.json")).status>=400,"Private lesson JSON must not be hosted");
+  return "Four native routes at three viewport widths and removed public data path.";
+ });
+ await check("native Academy gateway approved and denied synthetic journeys",async()=>{
+  const path="/pages/academy-native-lessons.html",fixtureApi="https://academy-workspace-fixture.invalid";
+  const templates={[path]:(await read("workers/platform-api/private/academy-pages/academy-native-lessons.html")).toString("utf8")};
+  const data=JSON.parse((await read("workers/platform-api/private/academy-native-lessons.json")).toString("utf8"));
+  for(const mode of ["guest","pending","approved"]){
+   const c=await browser.newContext({viewport:{width:390,height:844}});let calls=0;
+   try{
+    await c.route("**/*",async route=>{
+     const req=route.request(),url=new URL(req.url());
+     if(url.origin===origin&&url.pathname==="/js/firebase-config.js")return route.fulfill({contentType:"text/javascript",body:'export const auth={currentUser:'+(mode==="guest"?'null':'{uid:"fixture",getIdToken:async()=>"fixture-token"}')+'};export const db={};'});
+     if(url.origin===origin&&url.pathname==="/js/platform-config.js")return route.fulfill({contentType:"text/javascript",body:'export const PLATFORM_API_BASE='+JSON.stringify(fixtureApi)+';'});
+     if(url.hostname==="www.gstatic.com"&&url.pathname.endsWith("/firebase-auth.js"))return route.fulfill({contentType:"text/javascript",body:'export function onAuthStateChanged(auth,cb){queueMicrotask(()=>cb(auth.currentUser));return ()=>{};}export async function signOut(){}'});
+     if(url.origin===fixtureApi){
+      const headers={"access-control-allow-origin":origin,"access-control-allow-methods":"POST,OPTIONS","access-control-allow-headers":"authorization,content-type","cache-control":"private, no-store"};
+      if(req.method()==="OPTIONS")return route.fulfill({status:204,headers});
+      calls++;assert.equal(url.pathname,"/v1/academy-workspace/page");assert.equal(req.headers().authorization,"Bearer fixture-token");assert.equal(req.postDataJSON().path,path);
+      const reply=academyWorkspacePage({profile:{status:mode==="approved"?"approved":"pending"}},req.postDataJSON(),templates,data);
+      return route.fulfill({status:reply.status,headers,json:await reply.json()});
+     }
+     if(url.origin!==origin||!["GET","HEAD"].includes(req.method()))return route.abort();
+     return route.continue();
+    });
+    const p=await c.newPage();await p.goto(origin+path+"?lesson=p4-basic-science-hygiene",{waitUntil:"domcontentloaded"});
+    if(mode==="approved"){await p.waitForFunction(()=>document.querySelector("#lesson")?.options.length>1);assert.equal(await p.locator("#lesson").inputValue(),"p4-basic-science-hygiene");assert.equal(await p.locator("[data-academy-access]").count(),0);}
+    else{await p.waitForFunction(m=>document.getElementById("academy-access-status")?.textContent.includes(m),mode==="guest"?"Sign in with an approved":"Access is restricted");assert.equal(await p.locator("#academy-native-data").count(),0);}
+    assert.equal(calls,mode==="guest"?0:1,mode);
+   }finally{await c.close();}
+  }
+  return "Isolated guest, pending and approved HTML/data delivery; staging checks real token enforcement.";
+ });
  await check("public Student Advantage introduction and direct member route boundaries",async()=>{
   for(const path of ["/pages/student-advantage-intro.html",...studentWorkspaceRoutes]){
    const response=await page.goto(origin+path,{waitUntil:"domcontentloaded"});

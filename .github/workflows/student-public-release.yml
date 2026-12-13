@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - "pages/student-*.html"
+      - "pages/academy-*.html"
+      - "js/academy-workspace-*.js"
+      - "workers/platform-api/private/academy-pages/**"
+      - "workers/platform-api/private/academy-native-lessons.json"
       - "workers/platform-api/private/student-pages/**"
       - "js/student-workspace-*.js"
       - "css/pages/student-access-intro.css"

@@ -240,6 +240,13 @@ try {
   const deniedPath=await worker("/v1/student-workspace/page",learner.idToken,{path:"/pages/../admin-dashboard.html"});
   assert.equal(deniedPath.response.status,404);
   console.log("PASS: student workspace HTML authentication, role, allowlist and no-store boundary");
+  const academyPath="/pages/academy-native-lessons.html";
+  const academyGuest=await fetch(workerBase+"/v1/academy-workspace/page",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({path:academyPath})});
+  assert.equal(academyGuest.status,401);assert.equal((await academyGuest.json()).html,undefined);
+  const academyPage=await worker("/v1/academy-workspace/page",learner.idToken,{path:academyPath});
+  assert.equal(academyPage.response.status,200);assert.match(academyPage.response.headers.get("cache-control")||"",/no-store/);assert.match(academyPage.body.html,/id="academy-native-data"/);
+  const academyDenied=await worker("/v1/academy-workspace/page",learner.idToken,{path:"/admin-dashboard.html"});assert.equal(academyDenied.response.status,404);
+  console.log("PASS: approved Academy delivery and raw lesson data isolation");
 
   // Cross-feature release regression: use existing synthetic accounts and
   // two uniquely named staging-only documents. Never enable the private pilots.
