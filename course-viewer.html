@@ -114,12 +114,16 @@ h1,h2,h3{color:var(--navy);line-height:1.08}
 </footer>
 <script type="module">
 import { auth, db } from "./firebase-config.js";
+import {isApprovedProfile} from "./js/profile-approval.js";
+import {hasPublicStatus} from "./js/content-visibility.js";
+import {academySignIn} from "./js/academy-return.js";
 import { sanitizeRichHtml } from "./js/safe-dom.js";
 import { formatReadingHtml } from "./js/reading-format.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import {
   doc,
   getDoc,
+  getDocFromServer,
   setDoc,
   collection,
   getDocs,
@@ -162,7 +166,7 @@ function renderNav(profile){
 async function loadProfile(user){
   if(!user) return null;
   try{
-    const snap = await getDoc(doc(db,"users",user.uid));
+    const snap = await getDocFromServer(doc(db,"users",user.uid));
     return snap.exists() ? {uid:user.uid,...snap.data()} : {uid:user.uid,email:user.email,role:"user"};
   }catch(e){
     return {uid:user.uid,email:user.email,role:"user"};
@@ -299,6 +303,7 @@ async function load(){
   }
 
   course = {id:cSnap.id,...cSnap.data()};
+  if(!hasPublicStatus(course)){status.textContent="This course is not published.";status.className="notice warn";return;}
   lessons = await loadLessons();
 
   if(!lessons.length){
@@ -329,19 +334,26 @@ completeBtn.onclick = async () => {
   updateProgress();
 };
 
+let accessGeneration=0,authorizedUid="";
+function clearViewer(message){
+ course=null;lessons=[];completed=new Set();active=0;currentUser=null;currentProfile=null;
+ lessonList.replaceChildren();lessonBody.replaceChildren();quizBox.replaceChildren();
+ lessonBody.style.display="none";lessonActions.style.display="none";quizBox.style.display="none";
+ status.style.display="block";status.textContent=message;
+}
 onAuthStateChanged(auth, async user => {
-  currentUser = user;
-  currentProfile = await loadProfile(user);
-  renderNav(currentProfile);
-
-  try{
-    await load();
-  }catch(error){
-    console.error(error);
-    status.textContent = "Could not load course. Check Firestore rules.";
-    status.className = "notice bad";
-  }
-});
+ const attempt=++accessGeneration;
+ if(authorizedUid&&authorizedUid!==user?.uid){clearViewer("Sign in again to continue.");location.replace(academySignIn(location.pathname+location.search));return;}
+ clearViewer("Checking approved account...");
+ if(!user){location.replace(academySignIn(location.pathname+location.search));return;}
+ try{
+  const profile=await loadProfile(user);
+  if(attempt!==accessGeneration||auth.currentUser?.uid!==user.uid)return;
+  if(!isApprovedProfile(profile)){clearViewer("Your account must be approved before you can access this course.");return;}
+  authorizedUid=user.uid;currentUser=user;currentProfile=profile;renderNav(profile);
+  await load();
+ }catch(error){if(attempt===accessGeneration)clearViewer("Could not verify or load this course. Please try again.");}
+},()=>{clearViewer("Account verification unavailable.");});
 </script>
 <script defer="" src="portal-ui.js"></script>
 <script type="module" src="js/account-controls.js"></script>

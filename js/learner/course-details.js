@@ -1,4 +1,5 @@
 import { isApprovedProfile } from "../profile-approval.js";
+import {academySignIn} from "../academy-return.js";
 import { db, auth } from "../../firebase-config.js";
 import { PHASE2_VERIFIED_COURSES } from "../../phase2-verified-courses.js";
 import { isPublicCourse } from "../content-visibility.js";
@@ -625,7 +626,7 @@ async function loadCourse(){
 
 onAuthStateChanged(auth,async user=>{
   if(!user){
-    location.href=`auth.html?returnTo=${encodeURIComponent(location.pathname+location.search)}`;
+    location.replace(academySignIn(location.pathname+location.search));
     return;
   }
   try{
