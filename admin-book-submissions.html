@@ -88,7 +88,7 @@ textarea{min-height:70px;resize:vertical}
 <div class="container">
 <span class="kicker">Admin</span>
 <h1>Book Submission Review</h1>
-<p>Review books submitted by authors and publishers for the E-Library. Approve a free book to make it readable, or a paid book to list it with its Selar/Amazon purchase link. SpeakOut never processes payment for paid books — approval only publishes the listing.</p>
+<p>Approve a free book after editorial and rights review; it stays private until a separate release. Approval of an external paid listing still publishes only the listing, not the book. SpeakOut does not process the sale.</p>
 </div>
 </section>
 <section>
@@ -125,6 +125,7 @@ import { auth, db } from "./firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { doc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { adminApi } from "./js/platform-api.js";
+import { libraryCoverUrl } from "./js/library-content.js";
 import { requireRoles } from "./launch-role-guard.js";
 
 let ITEMS = [];
@@ -143,9 +144,12 @@ function normalize(value) {
   return (value || "").toString().toLowerCase().trim();
 }
 
-function pill(value) {
-  const v = normalize(value) || "pending";
-  const label = v.replace(/\b\w/g, l => l.toUpperCase());
+function pill(value, publicationStatus) {
+  const status = normalize(value);
+  const v = ["pending","approved","rejected"].includes(status) ? status : "pending";
+  const label = v === "approved" && publicationStatus === "not_published"
+    ? "Approved (not published)"
+    : v.charAt(0).toUpperCase()+v.slice(1);
   return `<span class="pill ${v}">${label}</span>`;
 }
 
@@ -190,17 +194,20 @@ function detail(label, value) {
 function submissionCard(item) {
   const status = normalize(item.status) || "pending";
   const isPending = status === "pending";
-  const cover = item.coverUrl
-    ? `<img alt="Cover for ${safe(item.title)}" src="${item.coverUrl}"/>`
+  const isFree = normalize(item.accessType) !== "paid";
+  const hasRightsAttestation = item.freeDistributionAttestation === true;
+  const coverUrl = libraryCoverUrl(item.coverUrl);
+  const cover = coverUrl
+    ? `<img alt="Cover for ${safe(item.title)}" src="${safe(coverUrl)}"/>`
     : `<div class="notice">No cover image attached.</div>`;
 
   return `
-    <article class="card submission-card" data-id="${item.id}">
+    <article class="card submission-card" data-id="${safe(item.id)}">
       <div>${cover}</div>
       <div>
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
           <h3 style="margin:0">${safe(item.title)}</h3>
-          ${pill(status)}
+          ${pill(status, item.publicationStatus)}
         </div>
         <div class="detail-grid" style="margin-top:10px">
           ${detail("Author / Publisher", item.authorName)}
@@ -213,11 +220,20 @@ function submissionCard(item) {
         <p><strong>Short description:</strong> ${safe(item.shortDescription)}</p>
         <p>${safe(item.description)}</p>
         ${item.reviewerFeedback ? `<p><strong>Previous reviewer feedback:</strong> ${safe(item.reviewerFeedback)}</p>` : ""}
-        <label style="display:block;margin-top:10px;font-weight:800;font-size:.85rem">Reviewer note</label>
-        <textarea data-note="${item.id}" placeholder="Optional note about this decision"></textarea>
+        ${isFree && isPending ? hasRightsAttestation
+          ? `<fieldset aria-label="Free-book review">
+               <legend>Confirm before approving</legend>
+               <label><input type="checkbox" data-rights-confirmed/> I verified the rights for free distribution, including the cover and third-party material.</label><br>
+               <label><input type="checkbox" data-editorial-confirmed/> I completed the editorial review of the book, not only this listing.</label>
+             </fieldset>`
+          : `<p class="notice">Author rights confirmation is missing. If needed, decline with a note asking the author to submit again with the required confirmation.</p>`
+          : ""}
+        <label style="display:block;margin-top:10px;font-weight:800;font-size:.85rem">Reviewer note
+          <textarea data-note placeholder="Optional note about this decision"></textarea>
+        </label>
         <div class="actions">
-          <button class="btn success" data-decision="approved" data-id="${item.id}" ${isPending ? "" : "disabled"}>Approve</button>
-          <button class="btn danger" data-decision="rejected" data-id="${item.id}" ${isPending ? "" : "disabled"}>Reject</button>
+          <button class="btn success" data-decision="approved" ${isPending && (!isFree || hasRightsAttestation) ? "" : "disabled"}>${isFree ? "Approve privately" : "Approve listing"}</button>
+          <button class="btn danger" data-decision="rejected" ${isPending ? "" : "disabled"}>Reject</button>
         </div>
       </div>
     </article>
@@ -230,20 +246,30 @@ function render() {
     `<div class="panel">No book submissions match this filter.</div>`;
 
   submissionList.querySelectorAll("button[data-decision]").forEach(btn => {
-    btn.onclick = () => reviewSubmission(btn.dataset.id, btn.dataset.decision);
+    btn.onclick = () => reviewSubmission(btn.closest(".submission-card"), btn.dataset.decision);
   });
 }
 
-async function reviewSubmission(submissionId, decision) {
-  const noteField = submissionList.querySelector(`textarea[data-note="${submissionId}"]`);
-  const note = noteField ? noteField.value.trim() : "";
-  const buttons = submissionList.querySelectorAll(`button[data-id="${submissionId}"]`);
+async function reviewSubmission(card, decision) {
+  if (!card) return;
+  const note = card.querySelector("[data-note]").value.trim();
+  const rights = card.querySelector("[data-rights-confirmed]");
+  const editorial = card.querySelector("[data-editorial-confirmed]");
+  const review = rights && editorial ? {rightsConfirmed:rights.checked, editorialConfirmed:editorial.checked} : null;
+  if (decision === "approved" && review && (!review.rightsConfirmed || !review.editorialConfirmed)) {
+    show("Confirm both distribution rights and editorial review first.", "bad");
+    (review.rightsConfirmed ? editorial : rights).focus();
+    return;
+  }
+  const buttons = [...card.querySelectorAll("button[data-decision]:not([disabled])")];
   buttons.forEach(b => b.disabled = true);
 
   try {
     show("Submitting review...", "");
-    await adminApi.reviewBook(submissionId, decision, note);
-    show(`Submission ${decision}.`, "ok");
+    const result = await adminApi.reviewBook(card.dataset.id, decision, note, review);
+    show(result.publicationStatus === "not_published" && decision === "approved"
+      ? "Review approved. The book was not published."
+      : `Submission ${decision}.`, "ok");
   } catch (error) {
     console.error(error);
     show(error.message || "Could not submit this review.", "bad");
