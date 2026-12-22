@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { DEPARTMENTS, departmentById, departmentWebUrl, parseDepartmentLink } from '../src/community.ts';
+import { createSessionGeneration } from '../src/session-generation.ts';
+
+test('department catalog: ten stable, unique physical facility mappings; no invented location', () => {
+  assert.equal(DEPARTMENTS.length,10);
+  assert.equal(new Set(DEPARTMENTS.map(item=>item.id)).size,10);
+  for(const item of DEPARTMENTS) {
+    assert.ok(item.facility);
+    assert.equal(departmentById(item.id)?.title,item.title);
+    const url=departmentWebUrl(item.id);
+    if(url) {
+      const parsed=new URL(url);
+      assert.equal(parsed.protocol,'https:');
+      assert.ok(['speakoutmentalhealth.org','mindcheck.speakoutmentalhealth.org'].includes(parsed.hostname));
+      assert.equal(parsed.search,'');
+      assert.equal(parsed.hash,'');
+    }
+  }
+  assert.equal(departmentWebUrl('recreation'),undefined);
+});
+
+test('custom links resolve public departments and only public departments', ()=>{
+  for (const department of DEPARTMENTS) assert.deepEqual(parseDepartmentLink('speakout-community-dev://department/'+department.id),{tab:'explore',department:department.id});
+  for(const url of ['https://evil.example/department/academy','speakout-community-dev://passport','speakout-community-dev://department/admin','speakout-community-dev://department/academy?token=abc','speakout-community-dev://department/academy#private','speakout-community-dev://department/%61cademy','speakout-community-dev://department/academy/']) assert.equal(parseDepartmentLink(url),null);
+});
+
+test('late read cannot be applied after account change or background invalidation',()=>{
+  const guard=createSessionGeneration();
+  const first=guard.next();
+  assert.equal(guard.isCurrent(first),true);
+  guard.invalidate();
+  assert.equal(guard.isCurrent(first),false);
+  const next=guard.next();
+  assert.equal(guard.isCurrent(next),true);
+  assert.equal(guard.isCurrent(first),false);
+});

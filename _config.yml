@@ -5,6 +5,7 @@ exclude:
   - SpeakOut_Internship_Letter_Agreement_Friday_Akolo_Dauda.docx
   - functions
   - workers
+  - apps/community-mobile
   - tests
   - docs
   - firestore-schema

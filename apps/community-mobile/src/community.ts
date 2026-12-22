@@ -1,0 +1,53 @@
+/**
+ * Versioned public directory, bundled with the native app for offline discovery.
+ * A place is a conceptual campus mapping, not a claim that a physical building exists.
+ * Route identifiers are stable; web pages remain separate, guarded web journeys.
+ */
+export const DIRECTORY_VERSION = '2026-12-22.1';
+const SITE = 'https://speakoutmentalhealth.org';
+const MINDCHECK = 'https://mindcheck.speakoutmentalhealth.org';
+
+export type Department = {
+  id: string;
+  title: string;
+  subtitle: string;
+  symbol: string;
+  zone: 'Welcome' | 'Learning' | 'Care & wellbeing' | 'Community';
+  facility: string;
+  purpose: string;
+  web?: string;
+  private?: boolean;
+};
+
+export const DEPARTMENTS = [
+  { id: 'reception', title: 'Welcome Centre', subtitle: 'Discover the community', symbol: '⌂', zone: 'Welcome', facility: 'Main entrance & reception', purpose: 'Learn how SpeakOut works and find the right department for your needs.', web: SITE + '/pages/about.html' },
+  { id: 'academy', title: 'SpeakOut Academy', subtitle: 'Learn and grow', symbol: 'A', zone: 'Learning', facility: 'Classrooms & training studios', purpose: 'Explore existing SpeakHub learning and School Without Walls. The web journey retains its existing account and approval checks.', web: SITE + '/school-without-walls.html' },
+  { id: 'library', title: 'SpeakOut Library', subtitle: 'Books and research', symbol: 'B', zone: 'Learning', facility: 'Library & reading rooms', purpose: 'Discover the existing e-library. Access, downloads and book rights remain governed by SpeakOut’s established service.', web: SITE + '/library-welcome.html' },
+  { id: 'children', title: 'Children’s Centre', subtitle: 'Age-appropriate discovery', symbol: '✦', zone: 'Learning', facility: 'Children’s learning centre', purpose: 'Explore existing educational materials with the appropriate guardian or educator. Native child profiles and private records are not enabled.', web: SITE + '/school-without-walls.html' },
+  { id: 'wellbeing', title: 'Mental health & support', subtitle: 'Resources and guidance', symbol: '♡', zone: 'Care & wellbeing', facility: 'Private support centre', purpose: 'Find existing MindCheck wellbeing resources through its own age and access safeguards. This app does not provide diagnosis, emergency monitoring or confidential counselling.', web: MINDCHECK + '/' },
+  { id: 'welfare', title: 'Welfare & social support', subtitle: 'Community support programmes', symbol: '+', zone: 'Care & wellbeing', facility: 'Welfare & social support centre', purpose: 'Learn about programmes and contact routes. Applications and sensitive beneficiary records are not collected by this development app.', web: SITE + '/pages/contact.html' },
+  { id: 'media', title: 'SpeakOut Media', subtitle: 'Watch, listen and discover', symbol: '▶', zone: 'Community', facility: 'Media & production centre', purpose: 'Discover SpeakOut TV and existing media. Playback and content rights remain with the existing service.', web: SITE + '/tv.html' },
+  { id: 'events', title: 'Community Events', subtitle: 'Workshops and outreach', symbol: '◷', zone: 'Community', facility: 'Community hall', purpose: 'Find announcements and public programme information. Native event registration is not enabled.', web: SITE + '/pages/news.html' },
+  { id: 'contribution', title: 'Contribution Centre', subtitle: 'Volunteer, mentor and contribute', symbol: '↗', zone: 'Community', facility: 'Volunteer & administration centre', purpose: 'Learn how to support SpeakOut through the organisation’s published information. Existing approval workflows remain in place.', web: SITE + '/pages/contact.html' },
+  { id: 'recreation', title: 'Recreation & outdoors', subtitle: 'Future shared wellbeing spaces', symbol: '☀', zone: 'Community', facility: 'Outdoor spaces & recreation', purpose: 'A conceptual future campus facility; no physical venue, booking or construction is represented here.' }
+] as const satisfies readonly Department[];
+
+
+export type DepartmentId = (typeof DEPARTMENTS)[number]['id'];
+export type Tab = 'home' | 'explore' | 'passport' | 'account';
+export type Route = { tab: Tab; department?: DepartmentId };
+
+export function departmentById(id: string): Department | undefined {
+  return DEPARTMENTS.find(item => item.id === id);
+}
+
+/** Development custom-scheme links are public only. No private IDs, query strings or tokens. */
+export function parseDepartmentLink(url: string): Route | null {
+  const match = /^speakout-community-dev:\/\/department\/([a-z-]+)$/.exec(url);
+  if (!match || !departmentById(match[1])) return null;
+  return { tab: 'explore', department: match[1] as DepartmentId };
+}
+
+export function departmentWebUrl(id: string): string | undefined {
+  return departmentById(id)?.web;
+}

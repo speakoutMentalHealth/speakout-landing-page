@@ -26,6 +26,7 @@
       "package-lock.json",
       "functions/**",
       "workers/**",
+      "apps/community-mobile/**",
       "tests/**",
       "artifacts/**",
       "demo/**",
