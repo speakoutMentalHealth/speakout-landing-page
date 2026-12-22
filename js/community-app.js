@@ -14,7 +14,9 @@
     const words=query.split(/\s+/).filter(Boolean);
     let visible=0;
     for(const item of cards){
-      const searchable=(item.textContent+' '+item.dataset.facility).toLocaleLowerCase();
+      const title=item.querySelector('.department-top h3')?.textContent||'';
+      const subtitle=item.querySelector('.department-top p')?.textContent||'';
+      const searchable=(title+' '+subtitle+' '+item.dataset.facility).toLocaleLowerCase();
       item.hidden=!(active==='all'||item.dataset.zone===active)||!words.every(word=>searchable.includes(word));
       if(!item.hidden)visible++;
     }
@@ -32,7 +34,12 @@
     }
     if(hash.startsWith('department-')){
       const item=document.getElementById(hash);
-      if(item?.hidden){reset();requestAnimationFrame(()=>item.scrollIntoView());}
+      if(item){
+        if(item.hidden)reset();
+        const details=item.querySelector('details');
+        if(details)details.open=true;
+        requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));
+      }
     }
   }
   controls.hidden=false;

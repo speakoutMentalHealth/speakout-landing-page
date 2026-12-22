@@ -4,7 +4,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import type { User } from 'firebase/auth';
-import { DEPARTMENTS, departmentById, departmentWebUrl, DIRECTORY_VERSION, parseDepartmentLink, type Department, type DepartmentId, type Route, type Tab } from './src/community';
+import { DEPARTMENTS, DEPARTMENT_EXPERIENCE, departmentById, departmentWebUrl, DIRECTORY_VERSION, parseDepartmentLink, type Department, type DepartmentId, type Route, type Tab } from './src/community';
 import { closeStageSession, friendlyAuthError, loadLearning, openStageSession, STAGING_AUTH_ENABLED } from './src/firebase-client';
 import { type Dashboard } from './src/platform';
 import { createSessionGeneration } from './src/session-generation';
@@ -99,20 +99,37 @@ function Explore({ open, selected, back, lowData, campus, setCampus }: { open: (
   const department = selected ? departmentById(selected) : undefined;
   const { width,fontScale } = useWindowDimensions();
   const layout=layoutFor(width,fontScale);
-  if (department && selected) return <>
-    <Pressable accessibilityRole="button" onPress={back} style={s.back}><Text style={s.link}>‹  All departments</Text></Pressable>
-    <View style={s.detailHero}>
-      {!lowData&&pictures[selected]&&<Image source={pictures[selected]} style={s.detailPhoto} contentFit="cover" accessible={false}/>}
-      <View style={s.detailContent}><SymbolTile item={department} big/><Text style={s.eyebrow}>{department.zone.toUpperCase()}</Text>
-      <Text accessibilityRole="header" style={s.heroTitle}>{department.title}</Text><Text style={s.heroBody}>{department.subtitle}</Text></View>
-    </View>
-    <View style={s.panel}><Text style={s.h2}>Explore this department</Text><Text style={s.body}>{department.purpose}</Text>
-      {departmentWebUrl(selected) && <Action title="Open existing service in browser" onPress={() => { const url = departmentWebUrl(selected); setError(''); if (url) Linking.openURL(url).catch(() => setError('Unable to open your browser.')); }}/>}
-      {department.web && <Text style={s.caption}>Browser access uses its own session and existing permissions. This app never sends your sign-in token to the browser.</Text>}
-      {!!error && <Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
-    </View>
-    <View style={[s.panel,s.campusPanel]}><Text style={s.overline}>FUTURE PHYSICAL COMMUNITY</Text><Text style={s.h2}>{department.facility}</Text><Text style={s.body}>Conceptual facility. The campus is a planning vision, not a currently available venue.</Text></View>
-  </>;
+  if (department && selected) {
+    const experience=DEPARTMENT_EXPERIENCE[selected];
+    const theme=zoneTheme[department.zone];
+    const photo=lowData?undefined:pictures[selected];
+    return <>
+      <Pressable accessibilityRole="button" onPress={back} style={s.back}><Text style={s.link}>‹  All departments</Text></Pressable>
+      <View style={[s.detailHero,layout.wideHero&&Boolean(photo)&&s.detailHeroWide]}>
+        {photo?<Image source={photo} style={[s.detailPhoto,layout.wideHero&&s.detailPhotoWide]} contentFit="cover" accessible={false}/>:null}
+        <View style={[s.detailContent,layout.wideHero&&Boolean(photo)&&s.detailContentWide]}>
+          <View style={s.detailIdentity}><SymbolTile item={department} big/><Text style={[s.detailZone,{color:theme.accent,backgroundColor:theme.tint}]}>{department.zone}</Text></View>
+          <Text accessibilityRole="header" style={s.heroTitle}>{department.title}</Text><Text style={s.heroBody}>{department.subtitle}</Text>
+        </View>
+      </View>
+      <View style={[s.detailGrid,layout.wideHero&&s.detailGridWide]}>
+        <View style={[s.panel,s.servicePanel,layout.wideHero&&s.servicePanelWide]}>
+          <Text accessibilityRole="header" style={s.h2}>Your next step</Text><Text style={s.body}>{department.purpose}</Text>
+          {departmentWebUrl(selected) ? <>
+            <Action title={experience.action+' ↗'} onPress={() => { const url=departmentWebUrl(selected);setError('');if(url)Linking.openURL(url).catch(()=>setError('Unable to open your browser.')); }}/>
+            <Text style={s.caption}>Opens the existing service in your browser. Its own session and permissions apply; this app never transfers your sign-in token.</Text>
+          </> : <Action title={experience.action} secondary onPress={()=>{setCampus(true);}}/>}
+          {!!error&&<Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
+        </View>
+        <View style={[s.panel,s.facilityPanel,layout.wideHero&&s.facilityPanelWide,{backgroundColor:theme.tint}]}>
+          <Text style={[s.eyebrowDark,{color:theme.accent}]}>FUTURE PHYSICAL COMMUNITY</Text><Text accessibilityRole="header" style={s.h2}>{department.facility}</Text>
+          <Text style={s.body}>Conceptual facility. The campus is a planning vision, not a currently available venue.</Text>
+        </View>
+      </View>
+      <View style={s.heading}><Text accessibilityRole="header" style={s.h2}>Keep exploring</Text></View>
+      <View style={[s.zoneContent,layout.wideHero&&s.zoneGrid]}>{experience.related.map(id=><View key={id} style={layout.wideHero?{width:'48.7%'}:undefined}><PlaceCard item={departmentById(id)!} open={()=>open(id)}/></View>)}</View>
+    </>;
+  }
   const results = DEPARTMENTS.filter(item => (zone==='All'||item.zone===zone)&&(item.title + ' ' + item.subtitle + ' ' + item.facility).toLowerCase().includes(query.trim().toLowerCase()));
   return <>
     <Heading title="Explore SpeakOut" subtitle="Find learning, support, resources and opportunities in one community."/>
@@ -310,7 +327,8 @@ const s=StyleSheet.create({
   place:{minHeight:78,flexDirection:'row',alignItems:'center',gap:12,padding:13,borderWidth:1,borderColor:colors.line,borderRadius:18,backgroundColor:colors.white},placeTitle:{fontSize:16,lineHeight:21,fontWeight:'800',color:colors.ink},symbolTile:{width:43,height:43,alignItems:'center',justifyContent:'center',backgroundColor:colors.softBlue,borderRadius:14},symbolBig:{width:53,height:53,borderRadius:18},symbol:{fontSize:24,fontWeight:'700'},symbolLarge:{fontSize:29},chevron:{color:colors.blue,fontSize:26,fontWeight:'600'},journeyGrid:{gap:12},journeyWide:{flexDirection:'row'},journeyCard:{flex:1,flexDirection:'row',alignItems:'center',gap:11,padding:18,borderRadius:23,borderWidth:1,borderColor:colors.line},passportTeaser:{backgroundColor:colors.softGold},campusTeaser:{backgroundColor:colors.softGreen},journeyMark:{width:48,height:48,borderRadius:16,backgroundColor:'rgba(255,255,255,.82)',alignItems:'center',justifyContent:'center'},campusMark:{width:48,height:48,borderRadius:16,backgroundColor:colors.white,alignItems:'center',justifyContent:'center'},campusMarkText:{fontSize:26,color:colors.green,fontWeight:'800'},
   panel:{backgroundColor:colors.white,borderWidth:1,borderColor:colors.line,padding:20,borderRadius:22,gap:12},campusPanel:{backgroundColor:colors.softGreen},segment:{flexDirection:'row',backgroundColor:'#E0E9F3',padding:5,borderRadius:20,gap:2},segmentItem:{flex:1,minHeight:48,alignItems:'center',justifyContent:'center',padding:8,borderRadius:15},segmentActive:{backgroundColor:colors.white},segmentText:{fontSize:14,color:colors.muted,fontWeight:'700'},segmentSelected:{color:colors.navy},
   input:{borderWidth:1,borderColor:'#B8CBD8',backgroundColor:colors.white,borderRadius:15,padding:14,fontSize:16,color:colors.ink,minHeight:52},searchField:{flexDirection:'row',alignItems:'center',borderRadius:17,backgroundColor:colors.white,borderWidth:1,borderColor:colors.line,paddingHorizontal:13,gap:9,minHeight:54},miniSearch:{width:26,height:26,justifyContent:'center',alignItems:'center'},searchInput:{flex:1,fontSize:16,color:colors.ink,paddingVertical:12},filterRow:{flexDirection:'row',flexWrap:'wrap',gap:8},filter:{backgroundColor:colors.white,borderRadius:20,borderColor:colors.line,borderWidth:1,minHeight:44,paddingHorizontal:13,justifyContent:'center'},filterActive:{backgroundColor:colors.navy,borderColor:colors.navy},filterText:{color:colors.ink,fontWeight:'700',fontSize:13},filterTextActive:{color:colors.white},
-  zone:{borderRadius:22,padding:13,gap:12,backgroundColor:'#EAF0F6'},zoneHeading:{flexDirection:'row',alignItems:'center',gap:8},zoneDot:{width:9,height:9,borderRadius:5},zoneContent:{gap:9},zoneGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},detailHero:{backgroundColor:colors.navy,borderRadius:26,overflow:'hidden'},detailPhoto:{height:220,width:'100%'},detailContent:{padding:24,gap:12},back:{minHeight:44,justifyContent:'center'},
+  zone:{borderRadius:22,padding:13,gap:12,backgroundColor:'#EAF0F6'},zoneHeading:{flexDirection:'row',alignItems:'center',gap:8},zoneDot:{width:9,height:9,borderRadius:5},zoneContent:{gap:9},zoneGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},detailHero:{backgroundColor:colors.navy,borderRadius:26,overflow:'hidden'},detailPhoto:{height:220,width:'100%'},detailContent:{padding:24,gap:12},
+  detailHeroWide:{flexDirection:'row-reverse',minHeight:250},detailPhotoWide:{width:'44%',height:'100%',minHeight:250},detailContentWide:{flex:1,justifyContent:'center',padding:30},detailIdentity:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:10},detailZone:{fontSize:12,fontWeight:'800',paddingHorizontal:12,paddingVertical:8,borderRadius:18},detailGrid:{gap:12},detailGridWide:{flexDirection:'row',alignItems:'stretch'},servicePanel:{gap:14},servicePanelWide:{flex:1.3},facilityPanel:{justifyContent:'center',gap:10},facilityPanelWide:{flex:1},back:{minHeight:44,justifyContent:'center'},
   action:{minHeight:50,borderRadius:16,alignItems:'center',justifyContent:'center',padding:14},actionPrimary:{backgroundColor:colors.blue},actionSecondary:{backgroundColor:colors.softBlue,borderWidth:1,borderColor:'#CEDFEA'},actionText:{fontSize:15,fontWeight:'800',color:colors.white,textAlign:'center'},fieldLabel:{fontSize:14,fontWeight:'700',color:colors.ink},setting:{flexDirection:'row',alignItems:'center',gap:12},error:{color:colors.error,fontSize:15,lineHeight:22},
   passportBanner:{flexDirection:'row',alignItems:'center',gap:17,padding:22,borderRadius:27,backgroundColor:colors.navy},passportIcon:{width:68,height:68,backgroundColor:colors.gold,borderRadius:22,alignItems:'center',justifyContent:'center'},bannerTitle:{fontSize:25,fontWeight:'800',color:colors.white,letterSpacing:-.6},statRow:{flexDirection:'row',flexWrap:'wrap',gap:8},stat:{flexGrow:1,flexBasis:94,backgroundColor:colors.white,borderRadius:19,padding:16,borderWidth:1,borderColor:colors.line,gap:4},statNumber:{fontSize:30,fontWeight:'800',color:colors.blue},progressBar:{height:9,borderRadius:5,backgroundColor:'#DCE8EF',overflow:'hidden'},progressFill:{height:9,backgroundColor:colors.green,borderRadius:5},
   privacyCover:{flex:1,justifyContent:'center',alignItems:'center',gap:12,padding:20},

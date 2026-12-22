@@ -22,3 +22,7 @@ No new server routes, role changes, payment functionality, notification permissi
 
 ## Acceptance and remaining work
 Static tests verify contrast for key text pairs, responsive layout decisions, same department identities and service links. Browser CI tests five viewport sizes, public search, filters, low-data presentation, original links, JavaScript-disabled fallback and captures screenshots. Physical Android/iOS devices, screen-reader navigation, actual authenticated cross-client parity, native 3D, store distribution, and every existing protected department's independent UI remain separate acceptance tasks. No production deployment or package/signing changes.
+
+
+## Department journey refinement
+All ten department journeys now share service-specific action names and two related public departments across native and web. On iOS/Android the detail view has a zoned identity, adaptive landscape/large-screen hero and two-column service/facility layout when space permits; small phones and large text retain a stacked layout. Web uses image-backed cards where approved images exist, a zone-tinted conceptual facility panel, direct existing service links and expanded department details on deep links. Browser navigation and the related actions remain ordinary links without JavaScript; live search excludes related card labels so results remain intuitive. These are directory and navigation changes only: no additional service capabilities, private-data storage, credentials, or physical campus availability are implied.

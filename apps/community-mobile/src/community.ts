@@ -34,6 +34,20 @@ export const DEPARTMENTS = [
 
 
 export type DepartmentId = (typeof DEPARTMENTS)[number]['id'];
+/** Public actions link to established services only; related destinations are directory IDs. */
+export const DEPARTMENT_EXPERIENCE = {
+  reception: { action: 'Discover SpeakOut', related: ['academy', 'contribution'] },
+  academy: { action: 'Explore School Without Walls', related: ['library', 'children'] },
+  library: { action: 'Visit the e-library', related: ['academy', 'children'] },
+  children: { action: 'Explore learning with a guardian', related: ['academy', 'library'] },
+  wellbeing: { action: 'Visit MindCheck', related: ['welfare', 'reception'] },
+  welfare: { action: 'Contact SpeakOut', related: ['wellbeing', 'contribution'] },
+  media: { action: 'Watch SpeakOut TV', related: ['events', 'contribution'] },
+  events: { action: 'Read community announcements', related: ['media', 'contribution'] },
+  contribution: { action: 'Contact the SpeakOut team', related: ['events', 'welfare'] },
+  recreation: { action: 'View campus vision', related: ['wellbeing', 'events'] },
+} as const satisfies Record<DepartmentId, { action: string; related: readonly DepartmentId[] }>;
+
 export type Tab = 'home' | 'explore' | 'passport' | 'account';
 export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus' };
 

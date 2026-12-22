@@ -39,6 +39,15 @@ try{
   await page.locator('a[href="#department-wellbeing"]').first().click();
   await page.waitForFunction(()=>location.hash==='#department-wellbeing');
   await page.locator('#department-wellbeing').waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.querySelector('#department-wellbeing details').open);
+  assert.equal(await page.locator('#department-wellbeing .service-link').getAttribute('href'),'https://mindcheck.speakoutmentalhealth.org/');
+  assert.match(await page.locator('#department-wellbeing .service-link').innerText(),/Visit MindCheck/);
+  await page.screenshot({path:`${out}/department-${width}.png`});
+  await page.locator('#department-wellbeing a[href="#department-welfare"]').click();
+  await page.waitForFunction(()=>location.hash==='#department-welfare'&&document.querySelector('#department-welfare details').open);
+  assert.ok(await page.locator('#department-welfare').isVisible());
+  assert.equal(await page.locator('#department-welfare .service-link').getAttribute('href'),'pages/contact.html');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.close();
   console.log(`PASS: ${width} × ${height} responsive navigation, directory search, filters and low-data mode`);
  }
@@ -63,7 +72,8 @@ try{
  const fallback=await noJS.newPage();
  await fallback.goto(base+'/community.html');
  assert.equal(await fallback.locator('[data-department]:visible').count(),10);
- assert.ok(await fallback.locator('#department-academy a').isVisible());
+ assert.ok(await fallback.locator('#department-academy .service-link').isVisible());
+ assert.equal(await fallback.locator('#department-academy .service-link').getAttribute('href'),'school-without-walls.html');
  await noJS.close();
  console.log('PASS: directory and existing service links remain usable without JavaScript');
 }finally{await browser.close();}

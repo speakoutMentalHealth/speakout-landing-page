@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { DEPARTMENTS } from '../apps/community-mobile/src/community.ts';
+import { DEPARTMENTS, DEPARTMENT_EXPERIENCE } from '../apps/community-mobile/src/community.ts';
 import { colors } from '../apps/community-mobile/src/design.ts';
 
 const html=readFileSync(new URL('../community.html',import.meta.url),'utf8');
@@ -31,4 +31,16 @@ test('public directory uses the shared semantic colors and has no separate authe
   assert.match(html,/class="directory-controls" data-enhance hidden/);
   assert.match(css,/prefers-reduced-motion/);
   assert.equal((html.match(/data-department="/g)||[]).length,10);
+});
+
+test('web department journeys mirror native action labels and related destinations',()=>{
+  for(const department of DEPARTMENTS){
+    const card=html.match(new RegExp('<article class="department" id="department-'+department.id+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
+    assert.ok(card,department.id);
+    const experience=DEPARTMENT_EXPERIENCE[department.id];
+    const action=experience.action.replaceAll('&','&amp;');
+    assert.ok(card.includes('>'+action+' <span'),department.id);
+    for(const id of experience.related)assert.ok(card.includes('href="#department-'+id+'"'),department.id+' '+id);
+    assert.ok(card.includes('Conceptual facility, not an existing venue.'));
+  }
 });

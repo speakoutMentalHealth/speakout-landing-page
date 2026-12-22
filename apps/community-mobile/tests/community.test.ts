@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEPARTMENTS, departmentById, departmentWebUrl, parseDepartmentLink } from '../src/community.ts';
+import { DEPARTMENTS, DEPARTMENT_EXPERIENCE, departmentById, departmentWebUrl, parseDepartmentLink } from '../src/community.ts';
 import { createSessionGeneration } from '../src/session-generation.ts';
 
 test('department catalog: ten stable, unique physical facility mappings; no invented location', () => {
@@ -35,4 +35,21 @@ test('late read cannot be applied after account change or background invalidatio
   const next=guard.next();
   assert.equal(guard.isCurrent(next),true);
   assert.equal(guard.isCurrent(first),false);
+});
+
+test('all public department experiences use valid related departments and distinct service actions', () => {
+  assert.equal(Object.keys(DEPARTMENT_EXPERIENCE).length, DEPARTMENTS.length);
+  const labels = new Set<string>();
+  for (const department of DEPARTMENTS) {
+    const experience = DEPARTMENT_EXPERIENCE[department.id];
+    assert.ok(experience.action.length > 3);
+    labels.add(experience.action);
+    assert.equal(new Set(experience.related).size, 2);
+    for (const id of experience.related) {
+      assert.notEqual(id, department.id);
+      assert.ok(departmentById(id), id);
+    }
+  }
+  assert.equal(labels.size, DEPARTMENTS.length);
+  assert.equal(DEPARTMENT_EXPERIENCE.recreation.action, 'View campus vision');
 });

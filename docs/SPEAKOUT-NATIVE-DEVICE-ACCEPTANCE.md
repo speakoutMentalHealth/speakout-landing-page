@@ -9,7 +9,7 @@ See GitHub Actions **SpeakOut Community device pilot**. The workflow:
 2. Assembles a standalone release-variant APK with a disposable debug certificate and the bundled JS (no Metro connection). The APK supports ARM64 Android devices and x86_64 emulators; 32-bit devices are outside this pilot.
 3. Verifies the APK certificate, application ID, native architectures, embedded JS, permissions, backup setting, and SHA-256. The app explicitly blocks unnecessary storage, overlay, vibration, camera, microphone, location and contacts permissions.
 4. Boots an isolated Android emulator, disables Wi-Fi and cellular data, validates the guest home, the public Academy deep link, and the staging-only Account warning. Only guest public screenshots and logs are produced.
-5. Builds an unsigned iOS Simulator application with Xcode on macOS. It does not create a physical-device artifact.
+5. Builds an unsigned iOS Simulator application with Xcode on macOS and launches it on an available iPhone simulator, capturing guest home and public Academy deep-link screenshots for visual review. These screenshots are not automated screen-content assertions. It does not create a physical-device artifact.
 
 Both builds opt in to the **synthetic staging student account** path because subsequent acceptance requires it. Guest navigation is still the default. Do not provide real member or production credentials. Test artifacts are temporary GitHub Actions artifacts with a 14-day retention period. Verify the Android SHA-256 and signer before installing. Remove the development APK from shared devices afterwards.
 
@@ -19,7 +19,7 @@ Both builds opt in to the **synthetic staging student account** path because sub
 |---|---|---|
 | Android native assembly, signature and manifest | APK, SHA-256, signature, permission manifest | Pending workflow |
 | Android offline guest, Academy deep link, account warning | Automated emulator screenshot and UI XML | Pending workflow |
-| iOS native simulator compilation | Simulator .app archive, identity, checksum | Pending workflow |
+| iOS native simulator compilation and guest launch | Simulator .app archive, identity, checksum, home and Academy screenshots | Pending workflow |
 | Android physical phone/tablet | Install development APK and review touch/navigation/accessibility | Not performed |
 | iOS physical device / TestFlight | Owner-approved Apple developer provisioning, signed test build | Not performed |
 | Native approved synthetic staging student | Same UID's approved profile, Worker learning records, matching staging web display | Not performed; authorized synthetic test account needed |
