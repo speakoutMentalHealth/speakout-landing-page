@@ -38,7 +38,7 @@ try{
   assert.ok(await page.locator('.hero-visual').isVisible());
   await page.locator('a[href="#department-wellbeing"]').first().click();
   await page.waitForFunction(()=>location.hash==='#department-wellbeing');
-  assert.ok(await page.locator('#department-wellbeing').isVisible());
+  await page.locator('#department-wellbeing').waitFor({state:'visible'});
   await page.close();
   console.log(`PASS: ${width} × ${height} responsive navigation, directory search, filters and low-data mode`);
  }
