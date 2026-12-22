@@ -4,6 +4,10 @@ on:
     paths:
       - 'community.html'
       - 'css/pages/community-app.css'
+      - 'css/pages/community-surface-system.css'
+      - 'tests/community-surface-inventory.mjs'
+      - 'tests/phase-speakout-community-surfaces.test.mjs'
+      - 'tests/community-department-surface-browser.mjs'
       - 'js/community-app.js'
       - 'apps/community-mobile/src/community.ts'
       - 'tests/community-ui-browser.mjs'
@@ -18,7 +22,7 @@ concurrency:
 jobs:
   responsive-design:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +32,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify browser/native directory contract
-        run: node --test tests/phase-speakout-community-design.test.mjs
+        run: node --test tests/phase-speakout-community-design.test.mjs tests/phase-speakout-community-surfaces.test.mjs
       - name: Install browser test tooling
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
@@ -45,6 +49,7 @@ jobs:
             sleep 1
           done
           node tests/community-ui-browser.mjs
+          node tests/community-department-surface-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

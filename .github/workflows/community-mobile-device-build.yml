@@ -128,8 +128,8 @@ jobs:
           test -x "$ANDROID_HOME/emulator/emulator"
           printf '%s\n' "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
           "$ANDROID_HOME/platform-tools/adb" version
-          ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" | tee "$RUNNER_TEMP/emulator-libraries.txt"
-          if grep -Fq "not found" "$RUNNER_TEMP/emulator-libraries.txt"; then echo "::error::Missing Android emulator runtime libraries."; exit 1; fi
+          # The public emulator launcher sets the bundled Qt/qemu library search paths.
+          # A bare ldd on qemu bypasses those paths and yields false missing-library failures.
           "$ANDROID_HOME/emulator/emulator" -version
           # GitHub-hosted Linux runners expose KVM; enable access without changing the guest app.
           if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi

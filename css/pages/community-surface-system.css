@@ -1,0 +1,174 @@
+/* SpeakOut Community / connected experience v2.
+   Explicit per-document opt-in. No access-state, display, position, authentication,
+   media playback, reading controls, role route or production data overrides. */
+@media screen {
+  body[data-community-surface] {
+    --cs-radius:24px;
+    --cs-radius-control:15px;
+    --cs-solid:#fff;
+    --cs-glass:#ffffff;
+    --cs-edge:#d8e5f1;
+    --cs-ink:#122d4d;
+    --cs-accent:#075bbb;
+    --cs-highlight:inset 0 1px 0 #ffffffd9;
+    --cs-shadow:0 12px 34px #14274412;
+    --cs-focus:#075bbb;
+    --cs-tap:44px;
+  }
+  body[data-community-surface="library"], body[data-community-surface="reader"] {
+    --cs-solid:#fffdf8;
+    --cs-glass:#fffdf8;
+    --cs-edge:#d6e2ef;
+    --cs-shadow:0 12px 32px #25322a10;
+  }
+  body[data-community-surface="cinema"] {
+    --cs-solid:#111c2d;
+    --cs-glass:#111c2d;
+    --cs-edge:#455d7b;
+    --cs-ink:#edf4ff;
+    --cs-accent:#b8d8ff;
+    --cs-highlight:inset 0 1px 0 #c8dcf129;
+    --cs-shadow:0 12px 32px #060e1d55;
+    --cs-focus:#ffd198;
+  }
+  html[data-learner-appearance="dark"] body:is([data-community-surface="student"],[data-community-surface="role"],[data-community-surface="learning"]) {
+    --cs-solid:#1d2b40;
+    --cs-glass:#1d2b40;
+    --cs-edge:#506780;
+    --cs-ink:#edf4ff;
+    --cs-accent:#9bc7ff;
+    --cs-highlight:inset 0 1px 0 #ffffff1d;
+    --cs-shadow:0 12px 32px #0003;
+    --cs-focus:#9bc7ff;
+  }
+  /* Only chrome is translucent. Content surfaces are opaque for stable contrast.
+     Unsupported browsers retain the solid background defined above. */
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+    body[data-community-surface] {--cs-glass:rgba(255,255,255,.94)}
+    body:is([data-community-surface="library"],[data-community-surface="reader"]){--cs-glass:rgba(255,253,248,.96)}
+    body[data-community-surface="cinema"]{--cs-glass:rgba(17,28,45,.96)}
+    html[data-learner-appearance="dark"] body:is([data-community-surface="student"],[data-community-surface="role"],[data-community-surface="learning"]){--cs-glass:rgba(29,43,64,.96)}
+    body[data-community-surface]:not([data-community-surface="studio"]) :is(header.nav,.edu-header,.welcome-header,.ios-topbar,.tv-header,.student-dock,.ios-tabbar){
+      -webkit-backdrop-filter:blur(20px) saturate(145%);
+      backdrop-filter:blur(20px) saturate(145%);
+    }
+  }
+  body[data-community-surface]:not([data-community-surface="studio"]) :is(header.nav,.edu-header,.welcome-header,.ios-topbar,.tv-header,.student-dock,.ios-tabbar){
+    background:var(--cs-glass)!important;
+    border-color:var(--cs-edge)!important;
+    box-shadow:var(--cs-highlight),var(--cs-shadow)!important;
+  }
+  /* Existing role shells and their active indicators; no change to routing or visibility. */
+  body[data-community-surface]:is([data-community-surface="student"],[data-community-surface="role"],[data-community-surface="learning"],[data-community-surface="admin"]) :is(.hero,.portfolio-hero) {
+    border-radius:clamp(19px,3vw,30px)!important;
+    box-shadow:var(--cs-shadow);
+  }
+  body[data-community-surface]:is([data-community-surface="student"],[data-community-surface="role"],[data-community-surface="learning"],[data-community-surface="admin"]) :is(.card,.panel,.stat,.mini-item,.info-item,.quick-card,.learning-card,.student-discovery a,.student-next-action,.student-quick-links a,.so-role-shortcuts a,.so-role-destinations a,.pathway-card) {
+    border-radius:var(--cs-radius)!important;
+    box-shadow:var(--cs-highlight),var(--cs-shadow)!important;
+  }
+  body[data-community-surface="student"] .student-dock {
+    border-radius:30px;
+  }
+  body[data-community-surface="student"] .student-dock a[aria-current="page"] {
+    box-shadow:inset 0 -3px var(--cs-accent);
+  }
+  body[data-community-surface="admin"] :is(.tab-btn.active,.nav a[aria-current="page"]){
+    box-shadow:inset 0 -3px #f59c13;
+  }
+  body[data-community-surface="admin"] .hero {
+    /* Admin console keeps original copy, links and status; new brand surface only. */
+    background:radial-gradient(ellipse at 95% 0%,#2c5d92 0%,transparent 62%),linear-gradient(125deg,#09254d,#113966)!important;
+    color:white!important;
+  }
+
+  /* Education campus retains the existing dark navigation rail and teaching activities. */
+  body[data-community-surface="academy"] :is(.edu-feature,.department,.pathway,.tour,.panel,.tile,.workspace,.catalogue article,.process li) {
+    border-radius:var(--cs-radius)!important;
+    box-shadow:var(--cs-highlight),var(--cs-shadow)!important;
+  }
+  body[data-community-surface="academy"] .edu-hero {
+    border-radius:clamp(19px,3vw,30px);
+    box-shadow:var(--cs-shadow);
+  }
+  body[data-community-surface="academy"] .edu-navigation a{
+    border-radius:var(--cs-radius-control);
+  }
+  body[data-community-surface="academy"] .edu-navigation a[aria-current="page"]{
+    box-shadow:inset 3px 0 #f9b957;
+  }
+  /* Preserve original content images and paper/reader themes. Reader only gets chrome. */
+  body[data-community-surface="library"] :is(.welcome-room,.library-hero,.library-filters,.hero-note,.personal-shelf-bar,.library-book-details .panel,.library-author .panel,.premium-bookstore .panel){
+    border-radius:var(--cs-radius)!important;
+    box-shadow:var(--cs-shadow)!important;
+  }
+  body[data-community-surface="library"].library-book-details .panel,
+  body[data-community-surface="library"].library-author .panel,
+  body[data-community-surface="library"].premium-bookstore .panel {
+    border-radius:var(--cs-radius)!important;
+    box-shadow:var(--cs-shadow)!important;
+  }
+  body[data-community-surface="reader"] .mobile-reader-tools {
+    /* No background, type, scroll or visibility overrides in reader content. */
+    border-radius:var(--cs-radius-control);
+  }
+  /* TV studios preserve dark cinema palette, their player, and editorial controls. */
+  body[data-community-surface="cinema"] :is(.youth-welcome,.topic-journey-card,.hero,.age-path,.parent-guide,.watch-shell,.hero-feature-card,.tms-home-feature){
+    border-radius:var(--cs-radius)!important;
+    box-shadow:var(--cs-highlight),var(--cs-shadow);
+  }
+  body[data-community-surface="cinema"] .ios-tabbar a.active{
+    box-shadow:inset 0 -3px #f59c13;
+  }
+  body[data-community-surface="studio"] :is(.studio-card,.intelligence-panel,.workflow-panel,.editor,.library,.studio-hero){
+    border-radius:var(--cs-radius);
+    box-shadow:var(--cs-shadow);
+  }
+  /* Public services and child-friendly discovery: preserve their images, colour and content. */
+  body[data-community-surface="public"] :is(.premium-form,.resource-search-card,.academy-pathway,.program-row article,.audience-card,.bundle-grid article,.contact-card,.about-hero-panel,.side-panel,.newsroom-intro-inner,.event-grid article,.support-grid article){
+    border-radius:var(--cs-radius)!important;
+    box-shadow:var(--cs-shadow);
+  }
+  body[data-community-surface="children"] :is(.adventure-card,.panel,.card,.stat){
+    border-radius:var(--cs-radius)!important;
+    box-shadow:var(--cs-shadow);
+  }
+  body[data-community-surface] :is(.speakout-account-action,.cs-community-link){
+    min-height:var(--cs-tap);
+    border-radius:var(--cs-radius-control);
+  }
+  body[data-community-surface] .cs-community-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    max-width:100%;
+    color:inherit;
+    text-decoration:underline;
+    text-underline-offset:4px;
+    font-weight:700;
+  }
+  body[data-community-surface="cinema"] .cs-community-link{color:#b8d8ff}
+  /* Keep existing access, payment, status and focus states; use a high-contrast outline
+     solely on the new return link. Existing interactive elements retain native focus. */
+  body[data-community-surface] .cs-community-link:focus-visible{
+    outline:3px solid var(--cs-focus);
+    outline-offset:3px;
+  }
+  @media(max-width:760px){
+    body[data-community-surface]{--cs-radius:20px;--cs-radius-control:14px;--cs-shadow:0 8px 22px #14274412}
+    body[data-community-surface="cinema"]{--cs-shadow:0 8px 22px #060e1d55}
+    body[data-community-surface="student"] .student-dock{border-radius:26px}
+  }
+  @media(prefers-reduced-transparency:reduce){
+    body[data-community-surface]{--cs-glass:var(--cs-solid)}
+    body[data-community-surface]:not([data-community-surface="studio"]) :is(header.nav,.edu-header,.welcome-header,.ios-topbar,.tv-header,.student-dock,.ios-tabbar){
+      -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+    }
+  }
+  @media(forced-colors:active){
+    body[data-community-surface]{--cs-glass:Canvas;--cs-edge:CanvasText;--cs-shadow:none;--cs-highlight:none;--cs-focus:Highlight}
+    body[data-community-surface] :is(header.nav,.edu-header,.welcome-header,.ios-topbar,.tv-header,.student-dock,.ios-tabbar){
+      -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+    }
+  }
+}
