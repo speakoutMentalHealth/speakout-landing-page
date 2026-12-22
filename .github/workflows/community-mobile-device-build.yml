@@ -13,7 +13,8 @@ permissions:
 # member credentials, release keys, production variables or repository write permissions.
 concurrency:
   group: speakout-device-pilot-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep any running build alive so that a toolchain fix does not discard its evidence.
+  cancel-in-progress: false
 
 jobs:
   android:
@@ -51,7 +52,10 @@ jobs:
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$sdkmanager"
           ( set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null )
-          "$sdkmanager" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+          # API 37 uses the major.minor SDK package name (37.0), not android-37.
+          "$sdkmanager" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+          test -s "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner"
       - name: Generate development Android project
         run: |
           npx expo prebuild --platform android --no-install --clean
