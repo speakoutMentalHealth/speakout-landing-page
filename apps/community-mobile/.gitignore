@@ -12,3 +12,5 @@ ios/
 *.p12
 
 dist-staging/
+
+artifacts/

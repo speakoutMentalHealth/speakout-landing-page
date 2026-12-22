@@ -1,0 +1,182 @@
+name: SpeakOut Community device pilot
+on:
+  pull_request:
+    paths:
+      - 'apps/community-mobile/**'
+      - '.github/workflows/community-mobile-device-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# These builds are exclusively for the development identifiers. No deploy, store upload,
+# member credentials, release keys, production variables or repository write permissions.
+concurrency:
+  group: speakout-device-pilot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/community-mobile
+    env:
+      CI: '1'
+      EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH: '1'
+      PILOT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/community-mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install locked dependencies and test contracts
+        run: |
+          npm ci
+          npm run check
+          npx expo install --check
+      - name: Install exact Android toolchain
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          ( set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null )
+          "$sdkmanager" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+      - name: Generate development Android project
+        run: |
+          npx expo prebuild --platform android --no-install --clean
+          grep -Fq "applicationId 'org.speakoutmentalhealth.community.dev'" android/app/build.gradle
+          grep -Fq "signingConfig signingConfigs.debug" android/app/build.gradle
+      - name: Assemble standalone debug-certificate APK (no Metro)
+        working-directory: apps/community-mobile/android
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
+            -PreactNativeArchitectures=arm64-v8a,x86_64 \
+            -Pandroid.enableMinifyInReleaseBuilds=false \
+            -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
+            '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m'
+      - name: Verify APK and produce evidence
+        run: |
+          mkdir -p artifacts/android
+          cp android/app/build/outputs/apk/release/app-release.apk artifacts/android/SpeakOut-Community-Development.apk
+          bash scripts/verify-android-pilot.sh artifacts/android/SpeakOut-Community-Development.apk artifacts/android
+          printf 'Development only; debug certificate; synthetic staging accounts only.\nCommit: %s\n' "$PILOT_COMMIT" > artifacts/android/BUILD-INFO.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speakout-community-android-development
+          path: apps/community-mobile/artifacts/android/
+          if-no-files-found: error
+          retention-days: 14
+
+  android-smoke:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: speakout-community-android-development
+          path: pilot-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install clean Android emulator
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          ( set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null )
+          "$sdkmanager" --install "platform-tools" "emulator" "system-images;android-36;google_apis;x86_64"
+          # GitHub-hosted Linux runners expose KVM; enable access without changing the guest app.
+          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
+          ( set +o pipefail; printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name speakout-pilot --package 'system-images;android-36;google_apis;x86_64' --force )
+      - name: Boot emulator and validate standalone offline guest screens
+        run: |
+          set -euo pipefail
+          mkdir -p smoke-evidence
+          "$ANDROID_HOME/emulator/emulator" -avd speakout-pilot -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -skin 1080x1920 -dpi-device 390 -memory 3072 > smoke-evidence/emulator-startup.txt 2>&1 &
+          emulator_pid=$!
+          trap 'adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" >/dev/null 2>&1 || true' EXIT
+          timeout 360 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          bash apps/community-mobile/scripts/android-pilot-smoke.sh pilot-android/SpeakOut-Community-Development.apk smoke-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speakout-community-android-smoke-evidence
+          path: smoke-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ios-simulator:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/community-mobile
+    env:
+      CI: '1'
+      EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH: '1'
+      PILOT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/community-mobile/package-lock.json
+      - name: Check Xcode and dependencies
+        run: |
+          xcodebuild -version
+          pod --version
+          npm ci
+          npm run check
+      - name: Generate iOS simulator project
+        run: |
+          npx expo prebuild --platform ios --no-install --clean
+          cd ios
+          pod install
+      - name: Compile unsigned iOS simulator app
+        run: |
+          xcodebuild -workspace ios/SpeakOutCommunityDevelopment.xcworkspace \
+            -scheme SpeakOutCommunityDevelopment \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/speakout-ios" \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Validate and archive simulator build
+        run: |
+          mkdir -p artifacts/ios
+          app="$(find "$RUNNER_TEMP/speakout-ios/Build/Products/Release-iphonesimulator" -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$app"
+          test -d "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = org.speakoutmentalhealth.community.dev
+          test -s "$app/main.jsbundle"
+          ditto -c -k --keepParent "$app" artifacts/ios/SpeakOut-Community-iOS-Simulator.zip
+          shasum -a 256 artifacts/ios/SpeakOut-Community-iOS-Simulator.zip > artifacts/ios/simulator-sha256.txt
+          printf 'iOS Simulator only; no device provisioning, TestFlight or App Store signing.\nCommit: %s\n' "$PILOT_COMMIT" > artifacts/ios/BUILD-INFO.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speakout-community-ios-simulator
+          path: apps/community-mobile/artifacts/ios/
+          if-no-files-found: error
+          retention-days: 14

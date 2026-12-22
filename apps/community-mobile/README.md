@@ -21,6 +21,10 @@ For an authorized tester only, copy `.env.example` to `.env`, set `EXPO_PUBLIC_S
 
 Never commit a password, private key, service-account JSON, signing file or native build. This repository is public. The staging public Firebase web config is not a privileged secret. No real accounts, production writes, assessment operations, payment, child data, or private uploads are supported.
 
+## Native device pilot artifacts
+
+The separate **SpeakOut Community device pilot** GitHub Actions workflow compiles an installable Android APK with the template debug certificate (ARM64 and x86_64, standalone JS) and an unsigned iOS Simulator archive. It validates the Android package and permission manifest, then attempts an isolated offline emulator launch, public deep link, and staging guest-state smoke. No production credentials or distribution keys are used. Download only successful, verified artifacts for the development identifier; see [device acceptance checklist](../../docs/SPEAKOUT-NATIVE-DEVICE-ACCEPTANCE.md). Both artifacts enable the existing synthetic staging test gate and default to guest mode. Do not use real member passwords. iOS device installation still requires organizational Apple provisioning.
+
 ## Native screens
 - Home and public offline directory, reusing existing SpeakOut outreach artwork and development launcher logo.
 - Searchable department list plus conceptual facility view (not a physical map or venue).
