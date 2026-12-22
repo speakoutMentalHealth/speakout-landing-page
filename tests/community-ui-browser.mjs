@@ -10,6 +10,7 @@ const browser=await chromium.launch({headless:true});
 try{
  for(const [width,height] of [[1440,1000],[1024,768],[820,1100],[390,844],[320,780]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+  await page.emulateMedia({reducedMotion:'reduce'});
   // Public UI tests never connect to production Firebase.
   await page.route("https://**/*",route=>route.abort());
   const errors=[];
@@ -42,7 +43,15 @@ try{
   await page.waitForFunction(()=>document.querySelector('#department-wellbeing details').open);
   assert.equal(await page.locator('#department-wellbeing .service-link').getAttribute('href'),'https://mindcheck.speakoutmentalhealth.org/');
   assert.match(await page.locator('#department-wellbeing .service-link').innerText(),/Visit MindCheck/);
+  const department=page.locator('#department-wellbeing');
+  // Capture the actual expanded card, not an intermediate smooth-scroll frame.
+  await department.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>{
+    const rect=document.querySelector('#department-wellbeing').getBoundingClientRect();
+    return rect.top<innerHeight-130&&rect.bottom>100;
+  });
   await page.screenshot({path:`${out}/department-${width}.png`});
+  await department.screenshot({path:`${out}/department-card-${width}.png`});
   await page.locator('#department-wellbeing a[href="#department-welfare"]').click();
   await page.waitForFunction(()=>location.hash==='#department-welfare'&&document.querySelector('#department-welfare details').open);
   assert.ok(await page.locator('#department-welfare').isVisible());
