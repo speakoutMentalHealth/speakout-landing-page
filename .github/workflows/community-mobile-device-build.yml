@@ -102,22 +102,60 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install clean Android emulator
-        run: |
-          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          ( set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null )
-          "$sdkmanager" --install "platform-tools" "emulator" "system-images;android-36;google_apis;x86_64"
-          # GitHub-hosted Linux runners expose KVM; enable access without changing the guest app.
-          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
-          ( set +o pipefail; printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name speakout-pilot --package 'system-images;android-36;google_apis;x86_64' --force )
-      - name: Boot emulator and validate standalone offline guest screens
+        shell: bash
         run: |
           set -euo pipefail
+          sdkmanager="${ANDROID_HOME:?Android SDK required}/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          ( set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null )
+          "$sdkmanager" --install "platform-tools" "emulator" "system-images;android-36;google_apis;x86_64"
+          # sdkmanager installs binaries but does not necessarily add them to the runner PATH.
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -x "$ANDROID_HOME/emulator/emulator"
+          printf '%s\n' "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/platform-tools/adb" version
+          "$ANDROID_HOME/emulator/emulator" -version
+          # GitHub-hosted Linux runners expose KVM; enable access without changing the guest app.
+          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          ( set +o pipefail; printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name speakout-pilot --package 'system-images;android-36;google_apis;x86_64' --force )
+      - name: Boot emulator and validate standalone offline guest screens
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="${ANDROID_HOME:?Android SDK required}/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          command -v adb
+          adb version
           mkdir -p smoke-evidence
-          "$ANDROID_HOME/emulator/emulator" -avd speakout-pilot -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -skin 1080x1920 -dpi-device 390 -memory 3072 > smoke-evidence/emulator-startup.txt 2>&1 &
+          apk=pilot-android/SpeakOut-Community-Development.apk
+          expected="$(tr -d '\r\n' < pilot-android/apk-sha256.txt)"
+          printf '%s  %s\n' "$expected" "$apk" | sha256sum -c -
+          adb start-server
+          emulator -avd speakout-pilot -port 5554 -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -skin 1080x1920 -dpi-device 390 -memory 3072 > smoke-evidence/emulator-startup.txt 2>&1 &
           emulator_pid=$!
-          trap 'adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" >/dev/null 2>&1 || true' EXIT
-          timeout 360 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
-          bash apps/community-mobile/scripts/android-pilot-smoke.sh pilot-android/SpeakOut-Community-Development.apk smoke-evidence
+          export ANDROID_SERIAL=emulator-5554
+          cleanup() {
+            local status=$?
+            if [ "$status" -ne 0 ]; then
+              echo "::error::Android emulator or guest smoke failed (exit $status)."
+              tail -n 100 smoke-evidence/emulator-startup.txt || true
+              adb devices -l || true
+            fi
+            timeout 10 adb emu kill >/dev/null 2>&1 || true
+            kill "$emulator_pid" >/dev/null 2>&1 || true
+            exit "$status"
+          }
+          trap cleanup EXIT
+          # Fail immediately if the emulator exits, rather than polling a missing adb six minutes.
+          deadline=$((SECONDS + 360))
+          until [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ] &&
+                timeout 5 adb shell cmd package list packages >/dev/null 2>&1; do
+            kill -0 "$emulator_pid" 2>/dev/null || { echo "Emulator stopped before boot completed."; exit 1; }
+            if [ "$SECONDS" -ge "$deadline" ]; then echo "Emulator boot timed out."; exit 1; fi
+            sleep 5
+          done
+          echo "Android emulator booted and package manager is available."
+          bash apps/community-mobile/scripts/android-pilot-smoke.sh "$apk" smoke-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
