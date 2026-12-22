@@ -45,7 +45,8 @@
      Unsupported browsers retain the solid background defined above. */
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
     body[data-community-surface] {--cs-glass:rgba(255,255,255,.94)}
-    body:is([data-community-surface="library"],[data-community-surface="reader"]){--cs-glass:rgba(255,253,248,.96)}
+    /* Library and reader keep their established opaque paper header. */
+    body:is([data-community-surface="library"],[data-community-surface="reader"]){--cs-glass:var(--cs-solid)}
     body[data-community-surface="cinema"]{--cs-glass:rgba(17,28,45,.96)}
     html[data-learner-appearance="dark"] body:is([data-community-surface="student"],[data-community-surface="role"],[data-community-surface="learning"]){--cs-glass:rgba(29,43,64,.96)}
     body[data-community-surface]:not([data-community-surface="studio"]) :is(header.nav,.edu-header,.welcome-header,.ios-topbar,.tv-header,.student-dock,.ios-tabbar){
@@ -138,6 +139,7 @@
     border-radius:var(--cs-radius-control);
   }
   body[data-community-surface] .cs-community-link{
+    min-height:var(--cs-tap)!important;
     display:inline-flex;
     align-items:center;
     gap:6px;

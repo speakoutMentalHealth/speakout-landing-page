@@ -33,7 +33,7 @@ try{
           width:document.documentElement.scrollWidth,
           viewport:innerWidth,
           header:document.querySelector('header')?.getBoundingClientRect().width||0,
-          linkHeight:document.querySelector('.cs-community-link')?getComputedStyle(document.querySelector('.cs-community-link')).minHeight:null
+          linkHeight:document.querySelector('.cs-community-link')?document.querySelector('.cs-community-link').getBoundingClientRect().height:null
         };
         sheet.disabled=true;
         const baseline=document.documentElement.scrollWidth;
@@ -46,7 +46,7 @@ try{
       assert.equal(metrics.tap,'44px',path);
       // Existing legacy overflow is not masked; this pass must not introduce new document overflow.
       assert.ok(metrics.width<=Math.max(metrics.viewport,metrics.baseline)+2,path+' new horizontal overflow '+JSON.stringify(metrics));
-      if(metrics.linkHeight!==null)assert.equal(metrics.linkHeight,'44px',path+' return link touch target');
+      if(metrics.linkHeight!==null)assert.ok(metrics.linkHeight>=44,path+' return link invisible or smaller than 44px: '+metrics.linkHeight);
       if(reps.has(path)){
         const file=path.replaceAll('/','-').replace('.html','');
         await page.screenshot({path:`${out}/${file}-${width}-static.png`,animations:'disabled'});
