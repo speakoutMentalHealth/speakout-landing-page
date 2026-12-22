@@ -16,7 +16,7 @@ Shared semantic palette and responsive breakpoints live in `apps/community-mobil
 - Community home (outreach hero, Academy/Library/Wellbeing/Media shortcuts, Passport and campus vision).
 - Explore: accessible search, zone filter, department details, links to existing guarded services; directory/campus vision native mode and conceptual web facility groups.
 - Passport: existing read-only synthetic-staging learning record integration on native. On web, link to the existing credential portal; no separate private record store.
-- Account: existing in-memory synthetic-staging student sign-in on native; web uses the current protected portal. Low-data appearance control, no private device persistence. Web low-data control hides imagery; it is not a verified bandwidth or offline guarantee.
+- Account: existing in-memory synthetic-staging student sign-in on native; web uses the current protected portal and the existing shared account-control module (login/logout), not a separate account store. Low-data appearance control, no private device persistence. Web low-data control hides imagery; it is not a verified bandwidth or offline guarantee.
 
 No new server routes, role changes, payment functionality, notification permissions, real member data, store IDs, 3D rendering, or construction-ready campus drawings. Artwork is existing institutional imagery, not photographs of a constructed campus. Native photos are prepackaged copies of existing web assets for offline public browsing.
 

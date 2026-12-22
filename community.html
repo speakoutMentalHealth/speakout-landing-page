@@ -6,6 +6,7 @@
 <meta name="description" content="Discover SpeakOut's education, wellbeing, library, media and community services.">
 <link rel="icon" href="images/logo.png"><link rel="stylesheet" href="css/pages/community-app.css">
 <script src="js/community-app.js" defer></script>
+<script type="module" src="js/account-controls.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -19,7 +20,7 @@
     <header class="topbar">
       <a class="brand mobile-brand" href="#home"><img src="images/logo.png" alt="" width="44" height="44"><span><strong>Speak<span>Out</span></strong><small>COMMUNITY</small></span></a>
       <a class="desktop-home" href="index.html">SpeakOut Mental Health Outreach <span aria-hidden="true">/</span> <strong>Community</strong></a>
-      <div class="top-actions"><button type="button" id="low-data" class="quiet-button" aria-pressed="false" title="Show or hide decorative imagery"><span class="data-dot" aria-hidden="true"></span><span>Low data</span></button><a class="sign-in" href="auth/auth.html#login">Sign in <span aria-hidden="true">↗</span></a></div>
+      <div class="top-actions"><button type="button" id="low-data" class="quiet-button" aria-pressed="false" title="Show or hide decorative imagery"><span class="data-dot" aria-hidden="true"></span><span>Low data</span></button><div data-account-slot><a class="sign-in account-fallback" href="auth/auth.html#login">Sign in <span aria-hidden="true">↗</span></a></div></div>
     </header>
     <main id="main" tabindex="-1">
       <section id="home" class="home-section" aria-labelledby="home-title">
@@ -92,7 +93,7 @@
         <div class="campus-grid"><article class="campus-zone"><h3><span class="zone-dot zone-welcome"></span>Welcome</h3><ul><li><a href="#department-reception">Main entrance &amp; reception<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-learning"></span>Learning</h3><ul><li><a href="#department-academy">Classrooms &amp; training studios<span aria-hidden="true">›</span></a></li><li><a href="#department-library">Library &amp; reading rooms<span aria-hidden="true">›</span></a></li><li><a href="#department-children">Children’s learning centre<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-care"></span>Care &amp; wellbeing</h3><ul><li><a href="#department-wellbeing">Private support centre<span aria-hidden="true">›</span></a></li><li><a href="#department-welfare">Welfare &amp; social support centre<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-community"></span>Community</h3><ul><li><a href="#department-media">Media &amp; production centre<span aria-hidden="true">›</span></a></li><li><a href="#department-events">Community hall<span aria-hidden="true">›</span></a></li><li><a href="#department-contribution">Volunteer &amp; administration centre<span aria-hidden="true">›</span></a></li><li><a href="#department-recreation">Outdoor spaces &amp; recreation<span aria-hidden="true">›</span></a></li></ul></article></div>
       </section>
       <section id="account" class="section" aria-labelledby="account-title">
-        <div class="account-panel"><div><h2 id="account-title">Your SpeakOut account</h2><p>Use the existing SpeakOut member portal. Access depends on your approved account and role; this public directory does not collect private records.</p></div><div class="account-actions"><a class="sign-in" href="auth/auth.html#login">Sign in</a><a class="quiet-button" href="auth/auth.html#join">Create an account</a></div></div>
+        <div class="account-panel"><div><h2 id="account-title">Your SpeakOut account</h2><p>Use the existing SpeakOut member portal. Access depends on your approved account and role; this public directory does not collect private records.</p></div><div class="account-actions"><a class="sign-in" data-account-login href="auth/auth.html#login">Sign in</a><a class="quiet-button" data-account-login href="auth/auth.html#join">Create an account</a></div></div>
       </section>
       <footer class="foot"><span>SpeakOut Mental Health Outreach</span><a href="pages/contact.html">Contact</a><a href="index.html">Main website</a></footer>
     </main>

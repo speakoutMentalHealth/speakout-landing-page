@@ -10,6 +10,8 @@ const browser=await chromium.launch({headless:true});
 try{
  for(const [width,height] of [[1440,1000],[1024,768],[820,1100],[390,844],[320,780]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+  // Public UI tests never connect to production Firebase.
+  await page.route("https://**/*",route=>route.abort());
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(base+'/community.html',{waitUntil:'networkidle'});
@@ -40,6 +42,23 @@ try{
   await page.close();
   console.log(`PASS: ${width} × ${height} responsive navigation, directory search, filters and low-data mode`);
  }
+ // Exercise the actual existing account-control script with isolated, synthetic auth.
+ const authPage=await browser.newPage({viewport:{width:390,height:844}});
+ await authPage.route('**/js/firebase-config.js',route=>route.fulfill({contentType:'text/javascript',body:'export const auth={};'}));
+ await authPage.route('**/js/account-session.js',route=>route.fulfill({contentType:'text/javascript',body:'export const loginUrl="/auth.html";export async function logoutSession(){window.testLogout=true;}'}));
+ await authPage.route('https://www.gstatic.com/firebasejs/**/firebase-auth.js',route=>route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:'export function onAuthStateChanged(a,callback){window.testAuthState=callback;callback(null);}'}));
+ await authPage.goto(base+'/community.html',{waitUntil:'networkidle'});
+ await authPage.locator('.speakout-account a').waitFor();
+ assert.ok(await authPage.locator('.speakout-account a').isVisible());
+ assert.equal(await authPage.locator('.account-fallback').isVisible(),false);
+ await authPage.evaluate(()=>window.testAuthState({uid:'synthetic-test-only'}));
+ assert.ok(await authPage.locator('.speakout-account button').isVisible());
+ assert.equal(await authPage.locator('.speakout-account a').isVisible(),false);
+ assert.equal(await authPage.locator('#account [data-account-login]:visible').count(),0);
+ await authPage.locator('.speakout-account button').click();
+ assert.equal(await authPage.evaluate(()=>window.testLogout),true);
+ await authPage.close();
+ console.log('PASS: existing account controls switch between login and logout using synthetic auth, with no production connection');
  const noJS=await browser.newContext({javaScriptEnabled:false});
  const fallback=await noJS.newPage();
  await fallback.goto(base+'/community.html');

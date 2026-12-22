@@ -20,6 +20,8 @@ test('the public web community has the same stable department IDs and destinatio
   }
   assert.match(home,/href="community\.html"/);
   assert.match(html,/href="auth\/auth\.html#login"/);
+  assert.match(html,/<script type="module" src="js\/account-controls\.js"><\/script>/);
+  assert.match(html,/data-account-slot/);
   assert.match(html,/href="credential-passport\.html"/);
   assert.match(html,/not an existing venue or construction-ready plan/);
 });
