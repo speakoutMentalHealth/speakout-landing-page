@@ -13,8 +13,8 @@ permissions:
 # member credentials, release keys, production variables or repository write permissions.
 concurrency:
   group: speakout-device-pilot-${{ github.ref }}
-  # Keep any running build alive so that a toolchain fix does not discard its evidence.
-  cancel-in-progress: false
+  # A new pilot revision supersedes earlier runs of this same branch.
+  cancel-in-progress: true
 
 jobs:
   android:
@@ -118,7 +118,6 @@ jobs:
           # GitHub-hosted Linux runners expose KVM; enable access without changing the guest app.
           if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
           "$ANDROID_HOME/emulator/emulator" -accel-check
-          ( set +o pipefail; printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name speakout-pilot --package 'system-images;android-36;google_apis;x86_64' --force )
       - name: Boot emulator and validate standalone offline guest screens
         shell: bash
         run: |
@@ -126,7 +125,21 @@ jobs:
           export PATH="${ANDROID_HOME:?Android SDK required}/platform-tools:$ANDROID_HOME/emulator:$PATH"
           command -v adb
           adb version
-          mkdir -p smoke-evidence
+          # Pin both current and legacy SDK preference roots so avdmanager and emulator
+          # resolve the same .ini and data directory even when the runner overrides HOME.
+          export ANDROID_SDK_HOME="$RUNNER_TEMP/speakout-android"
+          export ANDROID_USER_HOME="$ANDROID_SDK_HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME" smoke-evidence
+          avdmanager="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          ( set +o pipefail; printf 'no\n' | "$avdmanager" create avd \
+            --name speakout-pilot --package 'system-images;android-36;google_apis;x86_64' \
+            --path "$ANDROID_AVD_HOME/speakout-pilot.avd" --force )
+          test -s "$ANDROID_AVD_HOME/speakout-pilot.ini"
+          test -s "$ANDROID_AVD_HOME/speakout-pilot.avd/config.ini"
+          emulator -list-avds | tee smoke-evidence/avds.txt
+          grep -Fxq speakout-pilot smoke-evidence/avds.txt
           apk=pilot-android/SpeakOut-Community-Development.apk
           expected="$(tr -d '\r\n' < pilot-android/apk-sha256.txt)"
           printf '%s  %s\n' "$expected" "$apk" | sha256sum -c -
