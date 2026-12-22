@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -8,13 +8,31 @@ import { DEPARTMENTS, departmentById, departmentWebUrl, DIRECTORY_VERSION, parse
 import { closeStageSession, friendlyAuthError, loadLearning, openStageSession, STAGING_AUTH_ENABLED } from './src/firebase-client';
 import { type Dashboard } from './src/platform';
 import { createSessionGeneration } from './src/session-generation';
+import { colors, layoutFor, zoneTheme } from './src/design';
 
-const colors = { ink: '#102B43', navy: '#09233B', blue: '#184C77', paper: '#F5F7F8', white: '#FFFFFF', muted: '#53677A', line: '#D9E3E9', gold: '#F1BD58', softGold: '#FFF1D2', green: '#24765F', softGreen: '#E4F4EE' };
-const TABS: { id: Tab; name: string; symbol: string }[] = [
-  { id: 'home', name: 'Home', symbol: '⌂' }, { id: 'explore', name: 'Explore', symbol: '⊞' },
-  { id: 'passport', name: 'Passport', symbol: '▤' }, { id: 'account', name: 'Account', symbol: '○' }
+const ios = Platform.OS === 'ios';
+const TABS: { id: Tab; name: string }[] = [
+  { id: 'home', name: 'Home' }, { id: 'explore', name: 'Explore' },
+  { id: 'passport', name: 'Passport' }, { id: 'account', name: 'Account' }
 ];
 const zones = ['Welcome', 'Learning', 'Care & wellbeing', 'Community'] as const;
+const FEATURED: readonly DepartmentId[] = ['academy','library','wellbeing','media'];
+const pictures: Partial<Record<DepartmentId, number>> = {
+  academy: require('./assets/teen-learning.webp'),
+  library: require('./assets/student-resources.webp'),
+  wellbeing: require('./assets/school-club.webp'),
+  media: require('./assets/radio-interview.webp'),
+};
+
+function NavIcon({type,active=false}:{type:Tab;active?:boolean}) {
+  const c=active?colors.blue:colors.muted;
+  return <View accessible={false} importantForAccessibility="no-hide-descendants" style={s.navIcon}>
+    {type==='home' ? <><View style={[s.roof,{borderColor:c}]}/><View style={[s.house,{borderColor:c}]}><View style={[s.door,{backgroundColor:c}]}/></View></> :
+      type==='explore' ? <><View style={[s.compass,{borderColor:c}]}/><View style={[s.needle,{backgroundColor:c}]}/><View style={[s.needleDot,{backgroundColor:c}]}/></> :
+      type==='passport' ? <View style={[s.bookIcon,{borderColor:c}]}><View style={[s.bookLine,{backgroundColor:c}]}/><View style={[s.bookLine,{backgroundColor:c,width:8}]}/></View> :
+      <><View style={[s.personHead,{borderColor:c}]}/><View style={[s.personBody,{borderColor:c}]}/></>}
+  </View>;
+}
 
 function Action({ title, onPress, secondary = false, disabled = false }: { title: string; onPress: () => void; secondary?: boolean; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
@@ -22,89 +40,96 @@ function Action({ title, onPress, secondary = false, disabled = false }: { title
     <Text style={[s.actionText, secondary && { color: colors.navy }]}>{title}</Text>
   </Pressable>;
 }
-
 function Heading({ title, subtitle }: { title: string; subtitle?: string }) {
   return <View style={s.heading}><Text accessibilityRole="header" style={s.h1}>{title}</Text>{subtitle && <Text style={s.body}>{subtitle}</Text>}</View>;
 }
-
-function PlaceCard({ item, open, facility = false }: { item: Department; open: () => void; facility?: boolean }) {
+function SymbolTile({ item, big=false }: {item: Department;big?:boolean}) {
+  const theme=zoneTheme[item.zone];
+  return <View style={[s.symbolTile,big&&s.symbolBig,{backgroundColor:theme.tint}]}><Text style={[s.symbol,big&&s.symbolLarge,{color:theme.accent}]}>{item.symbol}</Text></View>;
+}
+function PlaceCard({ item, open, facility = false, visual = false, lowData = false }: { item: Department; open: () => void; facility?: boolean; visual?:boolean; lowData?:boolean }) {
+  const photo=pictures[item.id as DepartmentId];
+  const theme=zoneTheme[item.zone];
+  if (visual) return <Pressable accessibilityRole="button" accessibilityLabel={item.title+', '+item.subtitle}
+    onPress={open} style={({pressed})=>[s.featureCard,pressed&&s.pressed]}>
+    {!lowData&&photo ? <View style={s.featurePhotoWrap}><Image source={photo} style={s.featurePhoto} contentFit="cover" accessible={false}/><View style={s.floatingSymbol}><SymbolTile item={item}/></View></View> :
+      <View style={[s.featureVisual,{backgroundColor:theme.tint}]}><SymbolTile item={item} big/><Text style={[s.featureArrow,{color:theme.accent}]}>↗</Text></View>}
+    <View style={s.featureCopy}><Text style={s.placeTitle}>{item.title}</Text><Text style={s.caption}>{item.subtitle}</Text><Text style={s.featureLink}>Explore <Text accessibilityElementsHidden>›</Text></Text></View>
+  </Pressable>;
   return <Pressable accessibilityRole="button" accessibilityLabel={item.title + ', ' + (facility ? item.facility : item.subtitle)}
-    style={({ pressed }) => [s.place, pressed && { backgroundColor: '#EDF4F7' }]} onPress={open}>
-    <View style={[s.symbolTile, item.zone === 'Care & wellbeing' && { backgroundColor: colors.softGreen }]}><Text style={s.symbol}>{item.symbol}</Text></View>
-    <View style={{ flex: 1, gap: 3 }}><Text style={s.placeTitle}>{facility ? item.facility : item.title}</Text><Text style={s.caption}>{facility ? item.title : item.subtitle}</Text></View>
-    <Text style={s.chevron}>›</Text>
+    style={({ pressed }) => [s.place, pressed && s.pressed]} onPress={open}>
+    <SymbolTile item={item}/><View style={s.flexCopy}><Text style={s.placeTitle}>{facility ? item.facility : item.title}</Text><Text style={s.caption}>{facility ? item.title : item.subtitle}</Text></View><Text style={s.chevron} accessible={false}>›</Text>
   </Pressable>;
 }
-
 function Home({ route, lowData }: { route: (route: Route) => void; lowData: boolean }) {
+  const {width,fontScale}=useWindowDimensions();
+  const layout=layoutFor(width,fontScale);
+  const open=(department:DepartmentId)=>route({tab:'explore',department});
+  const col=layout.homeColumns===1?'100%':layout.homeColumns===4?'23.7%':'48.4%';
   return <>
-    <View style={s.hero}>
-      {!lowData && <Image source={require('./assets/community.webp')} style={s.heroImage} contentFit="cover" accessibilityLabel="SpeakOut community outreach illustration" />}
-      <View style={s.heroContent}>
-        <Text style={s.eyebrow}>YOUR COMMUNITY</Text>
+    <View style={s.homeIntro}><View style={s.flexCopy}><Text style={s.overline}>WELCOME TO SPEAKOUT</Text><Text accessibilityRole="header" style={s.h1}>Your community</Text></View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Find a department" onPress={()=>route({tab:'explore'})} style={({pressed})=>[s.searchButton,pressed&&s.pressed]}><View style={s.searchLens}/><View style={s.searchHandle}/></Pressable>
+    </View>
+    <View style={[s.hero,layout.wideHero&&s.heroWide]}>
+      {!lowData&&<Image source={require('./assets/community.webp')} style={[s.heroImage,layout.wideHero&&s.heroImageWide]} contentFit="cover" accessibilityLabel="SpeakOut community outreach illustration"/>}
+      <View style={[s.heroContent,layout.wideHero&&s.heroContentWide]}>
+        <Text style={s.eyebrow}>LISTEN · SUPPORT · EMPOWER</Text>
         <Text accessibilityRole="header" style={s.heroTitle}>A place to belong, learn and thrive.</Text>
-        <Text style={s.heroBody}>Explore education, wellbeing, resources and opportunities for everyone.</Text>
-        <Pressable accessibilityRole="button" onPress={() => route({ tab: 'explore' })} style={({pressed}) => [s.heroButton, pressed && { opacity: 0.75 }]}>
-          <Text style={s.heroButtonText}>Explore the community  ›</Text>
-        </Pressable>
+        <Text style={s.heroBody}>Discover learning, wellbeing, resources and opportunities for your next step.</Text>
+        <Pressable accessibilityRole="button" onPress={() => route({ tab: 'explore' })} style={({pressed}) => [s.heroButton, pressed&&s.pressed]}><Text style={s.heroButtonText}>Explore the community <Text>→</Text></Text></Pressable>
       </View>
     </View>
-    <View style={s.sectionHeader}><Text accessibilityRole="header" style={s.h2}>Explore departments</Text><Pressable accessibilityRole="button" onPress={() => route({ tab: 'explore' })} hitSlop={8}><Text style={s.link}>View all</Text></Pressable></View>
-    {DEPARTMENTS.filter(item => ['academy','library','wellbeing','media'].includes(item.id)).map(item =>
-      <PlaceCard key={item.id} item={item} open={() => route({ tab: 'explore', department: item.id })}/>)}
-    <Pressable accessibilityRole="button" onPress={() => route({ tab: 'passport' })} style={({pressed}) => [s.passportTeaser, pressed && {opacity: 0.75}]}>
-      <View style={{flex:1, gap:6}}><Text style={s.eyebrowDark}>SPEAKOUT PASSPORT</Text><Text style={s.h2}>Your learning journey</Text><Text style={s.body}>View your approved learning records and achievements.</Text></View><Text style={s.chevron}>›</Text>
-    </Pressable>
+    <View style={s.sectionHeader}><View style={s.flexCopy}><Text accessibilityRole="header" style={s.h2}>Explore departments</Text><Text style={s.caption}>Find the support or opportunity you need.</Text></View><Pressable accessibilityRole="button" onPress={() => route({ tab: 'explore' })} style={s.textButton}><Text style={s.link}>View all ›</Text></Pressable></View>
+    <View style={s.featureGrid}>{FEATURED.map(id=>{const item=departmentById(id)!;return <View key={id} style={{width:col}}><PlaceCard item={item} visual lowData={lowData} open={()=>open(id)}/></View>})}</View>
+    <View style={[s.journeyGrid,layout.wideHero&&s.journeyWide]}>
+      <Pressable accessibilityRole="button" onPress={() => route({ tab: 'passport' })} style={({pressed}) => [s.passportTeaser,s.journeyCard,pressed&&s.pressed]}>
+        <View style={s.journeyMark}><NavIcon type="passport" active/></View><View style={s.flexCopy}><Text style={s.overline}>SPEAKOUT PASSPORT</Text><Text style={s.h2}>Your learning journey</Text><Text style={s.caption}>Approved progress, certificates and achievements.</Text></View><Text style={s.chevron}>›</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" onPress={() => route({tab:'explore',view:'campus'})} style={({pressed}) => [s.campusTeaser,s.journeyCard,pressed&&s.pressed]}>
+        <View style={s.campusMark}><Text style={s.campusMarkText}>↗</Text></View><View style={s.flexCopy}><Text style={s.overline}>FUTURE CAMPUS</Text><Text style={s.h2}>A community in the making</Text><Text style={s.caption}>Discover the physical campus vision.</Text></View><Text style={s.chevron}>›</Text>
+      </Pressable>
+    </View>
   </>;
 }
 
-function Explore({ open, selected, back }: { open: (id: DepartmentId) => void; selected?: DepartmentId; back: () => void }) {
+function Explore({ open, selected, back, lowData, campus, setCampus }: { open: (id: DepartmentId) => void; selected?: DepartmentId; back: () => void;lowData:boolean;campus:boolean;setCampus:(value:boolean)=>void }) {
   const [query, setQuery] = useState('');
-  const [campus, setCampus] = useState(false);
+  const [zone,setZone]=useState<'All'|Department['zone']>('All');
   const [error, setError] = useState('');
   const department = selected ? departmentById(selected) : undefined;
-  const { width } = useWindowDimensions();
+  const { width,fontScale } = useWindowDimensions();
+  const layout=layoutFor(width,fontScale);
   if (department && selected) return <>
     <Pressable accessibilityRole="button" onPress={back} style={s.back}><Text style={s.link}>‹  All departments</Text></Pressable>
     <View style={s.detailHero}>
-      <View style={s.largeSymbol}><Text style={s.largeSymbolText}>{department.symbol}</Text></View>
-      <Text style={s.eyebrow}>{department.zone.toUpperCase()}</Text>
-      <Text accessibilityRole="header" style={s.heroTitle}>{department.title}</Text>
-      <Text style={s.heroBody}>{department.subtitle}</Text>
+      {!lowData&&pictures[selected]&&<Image source={pictures[selected]} style={s.detailPhoto} contentFit="cover" accessible={false}/>}
+      <View style={s.detailContent}><SymbolTile item={department} big/><Text style={s.eyebrow}>{department.zone.toUpperCase()}</Text>
+      <Text accessibilityRole="header" style={s.heroTitle}>{department.title}</Text><Text style={s.heroBody}>{department.subtitle}</Text></View>
     </View>
-    <View style={s.panel}><Text style={s.h2}>Explore</Text><Text style={s.body}>{department.purpose}</Text>
-      {departmentWebUrl(selected) && <Action title="Open existing service in browser" onPress={() => {
-        const url = departmentWebUrl(selected);
-        setError('');
-        if (url) Linking.openURL(url).catch(() => setError('Unable to open your browser.'));
-      }}/>}
+    <View style={s.panel}><Text style={s.h2}>Explore this department</Text><Text style={s.body}>{department.purpose}</Text>
+      {departmentWebUrl(selected) && <Action title="Open existing service in browser" onPress={() => { const url = departmentWebUrl(selected); setError(''); if (url) Linking.openURL(url).catch(() => setError('Unable to open your browser.')); }}/>}
       {department.web && <Text style={s.caption}>Browser access uses its own session and existing permissions. This app never sends your sign-in token to the browser.</Text>}
       {!!error && <Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
     </View>
-    <View style={s.panel}><Text style={s.eyebrowDark}>FUTURE PHYSICAL COMMUNITY</Text><Text style={s.h2}>{department.facility}</Text><Text style={s.body}>Conceptual facility. The campus is a planning vision, not a currently available venue.</Text></View>
+    <View style={[s.panel,s.campusPanel]}><Text style={s.overline}>FUTURE PHYSICAL COMMUNITY</Text><Text style={s.h2}>{department.facility}</Text><Text style={s.body}>Conceptual facility. The campus is a planning vision, not a currently available venue.</Text></View>
   </>;
-  const results = DEPARTMENTS.filter(item => (item.title + ' ' + item.subtitle + ' ' + item.facility).toLowerCase().includes(query.trim().toLowerCase()));
+  const results = DEPARTMENTS.filter(item => (zone==='All'||item.zone===zone)&&(item.title + ' ' + item.subtitle + ' ' + item.facility).toLowerCase().includes(query.trim().toLowerCase()));
   return <>
-    <Heading title="Explore SpeakOut" subtitle="Find the department you need, with or without immersive navigation."/>
-    <View style={s.segment}>
-      {[false, true].map(value => <Pressable accessibilityRole="button" accessibilityState={{ selected: campus === value }} key={String(value)}
-        onPress={() => setCampus(value)} style={[s.segmentItem, campus === value && s.segmentActive]}><Text style={[s.segmentText, campus === value && s.segmentSelected]}>{value ? 'Campus vision' : 'Directory'}</Text></Pressable>)}
-    </View>
-    {campus && <View style={[s.panel, { backgroundColor: colors.softGreen }]}><Text style={s.h2}>Future campus</Text><Text style={s.body}>Concept layout by function. No land, building, site or construction availability is implied.</Text></View>}
-    <TextInput placeholder="Search departments" accessibilityLabel="Search departments" placeholderTextColor={colors.muted} value={query} onChangeText={setQuery} autoCapitalize="none" style={s.input}/>
-    {results.length === 0 ? <View style={s.panel}><Text style={s.body}>No matching departments. Try another search.</Text></View> : campus ?
-      zones.map(zone => {
-        const places = results.filter(item => item.zone === zone);
-        return places.length ? <View key={zone} style={s.zone}><Text accessibilityRole="header" style={s.h2}>{zone}</Text>
-          <View style={[s.zoneContent, width > 700 && { flexDirection:'row', flexWrap:'wrap' }]}>{places.map(item => <View key={item.id} style={width > 700 ? {width:'48%'} : undefined}><PlaceCard item={item} facility open={() => open(item.id)}/></View>)}</View>
-        </View> : null;
-      }) : results.map(item => <PlaceCard key={item.id} item={item} open={() => open(item.id)}/>)}
+    <Heading title="Explore SpeakOut" subtitle="Find learning, support, resources and opportunities in one community."/>
+    <View style={s.segment}>{[false,true].map(value=><Pressable accessibilityRole="button" accessibilityState={{ selected: campus===value }} key={String(value)} onPress={()=>setCampus(value)} style={[s.segmentItem,campus===value&&s.segmentActive]}><Text style={[s.segmentText,campus===value&&s.segmentSelected]}>{value?'Campus vision':'Directory'}</Text></Pressable>)}</View>
+    {campus && <View style={[s.panel,s.campusPanel]}><Text style={s.h2}>Future campus</Text><Text style={s.body}>Concept layout by function. No land, building, site or construction availability is implied.</Text></View>}
+    <View style={s.searchField}><View style={s.miniSearch}><View style={s.searchLens}/><View style={s.searchHandle}/></View><TextInput placeholder="Search departments" accessibilityLabel="Search departments" placeholderTextColor={colors.muted} value={query} onChangeText={setQuery} autoCapitalize="none" style={s.searchInput}/>
+      {!!query&&<Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={()=>setQuery('')} style={s.textButton}><Text style={s.link}>Clear</Text></Pressable>}</View>
+    <View style={s.filterRow}>{(['All',...zones] as const).map(z=><Pressable key={z} accessibilityRole="button" accessibilityState={{selected:zone===z}} onPress={()=>setZone(z)} style={[s.filter,zone===z&&s.filterActive]}><Text style={[s.filterText,zone===z&&s.filterTextActive]}>{z}</Text></Pressable>)}</View>
+    <Text accessibilityLiveRegion="polite" style={s.caption}>{results.length} {results.length===1?'department':'departments'}</Text>
+    {results.length === 0 ? <View style={s.panel}><Text style={s.body}>No matching departments. Try another search.</Text><Action title="Reset filters" secondary onPress={()=>{setZone('All');setQuery('');}}/></View> :
+      zones.map(z => { const places=results.filter(item=>item.zone===z);return places.length ? <View key={z} style={[s.zone,campus&&{backgroundColor:zoneTheme[z].tint}]}><View style={s.zoneHeading}><View style={[s.zoneDot,{backgroundColor:zoneTheme[z].accent}]}/><Text accessibilityRole="header" style={s.h2}>{z}</Text></View><View style={[s.zoneContent,layout.wideHero&&s.zoneGrid]}>{places.map(item=><View key={item.id} style={layout.wideHero?{width:'48.7%'}:undefined}><PlaceCard item={item} facility={campus} open={()=>open(item.id)}/></View>)}</View></View>:null;})}
   </>;
 }
-
 function Passport({ dashboard, busy, message, goAccount, onRefresh }: { dashboard: Dashboard | null; busy: boolean; message: string; goAccount: () => void; onRefresh: () => void }) {
   return <>
     <Heading title="SpeakOut Passport" subtitle="Your learning progress and provider credentials stay connected to your approved SpeakOut identity."/>
+    <View style={s.passportBanner}><View style={s.passportIcon}><NavIcon type="passport" active/></View><View style={s.flexCopy}><Text style={s.eyebrow}>YOUR PASSPORT</Text><Text style={s.bannerTitle}>Every step counts.</Text><Text style={s.heroBody}>Your verified learning journey in one place.</Text></View></View>
     {!dashboard && busy ? <View style={s.panel}><ActivityIndicator color={colors.blue}/><Text style={s.body}>Loading shared learning records…</Text></View> : !dashboard ? <View style={s.panel}><Text style={s.h2}>Your records are private</Text><Text style={s.body}>Sign in with an authorized synthetic staging student account to view shared learning records in this pilot.</Text>
       <Action title="Go to account" onPress={goAccount}/>
       {!!message && <Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text>}
@@ -155,7 +180,7 @@ function Account({ busy, signedIn, login, logout, message, lowData, setLowData }
       {!!message && <Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text>}
     </View>
     <View style={s.panel}><Text style={s.h2}>Community access</Text>
-      <View style={s.setting}><View style={{ flex:1, gap:4 }}><Text style={s.placeTitle}>Low-data mode</Text><Text style={s.caption}>Hide the decorative image and use the text directory.</Text></View><Switch accessibilityLabel="Low-data mode" value={lowData} onValueChange={setLowData}/></View>
+      <View style={s.setting}><View style={{ flex:1, gap:4 }}><Text style={s.placeTitle}>Low-data mode</Text><Text style={s.caption}>Hide photography and use the lightweight directory.</Text></View><Switch accessibilityLabel="Low-data mode" value={lowData} onValueChange={setLowData}/></View>
       <Text style={s.body}>Shared-device mode is always on. When you background the app, it clears the private session. It never persists tokens or learning records to disk.</Text>
     </View>
     <Text style={s.caption}>Directory {DIRECTORY_VERSION} · Native development prototype. Production access, registration, recovery and account deletion are not enabled.</Text>
@@ -163,6 +188,8 @@ function Account({ busy, signedIn, login, logout, message, lowData, setLowData }
 }
 
 function CommunityApp() {
+  const {width,fontScale}=useWindowDimensions();
+  const layout=layoutFor(width,fontScale);
   const [route,setRoute] = useState<Route>({tab:'home'});
   const [lowData,setLowData] = useState(false);
   const [dashboard,setDashboard] = useState<Dashboard|null>(null);
@@ -227,44 +254,69 @@ function CommunityApp() {
   },[generation,logout]);
   useEffect(()=>{
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{
-      if(route.department){setRoute({tab:'explore'});return true;}
+      if(route.department){setRoute({tab:'explore',view:route.view});return true;}
       if(route.tab!=='home'){setRoute({tab:'home'});return true;}
       return false;
     });
     return ()=>back.remove();
   },[route]);
 
+  const renderNav=(rail:boolean)=><View style={rail?s.rail:ios?s.navGlass:s.navAndroid}>
+      {rail&&<Text style={s.railLabel}>COMMUNITY</Text>}
+      {TABS.map(tab=><Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{selected:route.tab===tab.id}} accessibilityLabel={tab.name}
+        onPress={()=>setRoute({tab:tab.id})} style={({pressed})=>[s.navItem,rail&&s.railItem,route.tab===tab.id&&(rail?s.railActive:ios?s.navActiveIOS:s.navActiveAndroid),pressed&&s.pressed]}>
+        <View style={[s.navIconWrap,route.tab===tab.id&&!ios&&!rail&&s.androidIconActive]}><NavIcon type={tab.id} active={route.tab===tab.id}/></View>
+        <Text style={[s.navText,rail&&s.railText,route.tab===tab.id&&s.navSelected]}>{tab.name}</Text>
+      </Pressable>)}
+      {rail&&<View style={s.railFoot}><Text style={s.caption}>Development preview</Text><Text style={s.caption}>Shared-device privacy</Text></View>}
+    </View>;
   return <SafeAreaView style={s.safe} edges={['top','bottom','left','right']}>
     <StatusBar style="dark"/>
-    <View style={s.header}>
-      <View style={s.brand}><View style={s.brandMark}><Text style={s.brandMarkText}>S</Text></View>
+    <View style={[s.header,ios&&s.headerIOS]}>
+      <View style={s.brand}>
+        <View style={s.brandMark}><Image source={require('./assets/logo.png')} style={s.brandImage} contentFit="contain" accessible={false}/></View>
         <View><Text style={s.brandName}>Speak<Text style={{color:colors.blue}}>Out</Text></Text><Text style={s.brandSmall}>COMMUNITY</Text></View>
       </View>
-      <Pressable accessibilityRole="button" onPress={()=>setRoute({tab:'account'})} style={s.accountChip}><Text style={s.accountChipText}>{signedIn ? 'Staging' : 'Development'}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open account" onPress={()=>setRoute({tab:'account'})} style={({pressed})=>[s.accountChip,pressed&&s.pressed]}><View style={[s.statusDot,signedIn&&{backgroundColor:colors.green}]}/><Text style={s.accountChipText}>{signedIn?'Staging':'Development'}</Text></Pressable>
     </View>
-    {!foreground ? <View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Private information is hidden.</Text></View> :
-      <ScrollView key={route.tab+(route.department||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={s.scroll}>
-        {route.tab==='home' && <Home route={setRoute} lowData={lowData}/>}
-        {route.tab==='explore' && <Explore open={department=>setRoute({tab:'explore',department})} selected={route.department} back={()=>setRoute({tab:'explore'})}/>}
-        {route.tab==='passport' && <Passport dashboard={dashboard} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()}/>}
-        {route.tab==='account' && <Account busy={busy} signedIn={signedIn} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
-      </ScrollView>}
-    <View style={s.nav}>{TABS.map(tab=><Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{selected:route.tab===tab.id}} accessibilityLabel={tab.name}
-      onPress={()=>setRoute({tab:tab.id})} style={[s.navItem,route.tab===tab.id && s.navActive]}>
-      <Text style={[s.navSymbol,route.tab===tab.id && s.navSelected]}>{tab.symbol}</Text><Text style={[s.navText,route.tab===tab.id && s.navSelected]}>{tab.name}</Text>
-    </Pressable>)}</View>
+    <View style={[s.shell,layout.rail&&s.shellWide]}>
+      {layout.rail&&renderNav(true)}
+      {!foreground ? <View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Private information is hidden.</Text></View> :
+        <ScrollView style={s.scrollOuter} key={route.tab+(route.department||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll,{paddingHorizontal:layout.gutter}]}>
+          {route.tab==='home'&&<Home route={setRoute} lowData={lowData}/>}
+          {route.tab==='explore'&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})}/>}
+          {route.tab==='passport'&&<Passport dashboard={dashboard} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()}/>}
+          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
+        </ScrollView>}
+    </View>
+    {!layout.rail&&renderNav(false)}
   </SafeAreaView>;
 }
 export default function App() { return <SafeAreaProvider><CommunityApp/></SafeAreaProvider>; }
 
 const s=StyleSheet.create({
-  safe:{flex:1,backgroundColor:colors.paper}, header:{height:72,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:20,backgroundColor:colors.white,borderBottomWidth:1,borderColor:colors.line},
-  brand:{flexDirection:'row',alignItems:'center',gap:9},brandMark:{width:42,height:42,borderRadius:15,backgroundColor:colors.navy,alignItems:'center',justifyContent:'center'},brandMarkText:{fontSize:27,fontWeight:'900',color:colors.gold},brandName:{fontSize:23,fontWeight:'900',color:colors.ink,letterSpacing:-0.8},brandSmall:{fontSize:10,fontWeight:'800',letterSpacing:2.4,color:colors.muted},
-  accountChip:{paddingHorizontal:12,paddingVertical:10,borderRadius:18,backgroundColor:colors.softGold},accountChipText:{fontSize:12,fontWeight:'700',color:'#644317'},
-  scroll:{width:'100%',maxWidth:850,alignSelf:'center',padding:18,paddingBottom:32,gap:12},hero:{backgroundColor:colors.navy,borderRadius:24,overflow:'hidden'},heroImage:{width:'100%',height:176},heroContent:{padding:22,gap:12},
-  eyebrow:{fontSize:11,letterSpacing:1.5,fontWeight:'800',color:colors.gold},eyebrowDark:{fontSize:11,letterSpacing:1.4,fontWeight:'800',color:colors.blue},heroTitle:{fontSize:34,fontWeight:'800',color:colors.white,letterSpacing:-0.8,lineHeight:39},heroBody:{fontSize:16,lineHeight:24,color:'#D8E6EF'},heroButton:{backgroundColor:colors.gold,borderRadius:13,padding:15,alignSelf:'flex-start'},heroButtonText:{color:colors.navy,fontSize:15,fontWeight:'800'},
-  heading:{gap:5,marginBottom:5},h1:{fontSize:31,fontWeight:'800',letterSpacing:-0.7,color:colors.ink},h2:{fontSize:20,fontWeight:'800',color:colors.ink,letterSpacing:-0.25},body:{fontSize:15,lineHeight:23,color:colors.muted},caption:{fontSize:13,lineHeight:19,color:colors.muted},sectionHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:10},link:{fontSize:14,fontWeight:'800',color:colors.blue},place:{minHeight:82,flexDirection:'row',alignItems:'center',gap:13,padding:14,borderWidth:1,borderColor:colors.line,borderRadius:17,backgroundColor:colors.white},placeTitle:{fontSize:16,fontWeight:'700',color:colors.ink},symbolTile:{width:46,height:46,alignItems:'center',justifyContent:'center',backgroundColor:'#EAF1F7',borderRadius:14},symbol:{fontSize:25,fontWeight:'800',color:colors.blue},chevron:{color:colors.muted,fontSize:28,fontWeight:'500'},passportTeaser:{marginTop:7,flexDirection:'row',alignItems:'center',gap:10,padding:20,backgroundColor:colors.softGold,borderRadius:20},
-  panel:{backgroundColor:colors.white,borderWidth:1,borderColor:colors.line,padding:17,borderRadius:18,gap:10},segment:{flexDirection:'row',backgroundColor:'#E6EDF1',padding:4,borderRadius:13},segmentItem:{flex:1,minHeight:46,alignItems:'center',justifyContent:'center',padding:8,borderRadius:10},segmentActive:{backgroundColor:colors.white},segmentText:{fontSize:14,color:colors.muted,fontWeight:'700'},segmentSelected:{color:colors.navy},input:{borderWidth:1,borderColor:'#B8CBD8',backgroundColor:colors.white,borderRadius:12,padding:13,fontSize:16,color:colors.ink,minHeight:49},zone:{backgroundColor:'#EDF4F0',borderRadius:19,padding:12,gap:10},zoneContent:{gap:10},detailHero:{backgroundColor:colors.navy,borderRadius:20,padding:22,gap:12},largeSymbol:{width:58,height:58,borderRadius:16,backgroundColor:colors.gold,alignItems:'center',justifyContent:'center'},largeSymbolText:{fontSize:32,color:colors.navy,fontWeight:'900'},back:{paddingVertical:8},
-  action:{minHeight:48,borderRadius:12,alignItems:'center',justifyContent:'center',padding:13},actionPrimary:{backgroundColor:colors.blue},actionSecondary:{backgroundColor:'#E5EEF5',borderWidth:1,borderColor:'#CEDFEA'},actionText:{fontSize:15,fontWeight:'800',color:colors.white,textAlign:'center'},fieldLabel:{fontSize:14,fontWeight:'700',color:colors.ink},setting:{flexDirection:'row',alignItems:'center',gap:10},error:{color:'#943018',fontSize:15,lineHeight:22},statRow:{flexDirection:'row',flexWrap:'wrap',gap:8},stat:{flexGrow:1,flexBasis:94,backgroundColor:colors.white,borderRadius:15,padding:14,borderWidth:1,borderColor:colors.line,gap:4},statNumber:{fontSize:27,fontWeight:'800',color:colors.blue},progressBar:{height:8,borderRadius:5,backgroundColor:'#DCE8EF',overflow:'hidden'},progressFill:{height:8,backgroundColor:colors.green,borderRadius:5},
-  privacyCover:{flex:1,justifyContent:'center',alignItems:'center',gap:12},nav:{flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',backgroundColor:colors.white,paddingVertical:8,paddingHorizontal:9,borderTopWidth:1,borderColor:colors.line,gap:3},navItem:{flex:1,minHeight:54,borderRadius:14,alignItems:'center',justifyContent:'center',gap:2},navActive:{backgroundColor:'#E8F0F7'},navSymbol:{fontSize:25,color:colors.muted,fontWeight:'700'},navText:{fontSize:11,color:colors.muted,fontWeight:'700'},navSelected:{color:colors.blue}
+  safe:{flex:1,backgroundColor:colors.paper},shell:{flex:1},shellWide:{flexDirection:'row'},scrollOuter:{flex:1},
+  header:{minHeight:72,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:18,paddingVertical:10,gap:10,backgroundColor:colors.white,borderBottomWidth:1,borderColor:colors.line},
+  headerIOS:{backgroundColor:'rgba(255,255,255,0.9)'},brand:{flexDirection:'row',alignItems:'center',gap:9,flexShrink:1},
+  brandMark:{width:46,height:46,borderRadius:15,backgroundColor:colors.white,borderWidth:1,borderColor:colors.line,overflow:'hidden',alignItems:'center',justifyContent:'center'},brandImage:{width:42,height:42},
+  brandName:{fontSize:24,fontWeight:'800',color:colors.ink,letterSpacing:-1.2},brandSmall:{fontSize:9,fontWeight:'800',letterSpacing:2.7,color:colors.muted},
+  accountChip:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,paddingVertical:10,borderRadius:22,backgroundColor:colors.softGold,minHeight:44},accountChipText:{fontSize:11,fontWeight:'700',color:'#684410'},statusDot:{width:7,height:7,borderRadius:4,backgroundColor:'#B4822C'},
+  scroll:{width:'100%',maxWidth:1210,alignSelf:'center',paddingTop:21,paddingBottom:32,gap:17},homeIntro:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},flexCopy:{flex:1,gap:4,flexShrink:1},searchButton:{width:49,height:49,borderRadius:20,backgroundColor:colors.white,borderWidth:1,borderColor:colors.line,alignItems:'center',justifyContent:'center'},searchLens:{width:16,height:16,borderWidth:2,borderColor:colors.blue,borderRadius:9,marginRight:4,marginBottom:4},searchHandle:{position:'absolute',width:9,height:2,backgroundColor:colors.blue,borderRadius:2,transform:[{rotate:'45deg'}],top:'59%',left:'57%'},
+  hero:{backgroundColor:colors.navy,borderRadius:28,overflow:'hidden'},heroWide:{flexDirection:'row-reverse',minHeight:290},heroImage:{width:'100%',height:204},heroImageWide:{width:'48%',height:'100%',minHeight:290},heroContent:{padding:24,gap:12},heroContentWide:{flex:1,justifyContent:'center',padding:30},
+  eyebrow:{fontSize:11,letterSpacing:1.6,fontWeight:'800',color:colors.gold},eyebrowDark:{fontSize:11,letterSpacing:1.3,fontWeight:'800',color:colors.blue},overline:{fontSize:10,letterSpacing:1.5,fontWeight:'800',color:colors.blue},
+  heroTitle:{fontSize:34,fontWeight:'800',color:colors.white,letterSpacing:-1.2,lineHeight:40},heroBody:{fontSize:15,lineHeight:23,color:'#DCE8F5'},heroButton:{backgroundColor:colors.gold,borderRadius:17,padding:15,alignSelf:'flex-start',minHeight:48},heroButtonText:{color:colors.deep,fontSize:15,fontWeight:'800'},
+  heading:{gap:6,marginBottom:3},h1:{fontSize:32,fontWeight:'800',letterSpacing:-1.2,color:colors.ink,lineHeight:39},h2:{fontSize:20,fontWeight:'800',color:colors.ink,letterSpacing:-0.5},body:{fontSize:15,lineHeight:24,color:colors.muted},caption:{fontSize:13,lineHeight:19,color:colors.muted},sectionHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,marginTop:7},link:{fontSize:14,fontWeight:'800',color:colors.blue},textButton:{minHeight:44,justifyContent:'center',paddingHorizontal:7},pressed:{opacity:0.76},
+  featureGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:13},featureCard:{backgroundColor:colors.white,borderRadius:22,overflow:'hidden',borderWidth:1,borderColor:colors.line,flex:1},featurePhotoWrap:{height:100,backgroundColor:colors.softBlue},featurePhoto:{width:'100%',height:'100%'},floatingSymbol:{position:'absolute',bottom:7,left:8,borderRadius:14,backgroundColor:colors.white},featureVisual:{minHeight:81,padding:12,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},featureArrow:{fontSize:23,fontWeight:'800'},featureCopy:{padding:13,gap:6,flex:1},featureLink:{color:colors.blue,fontSize:12,fontWeight:'800',marginTop:3},
+  place:{minHeight:78,flexDirection:'row',alignItems:'center',gap:12,padding:13,borderWidth:1,borderColor:colors.line,borderRadius:18,backgroundColor:colors.white},placeTitle:{fontSize:16,lineHeight:21,fontWeight:'800',color:colors.ink},symbolTile:{width:43,height:43,alignItems:'center',justifyContent:'center',backgroundColor:colors.softBlue,borderRadius:14},symbolBig:{width:53,height:53,borderRadius:18},symbol:{fontSize:24,fontWeight:'700'},symbolLarge:{fontSize:29},chevron:{color:colors.blue,fontSize:26,fontWeight:'600'},journeyGrid:{gap:12},journeyWide:{flexDirection:'row'},journeyCard:{flex:1,flexDirection:'row',alignItems:'center',gap:11,padding:18,borderRadius:23,borderWidth:1,borderColor:colors.line},passportTeaser:{backgroundColor:colors.softGold},campusTeaser:{backgroundColor:colors.softGreen},journeyMark:{width:48,height:48,borderRadius:16,backgroundColor:'rgba(255,255,255,.82)',alignItems:'center',justifyContent:'center'},campusMark:{width:48,height:48,borderRadius:16,backgroundColor:colors.white,alignItems:'center',justifyContent:'center'},campusMarkText:{fontSize:26,color:colors.green,fontWeight:'800'},
+  panel:{backgroundColor:colors.white,borderWidth:1,borderColor:colors.line,padding:20,borderRadius:22,gap:12},campusPanel:{backgroundColor:colors.softGreen},segment:{flexDirection:'row',backgroundColor:'#E0E9F3',padding:5,borderRadius:20,gap:2},segmentItem:{flex:1,minHeight:48,alignItems:'center',justifyContent:'center',padding:8,borderRadius:15},segmentActive:{backgroundColor:colors.white},segmentText:{fontSize:14,color:colors.muted,fontWeight:'700'},segmentSelected:{color:colors.navy},
+  input:{borderWidth:1,borderColor:'#B8CBD8',backgroundColor:colors.white,borderRadius:15,padding:14,fontSize:16,color:colors.ink,minHeight:52},searchField:{flexDirection:'row',alignItems:'center',borderRadius:17,backgroundColor:colors.white,borderWidth:1,borderColor:colors.line,paddingHorizontal:13,gap:9,minHeight:54},miniSearch:{width:26,height:26,justifyContent:'center',alignItems:'center'},searchInput:{flex:1,fontSize:16,color:colors.ink,paddingVertical:12},filterRow:{flexDirection:'row',flexWrap:'wrap',gap:8},filter:{backgroundColor:colors.white,borderRadius:20,borderColor:colors.line,borderWidth:1,minHeight:44,paddingHorizontal:13,justifyContent:'center'},filterActive:{backgroundColor:colors.navy,borderColor:colors.navy},filterText:{color:colors.ink,fontWeight:'700',fontSize:13},filterTextActive:{color:colors.white},
+  zone:{borderRadius:22,padding:13,gap:12,backgroundColor:'#EAF0F6'},zoneHeading:{flexDirection:'row',alignItems:'center',gap:8},zoneDot:{width:9,height:9,borderRadius:5},zoneContent:{gap:9},zoneGrid:{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'},detailHero:{backgroundColor:colors.navy,borderRadius:26,overflow:'hidden'},detailPhoto:{height:220,width:'100%'},detailContent:{padding:24,gap:12},back:{minHeight:44,justifyContent:'center'},
+  action:{minHeight:50,borderRadius:16,alignItems:'center',justifyContent:'center',padding:14},actionPrimary:{backgroundColor:colors.blue},actionSecondary:{backgroundColor:colors.softBlue,borderWidth:1,borderColor:'#CEDFEA'},actionText:{fontSize:15,fontWeight:'800',color:colors.white,textAlign:'center'},fieldLabel:{fontSize:14,fontWeight:'700',color:colors.ink},setting:{flexDirection:'row',alignItems:'center',gap:12},error:{color:colors.error,fontSize:15,lineHeight:22},
+  passportBanner:{flexDirection:'row',alignItems:'center',gap:17,padding:22,borderRadius:27,backgroundColor:colors.navy},passportIcon:{width:68,height:68,backgroundColor:colors.gold,borderRadius:22,alignItems:'center',justifyContent:'center'},bannerTitle:{fontSize:25,fontWeight:'800',color:colors.white,letterSpacing:-.6},statRow:{flexDirection:'row',flexWrap:'wrap',gap:8},stat:{flexGrow:1,flexBasis:94,backgroundColor:colors.white,borderRadius:19,padding:16,borderWidth:1,borderColor:colors.line,gap:4},statNumber:{fontSize:30,fontWeight:'800',color:colors.blue},progressBar:{height:9,borderRadius:5,backgroundColor:'#DCE8EF',overflow:'hidden'},progressFill:{height:9,backgroundColor:colors.green,borderRadius:5},
+  privacyCover:{flex:1,justifyContent:'center',alignItems:'center',gap:12,padding:20},
+  navAndroid:{flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',backgroundColor:colors.white,paddingVertical:8,paddingHorizontal:8,borderTopWidth:1,borderColor:colors.line,gap:3},
+  navGlass:{flexDirection:'row',alignItems:'center',justifyContent:'space-evenly',backgroundColor:'rgba(255,255,255,0.94)',marginHorizontal:13,marginBottom:5,padding:6,borderRadius:28,borderWidth:1,borderColor:'#D9E5F1',shadowColor:'#092544',shadowOpacity:.13,shadowRadius:18,shadowOffset:{width:0,height:5},gap:3},
+  navItem:{flex:1,minHeight:59,borderRadius:23,alignItems:'center',justifyContent:'center',gap:3,paddingVertical:3},navIconWrap:{width:51,height:29,alignItems:'center',justifyContent:'center',borderRadius:16},navActiveIOS:{backgroundColor:'rgba(220,235,250,.7)'},navActiveAndroid:{backgroundColor:colors.white},androidIconActive:{backgroundColor:'#D9E9FC'},navText:{fontSize:11,color:colors.muted,fontWeight:'700',textAlign:'center'},navSelected:{color:colors.blue,fontWeight:'800'},
+  rail:{width:228,paddingHorizontal:15,paddingVertical:24,borderRightWidth:1,borderColor:colors.line,backgroundColor:colors.white,gap:8},railLabel:{fontSize:10,fontWeight:'800',letterSpacing:1.4,color:colors.muted,paddingLeft:13,marginBottom:13},railItem:{flex:0,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',gap:6,minHeight:54,padding:9,borderRadius:17},railText:{fontSize:15,textAlign:'left'},railActive:{backgroundColor:colors.softBlue},railFoot:{marginTop:'auto',padding:10,gap:6},
+  navIcon:{width:25,height:26,alignItems:'center',justifyContent:'center'},roof:{width:14,height:14,borderTopWidth:2,borderLeftWidth:2,position:'absolute',top:3,transform:[{rotate:'45deg'}],borderRadius:1},house:{width:17,height:14,borderWidth:2,borderTopWidth:0,position:'absolute',top:10,borderBottomLeftRadius:3,borderBottomRightRadius:3,alignItems:'center',justifyContent:'flex-end'},door:{height:6,width:4,borderTopLeftRadius:2,borderTopRightRadius:2},compass:{width:21,height:21,borderWidth:2,borderRadius:12},needle:{position:'absolute',width:4,height:13,borderRadius:2,transform:[{rotate:'40deg'}]},needleDot:{width:3,height:3,borderRadius:2,position:'absolute'},bookIcon:{width:18,height:22,borderWidth:2,borderRadius:4,justifyContent:'center',alignItems:'center',gap:4},bookLine:{width:10,height:2,borderRadius:1},personHead:{width:9,height:9,borderWidth:2,borderRadius:6,position:'absolute',top:2},personBody:{width:20,height:11,borderWidth:2,borderRadius:7,position:'absolute',top:13},
 });

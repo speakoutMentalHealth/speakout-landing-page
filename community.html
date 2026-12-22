@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F6FA"><title>SpeakOut Community</title>
+<meta name="description" content="Discover SpeakOut's education, wellbeing, library, media and community services.">
+<link rel="icon" href="images/logo.png"><link rel="stylesheet" href="css/pages/community-app.css">
+<script src="js/community-app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" href="#home"><img src="images/logo.png" alt="" width="48" height="48"><span><strong>Speak<span>Out</span></strong><small>COMMUNITY</small></span></a>
+    <nav class="side-nav" aria-label="Community navigation"><a href="#home" data-nav="home" aria-current="location"><span class="nav-icon icon-home" aria-hidden="true"><i></i></span><span>Home</span></a><a href="#departments" data-nav="departments"><span class="nav-icon icon-compass" aria-hidden="true"><i></i></span><span>Explore</span></a><a href="#passport" data-nav="passport"><span class="nav-icon icon-passport" aria-hidden="true"><i></i></span><span>Passport</span></a><a href="#account" data-nav="account"><span class="nav-icon icon-account" aria-hidden="true"><i></i></span><span>Account</span></a></nav>
+    <div class="side-footer"><a href="#campus">Future campus <span aria-hidden="true">↗</span></a><a href="index.html">SpeakOut website <span aria-hidden="true">↗</span></a><small>Listen · Support · Empower</small></div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar">
+      <a class="brand mobile-brand" href="#home"><img src="images/logo.png" alt="" width="44" height="44"><span><strong>Speak<span>Out</span></strong><small>COMMUNITY</small></span></a>
+      <a class="desktop-home" href="index.html">SpeakOut Mental Health Outreach <span aria-hidden="true">/</span> <strong>Community</strong></a>
+      <div class="top-actions"><button type="button" id="low-data" class="quiet-button" aria-pressed="false" title="Show or hide decorative imagery"><span class="data-dot" aria-hidden="true"></span><span>Low data</span></button><a class="sign-in" href="auth/auth.html#login">Sign in <span aria-hidden="true">↗</span></a></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="home" class="home-section" aria-labelledby="home-title">
+        <div class="section-top"><div><p class="overline">WELCOME TO SPEAKOUT</p><h1 id="home-title">Your community<span class="period">.</span></h1></div><a href="#departments" class="search-shortcut" aria-label="Find a department"><span class="search-symbol" aria-hidden="true"></span><span>Find a department</span></a></div>
+        <div class="hero">
+          <div class="hero-copy"><p class="hero-kicker">LISTEN · SUPPORT · EMPOWER</p><h2>A place to belong, learn and thrive.</h2><p>Discover learning, wellbeing, resources and opportunities for your next step.</p><a class="hero-button" href="#departments">Explore the community <span aria-hidden="true">→</span></a></div>
+          <div class="hero-visual"><img src="images/community.webp" alt="SpeakOut community outreach illustration" width="1536" height="1024" fetchpriority="high"></div>
+        </div>
+        <div class="section-top feature-heading"><div><h2>Explore departments</h2><p>Find the support or opportunity you need.</p></div><a class="inline-link" href="#departments">View all <span aria-hidden="true">→</span></a></div>
+        <div class="feature-grid"><a class="feature" href="#department-academy">
+<div class="feature-image"><img src="images/teen-learning.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-learning">A</span></div>
+<div class="feature-copy"><h3>SpeakOut Academy</h3><p>Learn and grow</p><span class="feature-link">Explore <span aria-hidden="true">↗</span></span></div></a><a class="feature" href="#department-library">
+<div class="feature-image"><img src="images/student-resources.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-learning">B</span></div>
+<div class="feature-copy"><h3>SpeakOut Library</h3><p>Books and research</p><span class="feature-link">Explore <span aria-hidden="true">↗</span></span></div></a><a class="feature" href="#department-wellbeing">
+<div class="feature-image"><img src="images/school-club.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-care">♡</span></div>
+<div class="feature-copy"><h3>Mental health &amp; support</h3><p>Resources and guidance</p><span class="feature-link">Explore <span aria-hidden="true">↗</span></span></div></a><a class="feature" href="#department-media">
+<div class="feature-image"><img src="images/radio-interview.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-community">▶</span></div>
+<div class="feature-copy"><h3>SpeakOut Media</h3><p>Watch, listen and discover</p><span class="feature-link">Explore <span aria-hidden="true">↗</span></span></div></a></div>
+        <div class="journey-grid">
+          <a class="journey passport-teaser" href="#passport"><span class="journey-icon"><span class="nav-icon icon-passport" aria-hidden="true"><i></i></span></span><div><p class="overline">SPEAKOUT PASSPORT</p><h3>Your learning journey</h3><p>Approved progress, certificates and achievements.</p></div><span aria-hidden="true" class="journey-arrow">›</span></a>
+          <a class="journey campus-teaser" href="#campus"><span class="journey-icon campus-arrow" aria-hidden="true">↗</span><div><p class="overline">FUTURE CAMPUS</p><h3>A community in the making</h3><p>Discover the physical campus vision.</p></div><span aria-hidden="true" class="journey-arrow">›</span></a>
+        </div>
+      </section>
+      <section id="departments" class="section" aria-labelledby="department-title">
+        <div class="section-top"><div><h2 id="department-title">Explore SpeakOut</h2><p>Ten departments, one community.</p></div></div>
+        <div class="directory-controls" data-enhance hidden>
+          <label class="search-field" for="department-search"><span class="search-symbol" aria-hidden="true"></span><input id="department-search" type="search" placeholder="Search departments" autocomplete="off"></label>
+          <div class="filter-row" role="group" aria-label="Filter departments"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="welcome" aria-pressed="false">Welcome</button><button type="button" data-filter="learning" aria-pressed="false">Learning</button><button type="button" data-filter="care" aria-pressed="false">Care &amp; wellbeing</button><button type="button" data-filter="community" aria-pressed="false">Community</button></div>
+          <p class="result-count" aria-live="polite" id="result-count"></p>
+        </div>
+        <div class="department-grid"><article class="department" id="department-reception" data-department="reception" data-zone="welcome" data-facility="Main entrance &amp; reception">
+<div class="department-top"><span class="tile tile-welcome" aria-hidden="true">⌂</span><div><span class="category">Welcome</span><h3>Welcome Centre</h3><p>Discover the community</p></div></div>
+<details><summary>About this department</summary><p>Learn how SpeakOut works and find the right department for your needs.</p></details>
+<a class="service-link" href="pages/about.html">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-academy" data-department="academy" data-zone="learning" data-facility="Classrooms &amp; training studios">
+<div class="department-top"><span class="tile tile-learning" aria-hidden="true">A</span><div><span class="category">Learning</span><h3>SpeakOut Academy</h3><p>Learn and grow</p></div></div>
+<details><summary>About this department</summary><p>Explore existing SpeakHub learning and School Without Walls. The web journey retains its existing account and approval checks.</p></details>
+<a class="service-link" href="school-without-walls.html">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-library" data-department="library" data-zone="learning" data-facility="Library &amp; reading rooms">
+<div class="department-top"><span class="tile tile-learning" aria-hidden="true">B</span><div><span class="category">Learning</span><h3>SpeakOut Library</h3><p>Books and research</p></div></div>
+<details><summary>About this department</summary><p>Discover the existing e-library. Access, downloads and book rights remain governed by SpeakOut’s established service.</p></details>
+<a class="service-link" href="library-welcome.html">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-children" data-department="children" data-zone="learning" data-facility="Children’s learning centre">
+<div class="department-top"><span class="tile tile-learning" aria-hidden="true">✦</span><div><span class="category">Learning</span><h3>Children’s Centre</h3><p>Age-appropriate discovery</p></div></div>
+<details><summary>About this department</summary><p>Explore existing educational materials with the appropriate guardian or educator. Native child profiles and private records are not enabled.</p></details>
+<a class="service-link" href="school-without-walls.html">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-wellbeing" data-department="wellbeing" data-zone="care" data-facility="Private support centre">
+<div class="department-top"><span class="tile tile-care" aria-hidden="true">♡</span><div><span class="category">Care &amp; wellbeing</span><h3>Mental health &amp; support</h3><p>Resources and guidance</p></div></div>
+<details><summary>About this department</summary><p>Find existing MindCheck wellbeing resources through its own age and access safeguards. This app does not provide diagnosis, emergency monitoring or confidential counselling.</p></details>
+<a class="service-link" href="https://mindcheck.speakoutmentalhealth.org/">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-welfare" data-department="welfare" data-zone="care" data-facility="Welfare &amp; social support centre">
+<div class="department-top"><span class="tile tile-care" aria-hidden="true">+</span><div><span class="category">Care &amp; wellbeing</span><h3>Welfare &amp; social support</h3><p>Community support programmes</p></div></div>
+<details><summary>About this department</summary><p>Learn about programmes and contact routes. Applications and sensitive beneficiary records are not collected by this development app.</p></details>
+<a class="service-link" href="pages/contact.html">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-media" data-department="media" data-zone="community" data-facility="Media &amp; production centre">
+<div class="department-top"><span class="tile tile-community" aria-hidden="true">▶</span><div><span class="category">Community</span><h3>SpeakOut Media</h3><p>Watch, listen and discover</p></div></div>
+<details><summary>About this department</summary><p>Discover SpeakOut TV and existing media. Playback and content rights remain with the existing service.</p></details>
+<a class="service-link" href="tv.html">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-events" data-department="events" data-zone="community" data-facility="Community hall">
+<div class="department-top"><span class="tile tile-community" aria-hidden="true">◷</span><div><span class="category">Community</span><h3>Community Events</h3><p>Workshops and outreach</p></div></div>
+<details><summary>About this department</summary><p>Find announcements and public programme information. Native event registration is not enabled.</p></details>
+<a class="service-link" href="pages/news.html">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-contribution" data-department="contribution" data-zone="community" data-facility="Volunteer &amp; administration centre">
+<div class="department-top"><span class="tile tile-community" aria-hidden="true">↗</span><div><span class="category">Community</span><h3>Contribution Centre</h3><p>Volunteer, mentor and contribute</p></div></div>
+<details><summary>About this department</summary><p>Learn how to support SpeakOut through the organisation’s published information. Existing approval workflows remain in place.</p></details>
+<a class="service-link" href="pages/contact.html">Explore existing service <span aria-hidden="true">→</span></a></article><article class="department" id="department-recreation" data-department="recreation" data-zone="community" data-facility="Outdoor spaces &amp; recreation">
+<div class="department-top"><span class="tile tile-community" aria-hidden="true">☀</span><div><span class="category">Community</span><h3>Recreation &amp; outdoors</h3><p>Future shared wellbeing spaces</p></div></div>
+<details><summary>About this department</summary><p>A conceptual future campus facility; no physical venue, booking or construction is represented here.</p></details>
+<a class="service-link" href="#campus">View campus vision <span aria-hidden="true">→</span></a></article></div>
+        <div id="empty-results" class="empty" hidden><h3>No matching departments</h3><p>Try a different search or reset your filters.</p><button id="reset-filters" type="button" class="quiet-button">Reset filters</button></div>
+      </section>
+      <section id="passport" class="section" aria-labelledby="passport-title">
+        <div class="passport-panel"><div><p class="hero-kicker">SPEAKOUT PASSPORT</p><h2 id="passport-title">Every step counts.</h2><p>Your approved learning progress, certificates and provider credentials belong to your SpeakOut account. Sign in through the existing member portal to view permitted records.</p><a href="credential-passport.html" class="hero-button">Open credential passport <span aria-hidden="true">→</span></a></div>
+          <div class="passport-visual" aria-hidden="true"><div class="passport-card"><img src="images/logo.png" alt="" width="52" height="52"><span>SPEAKOUT</span><strong>Passport</strong><div class="passport-bars"><i></i><i></i><i></i></div><small>LEARN · GROW · CONTRIBUTE</small></div></div></div>
+      </section>
+      <section id="campus" class="section" aria-labelledby="campus-title">
+        <div class="section-top"><div><p class="overline">FUTURE PHYSICAL COMMUNITY</p><h2 id="campus-title">The campus vision</h2><p>Conceptual facilities by function, not an existing venue or construction-ready plan.</p></div></div>
+        <div class="campus-grid"><article class="campus-zone"><h3><span class="zone-dot zone-welcome"></span>Welcome</h3><ul><li><a href="#department-reception">Main entrance &amp; reception<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-learning"></span>Learning</h3><ul><li><a href="#department-academy">Classrooms &amp; training studios<span aria-hidden="true">›</span></a></li><li><a href="#department-library">Library &amp; reading rooms<span aria-hidden="true">›</span></a></li><li><a href="#department-children">Children’s learning centre<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-care"></span>Care &amp; wellbeing</h3><ul><li><a href="#department-wellbeing">Private support centre<span aria-hidden="true">›</span></a></li><li><a href="#department-welfare">Welfare &amp; social support centre<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-community"></span>Community</h3><ul><li><a href="#department-media">Media &amp; production centre<span aria-hidden="true">›</span></a></li><li><a href="#department-events">Community hall<span aria-hidden="true">›</span></a></li><li><a href="#department-contribution">Volunteer &amp; administration centre<span aria-hidden="true">›</span></a></li><li><a href="#department-recreation">Outdoor spaces &amp; recreation<span aria-hidden="true">›</span></a></li></ul></article></div>
+      </section>
+      <section id="account" class="section" aria-labelledby="account-title">
+        <div class="account-panel"><div><h2 id="account-title">Your SpeakOut account</h2><p>Use the existing SpeakOut member portal. Access depends on your approved account and role; this public directory does not collect private records.</p></div><div class="account-actions"><a class="sign-in" href="auth/auth.html#login">Sign in</a><a class="quiet-button" href="auth/auth.html#join">Create an account</a></div></div>
+      </section>
+      <footer class="foot"><span>SpeakOut Mental Health Outreach</span><a href="pages/contact.html">Contact</a><a href="index.html">Main website</a></footer>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" aria-label="Community navigation on small screens"><a href="#home" data-nav="home" aria-current="location"><span class="nav-icon icon-home" aria-hidden="true"><i></i></span><span>Home</span></a><a href="#departments" data-nav="departments"><span class="nav-icon icon-compass" aria-hidden="true"><i></i></span><span>Explore</span></a><a href="#passport" data-nav="passport"><span class="nav-icon icon-passport" aria-hidden="true"><i></i></span><span>Passport</span></a><a href="#account" data-nav="account"><span class="nav-icon icon-account" aria-hidden="true"><i></i></span><span>Account</span></a></nav>
+</body>
+</html>

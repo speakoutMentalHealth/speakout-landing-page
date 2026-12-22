@@ -35,7 +35,7 @@ export const DEPARTMENTS = [
 
 export type DepartmentId = (typeof DEPARTMENTS)[number]['id'];
 export type Tab = 'home' | 'explore' | 'passport' | 'account';
-export type Route = { tab: Tab; department?: DepartmentId };
+export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus' };
 
 export function departmentById(id: string): Department | undefined {
   return DEPARTMENTS.find(item => item.id === id);

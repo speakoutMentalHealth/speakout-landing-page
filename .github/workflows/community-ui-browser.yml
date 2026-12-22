@@ -1,0 +1,54 @@
+name: SpeakOut Community browser design
+on:
+  pull_request:
+    paths:
+      - 'community.html'
+      - 'css/pages/community-app.css'
+      - 'js/community-app.js'
+      - 'apps/community-mobile/src/community.ts'
+      - 'tests/community-ui-browser.mjs'
+      - 'tests/phase-speakout-community-design.test.mjs'
+      - '.github/workflows/community-ui-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: speakout-community-web-ui-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  responsive-design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify browser/native directory contract
+        run: node --test tests/phase-speakout-community-design.test.mjs
+      - name: Install browser test tooling
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test responsive layout and public navigation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8176 --bind 127.0.0.1 > /tmp/speakout-community-web.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8176/community.html > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/community-ui-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speakout-community-browser-screens
+          path: artifacts/community-ui-browser/
+          if-no-files-found: ignore
+          retention-days: 14

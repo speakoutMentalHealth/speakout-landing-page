@@ -64,11 +64,22 @@ jobs:
       - name: Assemble standalone debug-certificate APK (no Metro)
         working-directory: apps/community-mobile/android
         run: |
-          ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
-            -PreactNativeArchitectures=arm64-v8a,x86_64 \
-            -Pandroid.enableMinifyInReleaseBuilds=false \
-            -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
-            '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m'
+          set -euo pipefail
+          # The last successful native APK used this exact toolchain. Retry only
+          # dependency-repository resolution failures, not source/build errors.
+          for attempt in 1 2 3; do
+            log="$RUNNER_TEMP/speakout-gradle-$attempt.log"
+            if ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
+              -PreactNativeArchitectures=arm64-v8a,x86_64 \
+              -Pandroid.enableMinifyInReleaseBuilds=false \
+              -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
+              '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m' 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -Eqi 'could not resolve plugin artifact|could not GET|read timed out|connection reset|HTTP[^0-9]*(502|503|504)' "$log"; then exit 1; fi
+            echo "Dependency repository resolution failed; retrying without changing the build."
+            sleep $((attempt * 15))
+          done
       - name: Verify APK and produce evidence
         run: |
           mkdir -p artifacts/android

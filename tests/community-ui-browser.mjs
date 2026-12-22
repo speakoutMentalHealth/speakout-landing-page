@@ -1,0 +1,50 @@
+// Browser acceptance for the public Community hub; no backend, member accounts or data.
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const base=process.env.COMMUNITY_UI_BASE_URL||'http://127.0.0.1:8176';
+const out='artifacts/community-ui-browser';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true});
+try{
+ for(const [width,height] of [[1440,1000],[1024,768],[820,1100],[390,844],[320,780]]){
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(base+'/community.html',{waitUntil:'networkidle'});
+  await page.locator('h1').waitFor();
+  assert.equal(await page.locator('[data-department]').count(),10);
+  const metrics=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,broken:[...document.images].filter(x=>x.complete&&!x.naturalWidth).map(x=>x.getAttribute('src'))}));
+  assert.ok(metrics.page<=metrics.viewport,`Horizontal overflow at ${width}: ${metrics.page}`);
+  assert.deepEqual(metrics.broken,[]);
+  assert.deepEqual(errors,[]);
+  await page.screenshot({path:`${out}/community-${width}.png`});
+  await page.locator('#department-search').fill('academy');
+  assert.equal(await page.locator('[data-department]:visible').count(),1);
+  assert.ok(await page.locator('#department-academy').isVisible());
+  await page.locator('[data-filter="care"]').click();
+  assert.ok(await page.locator('#empty-results').isVisible());
+  await page.locator('#reset-filters').click();
+  assert.equal(await page.locator('[data-department]:visible').count(),10);
+  await page.locator('[data-filter="learning"]').click();
+  assert.equal(await page.locator('[data-department]:visible').count(),3);
+  await page.locator('#low-data').click();
+  assert.equal(await page.locator('#low-data').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('.hero-visual').isVisible(),false);
+  await page.locator('#low-data').click();
+  assert.ok(await page.locator('.hero-visual').isVisible());
+  await page.locator('a[href="#department-wellbeing"]').first().click();
+  await page.waitForFunction(()=>location.hash==='#department-wellbeing');
+  assert.ok(await page.locator('#department-wellbeing').isVisible());
+  await page.close();
+  console.log(`PASS: ${width} × ${height} responsive navigation, directory search, filters and low-data mode`);
+ }
+ const noJS=await browser.newContext({javaScriptEnabled:false});
+ const fallback=await noJS.newPage();
+ await fallback.goto(base+'/community.html');
+ assert.equal(await fallback.locator('[data-department]:visible').count(),10);
+ assert.ok(await fallback.locator('#department-academy a').isVisible());
+ await noJS.close();
+ console.log('PASS: directory and existing service links remain usable without JavaScript');
+}finally{await browser.close();}
