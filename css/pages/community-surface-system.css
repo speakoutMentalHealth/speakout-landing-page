@@ -49,7 +49,10 @@
     body:is([data-community-surface="library"],[data-community-surface="reader"]){--cs-glass:var(--cs-solid)}
     body[data-community-surface="cinema"]{--cs-glass:rgba(17,28,45,.96)}
     html[data-learner-appearance="dark"] body:is([data-community-surface="student"],[data-community-surface="role"],[data-community-surface="learning"]){--cs-glass:rgba(29,43,64,.96)}
-    body[data-community-surface]:not([data-community-surface="studio"]) :is(header.nav,.edu-header,.welcome-header,.ios-topbar,.tv-header,.student-dock,.ios-tabbar){
+    /* A filtered ancestor changes the containing block of the fixed education rail.
+       Keep academy chrome solid and its existing viewport-fixed navigation intact. */
+    body[data-community-surface="academy"]{--cs-glass:var(--cs-solid)}
+    body[data-community-surface]:not([data-community-surface="studio"]) :is(header.nav,.welcome-header,.ios-topbar,.tv-header,.student-dock,.ios-tabbar){
       -webkit-backdrop-filter:blur(20px) saturate(145%);
       backdrop-filter:blur(20px) saturate(145%);
     }

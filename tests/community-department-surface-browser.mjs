@@ -16,7 +16,7 @@ try{
   await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
   const page=await context.newPage();
   for(const {family,path} of entries){
-    const widths=reps.has(path)?[390,1440,768,320]:[390];
+    const widths=reps.has(path)?[390,1440,768,320]:family==='academy'?[390,1440]:[390];
     for(const width of widths){
       await page.setViewportSize({width,height:width>1000?1000:width>600?1024:844});
       const response=await page.goto(base+'/'+path,{waitUntil:'load',timeout:25000});
@@ -26,7 +26,9 @@ try{
         const sheet=link?.sheet;
         if(!sheet)return {missing:true};
         const computed=getComputedStyle(body);
+        const rail=body.dataset.communitySurface==='academy'&&innerWidth>=1120?document.querySelector('.edu-navigation')?.getBoundingClientRect():null;
         const active={
+          rail:rail?{left:rail.left,right:rail.right,mainLeft:document.querySelector('main')?.getBoundingClientRect().left||0}:null,
           family:body.dataset.communitySurface,
           radius:computed.getPropertyValue('--cs-radius').trim(),
           tap:computed.getPropertyValue('--cs-tap').trim(),
@@ -47,6 +49,10 @@ try{
       // Existing legacy overflow is not masked; this pass must not introduce new document overflow.
       assert.ok(metrics.width<=Math.max(metrics.viewport,metrics.baseline)+2,path+' new horizontal overflow '+JSON.stringify(metrics));
       if(metrics.linkHeight!==null)assert.ok(metrics.linkHeight>=44,path+' return link invisible or smaller than 44px: '+metrics.linkHeight);
+      if(metrics.rail){
+        assert.ok(Math.abs(metrics.rail.left)<=1,path+' desktop rail must remain fixed to the viewport: '+JSON.stringify(metrics.rail));
+        assert.ok(metrics.rail.mainLeft>=metrics.rail.right-1,path+' desktop rail must not overlap main content: '+JSON.stringify(metrics.rail));
+      }
       if(reps.has(path)){
         const file=path.replaceAll('/','-').replace('.html','');
         await page.screenshot({path:`${out}/${file}-${width}-static.png`,animations:'disabled'});
