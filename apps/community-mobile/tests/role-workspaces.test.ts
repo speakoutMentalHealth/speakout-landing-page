@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { departmentById } from '../src/community.ts';
 import { classifyWorkspace, ROLE_WORKSPACES, stagingWorkspaceURL, STAGING_WEB_ORIGIN, resolveStageWorkspace, type Role } from '../src/role-workspaces.ts';
 test('all canonical account roles receive only their registered workspace',()=>{
   assert.equal(Object.keys(ROLE_WORKSPACES).length,10);
@@ -9,6 +10,8 @@ test('all canonical account roles receive only their registered workspace',()=>{
     assert.equal(url.origin,STAGING_WEB_ORIGIN);
     assert.equal(url.pathname,'/'+workspace.path);
     assert.equal(url.search+url.hash+url.username+url.password,'');
+    assert.equal(new Set(workspace.departments).size,3);
+    for(const id of workspace.departments) assert.ok(departmentById(id));
   }
   assert.throws(()=>stagingWorkspaceURL('https://example.com' as Role),/Unknown/);
 });

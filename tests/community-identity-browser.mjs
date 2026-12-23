@@ -61,9 +61,14 @@ try{
     await set('fixture-a',{uid:'fixture-a',status:'approved',role});
     await expected(title,label+' workspace');
     assert.equal(await action.textContent(),'Open '+label.toLowerCase()+' dashboard');
+    assert.equal(await page.locator('[data-workspace-departments] a').count(),3);
   }
   await set('fixture-a',{uid:'fixture-a',status:'approved',role:'teacher'});
-  await expected(title,'Teacher workspace');await panel.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(out,'synthetic-teacher-mobile.png')});
+  await expected(title,'Teacher workspace');
+  await page.locator('[data-workspace-departments] a[href="#department-academy"]').click();
+  await page.waitForURL(origin+'/community.html#department-academy');
+  await page.locator('[data-nav="account"]').last().click();
+  await panel.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(out,'synthetic-teacher-mobile.png')});
   await page.setViewportSize({width:1440,height:900});await panel.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(out,'synthetic-teacher-desktop.png')});
   // Change role behind the rendered card. First click must re-render, not navigate.
   await page.evaluate(()=>window.__roleFixture.profile={uid:'fixture-a',status:'approved',role:'parent'});

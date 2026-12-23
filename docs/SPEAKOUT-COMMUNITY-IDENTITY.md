@@ -1,6 +1,6 @@
 # SpeakOut Community identity and workspace integration
 
-The Community clients reuse existing Firebase identity and approved `users/{uid}` profiles. The role directory is presentation logic, not a new permission model. Ten established role codes map to their existing protected web dashboard routes. The web and native registries must match the existing auth redirect contract; automated parity checks enforce this.
+The Community clients reuse existing Firebase identity and approved `users/{uid}` profiles. The role directory is presentation logic, not a new permission model. Every workspace includes three role-relevant, already-public department shortcuts; the native home also links directly to the authenticated workspace. These recommendations never grant additional data access. Ten established role codes map to their existing protected web dashboard routes. The web and native registries must match the existing auth redirect contract; automated parity checks enforce this.
 
 ## Execution boundaries
 

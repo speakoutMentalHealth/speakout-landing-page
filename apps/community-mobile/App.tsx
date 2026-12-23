@@ -64,7 +64,7 @@ function PlaceCard({ item, open, facility = false, visual = false, lowData = fal
     <SymbolTile item={item}/><View style={s.flexCopy}><Text style={s.placeTitle}>{facility ? item.facility : item.title}</Text><Text style={s.caption}>{facility ? item.title : item.subtitle}</Text></View><Text style={s.chevron} accessible={false}>›</Text>
   </Pressable>;
 }
-function Home({ route, lowData }: { route: (route: Route) => void; lowData: boolean }) {
+function Home({ route, lowData, workspace }: { route: (route: Route) => void; lowData: boolean; workspace: Workspace|null }) {
   const {width,fontScale}=useWindowDimensions();
   const layout=layoutFor(width,fontScale);
   const open=(department:DepartmentId)=>route({tab:'explore',department});
@@ -73,6 +73,7 @@ function Home({ route, lowData }: { route: (route: Route) => void; lowData: bool
     <View style={s.homeIntro}><View style={s.flexCopy}><Text style={s.overline}>WELCOME TO SPEAKOUT</Text><Text accessibilityRole="header" style={s.h1}>Your community</Text></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Find a department" onPress={()=>route({tab:'explore'})} style={({pressed})=>[s.searchButton,pressed&&s.pressed]}><View style={s.searchLens}/><View style={s.searchHandle}/></Pressable>
     </View>
+    {workspace&&<Pressable accessibilityRole="button" accessibilityLabel={'Open '+workspace.label+' workspace'} onPress={()=>route({tab:'account'})} style={({pressed})=>[s.journeyCard,s.passportTeaser,pressed&&s.pressed]}><View style={s.journeyMark}><NavIcon type="account" active/></View><View style={s.flexCopy}><Text style={s.overline}>YOUR WORKSPACE</Text><Text style={s.h2}>{workspace.label} workspace</Text><Text style={s.caption}>Open your approved workspace and relevant departments.</Text></View><Text style={s.chevron}>›</Text></Pressable>}
     <View style={[s.hero,layout.wideHero&&s.heroWide]}>
       {!lowData&&<Image source={require('./assets/community.webp')} style={[s.heroImage,layout.wideHero&&s.heroImageWide]} contentFit="cover" accessibilityLabel="SpeakOut community outreach illustration"/>}
       <View style={[s.heroContent,layout.wideHero&&s.heroContentWide]}>
@@ -175,8 +176,8 @@ function Passport({ dashboard, workspace, busy, message, goAccount, onRefresh }:
   </>;
 }
 
-function Account({ busy, signedIn, workspace, login, logout, openWorkspace, message, lowData, setLowData }: {
-  busy: boolean; signedIn: boolean; workspace: Workspace|null; openWorkspace: ()=>void; login: (email:string,password:string)=>void; logout:()=>void; message:string; lowData:boolean; setLowData:(b:boolean)=>void;
+function Account({ busy, signedIn, workspace, login, logout, openWorkspace, openDepartment, openPassport, message, lowData, setLowData }: {
+  busy: boolean; signedIn: boolean; workspace: Workspace|null; openWorkspace: ()=>void; openDepartment:(id:DepartmentId)=>void; openPassport:()=>void; login: (email:string,password:string)=>void; logout:()=>void; message:string; lowData:boolean; setLowData:(b:boolean)=>void;
 }) {
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
@@ -204,6 +205,10 @@ function Account({ busy, signedIn, workspace, login, logout, openWorkspace, mess
       {busy && <ActivityIndicator color={colors.blue}/>}
       {!!message && <Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text>}
     </View>
+    {workspace&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Your next steps</Text><Text style={s.body}>Explore public Community services relevant to your role.</Text>
+      {workspace.role==='student'&&<Action title="Open my SpeakOut Passport" onPress={openPassport} secondary/>}
+      {workspace.departments.map(id=>{const item=departmentById(id)!;return <PlaceCard key={id} item={item} lowData={lowData} open={()=>openDepartment(id)}/>;})}
+    </View>}
     <View style={s.panel}><Text style={s.h2}>Community access</Text>
       <View style={s.setting}><View style={{ flex:1, gap:4 }}><Text style={s.placeTitle}>Low-data mode</Text><Text style={s.caption}>Hide photography and use the lightweight directory.</Text></View><Switch accessibilityLabel="Low-data mode" value={lowData} onValueChange={setLowData}/></View>
       <Text style={s.body}>Shared-device mode is always on. When you background the app, it clears the private session. It never persists tokens or learning records to disk.</Text>
@@ -345,10 +350,10 @@ function CommunityApp() {
       {layout.rail&&renderNav(true)}
       {!foreground ? <View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Private information is hidden.</Text></View> :
         <ScrollView style={s.scrollOuter} key={route.tab+(route.department||'')+(route.activity||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll,{paddingHorizontal:layout.gutter}]}>
-          {route.tab==='home'&&<Home route={setRoute} lowData={lowData}/>}
+          {route.tab==='home'&&<Home route={setRoute} lowData={lowData} workspace={workspace}/>}
           {route.tab==='explore'&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})} activity={route.activity} openActivity={activity=>{if(route.department&&isActivityAllowed(route.department,activity))setRoute({...route,activity});}} backActivity={()=>setRoute({tab:'explore',department:route.department,view:route.view})}/>}
           {route.tab==='passport'&&<Passport dashboard={dashboard} workspace={workspace} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()}/>}
-          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
+          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} openDepartment={department=>setRoute({tab:'explore',department})} openPassport={()=>setRoute({tab:'passport'})} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
         </ScrollView>}
     </View>
     {!layout.rail&&renderNav(false)}

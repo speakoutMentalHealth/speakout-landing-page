@@ -11,7 +11,12 @@ test('web and native exact role maps match existing auth destinations, not new r
   const mapping=auth.match(/const ROLE_DASHBOARDS\s*=\s*\{([\s\S]*?)\};/)[1];
   const routes=Object.fromEntries([...mapping.matchAll(/(\w+)\s*:\s*["']([^"']+)["']/g)].map(m=>[m[1],m[2]]));
   assert.deepEqual(Object.fromEntries(Object.entries(ROLE_WORKSPACES).map(([k,v])=>[k,v.path])),routes);
-  for(const workspace of Object.values(ROLE_WORKSPACES)) assert.ok(existsSync(new URL('../'+workspace.path,import.meta.url)),workspace.path);
+  const page=read('community.html');
+  for(const workspace of Object.values(ROLE_WORKSPACES)){
+    assert.ok(existsSync(new URL('../'+workspace.path,import.meta.url)),workspace.path);
+    assert.equal(new Set(workspace.departments).size,3);
+    for(const id of workspace.departments) assert.ok(page.includes('id="department-'+id+'"'),id);
+  }
 });
 test('only exact approved verified owner receives an allowlisted role projection',()=>{
   for(const [role,workspace] of Object.entries(ROLE_WORKSPACES)){

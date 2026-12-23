@@ -10,6 +10,8 @@ if (panel) {
   const description = panel.querySelector('[data-workspace-description]');
   const action = panel.querySelector('[data-workspace-open]');
   const retry = panel.querySelector('[data-workspace-retry]');
+  const shortcuts = panel.querySelector('[data-workspace-shortcuts]');
+  const departments = panel.querySelector('[data-workspace-departments]');
   const messages = {
     checking: 'Checking your approved workspace…',
     offline: 'Workspace access requires an internet connection.',
@@ -20,6 +22,7 @@ if (panel) {
   function render(result) {
     // Remove the preceding person's role on every transition before displaying a new one.
     title.textContent = ''; description.textContent = ''; action.hidden = true; retry.hidden = true;
+    shortcuts.hidden = true; departments.replaceChildren();
     panel.hidden = result.state === 'hidden' || result.state === 'guest';
     status.textContent = messages[result.state] || '';
     if (result.state === 'approved') {
@@ -28,6 +31,15 @@ if (panel) {
       description.textContent = result.workspace.description;
       action.textContent = 'Open '+result.workspace.label.toLowerCase()+' dashboard';
       action.hidden = false;
+      // All suggested destinations are already-public Community departments.
+      for (const id of result.workspace.departments) {
+        const card = document.getElementById('department-'+id);
+        const label = card?.querySelector('.department-top h3')?.textContent?.trim();
+        if (!label) continue;
+        const link = document.createElement('a'); link.href = '#department-'+id; link.textContent = label;
+        const item = document.createElement('li'); item.append(link); departments.append(item);
+      }
+      shortcuts.hidden = !departments.childElementCount;
     } else if (['offline','unavailable','not-approved','unsupported'].includes(result.state)) {
       retry.hidden = false;
     }
