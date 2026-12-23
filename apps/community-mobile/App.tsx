@@ -5,8 +5,9 @@ import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import type { User } from 'firebase/auth';
 import { DEPARTMENTS, DEPARTMENT_EXPERIENCE, departmentById, DIRECTORY_VERSION, parseDepartmentLink, isActivityAllowed, type ActivityId, type Department, type DepartmentId, type Route, type Tab } from './src/community';
-import { closeStageSession, friendlyAuthError, loadLearning, openStageSession, STAGING_AUTH_ENABLED } from './src/firebase-client';
-import { type Dashboard } from './src/platform';
+import { closeStageSession, friendlyAuthError, loadStageRole, loadStageWorkspace, openStageSession, STAGING_AUTH_ENABLED } from './src/firebase-client';
+import { PlatformError, type Dashboard } from './src/platform';
+import { stagingWorkspaceURL, type Workspace } from './src/role-workspaces';
 import { createSessionGeneration } from './src/session-generation';
 import { colors, layoutFor, zoneTheme } from './src/design';
 import { DepartmentWorkspace } from './src/DepartmentWorkspace';
@@ -145,11 +146,11 @@ function Explore({ open, selected, back, lowData, campus, setCampus, activity, o
       zones.map(z => { const places=results.filter(item=>item.zone===z);return places.length ? <View key={z} style={[s.zone,campus&&{backgroundColor:zoneTheme[z].tint}]}><View style={s.zoneHeading}><View style={[s.zoneDot,{backgroundColor:zoneTheme[z].accent}]}/><Text accessibilityRole="header" style={s.h2}>{z}</Text></View><View style={[s.zoneContent,layout.wideHero&&s.zoneGrid]}>{places.map(item=><View key={item.id} style={layout.wideHero?{width:'48.7%'}:undefined}><PlaceCard item={item} facility={campus} open={()=>open(item.id)}/></View>)}</View></View>:null;})}
   </>;
 }
-function Passport({ dashboard, busy, message, goAccount, onRefresh }: { dashboard: Dashboard | null; busy: boolean; message: string; goAccount: () => void; onRefresh: () => void }) {
+function Passport({ dashboard, workspace, busy, message, goAccount, onRefresh }: { dashboard: Dashboard | null; workspace: Workspace|null; busy: boolean; message: string; goAccount: () => void; onRefresh: () => void }) {
   return <>
     <Heading title="SpeakOut Passport" subtitle="Your learning progress and provider credentials stay connected to your approved SpeakOut identity."/>
     <View style={s.passportBanner}><View style={s.passportIcon}><NavIcon type="passport" active/></View><View style={s.flexCopy}><Text style={s.eyebrow}>YOUR PASSPORT</Text><Text style={s.bannerTitle}>Every step counts.</Text><Text style={s.heroBody}>Your verified learning journey in one place.</Text></View></View>
-    {!dashboard && busy ? <View style={s.panel}><ActivityIndicator color={colors.blue}/><Text style={s.body}>Loading shared learning records…</Text></View> : !dashboard ? <View style={s.panel}><Text style={s.h2}>Your records are private</Text><Text style={s.body}>Sign in with an authorized synthetic staging student account to view shared learning records in this pilot.</Text>
+    {!dashboard && busy ? <View style={s.panel}><ActivityIndicator color={colors.blue}/><Text style={s.body}>Loading shared learning records…</Text></View> : !dashboard ? <View style={s.panel}><Text style={s.h2}>{workspace ? "Your role workspace" : "Your records are private"}</Text><Text style={s.body}>{workspace ? "Native learning records are currently limited to the student pilot. Open your approved workspace from Account for other services." : "Sign in using an authorized synthetic staging account. Student learning records are supported in this pilot."}</Text>
       <Action title="Go to account" onPress={goAccount}/>
       {!!message && <Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text>}
     </View> : <>
@@ -174,8 +175,8 @@ function Passport({ dashboard, busy, message, goAccount, onRefresh }: { dashboar
   </>;
 }
 
-function Account({ busy, signedIn, login, logout, message, lowData, setLowData }: {
-  busy: boolean; signedIn: boolean; login: (email:string,password:string)=>void; logout:()=>void; message:string; lowData:boolean; setLowData:(b:boolean)=>void;
+function Account({ busy, signedIn, workspace, login, logout, openWorkspace, message, lowData, setLowData }: {
+  busy: boolean; signedIn: boolean; workspace: Workspace|null; openWorkspace: ()=>void; login: (email:string,password:string)=>void; logout:()=>void; message:string; lowData:boolean; setLowData:(b:boolean)=>void;
 }) {
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
@@ -183,13 +184,18 @@ function Account({ busy, signedIn, login, logout, message, lowData, setLowData }
   useEffect(()=>{ if(signedIn){setEmail(''); setPassword('');setConsent(false);} },[signedIn]);
   const canLogin = !busy && consent && email.trim().includes('@') && password.length > 0;
   return <>
-    <Heading title="Account" subtitle="One SpeakOut identity across future clients."/>
+    <Heading title="Account" subtitle="Your SpeakOut identity and approved workspace."/>
     <View style={s.panel}>
       <Text style={s.eyebrowDark}>DEVELOPMENT BUILD · STAGING ONLY</Text>
-      {signedIn ? <><Text style={s.h2}>Learning account connected</Text><Text style={s.body}>Private records are available only during this session.</Text><Action title="Sign out" onPress={logout} secondary disabled={busy}/></> :
+      {signedIn ? <>
+        <Text style={s.h2}>{workspace ? workspace.label+' workspace' : 'Verifying your workspace…'}</Text>
+        {workspace && <><Text style={s.body}>{workspace.description}</Text><Text style={s.caption}>Approved staging account · No private records are stored on this device.</Text>
+        <Action title={'Open '+workspace.label.toLowerCase()+' dashboard'} onPress={openWorkspace} disabled={busy}/>
+        <Text style={s.caption}>Opens the protected staging web dashboard. Your mobile session clears before opening; sign in separately in the browser with the same authorized account.</Text></>}
+        <Action title="Sign out" onPress={logout} secondary disabled={busy}/></> :
       STAGING_AUTH_ENABLED ? <>
-        <Text style={s.h2}>Student account sign-in</Text>
-        <Text style={s.body}>Only authorized synthetic staging student credentials. Do not enter a real member account.</Text>
+        <Text style={s.h2}>SpeakOut account sign-in</Text>
+        <Text style={s.body}>Only authorized synthetic staging credentials. Do not enter a real member account.</Text>
         <Text style={s.fieldLabel}>Email address</Text><TextInput accessibilityLabel="Staging email address" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={s.input} editable={!busy}/>
         <Text style={s.fieldLabel}>Password</Text><TextInput accessibilityLabel="Staging password" autoCapitalize="none" autoCorrect={false} secureTextEntry value={password} onChangeText={setPassword} style={s.input} editable={!busy}/>
         <View style={s.setting}><Text style={[s.body,{flex:1}]}>I am using an authorized synthetic test account.</Text><Switch accessibilityLabel="Confirm synthetic staging account" value={consent} onValueChange={setConsent} disabled={busy}/></View>
@@ -212,6 +218,7 @@ function CommunityApp() {
   const [route,setRoute] = useState<Route>({tab:'home'});
   const [lowData,setLowData] = useState(false);
   const [dashboard,setDashboard] = useState<Dashboard|null>(null);
+  const [workspace,setWorkspace] = useState<Workspace|null>(null);
   const [signedIn,setSignedIn] = useState(false);
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
@@ -223,7 +230,7 @@ function CommunityApp() {
   const generation = useRef(createSessionGeneration()).current;
 
   const clearPrivate = useCallback((notice = '') => {
-    generation.invalidate(); userRef.current=null; setDashboard(null); setSignedIn(false); setMessage(notice);
+    generation.invalidate(); userRef.current=null; setDashboard(null); setWorkspace(null); setSignedIn(false); setMessage(notice);
   },[generation]);
   const close = useCallback(async ()=>{
     if (!closingRef.current) closingRef.current=closeStageSession();
@@ -240,15 +247,15 @@ function CommunityApp() {
     if (busyRef.current || closingRef.current) return;
     if (closeFailed.current) { setMessage('Restart this app before signing in.');return; }
     if (!credentials && !userRef.current) return;
-    busyRef.current=true; setBusy(true); setMessage(''); setDashboard(null);
+    busyRef.current=true; setBusy(true); setMessage(''); setDashboard(null); setWorkspace(null);
     const attempt=generation.next();
     try {
       const user=credentials ? await openStageSession(credentials.email,credentials.password) : userRef.current!;
       if (!generation.isCurrent(attempt)) { await close(); return; }
-      const result=await loadLearning(user);
+      const result=await loadStageWorkspace(user);
       if (!generation.isCurrent(attempt)) { await close(); return; }
       userRef.current=user;
-      setDashboard(result);setSignedIn(true);setRoute({tab:'passport'});
+      setDashboard(result.dashboard);setWorkspace(result.workspace);setSignedIn(true);setRoute({tab:result.workspace.role==='student'?'passport':'account'});
     } catch(error) {
       if (generation.isCurrent(attempt)) {
         clearPrivate(friendlyAuthError(error));
@@ -257,6 +264,41 @@ function CommunityApp() {
       await close();
     } finally {busyRef.current=false;setBusy(false);}
   },[generation,clearPrivate,close]);
+
+  const openWorkspace = useCallback(async ()=>{
+    const user=userRef.current;
+    if (!user || !workspace || busyRef.current || closingRef.current || closeFailed.current) return;
+    busyRef.current=true;setBusy(true);setMessage('');
+    const attempt=generation.next();
+    try {
+      const fresh=await loadStageRole(user);
+      if (!generation.isCurrent(attempt)) return;
+      if (fresh.role!==workspace.role) throw new PlatformError('Your account role changed. Sign in again.',403);
+      const url=stagingWorkspaceURL(fresh.role);
+      // Clear the native session before any external browser is opened.
+      await logout('Mobile session cleared. Sign in on the staging web dashboard.');
+      if (!closeFailed.current && AppState.currentState==='active') await Linking.openURL(url);
+    } catch(error) {
+      if (generation.isCurrent(attempt)) await logout(friendlyAuthError(error));
+      else if (userRef.current===null) setMessage('Could not open the browser dashboard. Sign in again when ready.');
+    } finally {busyRef.current=false;setBusy(false);}
+  },[generation,logout,workspace]);
+
+  // Long foreground sessions recheck approval and role. No privileged role records are fetched.
+  useEffect(()=>{
+    if (!signedIn || !foreground || !workspace) return;
+    const timer=setInterval(()=>{
+      if (busyRef.current || closingRef.current || !userRef.current) return;
+      const attempt=generation.next(), user=userRef.current;
+      void loadStageRole(user).then(fresh=>{
+        if (generation.isCurrent(attempt) && fresh.role!==workspace.role)
+          void logout('Your account role changed. Sign in again.');
+      }).catch(()=>{
+        if (generation.isCurrent(attempt)) void logout('Could not verify your approved account. Sign in again.');
+      });
+    },60_000);
+    return ()=>clearInterval(timer);
+  },[generation,logout,signedIn,foreground,workspace]);
 
   useEffect(()=>{
     const handle=(url:string)=>{const next=parseDepartmentLink(url);if(next)setRoute(next);};
@@ -305,8 +347,8 @@ function CommunityApp() {
         <ScrollView style={s.scrollOuter} key={route.tab+(route.department||'')+(route.activity||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll,{paddingHorizontal:layout.gutter}]}>
           {route.tab==='home'&&<Home route={setRoute} lowData={lowData}/>}
           {route.tab==='explore'&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})} activity={route.activity} openActivity={activity=>{if(route.department&&isActivityAllowed(route.department,activity))setRoute({...route,activity});}} backActivity={()=>setRoute({tab:'explore',department:route.department,view:route.view})}/>}
-          {route.tab==='passport'&&<Passport dashboard={dashboard} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()}/>}
-          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
+          {route.tab==='passport'&&<Passport dashboard={dashboard} workspace={workspace} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()}/>}
+          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
         </ScrollView>}
     </View>
     {!layout.rail&&renderNav(false)}

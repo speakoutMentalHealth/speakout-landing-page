@@ -27,7 +27,7 @@ const server=createServer(async(req,res)=>{
     if(relative==='credential-passport.html'){
       res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store, private'});res.end('<h1>SYNTHETIC PRIVATE RECORD — never cached</h1>');return;
     }
-    if(relative==='js/account-controls.js'){res.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});res.end('/* Fixture: no real account or backend initialization. */');return;}
+    if(['js/account-controls.js','js/community-identity.js'].includes(relative)){res.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});res.end('/* Fixture: no real account or backend initialization. */');return;}
     if(!paths.has(relative)){res.writeHead(404);res.end();return;}
     const content=await readFile(resolve(root,relative));
     const headers={'Content-Type':types[extname(relative)]||'application/octet-stream','Cache-Control':rejectLearning&&relative==='virtual-labs.html'?'private, no-store':'public, max-age=0'};

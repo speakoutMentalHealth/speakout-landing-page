@@ -1,7 +1,8 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import { pilotProfileStatus, readDashboard, PlatformError, type Dashboard } from './platform';
+import { readDashboard, PlatformError, type Dashboard } from './platform';
+import { classifyWorkspace, resolveStageWorkspace, type Workspace } from './role-workspaces';
 import { STAGING_FIREBASE_CONFIG } from './staging-config';
 
 // Native device pilot is explicitly enabled during a synthetic staging test only.
@@ -15,16 +16,19 @@ export async function openStageSession(email: string, password: string): Promise
   return (await signInWithEmailAndPassword(auth, email.trim(), password)).user;
 }
 
-export async function loadLearning(user: User): Promise<Dashboard> {
+export async function loadStageRole(user: User): Promise<Workspace> {
   if (!auth || !db || auth.currentUser?.uid !== user.uid) throw new PlatformError('Sign in again.', 401);
   const snapshot = await getDocFromServer(doc(db, 'users', user.uid));
-  const state = pilotProfileStatus(snapshot.exists() ? snapshot.data() : null);
-  if (state !== 'approved') {
-    if (state === 'pending') throw new PlatformError('This account is not currently approved.', 403);
-    if (state === 'unsupported-role') throw new PlatformError('This device pilot currently supports approved student accounts only.', 403);
-    throw new PlatformError('A SpeakOut student profile is unavailable.', 403);
-  }
-  return readDashboard(() => user.getIdToken(), user.uid);
+  if (auth.currentUser?.uid !== user.uid) throw new PlatformError('Sign in again.', 401);
+  const result = classifyWorkspace(snapshot.exists() && snapshot.id === user.uid && !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites ? snapshot.data() : null, user.uid);
+  if (result.state === 'approved') return result.workspace;
+  if (result.state === 'not-approved') throw new PlatformError('This account is not currently approved.', 403);
+  if (result.state === 'unsupported') throw new PlatformError('A Community workspace has not been assigned to this account.', 403);
+  throw new PlatformError('Your SpeakOut profile could not be verified.', 403);
+}
+
+export function loadStageWorkspace(user: User): Promise<{workspace: Workspace; dashboard: Dashboard|null}> {
+  return resolveStageWorkspace(() => loadStageRole(user), () => readDashboard(() => user.getIdToken(), user.uid));
 }
 
 export async function closeStageSession(): Promise<void> {
@@ -36,6 +40,6 @@ export function friendlyAuthError(error: unknown): string {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   if (code === 'auth/network-request-failed' || code === 'unavailable') return 'Check your connection, then try again.';
   if (code === 'auth/too-many-requests') return 'Please wait before trying to sign in again.';
-  if (code === 'permission-denied') return 'This student account is not permitted to access the service.';
+  if (code === 'permission-denied') return 'This account is not permitted to access the service.';
   return 'Could not sign in or load your account. Check your synthetic staging credentials and try again.';
 }

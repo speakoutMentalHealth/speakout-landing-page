@@ -8,6 +8,7 @@
 <script src="js/community-app.js" defer></script>
 <script src="js/community-pwa.js" defer></script>
 <script type="module" src="js/account-controls.js"></script>
+<script type="module" src="js/community-identity.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -102,7 +103,11 @@
         <div class="campus-grid"><article class="campus-zone"><h3><span class="zone-dot zone-welcome"></span>Welcome</h3><ul><li><a href="#department-reception">Main entrance &amp; reception<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-learning"></span>Learning</h3><ul><li><a href="#department-academy">Classrooms &amp; training studios<span aria-hidden="true">›</span></a></li><li><a href="#department-library">Library &amp; reading rooms<span aria-hidden="true">›</span></a></li><li><a href="#department-children">Children’s learning centre<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-care"></span>Care &amp; wellbeing</h3><ul><li><a href="#department-wellbeing">Private support centre<span aria-hidden="true">›</span></a></li><li><a href="#department-welfare">Welfare &amp; social support centre<span aria-hidden="true">›</span></a></li></ul></article><article class="campus-zone"><h3><span class="zone-dot zone-community"></span>Community</h3><ul><li><a href="#department-media">Media &amp; production centre<span aria-hidden="true">›</span></a></li><li><a href="#department-events">Community hall<span aria-hidden="true">›</span></a></li><li><a href="#department-contribution">Volunteer &amp; administration centre<span aria-hidden="true">›</span></a></li><li><a href="#department-recreation">Outdoor spaces &amp; recreation<span aria-hidden="true">›</span></a></li></ul></article></div>
       </section>
       <section id="account" class="section" aria-labelledby="account-title">
-        <div class="account-panel"><div><h2 id="account-title">Your SpeakOut account</h2><p>Use the existing SpeakOut member portal. Access depends on your approved account and role; this public directory does not collect private records.</p></div><div class="account-actions"><a class="sign-in" data-account-login href="auth/auth.html#login">Sign in</a><a class="quiet-button" data-account-login href="auth/auth.html#join">Create an account</a></div></div>
+        <div class="account-panel"><div><h2 id="account-title">Your SpeakOut account</h2><p>Use the existing SpeakOut member portal. Access depends on your approved account and role; your workspace opens only after current approval is verified.</p></div><div class="account-actions"><a class="sign-in" data-account-login href="auth/auth.html#login">Sign in</a><a class="quiet-button" data-account-login href="auth/auth.html#join">Create an account</a></div></div>
+        <div class="role-workspace" data-community-workspace hidden>
+          <div class="role-workspace-copy"><p class="role-workspace-status" data-workspace-status role="status" aria-live="polite"></p><h3 data-workspace-title></h3><p data-workspace-description></p></div>
+          <div class="account-actions"><button type="button" class="sign-in" data-workspace-open hidden></button><button type="button" class="quiet-button" data-workspace-retry hidden>Check access again</button></div>
+        </div>
       </section>
       <footer class="foot"><span>SpeakOut Mental Health Outreach</span><a href="pages/contact.html">Contact</a><a href="index.html">Main website</a></footer>
     </main>

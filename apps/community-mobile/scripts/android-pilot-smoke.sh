@@ -59,7 +59,7 @@ else:
 PY
 read -r x y < "$out/account-coordinates.txt"
 adb shell input tap "$x" "$y"
-wait_for_view 'Only authorized synthetic staging student credentials.' account
+wait_for_view 'Only authorized synthetic staging credentials.' account
 echo 'Offline launch, public Academy deep link and unauthed staging warning passed.'
 
 # Public activity deep links must resolve only to allowlisted native tools. Keep the
