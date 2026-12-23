@@ -1,5 +1,7 @@
 # SpeakOut Community — class-specific course depth and acceptance register
 
+For the subsequent Nursery and digital teaching increment, see [course5 expansion](SPEAKOUT-COMMUNITY-LEARNING-ASSESSMENT-EXPANSION.md). This document records the earlier course4 baseline.
+
 This increment extends the [core coverage baseline](SPEAKOUT-COMMUNITY-CORE-COVERAGE.md). All material remains original supplementary draft material, not an official or approved curriculum. The weekly tracks for non-core subjects use five concept / application pairs per term (ten teaching weeks plus proposed review weeks).
 
 ## Inventory and authorship

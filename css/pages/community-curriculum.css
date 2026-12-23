@@ -72,3 +72,16 @@ body[data-learning-stage="senior"]{--learn-accent:#4d387b;--learn-tint:#f1ecfa}
 .particle-box{position:relative;aspect-ratio:1/1;border:2px solid #8da4ca;border-radius:10px;background:#f8fbff;overflow:hidden}
 .model-particle{position:absolute;display:block;width:11%;aspect-ratio:1;border-radius:100%;background:#245da4;transform:translate(-50%,-50%);border:1px solid #163d75}
 @media print{.model-particle{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Next linked lesson, derived from the learner's explicit practice markers. */
+.continue-plan{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:12px 0;padding:15px 16px;background:#fff;border:1px solid #ccdced;border-radius:15px;box-shadow:0 6px 18px #173c6d0b}
+.continue-plan[hidden]{display:none}.continue-plan>div{min-width:0}.continue-plan strong{display:block;color:#173c6d;margin-top:4px;overflow-wrap:anywhere}.continue-plan .primary-button{flex:0 0 auto;max-width:50%;white-space:normal;min-height:44px}
+@media(max-width:620px){.continue-plan{align-items:stretch;flex-direction:column;gap:10px}.continue-plan .primary-button{max-width:none;width:100%}}
+@media print{.continue-plan{display:none!important}}
+
+/* High-contrast, labelled pictorial cues with text equivalents for early learning. */
+.pictogram-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:12px;margin:16px 0}
+.pictogram-card{min-width:0;display:grid;align-content:start;justify-items:center;gap:9px;background:#fff;border:1px solid #c4d6e9;border-radius:12px;padding:12px 8px;text-align:center;color:#142d50}
+.pictogram-art{font-size:clamp(1.75rem,5vw,2.7rem);line-height:1.4;display:block;min-height:56px;max-width:100%;overflow-wrap:anywhere}
+.pictogram-label{font-size:.82rem;font-weight:730;line-height:1.35;overflow-wrap:anywhere}
+@media print{.pictogram-card{break-inside:avoid;border:1px solid #555}.pictogram-art{font-size:24pt}}

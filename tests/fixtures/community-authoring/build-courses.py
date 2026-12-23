@@ -1,7 +1,6 @@
-"""Build explicit class-specific term outlines and linked science concepts; never infer unreviewed official alignment."""
+"""Build explicit class-specific term outlines and linked subject concepts and independent assessments; never infer unreviewed official alignment."""
 import json
 from pathlib import Path
-from collections import Counter
 here=Path(__file__).resolve().parent
 root=here.parents[2]
 subject_codes={
@@ -58,9 +57,46 @@ for i,line in enumerate((here/'subject-lessons.txt').read_text().splitlines(),1)
 flush()
 assert len(rows)==270 and len(seen)==54
 assert len(set(row[4] for row in rows))==len(rows)
+# Keep the prior science dataset byte-stable; new authored sources have separate
+# assessment tasks and rubrics so the paper never simply reuses a weekly check.
+expansion=[]
+assessments=[]
+for filename in sorted(here.glob('course-lessons-*.txt')):
+    current=None
+    items=[]
+    def flush_expansion():
+        if current is None:return
+        assert len(items)==5,(filename,current,len(items))
+        code,grade,term=current
+        for i,c in enumerate(items,1):
+            prefix=[grade_name(grade),subject(code,grade),term,i]
+            expansion.append(prefix+c[:6])
+            assessments.append(prefix+c[6:])
+    for i,line in enumerate(filename.read_text().splitlines(),1):
+        if not line or line.startswith('#'):continue
+        if '|' in line and ' / ' not in line:
+            flush_expansion()
+            code,grade,t=line.split('|');term=int(t);current=(code,grade,term)
+            assert (code,grade) in outlines and term in (1,2,3) and current not in seen,(filename,i,current)
+            seen.add(current);items=[]
+        else:
+            c=line.split(' / ')
+            assert current is not None and len(c)==8 and all(x.strip() for x in c),(filename,i,line)
+            assert len(c[0])>=100 and len(c[6])>=15 and len(c[7])>=20,(filename,i)
+            assert len({c[2],c[4],c[6]})==3 and c[2]!=c[3] and c[4]!=c[5],(filename,i)
+            if not current[1].startswith('N'):assert 'mark' in c[7],(filename,i)
+            items.append(c)
+    flush_expansion()
+assert len(expansion)==225 and len(assessments)==225 and len(seen)==99
+assert len({row[4] for row in rows+expansion})==len(rows)+len(expansion)
+assert len({tuple(row[:4]) for row in assessments})==len(assessments)
 result=[[grade_name(g),subject(c,g),*topics] for (c,g),topics in outlines.items()]
 target=root/'js/community-course-data.js'
 target.write_text('// Generated from original proposed course outlines and authored science modules. Educator review pending.\n'
     +'export const COURSE_OUTLINE_ROWS='+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';\n'
     +'export const COURSE_CONCEPT_ROWS='+json.dumps(rows,ensure_ascii=False,separators=(',',':'))+';\n')
-print(f'{len(result)} class-subject sequences; {len(result)*3} term plans; {len(rows)} paired concept lessons; {len(rows)*2} linked weeks.')
+(root/'js/community-course-expansion-data.js').write_text(
+    '// Generated from original class-specific teaching and assessment drafts. Educator review pending.\n'
+    +'export const EXPANSION_CONCEPT_ROWS='+json.dumps(expansion,ensure_ascii=False,separators=(',',':'))+';\n'
+    +'export const EXPANSION_ASSESSMENT_ROWS='+json.dumps(assessments,ensure_ascii=False,separators=(',',':'))+';\n')
+print(f'{len(result)} class-subject sequences; {len(result)*3} term plans; {len(rows)+len(expansion)} paired concept lessons; {(len(rows)+len(expansion))*2} linked weeks; {len(assessments)} independent assessment tasks.')

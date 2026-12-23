@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {GRADES,offerings,COURSE_PLANS,SUBJECT_WEEKLY_UNITS,LESSONS,getSubjectPlan,getSubjectWeeklyLesson,getSubjectReview,getAssessmentDraft,getLesson} from '../js/community-curriculum-model.js';
+import {GRADES,offerings,COURSE_PLANS,SUBJECT_WEEKLY_UNITS,LESSONS,getSubjectPlan,getSubjectWeeklyLesson,getSubjectReview,getAssessmentDraft,getIndependentAssessment,getLesson} from '../js/community-curriculum-model.js';
 import {PRACTICE_KEY,createPracticeStore} from '../js/community-practice-store.js';
 const core=new Set(['Mathematics','Early numeracy','English Studies','English Language','Language and communication','General Mathematics','One trade subject']);
 const terms=[1,2,3],weeks=Array.from({length:10},(_,i)=>i+1);
@@ -26,10 +26,10 @@ test('every real non-core class-subject combination has three distinct ten-week 
   }
   assert.equal(new Set(allTopics).size,15,grade+' '+subject);if(pairLinks===30)fullyLinkedPairs++;else assert.equal(pairLinks,0);
  }
- assert.equal(total,6570);assert.equal(linked,540);assert.equal(linkedTerms,54);assert.equal(fullyLinkedPairs,18);
+ assert.equal(total,6570);assert.equal(linked,990);assert.equal(linkedTerms,99);assert.equal(fullyLinkedPairs,33);
 });
-test('science weeks pair one authored concept with a separate applied task; no approval claims or duplicate IDs',()=>{
- assert.equal(SUBJECT_WEEKLY_UNITS.length,540);assert.equal(LESSONS.length,2402);assert.equal(new Set(LESSONS.map(x=>x.id)).size,LESSONS.length);
+test('subject weeks pair one authored concept with a separate applied task; no approval claims or duplicate IDs',()=>{
+ assert.equal(SUBJECT_WEEKLY_UNITS.length,990);assert.equal(LESSONS.length,2852);assert.equal(new Set(LESSONS.map(x=>x.id)).size,LESSONS.length);
  const concepts=new Set(),explanations=new Set();for(const u of SUBJECT_WEEKLY_UNITS){
   assert.equal(u.format,'subject-weekly');assert.equal(u.alignment,'subject-framework-only');assert.equal(u.reviewStatus,'educator-review-pending');
   for(const f of ['explanation','example','practice','activity','objective'])assert.ok(u[f].length>=3,u.id+' '+f);
@@ -37,22 +37,22 @@ test('science weeks pair one authored concept with a separate applied task; no a
   if(u.stage==='Learn'){assert.ok(!concepts.has(u.conceptId));assert.ok(!explanations.has(u.explanation));concepts.add(u.conceptId);explanations.add(u.explanation);}
   else{const prior=getLesson(u.relatedLesson);assert.equal(prior.conceptId,u.conceptId);assert.equal(prior.week+1,u.week);assert.notEqual(prior.practice,u.practice);assert.notEqual(prior.answer,u.answer);}
  }
- assert.equal(concepts.size,270);assert.equal(explanations.size,270);
+ assert.equal(concepts.size,495);assert.equal(explanations.size,495);
 });
 test('practice paper is available only for complete linked terms, with traceable questions and suggested marking',()=>{
  let n=0;
  for(const grade of GRADES)for(const term of terms){
-  const p=getAssessmentDraft(grade,'core',term);assert.equal(p.questions.length,20);assert.equal(p.totalMarks,40);assert.equal(p.reviewStatus,'educator-review-pending');n++;
-  for(const q of p.questions){assert.equal(q.marks,2);assert.equal(q.question,getLesson(q.id).checks[0].question);assert.equal(q.answer,getLesson(q.id).checks[0].answer);}
+  const p=getAssessmentDraft(grade,'core',term);assert.equal(p.questions.length,20);assert.equal(p.totalMarks,grade.startsWith('Nursery')?null:40);assert.equal(p.reviewStatus,'educator-review-pending');n++;
+  for(const q of p.questions){assert.equal(q.marks,grade.startsWith('Nursery')?null:2);assert.equal(q.question,getLesson(q.id).checks[0].question);assert.equal(q.answer,getLesson(q.id).checks[0].answer);}
  }
  for(const p of COURSE_PLANS){
   const review=getSubjectReview(p.grade,p.subject,p.term),paper=getAssessmentDraft(p.grade,p.subject,p.term);
   if(p.weeks.every(w=>w.lessonId)){
-   assert.equal(review.length,10);assert.equal(paper.totalMarks,20);assert.equal(paper.reviewStatus,'educator-review-pending');assert.deepEqual(paper.questions.map(q=>q.number),weeks);assert.deepEqual(paper.questions.map(q=>q.week),weeks);
+   assert.equal(review.length,10);assert.equal(paper.totalMarks,p.grade.startsWith('Nursery')?null:20);assert.equal(paper.reviewStatus,'educator-review-pending');assert.deepEqual(paper.questions.map(q=>q.number),weeks);assert.deepEqual(paper.questions.map(q=>q.week),weeks);
    for(const q of paper.questions){assert.equal(q.question,getLesson(q.id).practice);assert.equal(q.answer,getLesson(q.id).answer);}n++;
   }else{assert.equal(review.length,0);assert.equal(paper,null);}
  }
- assert.equal(n,99);
+ assert.equal(n,144);
 });
 test('representative numeric answer keys agree with independently computed values',()=>{
  const cases=[
@@ -88,4 +88,39 @@ test('environmental chemistry visual explains the same fictional data as its exa
  assert.match(fig.children.at(-1).value,/four times sample A/);
  const cells=fig.children[1].children[0].children[1].children.flatMap(row=>row.children.map(cell=>cell.value));
  assert.deepEqual(cells,['A','2','B','8']);
+});
+
+test('independent assessment tasks cover every newly linked Nursery, Primary and JSS digital term without recycling weekly questions',()=>{
+ let exams=0,observations=0,tasks=0;
+ for(const plan of COURSE_PLANS){
+  const paper=getIndependentAssessment(plan.grade,plan.subject,plan.term);
+  const expected=plan.grade.startsWith('Nursery')||plan.subject==='Basic Digital Literacy'||(plan.subject==='Digital Technologies'&&plan.grade.startsWith('JSS'));
+  assert.equal(Boolean(paper),expected,plan.grade+' '+plan.subject);
+  if(!paper)continue;
+  assert.equal(paper.reviewStatus,'educator-review-pending');assert.equal(paper.questions.length,5);
+  const allPractice=new Set(getSubjectReview(plan.grade,plan.subject,plan.term).map(q=>q.question));
+  assert.deepEqual(paper.questions.map(q=>q.week),[1,3,5,7,9]);
+  assert.deepEqual(paper.questions.map(q=>q.number),[1,2,3,4,5]);
+  const isEarly=plan.grade.startsWith('Nursery');
+  assert.equal(paper.kind,isEarly?'observation':'independent-draft');
+  assert.equal(paper.totalMarks,isEarly?null:20);
+  for(const q of paper.questions){
+   assert.ok(getLesson(q.id));assert.ok(!allPractice.has(q.question));assert.ok(q.answer.length>=20);
+   assert.equal(q.marks,isEarly?null:4);
+   if(!isEarly)assert.match(q.answer,/mark/);tasks++;
+  }
+  if(isEarly)observations++;else exams++;
+ }
+ assert.equal(observations,27);assert.equal(exams,18);assert.equal(tasks,225);
+});
+test('pictorial cues render label equivalents and distinct accurate models',async()=>{
+ const {renderTeachingVisual}=await import('../js/community-teaching-visuals.js');
+ const el=(tag,value='',className='')=>({tag,value,className,children:[],attributes:{},append(...nodes){this.children.push(...nodes);},setAttribute(k,v){this.attributes[k]=v;}});
+ const fig=renderTeachingVisual('course-nursery-1-creative-and-physical-development-t2-w1',el);
+ assert.equal(fig.children[0].value,'Round outline');
+ const cards=fig.children[1].children;
+ assert.deepEqual(cards.map(c=>c.children[1].value),['Circle','Triangle']);
+ assert.ok(cards.every(c=>c.children[0].attributes['aria-hidden']==='true'));
+ const sum=renderTeachingVisual('course-primary-5-basic-digital-literacy-t2-w5',el);
+ assert.match(sum.children.at(-1).value,/4 \+ 7 = 11/);
 });

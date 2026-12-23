@@ -139,7 +139,7 @@ try{
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
   await page.locator('a[href="community-curriculum.html"]').click();
-  await waitText('#lesson-count','2402');
+  await waitText('#lesson-count','2852');
   await page.locator('#grade-select').selectOption('SS 3');
   await page.locator('#subject-filter').selectOption('General Mathematics');
   await page.locator('#term-filter').selectOption('1');
@@ -158,8 +158,13 @@ try{
   await page.locator('#plan-subject').selectOption('Physics');
   assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons/);
   await page.locator('[data-week="1"] summary').click();await page.locator('[data-week="1"] [data-anchor]').click();
-  assert.match(await page.locator('#reader-review').textContent(),/Original science concept/);
+  assert.match(await page.locator('#reader-review').textContent(),/Original subject concept/);
   await page.locator('#reader-next').click();assert.match(await page.locator('#reader-title').textContent(),/^Apply:/);
+  await page.locator('#return-to-list').click();await page.locator('#grade-select').selectOption('Nursery 1');await page.locator('#plan-subject').selectOption('Health and social habits');
+  await page.locator('#continue-plan').click();assert.match(await page.locator('#reader-title').textContent(),/Recognise a familiar caregiver/);assert.ok(await page.locator('.pictogram-card').first().isVisible());
+  await page.locator('#return-to-list').click();await page.locator('#open-exam').click();assert.equal(await page.locator('.assessment-list li').count(),5);assert.equal(await page.locator('.paper-marks').count(),0);
+  await page.locator('#return-to-list').click();await page.locator('#grade-select').selectOption('Primary 4');await page.locator('#plan-subject').selectOption('Basic Digital Literacy');
+  await page.locator('#open-exam').click();assert.equal(await page.locator('.assessment-list li').count(),5);await page.locator('.paper-mode').click();assert.equal(await page.locator('.paper-answer').count(),5);
 
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
     await page.locator('a[href="guided-study-studio.html"]').click();

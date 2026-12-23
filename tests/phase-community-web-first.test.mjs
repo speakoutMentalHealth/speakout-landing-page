@@ -30,7 +30,7 @@ test('ten differentiated static public entrances and preserved directory service
 });
 test('original content and public supplementary packs have valid, nonduplicate IDs, no approval claims and meaningful independent practice',()=>{
  assert.equal(GRADES.length,15);assert.equal(GRADE_GROUPS.length,5);
- assert.equal(ORIGINAL_UNITS.length,192);assert.equal(LESSONS.length,2402);
+ assert.equal(ORIGINAL_UNITS.length,192);assert.equal(LESSONS.length,2852);
  assert.equal(LESSONS.filter(x=>x.kind==='pack').length,46);
  assert.equal(new Set(LESSONS.map(x=>x.id)).size,LESSONS.length);
  const unique=new Set();
@@ -85,16 +85,16 @@ test('45 proposed core term plans are complete as plans, with explicit extended 
  for(const unit of EXTENDED_UNITS){assert.equal(unit.reviewStatus,'educator-review-pending');assert.equal(unit.alignment,'subject-framework-only');assert.ok(offerings(unit.grade).flatMap(g=>g.subjects).includes(unit.subject));assert.ok(unit.explanation.length>100);assert.ok(unit.example.length>25);assert.ok(unit.activity.length>20);assert.ok(unit.checks.every(c=>c.question!==c.answer&&c.question&&c.answer));}
 });
 test('visual aids map to real lessons, and service pages provide direct practical resource routes',async()=>{
- const {VISUAL_IDS}=await import('../js/community-teaching-visuals.js');assert.equal(VISUAL_IDS.length,110);assert.equal(new Set(VISUAL_IDS).size,110);
+ const {VISUAL_IDS}=await import('../js/community-teaching-visuals.js');assert.equal(VISUAL_IDS.length,155);assert.equal(new Set(VISUAL_IDS).size,155);
  for(const id of VISUAL_IDS)assert.ok(getLesson(id)?.checks?.length,id);
  for(const [slug,page] of [['library','library-welcome.html'],['children','community-kiddies.html'],['wellbeing','mindcheck-community.html'],['welfare','community-welfare.html'],['media','community-media.html'],['events','community-events.html'],['contribution','community-contribution.html']]) assert.ok(read(page).includes('entrances/'+slug+'.html#department-toolkit'));
 });
 
 test('release assets are explicitly versioned together and revalidated without broad caching',()=>{
- const version='?v=20261223-course4',assets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js"],page=read('community-curriculum.html'),worker=read('community-sw.js'),hosting=JSON.parse(read('firebase.json')).hosting;
+ const version='?v=20261223-course5',assets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js"],page=read('community-curriculum.html'),worker=read('community-sw.js'),hosting=JSON.parse(read('firebase.json')).hosting;
  for(const asset of assets.slice(0,3))assert.ok(page.includes(asset+version));
  for(const asset of [assets[3],assets[5],assets[9]])assert.ok(read('js/community-curriculum.js').includes('./'+asset.split('/').pop()+version));
- for(const asset of [assets[4],assets[6],assets[7],assets[8]])assert.ok(read('js/community-curriculum-model.js').includes('./'+asset.split('/').pop()+version));
+ for(const asset of [assets[4],assets[6],assets[7],assets[8],assets[10]])assert.ok(read('js/community-curriculum-model.js').includes('./'+asset.split('/').pop()+version));
  for(const slug of departments)assert.ok(read('entrances/'+slug+'.html').includes(assets[0]+version));
  assert.ok(worker.includes("RELEASE_QUERY = '"+version+"'"));
  for(const route of ['community-curriculum.html','entrances/**',...assets,'js/community-entrance-activity.js']){
@@ -121,5 +121,5 @@ test('public practice interaction has no durable or account state and entries us
  const js=read('js/community-entrance-activity.js');
  assert.doesNotMatch(js,/fetch\(|localStorage|sessionStorage|indexedDB|document\.cookie|firebase|innerHTML/);
  assert.match(js,/aria-pressed/);
- for(const slug of departments){const html=read('entrances/'+slug+'.html');assert.equal([...html.matchAll(/data-correct="true"/g)].length,3);assert.match(html,/js\/community-entrance-activity\.js\?v=20261223-course4/);}
+ for(const slug of departments){const html=read('entrances/'+slug+'.html');assert.equal([...html.matchAll(/data-correct="true"/g)].length,3);assert.match(html,/js\/community-entrance-activity\.js\?v=20261223-course5/);}
 });

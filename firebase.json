@@ -169,6 +169,12 @@
         ]
       },
       {
+        "source": "/js/community-course-expansion-data.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
         "source": "/js/community-practice-store.js",
         "headers": [
           {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}

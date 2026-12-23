@@ -8,7 +8,7 @@ const slugs=['reception','academy','library','children','wellbeing','welfare','m
 try{
  for(const [width,height] of [[320,780],[390,844],[820,1100],[1440,1000]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});await page.emulateMedia({reducedMotion:'reduce'});await page.route('https://**/*',route=>route.abort());
-  const releaseQuery='?v=20261223-course4',versioned=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-entrance-activity.js"],requested=new Set();
+  const releaseQuery='?v=20261223-course5',versioned=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js", "js/community-entrance-activity.js"],requested=new Set();
   // Block the old same-path URLs as a regression for stale returning-browser module caches.
   await page.route(url=>versioned.some(path=>url.pathname==='/'+path)&&!url.search,route=>route.abort());
   page.on('request',request=>{const url=new URL(request.url());if(url.search===releaseQuery)requested.add(url.pathname.slice(1));});
@@ -26,8 +26,21 @@ try{
    if(width===390||width===1440)await page.screenshot({path:out+'/entrance-'+slug+'-'+width+'.png',fullPage:true});
   }
   await page.goto(base+'/community-curriculum.html#nursery-1',{waitUntil:'networkidle'});await page.locator('#studio').waitFor({state:'visible'});
-  assert.equal(await page.locator('#lesson-count').innerText(),'2402');assert.deepEqual([...requested].sort(),[...versioned].sort());assert.equal(await page.locator('#class-title').innerText(),'Nursery 1');
+  assert.equal(await page.locator('#lesson-count').innerText(),'2852');assert.deepEqual([...requested].sort(),[...versioned].sort());assert.equal(await page.locator('#class-title').innerText(),'Nursery 1');
   const mobile=width<=620;
+  // The remaining Nursery subjects are actual linked lessons, with non-scored observation guides.
+  await page.locator('#plan-subject').selectOption('Health and social habits');
+  assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons · 0 planned only/);
+  assert.match(await page.locator('#continue-title').innerText(),/Week 1 · Recognise a familiar caregiver/);
+  await page.locator('#continue-plan').click();assert.match(await page.locator('#reader-title').innerText(),/Recognise a familiar caregiver/);
+  assert.equal(await page.locator('.pictogram-card').count(),2);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Nursery reader overflow');
+  await page.locator('#mark-practised').click();await page.locator('#return-to-list').click();
+  assert.match(await page.locator('#continue-title').innerText(),/Week 2 · Apply:/);
+  await page.locator('#open-exam').click();assert.match(await page.locator('#reader-title').innerText(),/observation guide/);
+  assert.equal(await page.locator('.assessment-list li').count(),5);assert.equal(await page.locator('.paper-marks').count(),0);assert.equal(await page.locator('.paper-answer').count(),0);
+  await page.locator('.paper-mode').click();assert.equal(await page.locator('.paper-answer').count(),5);assert.match(await page.locator('#print-lesson').innerText(),/observation evidence/);
+  await page.locator('#return-to-list').click();
   if(mobile)await page.locator('#grade-select').selectOption('Primary 4');else await page.locator('button[data-grade="Primary 4"]').click();
   assert.equal(await page.locator('#class-title').innerText(),'Primary 4');
   await page.locator('#subject-filter').selectOption('Mathematics');await page.locator('#term-filter').selectOption('2');assert.equal(await page.locator('.lesson-card').count(),11);
@@ -44,9 +57,25 @@ try{
   await page.locator('#reader-next').click();assert.ok(await page.locator('#reader-title').isVisible());await page.locator('#return-to-list').click();assert.match(await page.locator('#session-count').innerText(),/1 of 20/);
   await page.locator('#open-review').click();assert.equal(await page.locator('.practice-list li').count(),20);assert.match(await page.locator('#reader-review').innerText(),/not a comprehensive term examination/);await page.locator('#return-to-list').click();
 
+  // New independent digital assessment is distinct from the ten-question practice paper.
+  await page.locator('#plan-subject').selectOption('Basic Digital Literacy');assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons/);
+  await page.locator('#open-exam').click();assert.match(await page.locator('#reader-title').innerText(),/independent assessment draft/);assert.match(await page.locator('#reader-meta').innerText(),/20 suggested marks/);
+  assert.equal(await page.locator('.assessment-list li').count(),5);assert.equal(await page.locator('.paper-answer').count(),0);
+  await page.locator('.paper-mode').click();assert.equal(await page.locator('.paper-answer').count(),5);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'digital marking guide overflow');
+  await page.emulateMedia({media:'print',reducedMotion:'reduce'});assert.equal(await page.locator('.paper-mode').isVisible(),false);assert.equal(await page.locator('.paper-answer').first().isVisible(),true);await page.emulateMedia({media:'screen',reducedMotion:'reduce'});
+  if(width===390||width===1440)await page.screenshot({path:out+'/curriculum-independent-guide-'+width+'.png',fullPage:true});
+  await page.locator('#return-to-list').click();await page.locator('#open-assessment').click();assert.equal(await page.locator('.assessment-list li').count(),10);await page.locator('#return-to-list').click();
+  if(mobile)await page.locator('#grade-select').selectOption('JSS 2');else await page.locator('button[data-grade="JSS 2"]').click();
+  await page.locator('#plan-subject').selectOption('Digital Technologies');
+  assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons · 0 planned only/);
+  await page.locator('#continue-plan').click();assert.match(await page.locator('#reader-title').innerText(),/Binary representation introduction/);
+  assert.match(await page.locator('.teaching-visual figcaption').innerText(),/8 \+ 2 \+ 1 = 11/);
+  await page.locator('#return-to-list').click();await page.locator('#open-exam').click();assert.equal(await page.locator('.assessment-list li').count(),5);
+  await page.locator('.paper-mode').click();assert.equal(await page.locator('.paper-answer').count(),5);await page.locator('#return-to-list').click();
   if(mobile)await page.locator('#grade-select').selectOption('SS 1');else await page.locator('button[data-grade="SS 1"]').click();
   await page.locator('#subject-filter').selectOption('French');assert.equal(await page.locator('.lesson-card').count(),3);
-  await page.locator('#plan-subject').selectOption('French');assert.match(await page.locator('#plan-summary').innerText(),/10 planned only/);assert.equal(await page.locator('.week-item').count(),10);assert.equal(await page.locator('#open-assessment').isVisible(),false);await page.locator('.subject-extras summary').click();await page.locator('[data-subject-lesson]').first().click();assert.match(await page.locator('#reader-review').innerText(),/Shared grade-band starter/);await page.locator('#return-to-list').click();
+  await page.locator('#plan-subject').selectOption('French');assert.match(await page.locator('#plan-summary').innerText(),/10 planned only/);assert.equal(await page.locator('.week-item').count(),10);assert.equal(await page.locator('#open-assessment').isVisible(),false);assert.equal(await page.locator('#open-exam').isVisible(),false);assert.equal(await page.locator('#continue-plan-panel').isVisible(),false);await page.locator('.subject-extras summary').click();await page.locator('[data-subject-lesson]').first().click();assert.match(await page.locator('#reader-review').innerText(),/Shared grade-band starter/);await page.locator('#return-to-list').click();
   await page.locator('#plan-subject').selectOption('Physics');assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons · 0 planned only/);
   assert.equal(await page.locator('.week-item').count(),10);
   await page.locator('[data-week="1"] summary').click();await page.locator('[data-week="1"] [data-anchor]').click();assert.match(await page.locator('#reader-title').innerText(),/measurement/i);

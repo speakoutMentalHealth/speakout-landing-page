@@ -1,7 +1,8 @@
-import {WEEKLY_PLANS,EXTENDED_UNITS} from './community-weekly-data.js?v=20261223-course4';
-import {CORE_PRACTICE_ROWS} from './community-core-practice-data.js?v=20261223-course4';
-import {SUBJECT_BANK} from './community-subject-bank.js?v=20261223-course4';
-import {COURSE_OUTLINE_ROWS,COURSE_CONCEPT_ROWS} from './community-course-data.js?v=20261223-course4';
+import {WEEKLY_PLANS,EXTENDED_UNITS} from './community-weekly-data.js?v=20261223-course5';
+import {CORE_PRACTICE_ROWS} from './community-core-practice-data.js?v=20261223-course5';
+import {SUBJECT_BANK} from './community-subject-bank.js?v=20261223-course5';
+import {COURSE_OUTLINE_ROWS,COURSE_CONCEPT_ROWS} from './community-course-data.js?v=20261223-course5';
+import {EXPANSION_CONCEPT_ROWS,EXPANSION_ASSESSMENT_ROWS} from './community-course-expansion-data.js?v=20261223-course5';
 import {ORIGINAL_UNITS} from './community-curriculum-data.js';
 import {PUBLIC_LEARNING_COLLECTIONS} from './community-access-packs.js';
 
@@ -83,7 +84,8 @@ export const SUBJECT_STARTERS=GRADES.flatMap(grade=>[...new Set(offerings(grade)
 // Class-specific original subject outlines: five concept/application pairs per term.
 const courseKey=(grade,subject,term)=>[grade,subject,Number(term)].join('|');
 const outlineByKey=new Map();
-const conceptByKey=new Map(COURSE_CONCEPT_ROWS.map(row=>[courseKey(row[0],row[1],row[2])+'|'+row[3],row]));
+const allCourseConcepts=[...COURSE_CONCEPT_ROWS,...EXPANSION_CONCEPT_ROWS];
+const conceptByKey=new Map(allCourseConcepts.map(row=>[courseKey(row[0],row[1],row[2])+'|'+row[3],row]));
 const subjectWeekId=(grade,subject,term,week)=>'course-'+gradeSlug(grade)+'-'+subjectSlug(subject)+'-t'+term+'-w'+week;
 const conceptObjective=(grade,topic)=> (grade.startsWith('Nursery')?'With adult support, recognise or demonstrate ':grade.startsWith('Primary')?'Identify and describe ':grade.startsWith('JSS')?'Explain and illustrate ':'Explain and analyse ')+topic.charAt(0).toLowerCase()+topic.slice(1)+'.';
 const practiceObjective=(grade,topic)=> (grade.startsWith('Nursery')?'Use a safe picture, gesture or teacher-led activity to show understanding of ':grade.startsWith('Primary')?'Apply and explain with a new example: ':grade.startsWith('JSS')?'Use evidence or a worked example to apply: ':'Analyse a new case, justify reasoning and evaluate limitations: ')+topic.charAt(0).toLowerCase()+topic.slice(1)+'.';
@@ -99,13 +101,13 @@ export const COURSE_PLANS=COURSE_OUTLINE_ROWS.flatMap(([grade,subject,...terms])
  outlineByKey.set(key,plan);return plan;
 }));
 export const getSubjectPlan=(grade,subject,term)=>outlineByKey.get(courseKey(grade,subject,term));
-export const SUBJECT_WEEKLY_UNITS=COURSE_CONCEPT_ROWS.flatMap(([grade,subject,term,cluster,explanation,example,practice,answer,application,response])=>{
+export const SUBJECT_WEEKLY_UNITS=allCourseConcepts.flatMap(([grade,subject,term,cluster,explanation,example,practice,answer,application,response])=>{
  const plan=getSubjectPlan(grade,subject,term);if(!plan)throw Error('Invalid linked concept');
  const topic=plan.weeks[cluster*2-2].topic;
  const base={grade,subject,term,topic,cluster,kind:'lesson',format:'subject-weekly',reviewStatus:'educator-review-pending',alignment:'subject-framework-only',strand:null,conceptId:courseKey(grade,subject,term)+'|'+cluster};
  const teach=cluster*2-1,apply=cluster*2;
- return [{...base,id:subjectWeekId(grade,subject,term,teach),week:teach,stage:'Learn',title:topic,objective:plan.weeks[teach-1].objective,explanation,example,practice,answer,checks:[{question:practice,answer}],activity:'Prepare for the application week by explaining the model and noting one question. Use only safe paper-based activities, labelled diagrams or approved simulations.'},
- {...base,id:subjectWeekId(grade,subject,term,apply),week:apply,stage:'Apply',title:'Apply: '+topic,objective:plan.weeks[apply-1].objective,explanation:'Revisit the concept: '+explanation,example,practice:application,answer:response,checks:[{question:application,answer:response}],activity:'Compare your reasoning with the model response. Identify one supporting observation, calculation or diagram and one limitation where relevant. Ask your teacher for feedback.',relatedLesson:subjectWeekId(grade,subject,term,teach)}];
+ return [{...base,id:subjectWeekId(grade,subject,term,teach),week:teach,stage:'Learn',title:topic,objective:plan.weeks[teach-1].objective,explanation,example,practice,answer,checks:[{question:practice,answer}],activity:grade.startsWith('Nursery')?'Invite a comfortable picture, gesture or spoken response with adult support. Repeat the model with a different safe illustration before the application week.':'Prepare for the application week by explaining the model and noting one question. Use only safe paper-based activities, labelled diagrams or approved simulations.'},
+ {...base,id:subjectWeekId(grade,subject,term,apply),week:apply,stage:'Apply',title:'Apply: '+topic,objective:plan.weeks[apply-1].objective,explanation:'Revisit the concept: '+explanation,example,practice:application,answer:response,checks:[{question:application,answer:response}],activity:grade.startsWith('Nursery')?'Invite the child to show what they noticed or tried in a way that feels comfortable. Accept a gesture, picture, verbal answer or quiet observation; do not require disclosure or compare children.':'Compare your reasoning with the model response. Identify one supporting observation, calculation or diagram and one limitation where relevant. Ask your teacher for feedback.',relatedLesson:subjectWeekId(grade,subject,term,teach)}];
 });
 export const WEEKLY_UNITS=[...EXTENDED_UNITS.filter(u=>u.week!==null),...CORE_PRACTICE_UNITS];
 export const LESSONS=[...ORIGINAL_UNITS.map(p=>({...p,kind:'lesson'})),...EXTENDED_UNITS.map(p=>({...p,kind:'lesson'})),...CORE_PRACTICE_UNITS,...SUBJECT_WEEKLY_UNITS,...SUBJECT_STARTERS,...existing];
@@ -130,13 +132,29 @@ export function getSubjectReview(grade,subject,term){
  if(!plan)return [];
  return plan.weeks.map(w=>getSubjectWeeklyLesson(grade,subject,term,w.week)).filter(Boolean).map(u=>({...u.checks[0],id:u.id,week:u.week,subject:u.subject,title:u.title}));
 }
-// Printable teacher-review draft, not a formal exam or a new independent question bank.
+// Independent authored assessment bank, separate from the weekly self-check papers.
+const assessmentRowsByTerm=new Map();
+for(const [grade,subject,term,cluster,question,answer] of EXPANSION_ASSESSMENT_ROWS){
+ const key=courseKey(grade,subject,term);
+ const unit=getSubjectWeeklyLesson(grade,subject,term,cluster*2-1);
+ if(!unit||question===unit.practice||question===getSubjectWeeklyLesson(grade,subject,term,cluster*2).practice)throw Error('Invalid independent assessment '+key);
+ const list=assessmentRowsByTerm.get(key)||[];
+ list.push({id:unit.id,week:unit.week,subject,title:unit.title,question,answer,number:cluster,marks:grade.startsWith('Nursery')?null:4});
+ assessmentRowsByTerm.set(key,list);
+}
+export function getIndependentAssessment(grade,subject,term){
+ const questions=assessmentRowsByTerm.get(courseKey(grade,subject,term));
+ if(!questions||questions.length!==5)return null;
+ const observation=grade.startsWith('Nursery');
+ return {grade,subject,term:Number(term),kind:observation?'observation':'independent-draft',questions,totalMarks:observation?null:20,duration:observation?'Adult-guided, flexible and unscored':'Suggested 30–40 min, educator adapts timing',reviewStatus:'educator-review-pending'};
+}
+// Preserve the existing weekly self-check paper; the independent bank is a separate route.
 export function getAssessmentDraft(grade,subject,term){
  const checks=subject==='core'?getTermReview(grade,term):getSubjectReview(grade,subject,term);
  if(checks.length!==(subject==='core'?20:10))return null;
  const early=grade.startsWith('Nursery');
- const questions=checks.map((c,i)=>({...c,number:i+1,marks:2}));
- return {grade,subject,term:Number(term),questions,totalMarks:questions.length*2,duration:early?'Adult-guided, flexible pace':subject==='core'?'Suggested 30–45 min, flexible pace':'Suggested 25–35 min, flexible pace',reviewStatus:'educator-review-pending'};
+ const questions=checks.map((c,i)=>({...c,number:i+1,marks:early?null:2}));
+ return {grade,subject,term:Number(term),kind:'practice',questions,totalMarks:early?null:questions.length*2,duration:early?'Adult-guided, flexible and unscored':subject==='core'?'Suggested 30–45 min, flexible pace':'Suggested 25–35 min, flexible pace',reviewStatus:'educator-review-pending'};
 }
 export function filterLessons({grade,subject='all',term='all',query=''}) {
  const words=normalize(query).split(/\s+/).filter(Boolean);

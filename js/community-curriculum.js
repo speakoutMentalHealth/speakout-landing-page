@@ -1,6 +1,6 @@
-import {GRADES,GRADE_GROUPS,gradeSlug,offerings,LESSONS,WEEKLY_PLANS,filterLessons,countSubject,getLesson,getTermPlan,getWeeklyLesson,getTermReview,getSubjectTerm,COURSE_PLANS,getSubjectPlan,getSubjectWeeklyLesson,getSubjectReview,getAssessmentDraft} from './community-curriculum-model.js?v=20261223-course4';
-import {renderTeachingVisual} from './community-teaching-visuals.js?v=20261223-course4';
-import {browserPracticeStore,PRACTICE_KEY} from './community-practice-store.js?v=20261223-course4';
+import {GRADES,GRADE_GROUPS,gradeSlug,offerings,LESSONS,WEEKLY_PLANS,filterLessons,countSubject,getLesson,getTermPlan,getWeeklyLesson,getTermReview,getSubjectTerm,COURSE_PLANS,getSubjectPlan,getSubjectWeeklyLesson,getSubjectReview,getAssessmentDraft,getIndependentAssessment} from './community-curriculum-model.js?v=20261223-course5';
+import {renderTeachingVisual} from './community-teaching-visuals.js?v=20261223-course5';
+import {browserPracticeStore,PRACTICE_KEY} from './community-practice-store.js?v=20261223-course5';
 const q=id=>document.getElementById(id),el=(tag,text='',className='')=>{const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;};
 const gradeSelect=q('grade-select'),subjectSelect=q('subject-filter'),termSelect=q('term-filter'),search=q('topic-search'),grid=q('lesson-grid'),catalogue=q('catalogue'),reader=q('reader'),planTerm=q('plan-term'),planSubject=q('plan-subject');
 let grade='Primary 1',previousCard=null,limit=18,activeLesson=null,nextLesson=null;
@@ -55,12 +55,19 @@ function progressFor(items){
  const count=items.filter(item=>practiced.has(item.id)).length;
  q('session-count').textContent=count+' of '+items.length+' lessons marked practised';
  q('session-meter').max=Math.max(1,items.length);q('session-meter').value=count;
+ const next=items.find(item=>!practiced.has(item.id));
+ q('continue-plan-panel').hidden=!next;
+ q('continue-plan').dataset.lesson=next?.id||'';
+ q('continue-title').textContent=next?'Week '+next.week+' · '+next.title:'';
 }
 function renderPlan(){
  const plan=getTermPlan(grade,planTerm.value);const parent=q('week-list');parent.replaceChildren();if(!plan)return;
  const subject=planSubject.value;
  const paper=getAssessmentDraft(grade,subject,plan.term);
  q('open-assessment').hidden=!paper;
+ const independent=getIndependentAssessment(grade,subject,plan.term);
+ q('open-exam').hidden=!independent;
+ q('open-exam').textContent=independent?.kind==='observation'?'Nursery observation guide':'Independent assessment draft';
  if(subject!=='core'){
   const outline=getSubjectPlan(grade,subject,plan.term);
   const weekly=outline?.weeks||[];
@@ -129,7 +136,7 @@ function showReader(source,title,meta,notice){
 }
 const notice=grade=> 'Original supplementary teaching preview; educator review and detailed outcome mapping pending. '+(grade.startsWith('Nursery')?'Adult-guided and adapted to readiness. ':'')+'No grades, credentials or private records are collected here.';
 function addChecks(checks){
- const questions=el('section','','reader-section practice-section');questions.append(el('h2','Independent practice'),el('p','Try each question on paper or discuss it before revealing the answer. No response is submitted.'));
+ const questions=el('section','','reader-section practice-section');questions.append(el('h2',grade.startsWith('Nursery')?'Adult-guided practice':'Independent practice'),el('p',grade.startsWith('Nursery')?'Offer the child a comfortable picture, gesture, verbal response or observation. A teacher or caregiver can reveal the example response when ready. Nothing is submitted.':'Try each question on paper or discuss it before revealing the answer. No response is submitted.'));
  const list=el('ol','','practice-list');
  for(const check of checks){
   const li=el('li');if(check.subject)li.append(el('span',check.subject+' · '+check.title,'lesson-meta'));
@@ -146,7 +153,7 @@ function openLesson(id,source){
  q('print-lesson').textContent='Print lesson';q('reader-next').hidden=!nextLesson;q('reader-next').textContent=item.week?'Next weekly lesson →':'Next term resource →';
  q('mark-practised').hidden=false;updateReaderStatus();
 
- showReader(source,item.title,item.grade+' · '+item.subject+' · '+(item.term?'Proposed term '+item.term:'Additional practice pack')+(item.week?' · Week '+item.week:''),notice(item.grade)+(item.format==='subject-starter'?' Shared grade-band starter; this does not constitute the complete subject term.':item.format==='focused-practice'?' Focused weekly lesson: use with an educator for extended teaching.':item.format==='subject-weekly'?' Original science concept/application draft; the paired weeks build on one authored concept and must be reviewed by an educator.':''));
+ showReader(source,item.title,item.grade+' · '+item.subject+' · '+(item.term?'Proposed term '+item.term:'Additional practice pack')+(item.week?' · Week '+item.week:''),notice(item.grade)+(item.format==='subject-starter'?' Shared grade-band starter; this does not constitute the complete subject term.':item.format==='focused-practice'?' Focused weekly lesson: use with an educator for extended teaching.':item.format==='subject-weekly'?' Original subject concept/application draft; the paired weeks build on one authored concept and must be reviewed by an educator.':''));
  if(item.kind==='lesson'){
   if(item.format==='subject-weekly')addSection('Weekly learning objective',block(item.objective));
   else if(item.week!==null&&item.week!==undefined){const week=getTermPlan(item.grade,item.term)?.weeks.find(w=>w.week===item.week);if(week)addSection('Weekly learning objective',block(item.strand==='M'?week.math:week.language));}
@@ -165,25 +172,34 @@ function openReview(){
  activeLesson=null;nextLesson=null;q('mark-practised').hidden=true;q('reader-next').hidden=true;q('print-lesson').textContent='Print review';q('reader-session-status').textContent='This self-check is informal; no results are stored.';
  const term=Number(planTerm.value),subject=planSubject.value,weekly=getSubjectReview(grade,subject,term),checks=subject==='core'?getTermReview(grade,term):weekly.length?weekly:getSubjectTerm(grade,subject,term).filter(x=>x.practice).map(u=>({question:u.practice,answer:u.answer,subject:u.subject,title:u.title,id:u.id}));
  showReader(q('open-review'),grade+' · Term '+term+' review',grade+' · '+(subject==='core'?'Core language and numeracy':subject)+' · Proposed term '+term,notice(grade)+' This is an informal self-check on authored lessons, not a comprehensive term examination.');
- addSection('Before you begin',block('Review the linked lessons first. Try each question without looking at the worked answer, then compare your reasoning. For core and linked science weeks, there is one check for each linked weekly objective. Mark topics you need to revisit on paper or discuss them with your educator.'));
+ addSection('Before you begin',block('Review the linked lessons first. Try each question without looking at the worked answer, then compare your reasoning. For core and linked subject weeks, there is one check for each linked weekly objective. Mark topics you need to revisit on paper or discuss them with your educator.'));
  if(checks.length)addChecks(checks);else addSection('Review availability',block('No review questions are currently authored for this selection.'));
  addSection('Review and reflect',block('Choose one answer you can now explain and one question you want to practise again. Ask an educator for additional examples, depth and subject-specific assessment.'));
 }
-function openAssessment(){
- const paper=getAssessmentDraft(grade,planSubject.value,Number(planTerm.value));if(!paper)return;
- activeLesson=null;nextLesson=null;q('mark-practised').hidden=true;q('reader-next').hidden=true;q('print-lesson').textContent='Print paper';
- q('reader-session-status').textContent='Teacher-review draft only. No marks or responses are saved.';
+function openAssessment(independent=false){
+ const paper=independent?getIndependentAssessment(grade,planSubject.value,Number(planTerm.value)):getAssessmentDraft(grade,planSubject.value,Number(planTerm.value));if(!paper)return;
+ const unscored=paper.totalMarks===null,observation=paper.kind==='observation';
+ activeLesson=null;nextLesson=null;q('mark-practised').hidden=true;q('reader-next').hidden=true;q('print-lesson').textContent=observation?'Print observation tasks':'Print paper';
+ q('reader-session-status').textContent='Teacher-review draft only. No marks, observations or responses are saved.';
  const subject=paper.subject==='core'?'Core language and numeracy':paper.subject;
- showReader(q('open-assessment'),grade+' · Term '+paper.term+' practice paper',subject+' · '+paper.totalMarks+' suggested marks · '+paper.duration,notice(grade)+' Draft practice assessment reuses linked weekly questions; not an independent or official exam. Educator must validate rubrics, marks and timing.');
+ const title=observation?'observation guide':independent?'independent assessment draft':'practice paper';
+ const marking=unscored?'Unscored':paper.totalMarks+' suggested marks';
+ const explanation=observation?' Observe through safe play or pictures without scoring, ranking or forcing responses. Tasks are separate from weekly practice. Educator review is required.':independent?' Independently authored tasks and suggested marking criteria cover the five topic pairs. This is a draft for educator moderation, not an approved formal examination.':' Draft practice assessment reuses linked weekly questions; not an independent or official exam. Educator must validate timing and marking or observation guidance.';
+ showReader(q(independent?'open-exam':'open-assessment'),grade+' · Term '+paper.term+' '+title,subject+' · '+marking+' · '+paper.duration,notice(grade)+explanation);
  const container=q('reader-content');
- const header=el('section','','paper-intro');header.append(el('p','Complete on paper or discuss orally where appropriate. Show reasoning or examples. Do not enter identifying information.'),el('p','Suggested marking: 2 points for complete correct response or equivalent reasoning, 1 for relevant partial understanding, 0 for incorrect or absent response. Adapt with educator review.'));
- const mode=el('button','Open separate answer guide','secondary-button paper-mode');mode.type='button';mode.setAttribute('aria-pressed','false');header.append(mode);container.append(header);
+ const header=el('section','','paper-intro');
+ header.append(el('p',unscored?'Adults may adapt tasks to readiness, communication and sensory needs. Offer choices, including observing or pausing. Do not collect identifying information.':'Complete on paper or discuss orally where appropriate. Show reasoning or examples. Do not enter identifying information.'),el('p',observation?'Observe understanding over ordinary learning activities. The guide describes possible evidence, not scores or judgments about children.':independent?'Each task has 4 suggested marks. Use its own marking criteria in the separate guide, accept equivalent correct reasoning, and moderate before use.':unscored?'Use the example response only to support learning; do not score or compare children.':'Suggested marking: 2 points for complete correct response or equivalent reasoning, 1 for relevant partial understanding, 0 for incorrect or absent response. Adapt with educator review.'));
+ const mode=el('button',observation?'Open observation evidence':'Open separate answer guide','secondary-button paper-mode');mode.type='button';mode.setAttribute('aria-pressed','false');header.append(mode);container.append(header);
  const body=el('section','','assessment-paper');container.append(body);let answers=false;
  function renderPaper(){
-  body.replaceChildren(el('h2',answers?'Educator answer guide':'Practice questions'));
+  body.replaceChildren(el('h2',answers?(observation?'Educator observation evidence':independent?'Educator marking guide':'Educator answer guide'):(observation?'Observation tasks':independent?'Assessment questions':'Practice questions')));
   const list=el('ol','','assessment-list');
-  paper.questions.forEach(question=>{const li=el('li');li.append(el('p','Week '+question.week+' · '+question.subject,'lesson-meta'),el('p',question.question),el('span','['+question.marks+' suggested marks]','paper-marks'));if(answers)li.append(el('p',question.answer,'paper-answer'));else{const space=el('div','','answer-lines');space.setAttribute('aria-hidden','true');li.append(space);}list.append(li);});body.append(list);
-  mode.textContent=answers?'Return to question paper':'Open separate answer guide';mode.setAttribute('aria-pressed',String(answers));q('print-lesson').textContent=answers?'Print answer guide':'Print paper';
+  paper.questions.forEach(question=>{
+   const li=el('li');li.append(el('p','Week '+question.week+' · '+question.subject,'lesson-meta'),el('p',question.question));
+   if(!unscored)li.append(el('span','['+question.marks+' suggested marks]','paper-marks'));
+   if(answers)li.append(el('p',question.answer,'paper-answer'));else if(!unscored){const space=el('div','','answer-lines');space.setAttribute('aria-hidden','true');li.append(space);}list.append(li);
+  });body.append(list);
+  mode.textContent=answers?(observation?'Return to observation tasks':'Return to question paper'):(observation?'Open observation evidence':'Open separate answer guide');mode.setAttribute('aria-pressed',String(answers));q('print-lesson').textContent=answers?(observation?'Print observation evidence':'Print answer guide'):(observation?'Print observation tasks':'Print paper');
  }
  mode.addEventListener('click',()=>{answers=!answers;renderPaper();});renderPaper();
 }
@@ -192,11 +208,11 @@ function back(){
  const prev=previousCard,week=prev?.dataset.anchor?getLesson(prev.dataset.anchor)?.week:null;renderPlan();
  const focusTarget=week?q('week-list').querySelector('[data-week="'+week+'"]'):prev?.dataset.subjectLesson?q('week-list').querySelector('[data-subject-lesson="'+prev.dataset.subjectLesson+'"]'):prev;
  if(week&&focusTarget){focusTarget.open=true;const button=focusTarget.querySelector('[data-anchor="'+prev.dataset.anchor+'"]');button?.focus();focusTarget.scrollIntoView({block:'center'});}
- else if(focusTarget?.isConnected){const disclosure=focusTarget.closest('details');if(disclosure)disclosure.open=true;focusTarget.focus();focusTarget.scrollIntoView({block:'center'});}else q('class-title').focus();
+ else if(focusTarget?.isConnected&&!focusTarget.closest('[hidden]')){const disclosure=focusTarget.closest('details');if(disclosure)disclosure.open=true;focusTarget.focus();focusTarget.scrollIntoView({block:'center'});}else q('class-title').focus();
  previousCard=null;activeLesson=null;nextLesson=null;
 }
 initializeGrades();q('grade-count').textContent=GRADES.length;q('lesson-count').textContent=LESSONS.length;q('objective-count').textContent=WEEKLY_PLANS.reduce((sum,p)=>sum+p.weeks.length*2,0);q('course-count').textContent=COURSE_PLANS.length;const fromHash=()=>GRADES.find(g=>gradeSlug(g)===location.hash.slice(1));chooseGrade(fromHash()||'Primary 1',{updateHash:false,focus:false});q('studio').hidden=false;updatePracticeSettings();if(!restored.available)storageMessage('This browser could not load remembered practice. Session practice remains available.');if(['#weekly-plan','#subject-coverage','#all-resources'].includes(location.hash))requestAnimationFrame(()=>q(location.hash.slice(1))?.scrollIntoView({block:'start'}));
-gradeSelect.addEventListener('change',()=>chooseGrade(gradeSelect.value));subjectSelect.addEventListener('change',refresh);termSelect.addEventListener('change',refresh);search.addEventListener('input',refresh);planTerm.addEventListener('change',renderPlan);planSubject.addEventListener('change',renderPlan);q('open-review').addEventListener('click',openReview);q('open-assessment').addEventListener('click',openAssessment);
+gradeSelect.addEventListener('change',()=>chooseGrade(gradeSelect.value));subjectSelect.addEventListener('change',refresh);termSelect.addEventListener('change',refresh);search.addEventListener('input',refresh);planTerm.addEventListener('change',renderPlan);planSubject.addEventListener('change',renderPlan);q('open-review').addEventListener('click',openReview);q('open-assessment').addEventListener('click',()=>openAssessment(false));q('open-exam').addEventListener('click',()=>openAssessment(true));q('continue-plan').addEventListener('click',()=>{const id=q('continue-plan').dataset.lesson;if(id)openLesson(id,q('continue-plan'));});
 q('remember-practice').addEventListener('change',()=>{if(q('remember-practice').checked){rememberPractice=practiceStore.write(practiced);storageMessage(rememberPractice?'Practice will be remembered on this browser.':'This browser could not save practice; session-only mode remains active.');}else{rememberPractice=false;storageMessage(practiceStore.clear()?'Saved practice cleared. Current visit stays available.':'Could not clear saved practice. Clear browser site data before sharing this device.');}updatePracticeSettings();});
 q('forget-practice').addEventListener('click',()=>{rememberPractice=false;practiced.clear();const cleared=practiceStore.clear();updatePracticeSettings();renderPlan();storageMessage(cleared?'All saved practice and current practice markers cleared.':'Current markers cleared. Browser site data must be cleared to remove saved practice.');});
 q('more-lessons').addEventListener('click',()=>{const previous=limit;limit+=18;render();grid.children[previous]?.focus();});
