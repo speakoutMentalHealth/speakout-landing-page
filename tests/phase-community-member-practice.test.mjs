@@ -27,7 +27,7 @@ test('private route and its backend never enter public cache and only online app
  assert.match(member,/Enable account practice/);assert.match(member,/Clear term on all devices/);
  assert.doesNotMatch(sw,/community-member-curriculum|community-member-practice|community-study-progress-model/);
  assert.doesNotMatch(shared,/firebase|community-member-practice-backend|fetch\(/);
- assert.match(backend,/getDocFromServer/);assert.match(backend,/getDocsFromServer/);assert.match(backend,/runTransaction/);
+ assert.match(backend,/getDocFromServer/);assert.match(backend,/getDocsFromServer/);assert.match(backend,/runTransaction/);assert.match(backend,/clearAccountHints\(\);return signOut\(auth\)/);
  assert.match(backend,/auth.currentUser\?\.uid!==uid/);assert.match(backend,/unreviewed-study-markers-v1/);
  assert.doesNotMatch(backend,/localStorage|sessionStorage|enableIndexedDbPersistence|score:|answer:/);
  assert.equal(academyDestination('/community-member-curriculum.html'),'community-member-curriculum.html');

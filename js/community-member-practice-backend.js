@@ -3,10 +3,11 @@ import {auth,db} from './firebase-config.js';
 import {onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js';
 import {collection,doc,getDocFromServer,getDocsFromServer,query,limit,runTransaction} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js';
 import {isApprovedProfile} from './profile-approval.js';
+import {clearAccountHints} from './account-session.js?v=20261223-course6';
 import {PLAN_INDEX,LESSON_SLOT,validMask,setMarker,idsForMask,idsForMasks} from './community-study-progress-model.js?v=20261223-course6';
 const KIND='unreviewed-study-markers-v1';
 export const observeAccount=(listener,onError)=>onAuthStateChanged(auth,listener,onError);
-export const leaveAccount=()=>signOut(auth);
+export const leaveAccount=()=>{clearAccountHints();return signOut(auth);};
 const assertOwner=uid=>{if(auth.currentUser?.uid!==uid)throw Object.assign(Error('Account changed'),{code:'permission-denied'});};
 export async function approved(uid){
  assertOwner(uid);

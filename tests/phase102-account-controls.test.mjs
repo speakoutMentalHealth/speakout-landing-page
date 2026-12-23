@@ -74,6 +74,23 @@ test("every maintained page with a header loads account controls at the right de
       continue;
     }
 
+    // The private study space owns its account gate and explicit opt-in. It must not
+    // install a second global logout handler or collect shared sign-in metrics.
+    if(name==='community-member-curriculum.html'){
+      assert.match(source,/data-practice-mode="member"/);
+      assert.match(source,/<main id="main" hidden>/);
+      assert.match(source,/id="member-login" href="auth.html\?academyReturn=%2Fcommunity-member-curriculum.html#login"/);
+      assert.match(source,/id="member-start"[^>]*hidden/);
+      assert.match(source,/id="member-signout"/);
+      assert.match(source,/<script type="module" src="js\/community-member-curriculum\.js\?v=[^"]+"><\/script>/);
+      assert.doesNotMatch(source,/account-controls\.js|sign-in-metrics\.js/);
+      const controller=read('js/community-member-curriculum.js');
+      assert.match(controller,/observeAccount\(async user/);
+      assert.match(controller,/await approved\(user.uid\)/);
+      assert.match(controller,/await leaveAccount\(\)/);
+      assert.match(controller,/pagehide/);checked++;continue;
+    }
+
     const script=source.match(/<script type="module" src="([^"]*js\/account-controls\.js)(\?(?:student|academy)Gateway=1)?"><\/script>/);
     assert.ok(script,`${name} needs account controls`);
     // Worker templates are delivered at the original /pages/ URL, not their storage path.

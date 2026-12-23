@@ -9,7 +9,7 @@ const releaseQuery='?v=20261223-course6';
 const releaseAssets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js", "js/community-entrance-activity.js"];
 const privatePaths=['community-member-curriculum.html','js/community-member-curriculum.js','js/community-member-practice-backend.js','js/community-study-progress-model.js'];
 const privateAssets=privatePaths.filter(path=>path.endsWith('.js'));
-const targets=[...privatePaths.map(path=>({path,query:''})),...privateAssets.map(path=>({path,query:releaseQuery})),...paths.map(path=>({path,query:''})),...releaseAssets.map(path=>({path,query:releaseQuery}))];
+const targets=[{path:'js/account-session.js',query:releaseQuery},...privatePaths.map(path=>({path,query:''})),...privateAssets.map(path=>({path,query:releaseQuery})),...paths.map(path=>({path,query:''})),...releaseAssets.map(path=>({path,query:releaseQuery}))];
 for(const {path,query} of targets){
  const expected=digest(await readFile(path));let matched=false;
  for(let attempt=0;attempt<6;attempt++){
