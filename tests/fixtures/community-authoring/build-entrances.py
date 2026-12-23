@@ -1,5 +1,7 @@
 from pathlib import Path
 from html import escape as e
+import runpy
+KITS=runpy.run_path(str(Path(__file__).with_name("department-kits.py")))["KITS"]
 root=Path(__file__).resolve().parents[3]
 # Every destination is an existing first-party service or the new public curriculum studio.
 data={
@@ -8,7 +10,7 @@ data={
 ('↗','Choose your next step','Move directly to a department without creating an account. Protected services retain their own sign-in requirements.','Explore the directory','../community.html#departments'),
 ('✉','Ask a question','Use the published contact routes for general enquiries rather than sharing private information in public areas.','Contact the team','../pages/contact.html')],
 ['Choose the service that matches your needs.','Explore public resources first; sign in only when a service requires it.','Contact the team if you cannot find the right place.'],[('Do I need an account?','Public information can be explored without signing in. Member-only services verify your account and assigned access.'),('Is the physical campus open?','The physical campus is a future vision. The current entrance is a digital guide, not a venue or booking service.')]),
-'academy': ('SpeakOut Academy','Learn with purpose.','Discover the Nursery–SS3 curriculum studio, practical learning activities, guided study and the digital classroom.','academy-hero.webp','Browse curriculum','../community-curriculum.html','Enter digital school','../school-without-walls.html',[
+'academy': ('SpeakOut Academy','Learn with purpose.','Discover the Nursery–SS3 curriculum studio, practical learning activities, guided study and the digital classroom.','teen-learning.webp','Browse curriculum','../community-curriculum.html','Enter digital school','../school-without-walls.html',[
 ('Aa','Curriculum studio','Choose a class and subject, study original supplementary lessons, practise and reveal worked answers. See coverage and teacher-review status.','Choose a class','../community-curriculum.html'),
 ('∑','Learning beyond the classroom','Use guided study, virtual laboratories and offline public practice tools at a comfortable pace.','Explore learning tools','../community-offline.html'),
 ('▤','Member learning','Use the existing Academy catalogue for protected approved lessons and role-based access. Public previews do not unlock records or credentials.','Member catalogue','../pages/academy-native-catalogue.html')],
@@ -58,12 +60,17 @@ for slug,(name,headline,intro,image,cta,url,secondary,url2,doors,steps,faq) in d
     cards=''.join('<article class="door"><span class="door-icon" aria-hidden="true">'+e(icon)+'</span><h3>'+e(title)+'</h3><p>'+e(desc)+'</p><a href="'+e(link)+'">'+e(label)+' <span aria-hidden="true">→</span></a></article>' for icon,title,desc,label,link in doors)
     questions=''.join('<details><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>' for q,a in faq)
     stephtml=''.join('<li>'+e(s)+'</li>' for s in steps)
+    ktitle,kdesc,resources=KITS[slug]
+    toolkit='<section id="department-toolkit" class="department-toolkit" aria-labelledby="toolkit-title"><div class="toolkit-intro"><h2 id="toolkit-title">'+e(ktitle)+'</h2><p>'+e(kdesc)+'</p></div><div class="toolkit-grid">'
+    for i,(title,desc,items,label,link) in enumerate(resources,1):
+        toolkit+='<article class="resource-card"><div class="resource-label">'+e(desc)+'</div><h3>'+e(title)+'</h3><ol>'+''.join('<li>'+e(item)+'</li>' for item in items)+'</ol><a href="'+e(link)+'">'+e(label)+' <span aria-hidden="true">→</span></a></article>'
+    toolkit+='</div></section>'
     html=f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f7"><title>{e(name)} | SpeakOut Community</title><meta name="description" content="{e(intro)}"><link rel="icon" href="../images/logo.png"><link rel="stylesheet" href="../css/pages/community-entrance.css"><script type="module" src="../js/account-controls.js"></script></head>
 <body data-department="{slug}"><a class="skip" href="#main">Skip to main content</a><header class="sitebar" data-no-sign-in-metrics><div class="sitebar-inner"><a class="sitebrand" href="../community.html"><img src="../images/logo.png" width="42" height="42" alt=""><span>SpeakOut<small>COMMUNITY</small></span></a><div class="sitebar-actions"><nav class="community-links" aria-label="Community links"><a href="../community.html#departments">All departments</a></nav><div data-account-slot><a class="account-fallback" href="../auth/auth.html#login">Sign in</a></div></div></div></header>
 <main id="main"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../community.html">Community</a><span aria-hidden="true">›</span><a href="../community.html#departments">Departments</a><span aria-hidden="true">›</span><span aria-current="page">{e(name)}</span></nav>
 <section class="entrance-hero" aria-labelledby="entrance-title"><div class="hero-copy"><div class="department-label">{e(name)}</div><h1 id="entrance-title">{e(headline)}</h1><p>{e(intro)}</p><div class="action-row"><a class="action" href="{e(url)}">{e(cta)} <span aria-hidden="true">→</span></a><a class="soft-action" href="{e(url2)}">{e(secondary)}</a></div></div><div class="hero-art"><img src="../images/{image}" alt="" width="1536" height="1024" fetchpriority="high"></div></section>
-<section aria-labelledby="start"><div class="section-heading"><h2 id="start">Choose your next step</h2></div><div class="door-grid">{cards}</div></section>
-<div class="feature-section"><section class="guide-panel"><h2>How to get started</h2><ol>{stephtml}</ol></section><section class="note-panel"><h2>Good to know</h2>{questions}</section></div></main>
+<section aria-labelledby="start"><div class="section-heading"><h2 id="start">Explore this department</h2><a class="toolkit-jump" href="#department-toolkit">Practical resources ↓</a></div><div class="door-grid">{cards}</div></section>
+{toolkit}<div class="feature-section"><section class="guide-panel"><h2>How to get started</h2><ol>{stephtml}</ol></section><section class="note-panel"><h2>Good to know</h2>{questions}</section></div></main>
 <footer class="footer"><span>SpeakOut Mental Health Outreach</span><a href="../community.html">Return to Community</a><a href="../pages/contact.html">Get in touch</a></footer></body></html>'''
     (root/'entrances'/f'{slug}.html').write_text(html+'\n')

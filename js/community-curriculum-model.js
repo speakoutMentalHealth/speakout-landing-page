@@ -1,9 +1,11 @@
+import {WEEKLY_PLANS,EXTENDED_UNITS} from './community-weekly-data.js';
 import {ORIGINAL_UNITS} from './community-curriculum-data.js';
 import {PUBLIC_LEARNING_COLLECTIONS} from './community-access-packs.js';
 
 export const SOURCES={
  early:'https://www.nerdc.gov.ng/content_manager/spc_achievements.html',
  basic:'https://www.nerdc.gov.ng/content_manager/new_curriculum_home.html',
+ senior:'https://www.nerdc.gov.ng/content_manager/new_senior_curriculum_home.html',
  subjects:'https://www.nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf',
  ministry:'https://nerdc.gov.ng/content_manager/pdf_files/Press%20Release%20On%20New%20FG%20Curriculum.pdf'
 };
@@ -48,10 +50,18 @@ const existing=PUBLIC_LEARNING_COLLECTIONS.flatMap(collection=>collection.packs.
  const grade=p.className==='Nursery'?'Nursery 1':p.className;
  return {...p,id:'pack-'+p.id,grade,subject:subjectOf(p,grade),originalSubject:p.subject,term:null,kind:'pack',reviewStatus:'educator-review-pending',source:collection.source,notice:collection.notice};
 }));
-export const LESSONS=[...ORIGINAL_UNITS.map(p=>({...p,kind:'lesson'})),...existing];
+export const LESSONS=[...ORIGINAL_UNITS.map(p=>({...p,kind:'lesson'})),...EXTENDED_UNITS.map(p=>({...p,kind:'lesson'})),...existing];
+export { WEEKLY_PLANS, EXTENDED_UNITS };
+export const getTermPlan=(grade,term)=>WEEKLY_PLANS.find(p=>p.grade===grade&&p.term===Number(term));
+export const getWeeklyLesson=(grade,term,week,strand)=>EXTENDED_UNITS.find(p=>p.grade===grade&&p.term===Number(term)&&p.week===Number(week)&&p.strand===strand);
+export function getTermReview(grade,term){
+ const anchors=EXTENDED_UNITS.filter(p=>p.grade===grade&&p.term===Number(term)&&p.week!==null);
+ const originals=ORIGINAL_UNITS.filter(p=>p.grade===grade&&p.term===Number(term)&&anchors.some(a=>a.subject===p.subject));
+ return [...anchors.flatMap(p=>p.checks.map(check=>({...check,subject:p.subject,title:p.title,id:p.id}))),...originals.map(p=>({question:p.practice,answer:p.answer,subject:p.subject,title:p.title,id:p.id}))];
+}
 export function filterLessons({grade,subject='all',term='all',query=''}) {
  const words=normalize(query).split(/\s+/).filter(Boolean);
- return LESSONS.filter(item=>item.grade===grade&&(subject==='all'||item.subject===subject)&&(term==='all'||(term==='supplementary'?item.term===null:item.term===Number(term)))&&words.every(word=>normalize([item.title,item.subject,item.explanation??'',item.sections?.flatMap(s=>[s.title,...s.blocks.flatMap(b=>b.items)]).join(' ')??''].join(' ')).includes(word)));
+ return LESSONS.filter(item=>item.grade===grade&&(subject==='all'||item.subject===subject)&&(term==='all'||(term==='supplementary'?item.term===null:item.term===Number(term)))&&words.every(word=>normalize([item.title,item.subject,item.explanation??'',item.checks?.map(c=>c.question).join(' ')??'',item.sections?.flatMap(s=>[s.title,...s.blocks.flatMap(b=>b.items)]).join(' ')??''].join(' ')).includes(word)));
 }
 export function countSubject(grade,subject){return LESSONS.filter(p=>p.grade===grade&&p.subject===subject).length;}
 export function getLesson(id){return LESSONS.find(item=>item.id===id);}

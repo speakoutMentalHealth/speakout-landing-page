@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v13'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v14'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -16,7 +16,7 @@ const LEARNING_PATHS = Object.freeze([
   'early-years-counting-pack.html','primary-home-learning-packs.html','upper-primary-home-learning-packs.html','junior-secondary-home-learning-packs.html','senior-secondary-home-learning-packs.html',
   'primary-science-home-learning-packs.html','secondary-science-home-learning-packs.html','social-civic-home-learning-packs.html',
   'css/pages/community-access.css','js/community-access.js','js/community-access-packs.js',
-  'css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js',
+  'css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js',
   'css/learning-shared-theme.css','css/pages/community-surface-system.css','css/pages/education-campus-v3.css','css/pages/education-experience-v2.css','css/pages/education-studio.css','css/pages/education-page-navigation.css','css/pages/virtual-labs.css',
   'js/guided-study-studio.js','js/guided-study-model.js','js/virtual-labs.js','js/virtual-labs-model.js','js/community-planner.js','js/community-planner-model.js'
 ]);

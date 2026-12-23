@@ -139,15 +139,22 @@ try{
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
   await page.locator('a[href="community-curriculum.html"]').click();
-  await waitText('#lesson-count','238');
+  await waitText('#lesson-count','395');
   await page.locator('#grade-select').selectOption('SS 3');
   await page.locator('#subject-filter').selectOption('General Mathematics');
   await page.locator('#term-filter').selectOption('1');
-  await page.locator('.lesson-card').click();
+  await page.locator('[data-lesson="s3-t1-general-mathematics"]').click();
   await waitText('#reader-title','Logarithms and equations');
   await page.locator('.reader-section summary').click();
   assert.match(await page.locator('.reader-section details p').textContent(),/64/);
   await page.screenshot({path:resolve(out,'curriculum-offline.png')});
+  await page.locator('#return-to-list').click();
+  await page.locator('[data-week="3"] summary').click();
+  await page.locator('[data-anchor="weekly-s3-t1-m-w3"]').click();
+  await waitText('#reader-title','Solve quadratic inequalities');
+  await page.locator('.practice-list summary').first().click();assert.match(await page.locator('.practice-list details p').first().textContent(),/1<x<4/);
+  assert.ok(await page.locator('.teaching-visual').isVisible());
+
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
     await page.locator('a[href="guided-study-studio.html"]').click();
   await waitText('#lesson-title','Equivalent fractions');
