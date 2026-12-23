@@ -5,6 +5,8 @@ import { readDashboard, PlatformError, type Dashboard } from './platform';
 import { classifyWorkspace, resolveStageWorkspace, type Workspace } from './role-workspaces';
 import { readLibrary, type LibraryRequest, type LibraryResult } from './library-api';
 import { readAcademy, type AcademyRequest, type AcademyResult } from './academy-api';
+import { readMindCheckStatus } from './mindcheck-api';
+import type { MindCheckStatus } from './mindcheck-model';
 import { STAGING_FIREBASE_CONFIG } from './staging-config';
 
 // Native device pilot is explicitly enabled during a synthetic staging test only.
@@ -61,6 +63,15 @@ export async function loadStageLibrary(user: User, request: LibraryRequest): Pro
   const previous=await verify();
   const result=await readLibrary(()=>user.getIdToken(),request);
   const current=await verify();
+  if(previous.role!==current.role)throw new PlatformError('Your account role changed. Sign in again.',401);
+  return result;
+}
+
+/** Read only the approved current member's synthetic staging status. */
+export async function loadStageMindCheckStatus(user:User):Promise<MindCheckStatus>{
+  const previous=await loadStageRole(user);
+  const result=await readMindCheckStatus(()=>user.getIdToken());
+  const current=await loadStageRole(user);
   if(previous.role!==current.role)throw new PlatformError('Your account role changed. Sign in again.',401);
   return result;
 }

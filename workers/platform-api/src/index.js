@@ -18,6 +18,7 @@ import { parentMembershipPilotRoute, requireLegacyParentApprovalAllowed } from "
 import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
+import {communityMindCheckStatus} from './mindcheck-community-status.js';
 import { firestoreFailure } from "./firestore-error.js";
 import { createPublicMediaCache } from "./public-media-cache.js";
 import { notifyAccount, sendAccountEmail } from "./account-email.js";
@@ -4480,6 +4481,11 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if(path==="/v1/mindcheck/community-status"){
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return communityMindCheckStatus({enabled:false,data});
+    const user=await authenticatedUser(request,env);
+    return communityMindCheckStatus({enabled:true,user,data,get:p=>getDocument(env,p)});
+  }
   if(path==="/v1/library/native"){
     if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return nativeLibraryService({enabled:false,data});
     const user=request.headers.has("Authorization")?await authenticatedUser(request,env):null;
@@ -5922,6 +5928,7 @@ export default {
     const path = new URL(request.url).pathname;
     if(path==="/v1/student-workspace/page"||path==="/v1/academy-workspace/page"||path==="/v1/academy-workspace/native")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/mindcheck/community-status")Object.assign(headers,{"cache-control":"private, no-store"});
     if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
@@ -5971,6 +5978,10 @@ export default {
           429,
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
+      }
+      if(path==="/v1/mindcheck/community-status"){
+        const status=[401,403,429].includes(error.status)?error.status:503;
+        return json({error:status===401?"Authentication required.":status===403?"Approved account required.":"MindCheck status unavailable."},status,headers);
       }
       if(path==="/v1/library/native"){
         const status=[401,403,404,429].includes(error.status)?error.status:503;

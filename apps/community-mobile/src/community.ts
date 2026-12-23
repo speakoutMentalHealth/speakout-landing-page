@@ -50,7 +50,7 @@ export const DEPARTMENT_EXPERIENCE = {
 
 export type Tab = 'home' | 'explore' | 'passport' | 'account';
 export type ActivityId = 'guided-study' | 'virtual-labs' | 'learning-catalog' | 'community-planner';
-export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus'; activity?: ActivityId; academy?: 'protected'; library?: 'native' };
+export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus'; activity?: ActivityId; academy?: 'protected'; library?: 'native'; mindcheck?: 'hub' };
 const ACTIVITY_ACCESS: Partial<Record<DepartmentId, readonly ActivityId[]>> = {
   academy: ['guided-study','virtual-labs','learning-catalog','community-planner'],
   library: ['learning-catalog'],

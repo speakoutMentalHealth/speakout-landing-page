@@ -9,6 +9,10 @@ on:
       - 'apps/community-mobile/src/AcademyLearning.tsx'
       - 'tests/phase-speakout-community-academy-native.test.mjs'
       - 'tests/phase-speakout-community-library-native.test.mjs'
+      - 'tests/phase-speakout-community-mindcheck.test.mjs'
+      - 'js/mindcheck-community-web.js'
+      - 'apps/community-mobile/src/mindcheck-model.ts'
+      - 'apps/community-mobile/src/mindcheck-api.ts'
       - 'js/library-native-web.js'
       - 'js/library-access-policy.js'
       - 'js/content-visibility.js'
@@ -35,8 +39,8 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: workers/platform-api/package-lock.json
-      - name: Verify Academy and Library native contracts
-        run: node --test tests/phase-speakout-community-academy-native.test.mjs tests/phase-speakout-community-library-native.test.mjs
+      - name: Verify Academy, Library and MindCheck native contracts
+        run: node --test tests/phase-speakout-community-academy-native.test.mjs tests/phase-speakout-community-library-native.test.mjs tests/phase-speakout-community-mindcheck.test.mjs
       - name: Install pinned Worker dependencies
         working-directory: workers/platform-api
         run: npm ci
