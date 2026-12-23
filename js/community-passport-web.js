@@ -49,9 +49,8 @@ async function start(){
   window.addEventListener('pagehide',()=>controller.clear());window.addEventListener('pageshow',reload);
   window.addEventListener('offline',()=>controller.clear('offline'));window.addEventListener('online',reload);
   // Departure or logout clears records immediately; account roles are rechecked on refresh.
-  document.addEventListener('click',event=>{if(event.target.closest?.('[data-logout],#logoutBtn,#logoutButton'))controller.clear('hidden');},true);
+  window.addEventListener('click',event=>{if(event.target.closest?.('[data-logout],#logoutBtn,#logoutButton,#logoutLink,.logout'))controller.clear('hidden');},true);
   setInterval(()=>{if(auth.currentUser&&document.visibilityState==='visible')reload();},60000);
-  void import('./account-controls.js').catch(()=>{});
  }catch{render({state:'unavailable'});}
 }
 void start();
