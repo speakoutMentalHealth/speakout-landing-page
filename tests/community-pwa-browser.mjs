@@ -1,0 +1,134 @@
+// Isolated public PWA acceptance: no live backend, real account, or production host.
+import {createServer} from 'node:http';
+import {readFile,mkdir} from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const root=resolve(new URL('..',import.meta.url).pathname);
+const worker=readFileSync(resolve(root,'community-sw.js'),'utf8');
+const list=name=>JSON.parse(worker.match(new RegExp('const '+name+' = Object\\.freeze\\((\\[[\\s\\S]*?\\])\\);'))[1].replaceAll("'",'"'));
+const shell=list('SHELL_PATHS'),learning=list('LEARNING_PATHS');
+const paths=new Set([...shell,...learning,'community-sw.js']);
+const basePath='/speakout-test/';
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
+const observed=[];
+let rejectLearning=true;
+const server=createServer(async(req,res)=>{
+  try{
+    const u=new URL(req.url,'http://localhost');
+    if(!u.pathname.startsWith(basePath)){res.writeHead(404);res.end();return;}
+    const relative=decodeURIComponent(u.pathname.slice(basePath.length));
+    observed.push({path:relative,query:u.search,cookie:req.headers.cookie||'',method:req.method,authorization:req.headers.authorization||''});
+    if(relative==='credential-passport.html'){
+      res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store, private'});res.end('<h1>SYNTHETIC PRIVATE RECORD — never cached</h1>');return;
+    }
+    if(relative==='js/account-controls.js'){res.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});res.end('/* Fixture: no real account or backend initialization. */');return;}
+    if(!paths.has(relative)){res.writeHead(404);res.end();return;}
+    const content=await readFile(resolve(root,relative));
+    const headers={'Content-Type':types[extname(relative)]||'application/octet-stream','Cache-Control':rejectLearning&&relative==='virtual-labs.html'?'private, no-store':'public, max-age=0'};
+    res.writeHead(200,headers);res.end(content);
+  }catch(error){res.writeHead(500);res.end(String(error));}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const base=origin+basePath;
+const out=resolve(root,'artifacts/community-pwa-browser');await mkdir(out,{recursive:true});
+let browser,context;
+try{
+  browser=await chromium.launch({headless:true,executablePath:process.env.PWA_CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+  context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,serviceWorkers:'allow'});
+  // Synthetic cookie checks that offline downloads never carry member credentials.
+  await context.addCookies([{name:'synthetic_session',value:'test-only',url:origin}]);
+  await context.route(url=>url.origin!==origin,route=>route.abort());
+  const page=await context.newPage();
+  const waitText=(selector,text,timeout=25000)=>page.waitForFunction(([sel,expected])=>(document.querySelector(sel)?.textContent||'').includes(expected),[selector,text],{timeout});
+  await page.goto(base+'community.html',{waitUntil:'domcontentloaded'});
+  await waitText('#pwa-offline-status','Not saved.');
+  const identity=await page.evaluate(async()=>({manifest:(await (await fetch(document.querySelector('link[rel=manifest]').href)).json()).display,scope:(await navigator.serviceWorker.ready).scope,controller:!!navigator.serviceWorker.controller}));
+  assert.equal(identity.manifest,'standalone');assert.equal(identity.scope,base);assert.equal(identity.controller,true);
+  // Chromium's actual manifest parser must accept the icon and standalone entry.
+  const cdp=await context.newCDPSession(page);
+  const appManifest=await cdp.send('Page.getAppManifest');
+  assert.equal(appManifest.errors.filter(e=>e.critical).length,0,JSON.stringify(appManifest.errors));
+  const installable=await cdp.send('Page.getInstallabilityErrors');
+  assert.equal(installable.installabilityErrors.length,0,JSON.stringify(installable.installabilityErrors));
+  await page.locator('#pwa-install').scrollIntoViewIfNeeded();
+  await page.screenshot({path:resolve(out,'web-app-phone.png')});
+  await page.locator('#pwa-offline-options summary').click();
+  // Denied no-store public response must not create a false "saved" collection.
+  await page.locator('#pwa-save').click();
+  await waitText('#pwa-status','Could not save the complete collection.');
+  assert.match(await page.locator('#pwa-offline-status').textContent(),/Not saved/);
+  rejectLearning=false;
+  await page.locator('#pwa-save').click();
+  await waitText('#pwa-status','Offline learning collection is ready.');
+  assert.match(await page.locator('#pwa-offline-status').textContent(),/saved on this browser/);
+  await page.screenshot({path:resolve(out,'offline-saved-phone.png')});
+  assert.ok(observed.some(r=>r.path==='community.html'&&r.cookie.includes('synthetic_session')));
+  for(const p of [...shell,...learning])assert.ok(observed.some(r=>r.path===p&&!r.cookie&&!r.authorization),p+' not downloaded anonymously');
+  // Real cache storage proves only explicitly allowlisted anonymous static documents/assets exist.
+  const inventory=async()=>page.evaluate(async()=>{
+    const result={};
+    for(const name of await caches.keys())result[name]=(await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname);
+    return result;
+  });
+  const cached=Object.values(await inventory()).flat().sort();
+  assert.deepEqual(cached,[...shell,...learning].map(p=>basePath+p).sort());
+  const protectedOnline=await page.evaluate(async()=>await (await fetch('credential-passport.html')).text());
+  assert.match(protectedOnline,/SYNTHETIC PRIVATE RECORD/);
+  await page.evaluate(async()=>{await fetch('community.html?token=synthetic');await fetch('community.html',{headers:{Authorization:'Bearer synthetic'}});});
+  assert.deepEqual(Object.values(await inventory()).flat().sort(),cached);
+  // Desktop and compact web app views share the same working PWA controls.
+  await page.setViewportSize({width:1440,height:900});await page.locator('#pwa-install').scrollIntoViewIfNeeded();
+  await page.screenshot({path:resolve(out,'web-app-desktop.png')});
+  await page.setViewportSize({width:320,height:780});
+  const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,panel:document.querySelector('#web-app').getBoundingClientRect().width}));
+  assert.ok(dimensions.document<=dimensions.viewport+1,JSON.stringify(dimensions));
+  await page.setViewportSize({width:390,height:844});
+  // Disable networking completely for the public tool journeys.
+  await context.setOffline(true);
+  const online=await page.evaluate(async()=>Promise.all([
+    fetch('credential-passport.html').then(()=>true,()=>false),
+    fetch('community.html?token=synthetic').then(()=>true,()=>false),
+    fetch('community.html',{headers:{Authorization:'Bearer synthetic'}}).then(()=>true,()=>false),
+    fetch('virtual-lab-activity.html?lab=fractions&token=synthetic').then(()=>true,()=>false)
+  ]));assert.deepEqual(online,[false,false,false,false]);
+  await page.goto(base+'community.html',{waitUntil:'domcontentloaded'});
+  await waitText('#pwa-offline-status','saved on this browser.');
+  await page.getByRole('link',{name:'Learning tools',exact:true}).click();
+  await page.getByRole('heading',{name:'Learn anywhere.'}).waitFor();
+  await page.screenshot({path:resolve(out,'learning-collection-phone.png')});
+  await page.locator('a[href="guided-study-studio.html"]').click();
+  await waitText('#lesson-title','Equivalent fractions');
+  await page.locator('input[name=answer][value="1"]').check();await page.locator('#check').click();
+  assert.match(await page.locator('#feedback').textContent(),/^Correct\./);
+  await page.screenshot({path:resolve(out,'guided-study-offline.png')});
+  await page.goto(base+'virtual-labs.html',{waitUntil:'domcontentloaded'});
+  await page.locator('a[href="virtual-lab-activity.html?lab=fractions"]').click();
+  await waitText('#lab-title','Fraction');
+  await page.locator('#control-selected').press('ArrowRight');
+  assert.match(await page.locator('#result').textContent(),/3\/4/);
+  await page.screenshot({path:resolve(out,'fraction-lab-offline.png')});
+  for(const lab of ['balance','circuit','logic']){
+    await page.goto(base+'virtual-lab-activity.html?lab='+lab,{waitUntil:'domcontentloaded'});
+    await page.locator('#workspace').waitFor({state:'visible'});assert.ok((await page.locator('#result').textContent()).trim());
+  }
+  await page.goto(base+'community-learning-centre.html',{waitUntil:'domcontentloaded'});
+  assert.equal(await page.locator('#dailyResult').textContent(),'3');
+  await page.locator('#minutes').fill('240');
+  assert.equal(await page.locator('#dailyResult').textContent(),'4');
+  for(const pack of learning.filter(p=>p.includes('pack')&&p.endsWith('.html'))){
+    await page.goto(base+pack,{waitUntil:'domcontentloaded'});assert.ok((await page.locator('h1').first().textContent()).trim());
+  }
+  await page.goto(base+'community.html',{waitUntil:'domcontentloaded'});
+  await waitText('#pwa-offline-status','saved on this browser.');
+  await page.locator('#pwa-offline-options summary').click();
+  await page.locator('#pwa-remove').click();
+  await waitText('#pwa-status','Offline learning download removed.');
+  assert.deepEqual(Object.values(await inventory()).flat().sort(),shell.map(p=>basePath+p).sort());
+  await page.goto(base+'guided-study-studio.html',{waitUntil:'domcontentloaded'});
+  assert.equal(page.url(),base+'community-offline.html');await page.getByRole('heading',{name:'Learn anywhere.'}).waitFor();
+  console.log('PASS: installability, anonymous public downloads, protected/query bypass, 320px/390px/desktop, offline guided practice, four labs, planner, eight packs, download removal and missing-pack fallback.');
+}finally{await context?.close();await browser?.close();await new Promise(r=>server.close(r));}

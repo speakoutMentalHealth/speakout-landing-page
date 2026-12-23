@@ -4,8 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F6FA"><title>SpeakOut Community</title>
 <meta name="description" content="Discover SpeakOut's education, wellbeing, library, media and community services.">
-<link rel="icon" href="images/logo.png"><link rel="stylesheet" href="css/pages/community-app.css">
+<link rel="icon" href="images/logo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="images/pwa/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SpeakOut"><link rel="stylesheet" href="css/pages/community-app.css"><link rel="stylesheet" href="css/pages/community-pwa.css">
 <script src="js/community-app.js" defer></script>
+<script src="js/community-pwa.js" defer></script>
 <script type="module" src="js/account-controls.js"></script>
 </head>
 <body>
@@ -29,6 +30,14 @@
           <div class="hero-copy"><p class="hero-kicker">LISTEN · SUPPORT · EMPOWER</p><h2>A place to belong, learn and thrive.</h2><p>Discover learning, wellbeing, resources and opportunities for your next step.</p><a class="hero-button" href="#departments">Explore the community <span aria-hidden="true">→</span></a></div>
           <div class="hero-visual"><img src="images/community.webp" alt="SpeakOut community outreach illustration" width="1536" height="1024" fetchpriority="high"></div>
         </div>
+        <section class="pwa-panel" id="web-app" aria-labelledby="web-app-title" hidden>
+          <div class="pwa-heading"><span class="pwa-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 17h6M12 6v7m-3-3 3 3 3-3"/></svg></span><div><h2 id="web-app-title">SpeakOut web app</h2><p id="pwa-description">Open from your home screen and save public learning tools for offline use.</p></div></div>
+          <div class="pwa-controls"><button class="pwa-btn" id="pwa-install" type="button" aria-controls="pwa-install-help" aria-expanded="false">Install app</button><a class="pwa-btn secondary" href="community-offline.html">Learning tools</a></div>
+          <div class="pwa-help" id="pwa-install-help" hidden><h3>Install from your browser</h3><ol><li>On iPhone or iPad, open in Safari, tap Share, then Add to Home Screen.</li><li>On Android, open the browser menu and look for Install app or Add to Home Screen.</li><li>On a computer, look for Install in your browser address bar or menu.</li></ol><p>Availability depends on your browser; you can always continue here without installing.</p></div>
+          <p class="pwa-network" id="pwa-network" hidden>Connection appears offline. Account services require internet access.</p>
+          <details id="pwa-offline-options"><summary>Manage offline learning</summary><div class="pwa-detail-copy"><p>Save the public guided study, virtual laboratories, capacity planner and eight draft learning packs. The offline collection does not save sign-in credentials, private records or payments.</p><div class="pwa-controls"><button class="pwa-btn" id="pwa-save" type="button" disabled>Save offline collection</button><button class="pwa-btn secondary" id="pwa-remove" type="button" hidden>Remove download</button></div><p id="pwa-offline-status" role="status" aria-live="polite">Checking offline availability…</p></div></details>
+          <p class="pwa-status" id="pwa-status" role="status" aria-live="polite" hidden></p>
+        </section>
         <div class="section-top feature-heading"><div><h2>Explore departments</h2><p>Find the support or opportunity you need.</p></div><a class="inline-link" href="#departments">View all <span aria-hidden="true">→</span></a></div>
         <div class="feature-grid"><a class="feature" href="#department-academy">
 <div class="feature-image"><img src="images/teen-learning.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-learning">A</span></div>
