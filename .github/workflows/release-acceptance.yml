@@ -179,6 +179,10 @@ jobs:
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-staging.json" >> "$GITHUB_ENV"
           echo "FIREBASE_SERVICE_ACCOUNT_FILE=$RUNNER_TEMP/firebase-staging.json" >> "$GITHUB_ENV"
 
+      - name: Fail fast on Community Hosting project admission
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 620 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/community-app-first-native-foundation'
+        run: node tests/staging-hosting-permissions.mjs
+
       - name: Install repository dependencies
         run: npm ci
 
