@@ -273,6 +273,10 @@ jobs:
             xcrun simctl io "$device" screenshot "$file"
             test -s "$file"
           done
+          xcrun simctl openurl "$device" 'speakout-community-dev://department/library/activity/learning-catalog/pack/primary-home-learning-packs-1-math'
+          sleep 3
+          xcrun simctl io "$device" screenshot artifacts/ios/offline-learning-reader.png
+          test -s artifacts/ios/offline-learning-reader.png
           xcrun simctl openurl "$device" 'speakout-community-dev://department/media/channels'
           sleep 3
           xcrun simctl io "$device" screenshot artifacts/ios/media-centre.png

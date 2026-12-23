@@ -25,3 +25,17 @@ test('native resource index retains real source IDs, URLs and review state; same
  for(const r of native.RESOURCE_INDEX)assert.ok(existsSync(new URL('../'+r.resource_url,import.meta.url)),r.resource_url);
  for(const {url} of Object.values(BROWSER_SERVICES)){const loc=new URL(url);if(loc.hostname==='speakoutmentalhealth.org')assert.ok(existsSync(new URL('..'+loc.pathname,import.meta.url)),loc.pathname);}
 });
+
+test('native offline reader is generated from the same eight public browser-cache learning pages',async()=>{
+ const {execFileSync}=await import('node:child_process');
+ const {fileURLToPath}=await import('node:url');
+ const {OFFLINE_PACKS}=await import('../apps/community-mobile/src/offline-packs.ts');
+ const generator=fileURLToPath(new URL('../apps/community-mobile/scripts/generate-offline-packs.mjs',import.meta.url));
+ assert.match(execFileSync(process.execPath,[generator,'--check'],{encoding:'utf8'}),/46 exact rendered variants across 8 source pages/);
+ const browser=readFileSync(new URL('../community-offline.html',import.meta.url),'utf8');
+ const serviceWorker=readFileSync(new URL('../community-sw.js',import.meta.url),'utf8');
+ for(const path of new Set(OFFLINE_PACKS.map(p=>p.source))){
+  assert.ok(browser.includes('href="'+path+'"'),path+' absent from public browser learning hub');
+  assert.ok(serviceWorker.includes("'"+path+"'"),path+' absent from the web public cache');
+ }
+});

@@ -1,9 +1,10 @@
 import React,{useState} from 'react';
-import { Linking, Pressable, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import type { ActivityId, DepartmentId } from './community';
 import { ACTIVITY_INFO } from './department-workspaces';
-import { LABS,LESSONS,practice,checkUnderstanding,fractionModel,balanceModel,circuitModel,logicModel,filterResources,resourceUrl,planCommunity,DEFAULT_PLAN,RESOURCE_INDEX,type Gate,type PlanInput } from './learning-public';
-import { colors,layoutFor } from './design';
+import { LABS,LESSONS,practice,checkUnderstanding,fractionModel,balanceModel,circuitModel,logicModel,planCommunity,DEFAULT_PLAN,type Gate,type PlanInput } from './learning-public';
+import { colors } from './design';
+import { OfflineLearning, OfflineReader } from './OfflineLearning';
 
 function Button({title,onPress,secondary=false,disabled=false}:{title:string;onPress:()=>void;secondary?:boolean;disabled?:boolean}){
  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[s.button,secondary&&s.secondary,(pressed||disabled)&&s.faded]}><Text style={[s.buttonText,secondary&&s.secondaryText]}>{title}</Text></Pressable>;
@@ -58,19 +59,6 @@ function Labs(){
  {id==='fractions'?<Fraction/>:id==='balance'?<Balance/>:id==='circuit'?<Circuit/>:<Logic/>}
  <SelfCheck key={id} question={item.question} choices={item.choices} check={i=>checkUnderstanding(id,i)}/></>;
 }
-function Catalog({guardian}:{guardian:boolean}){
- const [query,setQuery]=useState(''),[level,setLevel]=useState('All'),[error,setError]=useState('');
- const levels=['All',...new Set(RESOURCE_INDEX.filter(r=>!guardian||r.level==='Nursery'||r.level==='Primary 1–3').map(r=>r.level))];
- const results=filterResources(query,level,guardian);
- const {width,fontScale}=useWindowDimensions();const wide=layoutFor(width,fontScale).wideHero;
- return <><View style={s.panel}><Text style={s.body}>{guardian?'Browse early-years and lower-primary draft materials together with a responsible adult.':'This local index contains the existing SpeakOut public home-learning resource groups.'} Topics are available offline; opening a learning pack needs a browser and internet access.</Text><Text style={s.caption}>The catalogue is development-preview material; curriculum and educator review are not certified.</Text></View>
- <TextInput accessibilityLabel="Search learning resources" placeholder="Search topics or subjects" placeholderTextColor={colors.muted} autoCapitalize="none" value={query} onChangeText={setQuery} style={s.input}/>
- <Choices values={levels.map(id=>({id,label:id}))} value={level} onChange={setLevel}/>
- <Text accessibilityLiveRegion="polite" style={s.caption}>{results.length} resource {results.length===1?'group':'groups'}</Text>
- {error!==''&&<Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
- {results.length===0?<View style={s.panel}><Text style={s.body}>No matching resources. Try another topic or level.</Text><Button title="Reset filters" secondary onPress={()=>{setQuery('');setLevel('All');}}/></View>:<View style={s.grid}>{results.map(r=><View key={r.id} style={[s.panel,s.resource,wide&&{width:'48.4%'}]}><Text style={s.eyebrow}>{r.level} · {r.subject}</Text><Text style={s.h2}>{r.topic}</Text><Text style={s.caption}>Supplementary draft · unreviewed</Text><Button title="Open learning pack in browser" secondary onPress={()=>{setError('');const url=resourceUrl(r.id);if(url)Linking.openURL(url).catch(()=>setError('Unable to open your browser. The index remains available offline.'));}}/></View>)}</View>}
- </>;
-}
 const PLAN_FIELDS:readonly {key:keyof PlanInput;label:string;min:number;max:number;step:number}[]=[
  {key:'minutes',label:'Available minutes per day',min:60,max:480,step:15},{key:'sessionMinutes',label:'Minutes per session',min:20,max:120,step:5},{key:'transition',label:'Transition minutes',min:0,max:30,step:5},{key:'days',label:'Days per week',min:1,max:7,step:1},{key:'groups',label:'Learning groups',min:1,max:12,step:1},{key:'learnersPerGroup',label:'Learners per group',min:1,max:50,step:1}];
 function Planner(){
@@ -78,11 +66,12 @@ function Planner(){
  return <><View style={s.panel}><Text style={s.body}>Adjust the example capacity of a proposed learning space. These estimates do not schedule sessions, register participants or reserve a venue.</Text>{PLAN_FIELDS.map(f=><Stepper key={f.key} label={f.label} min={f.min} max={f.max} step={f.step} value={input[f.key]} onChange={v=>setInput(prev=>({...prev,[f.key]:v}))}/>)}<Button title="Reset example values" secondary onPress={()=>setInput({...DEFAULT_PLAN})}/></View>
  <View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Illustrative capacity</Text><View style={s.grid}>{[{v:m.daily,t:'Sessions per day'},{v:m.weeklySlots,t:'Weekly slots'},{v:m.learners,t:'Learners'},{v:m.minimumSessionsPerGroup,t:'Minimum sessions per group'}].map(x=><View key={x.t} style={s.stat}><Text style={s.metric}>{x.v}</Text><Text style={s.caption}>{x.t}</Text></View>)}</View><Text style={s.body}>{m.minimumSessionsPerGroup===0?'Not every group can receive a session in this proposed week. Increase capacity or reduce groups.':m.groupsWithExtraSession+' groups could receive one extra session in an evenly rotated week.'}</Text><Text style={s.caption}>No actual reservation is made.</Text></View></>;
 }
-export function LearningActivity({id,department,onBack}:{id:ActivityId;department:DepartmentId;onBack:()=>void}){
+export function LearningActivity({id,department,pack,onBack,onPack,onClosePack,onActivity}:{id:ActivityId;department:DepartmentId;pack?:string;onBack:()=>void;onPack:(id:string)=>void;onClosePack:()=>void;onActivity:(id:ActivityId)=>void}){
+ if(id==='learning-catalog'&&pack)return <OfflineReader id={pack} guardian={department==='children'} onBack={onClosePack}/>;
  const item=ACTIVITY_INFO[id];
  return <><Pressable accessibilityRole="button" onPress={onBack} style={s.back}><Text style={s.link}>‹  Back to department</Text></Pressable>
  <View style={s.hero}><View style={s.heroMark}><Text accessible={false} style={s.heroSymbol}>{item.mark}</Text></View><View style={s.heroCopy}><Text style={s.heroEyebrow}>NATIVE · OFFLINE</Text><Text accessibilityRole="header" style={s.heroTitle}>{item.title}</Text><Text style={s.heroBody}>{item.description}</Text></View></View>
- {id==='guided-study'?<GuidedStudy/>:id==='virtual-labs'?<Labs/>:id==='learning-catalog'?<Catalog guardian={department==='children'}/>:<Planner/>}
+ {id==='guided-study'?<GuidedStudy/>:id==='virtual-labs'?<Labs/>:id==='learning-catalog'?<OfflineLearning guardian={department==='children'} onPack={onPack} onActivity={department==='academy'?onActivity:undefined}/>:<Planner/>}
  <Text style={s.caption}>Public development activity. No account, result history or private information is saved.</Text></>;
 }
 const s=StyleSheet.create({

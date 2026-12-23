@@ -3,6 +3,8 @@
  * A place is a conceptual campus mapping, not a claim that a physical building exists.
  * Route identifiers are stable; web pages remain separate, guarded web journeys.
  */
+import {offlinePack} from './offline-packs.ts';
+
 export const DIRECTORY_VERSION = '2026-12-23.1';
 const SITE = 'https://speakoutmentalhealth.org';
 const MINDCHECK = 'https://mindcheck.speakoutmentalhealth.org';
@@ -50,7 +52,7 @@ export const DEPARTMENT_EXPERIENCE = {
 
 export type Tab = 'home' | 'explore' | 'passport' | 'account';
 export type ActivityId = 'guided-study' | 'virtual-labs' | 'learning-catalog' | 'community-planner';
-export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus'; activity?: ActivityId; academy?: 'protected'; library?: 'native'; mindcheck?: 'hub'; media?: 'studio'|'kids'; participation?: 'events'|'contribution'|'welfare' };
+export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus'; activity?: ActivityId; pack?: string; academy?: 'protected'; library?: 'native'; mindcheck?: 'hub'; media?: 'studio'|'kids'; participation?: 'events'|'contribution'|'welfare' };
 const ACTIVITY_ACCESS: Partial<Record<DepartmentId, readonly ActivityId[]>> = {
   academy: ['guided-study','virtual-labs','learning-catalog','community-planner'],
   library: ['learning-catalog'],
@@ -74,6 +76,12 @@ export function parseDepartmentLink(url: string): Route | null {
   }
   if(url==='speakout-community-dev://department/media/channels')return {tab:'explore',department:'media',media:'studio'};
   if(url==='speakout-community-dev://department/children/family-media')return {tab:'explore',department:'children',media:'kids'};
+  const reader = /^speakout-community-dev:\/\/department\/([a-z-]+)\/activity\/learning-catalog\/pack\/([a-z0-9-]+)$/.exec(url);
+  if(reader){
+    const department=reader[1];
+    if(!isActivityAllowed(department,'learning-catalog')||!offlinePack(reader[2],department==='children'))return null;
+    return {tab:'explore',department:department as DepartmentId,activity:'learning-catalog',pack:reader[2]};
+  }
   const match = /^speakout-community-dev:\/\/department\/([a-z-]+)(?:\/activity\/([a-z-]+))?$/.exec(url);
   if (!match || !departmentById(match[1])) return null;
   const department=match[1] as DepartmentId;

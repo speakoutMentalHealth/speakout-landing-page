@@ -145,12 +145,23 @@ tap_label 'Increase Selected parts'
 # Feedback is a live React Native calculation, not a captured static web page.
 wait_for_view '3/4 = 3/4' fraction-lab-result scroll
 open_activity library learning-catalog
-wait_for_view 'Learning resource index' resource-index
-tap_label 'Search learning resources'
+wait_for_view 'Learn Anywhere' resource-index
+tap_label 'Search learning packs'
 adb shell input text Mathematics
-wait_for_view '4 resource groups' resource-search scroll
+wait_for_view '12 learning packs' resource-search scroll
+# A fresh native reader is reached through a strictly allowlisted public deep link;
+# the app UID still has both IPv4 and IPv6 OUTPUT denied.
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/library/activity/learning-catalog/pack/primary-home-learning-packs-1-math' -p "$package" | tee "$out/pack-reader-link.txt"
+wait_for_view 'Counting and comparing numbers to 20' pack-reader
+wait_for_view 'Count objects up to 20 and identify which of two small groups has more.' pack-reader-content scroll
+tap_label 'Show answer guide'
+wait_for_view 'Hide answer guide' pack-reader-answers
+adb shell input keyevent 4
+wait_for_view 'Learn Anywhere' pack-reader-back
 open_activity children learning-catalog
-wait_for_view '5 resource groups' guardian-index scroll
+wait_for_view '13 learning packs' guardian-index scroll
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/children/activity/learning-catalog/pack/senior-secondary-home-learning-packs-2-math' -p "$package"
+wait_for_view '13 learning packs' guardian-blocked-reader
 open_activity recreation community-planner
 wait_for_view 'Community session planner' community-planner
 echo 'Native public activities, offline interactive reactions and guardian resource filtering passed.'

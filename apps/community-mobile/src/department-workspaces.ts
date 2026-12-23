@@ -29,8 +29,8 @@ export type Workspace = {
 export const WORKSPACES = {
   reception:{title:'Find your way',description:'Start with the organisation, its programmes or the right contact channel.',activities:[],services:['about','programs','contact']},
   academy:{title:'Learning studio',description:'Practise and explore directly in the app, even without a connection.',activities:['guided-study','virtual-labs','learning-catalog','community-planner'],services:['classrooms','academy'],note:'Original supplementary practice and draft resource discovery; not accredited teaching or graded assessments.'},
-  library:{title:'Reading & resource discovery',description:'Browse the offline index of public supplementary learning resources, or visit the existing book collection.',activities:['learning-catalog'],services:['livingLibrary','catalogue','bookstore'],note:'The offline index is metadata only. Books, protected reading, purchases and downloads remain subject to the existing service and rights.'},
-  children:{title:'Explore together',description:'A guardian or educator can browse suitable supplementary resource groups and existing learning services.',activities:['learning-catalog'],services:['classrooms','kiddiesTV'],note:'Use with a responsible adult. No child account, profile, age collection, chat or private record is created in this pilot.'},
+  library:{title:'Reading & resource discovery',description:'Read public supplementary practice packs offline, or visit the existing book collection.',activities:['learning-catalog'],services:['livingLibrary','catalogue','bookstore'],note:'Public supplementary drafts are bundled for offline reading. Books, protected reading, purchases and downloads remain subject to the existing service and rights.'},
+  children:{title:'Explore together',description:'A guardian or educator can read suitable supplementary practice packs and existing learning services.',activities:['learning-catalog'],services:['classrooms','kiddiesTV'],note:'Use with a responsible adult. No child account, profile, age collection, chat or private record is created in this pilot.'},
   wellbeing:{title:'Wellbeing resource centre',description:'Find the existing public information and established support pathways.',activities:[],services:['resources','mindcheck','contact'],note:'This is resource navigation, not a clinical assessment, emergency service or confidential counselling. MindCheck retains its own safeguards.'},
   welfare:{title:'Support & programmes',description:'Discover the organisation’s existing programmes and contact channels.',activities:[],services:['programs','contact','resources'],note:'No beneficiary application, financial information, case notes or eligibility decisions are collected in the app.'},
   media:{title:'Media centre',description:'Choose an established channel or discover new community announcements.',activities:[],services:['television','kiddiesTV','news'],note:'Playback, content permissions and age-sensitive media remain in the existing services.'},
@@ -42,7 +42,7 @@ export const WORKSPACES = {
 export const ACTIVITY_INFO = {
   'guided-study':{title:'Guided study',description:'Three worked examples and self-check questions',mark:'✓'},
   'virtual-labs':{title:'Virtual laboratories',description:'Four interactive supplementary models',mark:'◉'},
-  'learning-catalog':{title:'Learning resource index',description:'Search public draft resource groups offline',mark:'▤'},
+  'learning-catalog':{title:'Learn Anywhere',description:'Read public supplementary practice packs offline',mark:'▤'},
   'community-planner':{title:'Community session planner',description:'Explore illustrative capacity and weekly sessions',mark:'▦'},
 } as const satisfies Record<ActivityId,{title:string;description:string;mark:string}>;
 
