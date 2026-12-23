@@ -129,6 +129,7 @@ try{
   await waitText('#pwa-status','Offline learning download removed.');
   assert.deepEqual(Object.values(await inventory()).flat().sort(),shell.map(p=>basePath+p).sort());
   await page.goto(base+'guided-study-studio.html',{waitUntil:'domcontentloaded'});
+  await page.screenshot({path:resolve(out,'after-removal-offline.png')});
   assert.equal(page.url(),base+'community-offline.html');await page.getByRole('heading',{name:'Learn anywhere.'}).waitFor();
   console.log('PASS: installability, anonymous public downloads, protected/query bypass, 320px/390px/desktop, offline guided practice, four labs, planner, eight packs, download removal and missing-pack fallback.');
 }finally{await context?.close();await browser?.close();await new Promise(r=>server.close(r));}

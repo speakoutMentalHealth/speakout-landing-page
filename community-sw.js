@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v1'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v2'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -51,7 +51,7 @@ function contentTypeMatches(url,type){
 }
 async function publicResponse(url){
   // Explicitly omit authentication cookies/headers and reject redirects. Never store a private/no-store or varied-by-identity response.
-  const request=new Request(url,{credentials:'omit',cache:'reload',redirect:'error'});
+  const request=new Request(url,{credentials:'omit',cache:'no-store',redirect:'error'});
   const response=await fetch(request);
   const type=response.headers.get('Content-Type')||'';
   const cacheControl=response.headers.get('Cache-Control')||'';
@@ -94,9 +94,10 @@ self.addEventListener('fetch',event=>{
   if(!entry)return;
   const {name,url}=entry;
   event.respondWith((async()=>{
-    // Online requests keep their normal web behavior. Never write them to Cache Storage.
-    // Only static, prevalidated, anonymous responses may be used as offline fallback.
-    try{return await fetch(event.request);}
+    // Online requests retain their credentials and normal responses, but bypass the
+    // browser HTTP cache so removing a public download really removes its offline copy.
+    // Never write them to Cache Storage. Only prevalidated anonymous responses are fallbacks.
+    try{return await fetch(event.request,{cache:'no-store'});}
     catch(error){
       const cached=await caches.has(name)?await (await caches.open(name)).match(url):undefined;
       if(cached)return cached;

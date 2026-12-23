@@ -24,6 +24,8 @@ test('cache policy is an explicit complete public-only inventory with anonymous 
   }
   assert.match(worker,/credentials:'omit'/);assert.match(worker,/redirect:'error'/);assert.match(worker,/response\.redirected/);assert.match(worker,/no-store/);assert.match(worker,/url\.search/);assert.match(worker,/request\.method!=='GET'/);assert.match(worker,/request\.headers\.has\('Authorization'\)/);
   assert.match(worker,/Never write them to Cache Storage/);
+  assert.match(worker,/fetch\(event\.request,\{cache:'no-store'\}\)/);
+  assert.match(worker,/credentials:'omit',cache:'no-store'/);
   assert.match(worker,/name\.startsWith\(PREFIX\)/);
   assert.doesNotMatch(client,/localStorage|sessionStorage|indexedDB|document\.cookie|firebase/);
 });
