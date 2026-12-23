@@ -1,4 +1,4 @@
-import {WEEKLY_PLANS,EXTENDED_UNITS} from './community-weekly-data.js';
+import {WEEKLY_PLANS,EXTENDED_UNITS} from './community-weekly-data.js?v=20261223-weekly2';
 import {ORIGINAL_UNITS} from './community-curriculum-data.js';
 import {PUBLIC_LEARNING_COLLECTIONS} from './community-access-packs.js';
 

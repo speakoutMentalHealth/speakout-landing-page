@@ -1,5 +1,5 @@
-import {GRADES,GRADE_GROUPS,gradeSlug,offerings,LESSONS,WEEKLY_PLANS,filterLessons,countSubject,getLesson,getTermPlan,getWeeklyLesson,getTermReview} from './community-curriculum-model.js';
-import {renderTeachingVisual} from './community-teaching-visuals.js';
+import {GRADES,GRADE_GROUPS,gradeSlug,offerings,LESSONS,WEEKLY_PLANS,filterLessons,countSubject,getLesson,getTermPlan,getWeeklyLesson,getTermReview} from './community-curriculum-model.js?v=20261223-weekly2';
+import {renderTeachingVisual} from './community-teaching-visuals.js?v=20261223-weekly2';
 const q=id=>document.getElementById(id),el=(tag,text='',className='')=>{const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;};
 const gradeSelect=q('grade-select'),subjectSelect=q('subject-filter'),termSelect=q('term-filter'),search=q('topic-search'),grid=q('lesson-grid'),catalogue=q('catalogue'),reader=q('reader'),planTerm=q('plan-term');
 let grade='Primary 1',previousCard=null,limit=18;

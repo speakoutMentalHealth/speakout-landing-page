@@ -5,18 +5,21 @@ import assert from 'node:assert/strict';
 const origin='https://speakout-portal-staging.web.app';
 const paths=['community.html','community-passport.html','community-events.html','community-contribution.html','community-welfare.html','community-media.html','community-kiddies.html','community-offline.html','community-access.html','css/pages/community-access.css','js/community-access.js','js/community-access-packs.js','mindcheck-community.html','community-learning-centre.html','manifest.webmanifest','community-sw.js','css/pages/community-app.css','css/pages/community-passport.css','js/community-passport-model.js','js/community-passport-controller.js','js/community-passport-web.js','js/community-events-web.js','js/firebase-config.js','js/platform-config.js','entrances/reception.html','entrances/academy.html','entrances/library.html','entrances/children.html','entrances/wellbeing.html','entrances/welfare.html','entrances/media.html','entrances/events.html','entrances/contribution.html','entrances/recreation.html','community-curriculum.html','css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js','library-welcome.html'];
 const digest=b=>createHash('sha256').update(b).digest('hex');
-for(const path of paths){
+const releaseQuery='?v=20261223-weekly2';
+const releaseAssets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js"];
+const targets=[...paths.map(path=>({path,query:''})),...releaseAssets.map(path=>({path,query:releaseQuery}))];
+for(const {path,query} of targets){
  const expected=digest(await readFile(path));let matched=false;
  for(let attempt=0;attempt<6;attempt++){
   try{
-   const response=await fetch(origin+'/'+path,{cache:'no-store',redirect:'error',headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(20000)});
+   const response=await fetch(origin+'/'+path+query,{cache:'no-store',redirect:'error',headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(20000)});
    if(response.ok&&digest(Buffer.from(await response.arrayBuffer()))===expected){
-    if(path==='community-sw.js'||path==='manifest.webmanifest')assert.match(response.headers.get('cache-control')||'',/no-cache|no-store|max-age=0/i);
+    if(path==='community-sw.js'||path==='manifest.webmanifest'||path==='community-curriculum.html'||path.startsWith('entrances/')||releaseAssets.includes(path))assert.match(response.headers.get('cache-control')||'',/no-cache|no-store|max-age=0/i);
     matched=true;break;
    }
   }catch{}
   await new Promise(r=>setTimeout(r,3000));
  }
- assert.ok(matched,'Staging Hosting bytes or cache policy differ: '+path);
+ assert.ok(matched,'Staging Hosting bytes or cache policy differ: '+path+query);
 }
-console.log('PASS: exact staging Hosting bytes and PWA revalidation for '+paths.length+' Community assets.');
+console.log('PASS: exact staging Hosting bytes and PWA revalidation for '+targets.length+' Community asset URLs.');

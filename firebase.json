@@ -103,6 +103,54 @@
         ]
       },
       {
+        "source": "/community-curriculum.html",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/entrances/**",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/css/pages/community-entrance.css",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/css/pages/community-curriculum.css",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-curriculum.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-curriculum-model.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-weekly-data.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-teaching-visuals.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
         "source": "**",
         "headers": [
           {

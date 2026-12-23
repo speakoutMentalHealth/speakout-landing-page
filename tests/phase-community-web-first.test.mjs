@@ -89,3 +89,17 @@ test('visual aids map to real lessons, and service pages provide direct practica
  for(const id of VISUAL_IDS)assert.ok(getLesson(id)?.checks?.length,id);
  for(const [slug,page] of [['library','library-welcome.html'],['children','community-kiddies.html'],['wellbeing','mindcheck-community.html'],['welfare','community-welfare.html'],['media','community-media.html'],['events','community-events.html'],['contribution','community-contribution.html']]) assert.ok(read(page).includes('entrances/'+slug+'.html#department-toolkit'));
 });
+
+test('release assets are explicitly versioned together and revalidated without broad caching',()=>{
+ const version='?v=20261223-weekly2',assets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js"],page=read('community-curriculum.html'),worker=read('community-sw.js'),hosting=JSON.parse(read('firebase.json')).hosting;
+ for(const asset of assets.slice(0,3))assert.ok(page.includes(asset+version));
+ for(const asset of [assets[3],assets[5]])assert.ok(read('js/community-curriculum.js').includes('./'+asset.split('/').pop()+version));
+ assert.ok(read('js/community-curriculum-model.js').includes('./community-weekly-data.js'+version));
+ for(const slug of departments)assert.ok(read('entrances/'+slug+'.html').includes(assets[0]+version));
+ assert.ok(worker.includes("RELEASE_QUERY = '"+version+"'"));
+ for(const route of ['community-curriculum.html','entrances/**',...assets]){
+  const header=hosting.headers.find(h=>h.source==='/'+route)?.headers.find(h=>h.key==='Cache-Control');
+  assert.match(header?.value||'',/max-age=0/);
+ }
+ assert.equal(getWeeklyLesson('SS 2',3,7,'M').title,'Estimate mean from grouped data');
+});

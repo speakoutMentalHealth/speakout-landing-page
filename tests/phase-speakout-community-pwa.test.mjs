@@ -75,6 +75,13 @@ test('service-worker execution rejects protected and arbitrary query requests an
   assert.equal(run('cacheFor(input)',new Request(scope+'community.html',{method:'POST'})),null);
   assert.equal(run('cacheFor(input)',new Request('https://other.test/community.html')),null);
   assert.equal(run('cacheFor(input)',new Request(scope+'virtual-lab-activity.html?lab=fractions')).url,scope+'virtual-lab-activity.html');
+  const version='?v=20261223-weekly2';
+  const releaseAssets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js"];
+  for(const path of releaseAssets){
+    assert.equal(run('cacheFor(input)',new Request(scope+path+version)).url,scope+path);
+    for(const query of ['?v=old',version+'&token=x'])assert.equal(run('cacheFor(input)',new Request(scope+path+query)),null,path+query);
+  }
+  for(const path of ['community-curriculum.html','community.html','auth/auth.html','js/account-controls.js'])assert.equal(run('cacheFor(input)',new Request(scope+path+version)),null,path);
   const command=async action=>{
     let result,promise;
     listeners.message({source:{url:scope+'community.html'},data:{action},ports:[{postMessage:value=>result=value}],waitUntil:p=>promise=p});
@@ -88,6 +95,8 @@ test('service-worker execution rejects protected and arbitrary query requests an
   let response;
   listeners.fetch({request:new Request(scope+'virtual-lab-activity.html?lab=fractions'),respondWith:p=>response=p});
   assert.equal((await response).url,scope+'virtual-lab-activity.html');
+  listeners.fetch({request:new Request(scope+releaseAssets[2]+version),respondWith:p=>response=p});
+  assert.equal((await response).url,scope+releaseAssets[2]);
   assert.equal((await command('remove')).saved,false);
   assert.equal(memory.size,1);
 });

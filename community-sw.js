@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v14'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v15'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -26,15 +26,20 @@ const communityUrl = new URL('community.html',SCOPE).href;
 const offlineUrl = new URL('community-offline.html',SCOPE).href;
 const labActivityUrl = new URL('virtual-lab-activity.html',SCOPE).href;
 const LAB_QUERIES = new Set(['?lab=fractions','?lab=balance','?lab=circuit','?lab=logic']);
+const RELEASE_QUERY = '?v=20261223-weekly2';
+const releaseUrls = new Set([
+  'css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-weekly-data.js','js/community-teaching-visuals.js'
+].map(path=>new URL(path,SCOPE).href));
 function cacheFor(request){
   if(request.method!=='GET'||request.headers.has('Authorization')||request.headers.has('Range'))return null;
   const url=new URL(request.url);
-  // The only query-bearing routes allowed are the four fixed public lab selectors.
-  // They resolve to the same static HTML offline. All other query-bearing URLs, APIs,
-  // authentication routes and external requests pass through untouched.
+  // Allow only the four public lab selectors and the exact release query on six static assets.
+  // Normalize these to their explicitly downloaded public files. All other queries,
+  // authentication routes, APIs and external requests pass through untouched.
   if(url.origin!==SCOPE.origin)return null;
   if(url.search){
-    if(!LAB_QUERIES.has(url.search)||url.origin+url.pathname!==labActivityUrl)return null;
+    const clean=url.origin+url.pathname;
+    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean)))return null;
     url.search='';
   }
   if(shellUrls.has(url.href))return {name:SHELL,url:url.href};

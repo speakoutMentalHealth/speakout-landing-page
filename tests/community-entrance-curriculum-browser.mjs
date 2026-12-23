@@ -8,6 +8,10 @@ const slugs=['reception','academy','library','children','wellbeing','welfare','m
 try{
  for(const [width,height] of [[320,780],[390,844],[820,1100],[1440,1000]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});await page.emulateMedia({reducedMotion:'reduce'});await page.route('https://**/*',route=>route.abort());
+  const releaseQuery='?v=20261223-weekly2',versioned=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js"],requested=new Set();
+  // Block the old same-path URLs as a regression for stale returning-browser module caches.
+  await page.route(url=>versioned.some(path=>url.pathname==='/'+path)&&!url.search,route=>route.abort());
+  page.on('request',request=>{const url=new URL(request.url());if(url.search===releaseQuery)requested.add(url.pathname.slice(1));});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const slug of slugs){
    await page.goto(base+'/entrances/'+slug+'.html',{waitUntil:'networkidle'});
@@ -17,7 +21,7 @@ try{
    if(width===390||width===1440)await page.screenshot({path:out+'/entrance-'+slug+'-'+width+'.png',fullPage:true});
   }
   await page.goto(base+'/community-curriculum.html#nursery-1',{waitUntil:'networkidle'});await page.locator('#studio').waitFor({state:'visible'});
-  assert.equal(await page.locator('#lesson-count').innerText(),'395');assert.equal(await page.locator('#class-title').innerText(),'Nursery 1');
+  assert.equal(await page.locator('#lesson-count').innerText(),'395');assert.deepEqual([...requested].sort(),[...versioned].sort());assert.equal(await page.locator('#class-title').innerText(),'Nursery 1');
   const mobile=width<=620;
   if(mobile)await page.locator('#grade-select').selectOption('Primary 4');else await page.locator('button[data-grade="Primary 4"]').click();
   assert.equal(await page.locator('#class-title').innerText(),'Primary 4');
