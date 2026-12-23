@@ -20,6 +20,8 @@ import { MindCheckHub } from './src/MindCheckHub';
 import { mindCheckURL, type MindCheckJourney } from './src/mindcheck-model';
 import { MediaCentre, type MediaTarget } from './src/MediaCentre';
 import { mediaURL, familyURL, episodeURL } from './src/media-model';
+import { ParticipationHub, type ParticipationTarget } from './src/ParticipationHub';
+import { participationURL, articleURL, type ParticipationMode } from './src/participation-model';
 
 const ios = Platform.OS === 'ios';
 const TABS: { id: Tab; name: string }[] = [
@@ -104,7 +106,7 @@ function Home({ route, lowData, workspace }: { route: (route: Route) => void; lo
   </>;
 }
 
-function Explore({ open, selected, back, lowData, campus, setCampus, activity, openActivity, backActivity, openAcademy, openLibrary, openMindCheck, openMedia, openKids }: { open: (id: DepartmentId) => void; selected?: DepartmentId; back: () => void;lowData:boolean;campus:boolean;setCampus:(value:boolean)=>void;activity?:ActivityId;openActivity:(id:ActivityId)=>void;backActivity:()=>void;openAcademy:()=>void;openLibrary:()=>void;openMindCheck:()=>void;openMedia:()=>void;openKids:()=>void }) {
+function Explore({ open, selected, back, lowData, campus, setCampus, activity, openActivity, backActivity, openAcademy, openLibrary, openMindCheck, openMedia, openKids, openParticipation }: { open: (id: DepartmentId) => void; selected?: DepartmentId; back: () => void;lowData:boolean;campus:boolean;setCampus:(value:boolean)=>void;activity?:ActivityId;openActivity:(id:ActivityId)=>void;backActivity:()=>void;openAcademy:()=>void;openLibrary:()=>void;openMindCheck:()=>void;openMedia:()=>void;openKids:()=>void;openParticipation:(mode:ParticipationMode)=>void }) {
   const [query, setQuery] = useState('');
   const [zone,setZone]=useState<'All'|Department['zone']>('All');
   const [error, setError] = useState('');
@@ -130,6 +132,9 @@ function Explore({ open, selected, back, lowData, campus, setCampus, activity, o
       {selected==='wellbeing'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>MindCheck wellbeing hub</Text><Text style={s.body}>Find age-appropriate journeys, private check-ins, wellbeing resources and support through MindCheck’s existing safeguards.</Text><Action title="Explore MindCheck" onPress={openMindCheck}/></View>}
       {selected==='media'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Watch, listen and discover</Text><Text style={s.body}>Browse the current public video catalogue, live and audio channels, and a separate family-learning entrance.</Text><Action title="Explore Media Centre" onPress={openMedia}/></View>}
       {selected==='children'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Kiddies TV · Family learning</Text><Text style={s.body}>Choose reviewed educational videos by learning stage with caregiver guidance.</Text><Action title="Explore Kiddies TV" onPress={openKids}/></View>}
+      {selected==='events'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Community calendar &amp; news</Text><Text style={s.body}>Find published events and announcements by topic, category or listed month.</Text><Action title="Explore Community Events" onPress={()=>openParticipation('events')}/></View>}
+      {selected==='contribution'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Make your contribution</Text><Text style={s.body}>Find established volunteer, learning resource, partnership and support pathways.</Text><Action title="Explore Contribution Centre" onPress={()=>openParticipation('contribution')}/></View>}
+      {selected==='welfare'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Find a support pathway</Text><Text style={s.body}>Discover existing programmes and resources without submitting confidential information.</Text><Action title="Explore Welfare &amp; social support" onPress={()=>openParticipation('welfare')}/></View>}
       <DepartmentWorkspace department={selected} onActivity={openActivity} onBrowser={url=>{setError('');if(url==='https://mindcheck.speakoutmentalhealth.org/'){openMindCheck();return;}if(url===mediaURL('tv')){openMedia();return;}if(url===mediaURL('kids')){openKids();return;}Linking.openURL(url).catch(()=>setError('Unable to open your browser.'));}}/>
       {!!error&&<Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
       <View style={[s.detailGrid,layout.wideHero&&s.detailGridWide]}>
@@ -328,6 +333,13 @@ function CommunityApp() {
     if(closeFailed.current||AppState.currentState!=='active')throw new Error('Media browser handoff unavailable.');
     await Linking.openURL(url);
   },[logout]);
+  const openParticipationWeb=useCallback(async (target:ParticipationTarget)=>{
+    const url=target.kind==='article'?articleURL(target.id,STAGING_AUTH_ENABLED):target.kind==='link'?participationURL(target.key,STAGING_AUTH_ENABLED):null;
+    if(!url)throw new Error('Unsupported participation destination.');
+    await logout('Native session cleared before opening the existing browser service.');
+    if(closeFailed.current||AppState.currentState!=='active')throw new Error('Browser handoff unavailable.');
+    await Linking.openURL(url);
+  },[logout]);
   const load = useCallback(async (credentials?: {email:string,password:string})=>{
     if (busyRef.current || closingRef.current) return;
     if (closeFailed.current) { setMessage('Restart this app before signing in.');return; }
@@ -404,6 +416,7 @@ function CommunityApp() {
   },[generation,logout]);
   useEffect(()=>{
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{
+      if(route.participation){setRoute({tab:'explore',department:route.department});return true;}
       if(route.media){setRoute(route.department==='media'&&route.media==='kids'?{tab:'explore',department:'media',media:'studio'}:{tab:'explore',department:route.department});return true;}
       if(route.department==='wellbeing'&&route.mindcheck){setRoute({tab:'explore',department:'wellbeing'});return true;}
       if(route.department==='library'&&route.library){setRoute({tab:'explore',department:'library'});return true;}
@@ -437,13 +450,14 @@ function CommunityApp() {
     <View style={[s.shell,layout.rail&&s.shellWide]}>
       {layout.rail&&renderNav(true)}
       {!foreground ? <View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Private information is hidden.</Text></View> :
-        <ScrollView ref={libraryScrollRef} style={s.scrollOuter} key={route.tab+(route.department||'')+(route.activity||'')+(route.academy||'')+(route.library||'')+(route.mindcheck||'')+(route.media||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll,{paddingHorizontal:layout.gutter}]}>
+        <ScrollView ref={libraryScrollRef} style={s.scrollOuter} key={route.tab+(route.department||'')+(route.activity||'')+(route.academy||'')+(route.library||'')+(route.mindcheck||'')+(route.media||'')+(route.participation||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll,{paddingHorizontal:layout.gutter}]}>
           {route.tab==='home'&&<Home route={setRoute} lowData={lowData} workspace={workspace}/>}
           {route.tab==='explore'&&route.department==='academy'&&route.academy==='protected'&&<AcademyLearning enabled={STAGING_AUTH_ENABLED} approved={signedIn&&!!workspace} read={readAcademy} onBack={()=>setRoute({tab:'explore',department:'academy'})} onAccount={()=>{returnToMindCheckRef.current=false;returnToLibraryRef.current=false;returnToAcademyRef.current=true;setRoute({tab:'account'});}}/>}
           {route.tab==='explore'&&route.department==='library'&&route.library==='native'&&<LibraryLearning enabled={STAGING_AUTH_ENABLED} approved={signedIn&&!!workspace} lowData={lowData} scrollTop={()=>libraryScrollRef.current?.scrollTo({y:0,animated:false})} read={readNativeLibrary} onBack={()=>setRoute({tab:'explore',department:'library'})} onAccount={()=>{returnToMindCheckRef.current=false;returnToAcademyRef.current=false;returnToLibraryRef.current=true;setRoute({tab:'account'});}} onWebBook={id=>void openLibraryWeb(id)}/>}
           {route.tab==='explore'&&route.department==='wellbeing'&&route.mindcheck==='hub'&&<MindCheckHub enabled={STAGING_AUTH_ENABLED} approved={signedIn&&!!workspace} lowData={lowData} readStatus={readNativeMindCheckStatus} onOpen={openMindCheckWeb} onBack={()=>setRoute({tab:'explore',department:'wellbeing'})} onAccount={()=>{returnToAcademyRef.current=false;returnToLibraryRef.current=false;returnToMindCheckRef.current=true;setRoute({tab:'account'});}}/>}
           {route.tab==='explore'&&route.media&&<MediaCentre mode={route.media} stage={STAGING_AUTH_ENABLED} lowData={lowData} onOpen={openMediaWeb} onBack={()=>setRoute(route.department==='media'&&route.media==='kids'?{tab:'explore',department:'media',media:'studio'}:{tab:'explore',department:route.department})} backLabel={route.department==='media'&&route.media==='kids'?'Media Centre':undefined} onKids={()=>setRoute({tab:'explore',department:'media',media:'kids'})}/>}
-          {route.tab==='explore'&&!route.academy&&!route.library&&!route.mindcheck&&!route.media&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})} activity={route.activity} openActivity={activity=>{if(route.department&&isActivityAllowed(route.department,activity))setRoute({...route,activity});}} backActivity={()=>setRoute({tab:'explore',department:route.department,view:route.view})} openAcademy={()=>setRoute({tab:'explore',department:'academy',academy:'protected'})} openLibrary={()=>setRoute({tab:'explore',department:'library',library:'native'})} openMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} openMedia={()=>setRoute({tab:'explore',department:'media',media:'studio'})} openKids={()=>setRoute({tab:'explore',department:route.department==='media'?'media':'children',media:'kids'})}/>}
+          {route.tab==='explore'&&route.participation&&<ParticipationHub mode={route.participation} stage={STAGING_AUTH_ENABLED} lowData={lowData} onOpen={openParticipationWeb} onBack={()=>setRoute({tab:'explore',department:route.department})} onMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} onAccount={()=>{returnToAcademyRef.current=false;returnToLibraryRef.current=false;returnToMindCheckRef.current=false;setRoute({tab:'account'});}}/>}
+          {route.tab==='explore'&&!route.academy&&!route.library&&!route.mindcheck&&!route.media&&!route.participation&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})} activity={route.activity} openActivity={activity=>{if(route.department&&isActivityAllowed(route.department,activity))setRoute({...route,activity});}} backActivity={()=>setRoute({tab:'explore',department:route.department,view:route.view})} openAcademy={()=>setRoute({tab:'explore',department:'academy',academy:'protected'})} openLibrary={()=>setRoute({tab:'explore',department:'library',library:'native'})} openMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} openMedia={()=>setRoute({tab:'explore',department:'media',media:'studio'})} openKids={()=>setRoute({tab:'explore',department:route.department==='media'?'media':'children',media:'kids'})} openParticipation={mode=>setRoute({tab:'explore',department:mode,participation:mode})}/>}
           {route.tab==='passport'&&<Passport dashboard={dashboard} workspace={workspace} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()}/>}
           {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} openDepartment={department=>setRoute({tab:'explore',department})} openPassport={()=>setRoute({tab:'passport'})} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
         </ScrollView>}

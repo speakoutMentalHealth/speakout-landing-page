@@ -50,7 +50,7 @@ export const DEPARTMENT_EXPERIENCE = {
 
 export type Tab = 'home' | 'explore' | 'passport' | 'account';
 export type ActivityId = 'guided-study' | 'virtual-labs' | 'learning-catalog' | 'community-planner';
-export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus'; activity?: ActivityId; academy?: 'protected'; library?: 'native'; mindcheck?: 'hub'; media?: 'studio'|'kids' };
+export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus'; activity?: ActivityId; academy?: 'protected'; library?: 'native'; mindcheck?: 'hub'; media?: 'studio'|'kids'; participation?: 'events'|'contribution'|'welfare' };
 const ACTIVITY_ACCESS: Partial<Record<DepartmentId, readonly ActivityId[]>> = {
   academy: ['guided-study','virtual-labs','learning-catalog','community-planner'],
   library: ['learning-catalog'],
@@ -69,6 +69,9 @@ export function departmentById(id: string): Department | undefined {
 
 /** Development custom-scheme links are public departments and approved offline activities only. No private IDs, query strings or tokens. */
 export function parseDepartmentLink(url: string): Route | null {
+  for(const department of ['events','contribution','welfare'] as const){
+    if(url==='speakout-community-dev://department/'+department+'/participate')return {tab:'explore',department,participation:department};
+  }
   if(url==='speakout-community-dev://department/media/channels')return {tab:'explore',department:'media',media:'studio'};
   if(url==='speakout-community-dev://department/children/family-media')return {tab:'explore',department:'children',media:'kids'};
   const match = /^speakout-community-dev:\/\/department\/([a-z-]+)(?:\/activity\/([a-z-]+))?$/.exec(url);

@@ -19,6 +19,7 @@ import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
 import {communityMindCheckStatus} from './mindcheck-community-status.js';
+import {communityNewsQuery,communityNewsProjection,isCommunityNewsRequest} from './community-news.js';
 import { firestoreFailure } from "./firestore-error.js";
 import { createPublicMediaCache } from "./public-media-cache.js";
 import { notifyAccount, sendAccountEmail } from "./account-email.js";
@@ -5930,6 +5931,18 @@ export default {
     if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/mindcheck/community-status")Object.assign(headers,{"cache-control":"private, no-store"});
     if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if(path==="/v1/community/news"){
+      Object.assign(headers,{"cache-control":"no-store","x-content-type-options":"nosniff"});
+      if(!isCommunityNewsRequest(request))return json({error:"Only an anonymous GET without parameters is supported."},request.method==="GET"?400:405,headers);
+      if(request.headers.has("origin")&&!headers["access-control-allow-origin"])return json({error:"Origin not allowed."},403,headers);
+      try{
+        const rows=await firestoreRequest(env,`${databaseUrl(env)}/documents:runQuery`,{method:"POST",body:JSON.stringify({structuredQuery:communityNewsQuery()})});
+        return json(communityNewsProjection(rows,env.FIREBASE_PROJECT_ID),200,headers);
+      }catch(error){
+        const limited=error.firestoreStatus==="RESOURCE_EXHAUSTED"||error.providerFailure?.status==="RESOURCE_EXHAUSTED";
+        return json({error:"Community news temporarily unavailable."},limited?429:503,limited?{...headers,"retry-after":"300"}:headers);
+      }
+    }
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);

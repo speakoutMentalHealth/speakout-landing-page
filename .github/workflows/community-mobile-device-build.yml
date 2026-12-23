@@ -281,6 +281,12 @@ jobs:
           sleep 3
           xcrun simctl io "$device" screenshot artifacts/ios/kiddies-centre.png
           test -s artifacts/ios/kiddies-centre.png
+          for department in events contribution welfare; do
+            xcrun simctl openurl "$device" "speakout-community-dev://department/$department/participate"
+            sleep 3
+            xcrun simctl io "$device" screenshot "artifacts/ios/$department.png"
+            test -s "artifacts/ios/$department.png"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

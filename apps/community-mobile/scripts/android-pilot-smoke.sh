@@ -150,3 +150,16 @@ if grep -Fq 'Discover published videos' "$out/kiddies-learning-stages.xml"; then
   exit 1
 fi
 echo 'Native Media Centre, offline catalogue recovery and separate Kiddies learning stages passed.'
+
+# Participation directories work without a session; the feed must fail honestly offline.
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/events/participate' -p "$package" | tee "$out/events-link.txt"
+wait_for_view 'Find your next connection.' events
+tap_label 'Load published events & news'
+wait_for_view 'The public feed could not be loaded.' events-offline scroll
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/contribution/participate' -p "$package" | tee "$out/contribution-link.txt"
+wait_for_view 'Make your time matter.' contribution
+wait_for_view 'Volunteer with us' contribution-paths scroll
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/welfare/participate' -p "$package" | tee "$out/welfare-link.txt"
+wait_for_view 'Find the right support.' welfare
+wait_for_view 'Your privacy comes first' welfare-privacy scroll
+echo 'Native community events, contribution and welfare directories passed offline navigation.'
