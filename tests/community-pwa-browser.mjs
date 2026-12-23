@@ -14,9 +14,12 @@ const paths=new Set([...shell,...learning,'community-sw.js']);
 const basePath='/speakout-test/';
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
 const observed=[];
-let rejectLearning=true;
+let rejectLearning=true,networkDisabled=false,offlineAttempts=0;
 const server=createServer(async(req,res)=>{
   try{
+    // Network emulation alone may not reach a separate service-worker process.
+    // Explicitly terminate every fixture request as well, so no online response can pass.
+    if(networkDisabled){offlineAttempts++;req.socket.destroy();return;}
     const u=new URL(req.url,'http://localhost');
     if(!u.pathname.startsWith(basePath)){res.writeHead(404);res.end();return;}
     const relative=decodeURIComponent(u.pathname.slice(basePath.length));
@@ -88,6 +91,7 @@ try{
   assert.ok(dimensions.document<=dimensions.viewport+1,JSON.stringify(dimensions));
   await page.setViewportSize({width:390,height:844});
   // Disable networking completely for the public tool journeys.
+  networkDisabled=true;
   await context.setOffline(true);
   const online=await page.evaluate(async()=>Promise.all([
     fetch('credential-passport.html').then(()=>true,()=>false),
@@ -131,5 +135,6 @@ try{
   await page.goto(base+'guided-study-studio.html',{waitUntil:'domcontentloaded'});
   await page.screenshot({path:resolve(out,'after-removal-offline.png')});
   assert.equal(page.url(),base+'community-offline.html');await page.getByRole('heading',{name:'Learn anywhere.'}).waitFor();
+  console.log('Offline fixture: blocked '+offlineAttempts+' attempted network requests; no response served.');
   console.log('PASS: installability, anonymous public downloads, protected/query bypass, 320px/390px/desktop, offline guided practice, four labs, planner, eight packs, download removal and missing-pack fallback.');
 }finally{await context?.close();await browser?.close();await new Promise(r=>server.close(r));}
