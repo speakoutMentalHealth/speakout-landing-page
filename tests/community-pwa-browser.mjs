@@ -111,6 +111,33 @@ try{
   await page.getByRole('link',{name:'Learning tools',exact:true}).click();
   await page.getByRole('heading',{name:'Learn anywhere.'}).waitFor();
   await page.screenshot({path:resolve(out,'learning-collection-phone.png')});
+  // Public presentation view must work from the saved cache with the fixture
+  // network disabled and even with a synthetic browser cookie present.
+  await page.getByRole('link',{name:'Community Access Mode',exact:true}).click();
+  await waitText('#result-count','46 learning packs');
+  assert.equal(await page.locator('script[src*="account"],script[src*="firebase"],input[type="password"]').count(),0);
+  assert.deepEqual(await page.locator('a[href]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),['#main','community.html']);
+  await page.locator('#search').fill('Mathematics');await waitText('#result-count','12 learning packs');
+  await page.getByRole('button',{name:'Read Counting and comparing numbers to 20 · Primary 1 · Mathematics',exact:true}).click();
+  await waitText('#reader-title','Counting and comparing numbers to 20');
+  await waitText('#reader-notice','Development sample');
+  assert.equal(await page.locator('#reader-sections details').count(),1);
+  await page.locator('#reader-sections summary').click();
+  assert.equal(await page.locator('#reader-sections details').getAttribute('open'),'');
+  assert.deepEqual(await page.locator('#reader-sections details ol li').allTextContents(),['8','9','13']);
+  await page.locator('#large-text').click();assert.equal(await page.locator('#large-text').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).fontSize),'20px');
+  await page.screenshot({path:resolve(out,'access-reader-phone.png')});
+  await page.setViewportSize({width:320,height:700});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.setViewportSize({width:1280,height:800});await page.screenshot({path:resolve(out,'access-reader-projector.png')});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#back').click();await waitText('#result-count','12 learning packs');
+  await page.locator('#search').fill('');await page.locator('#stage').selectOption('Nursery');await waitText('#result-count','1 learning pack');
+  await page.getByRole('button',{name:'Read Early Years: Counting at Home · Nursery · Numeracy',exact:true}).click();
+  await waitText('#reader-notice','Adult supervision required');
+  await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
+
   await page.locator('a[href="guided-study-studio.html"]').click();
   await waitText('#lesson-title','Equivalent fractions');
   await page.locator('input[name=answer][value="1"]').check();await page.locator('#check').click();
@@ -143,5 +170,5 @@ try{
   await page.screenshot({path:resolve(out,'after-removal-offline.png')});
   assert.equal(page.url(),base+'community-offline.html');await page.getByRole('heading',{name:'Learn anywhere.'}).waitFor();
   console.log('Offline fixture: blocked '+offlineAttempts+' attempted network requests; no response served.');
-  console.log('PASS: installability, anonymous public downloads, protected/query bypass, 320px/390px/desktop, offline guided practice, four labs, planner, eight packs, download removal and missing-pack fallback.');
+  console.log('PASS: installability, anonymous public downloads, protected/query bypass, 320px/390px/desktop, offline guided practice, four labs, planner, eight packs, private-data-free classroom presentation and large reading text, download removal and missing-pack fallback.');
 }finally{await context?.close();await browser?.close();await new Promise(r=>server.close(r));}

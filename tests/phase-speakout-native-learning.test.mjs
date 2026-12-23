@@ -39,3 +39,20 @@ test('native offline reader is generated from the same eight public browser-cach
   assert.ok(serviceWorker.includes("'"+path+"'"),path+' absent from the web public cache');
  }
 });
+
+test('public browser presentation and native reader have identical learning IDs, content, filtering and notices',async()=>{
+ const {PACKS,searchPacks,isAnswerGuide:browserGuide}=await import('../js/community-access.js');
+ const {OFFLINE_PACKS,filterOfflinePacks,isAnswerGuide}=await import('../apps/community-mobile/src/offline-packs.ts');
+ assert.equal(PACKS.length,46);
+ for(const native of OFFLINE_PACKS){
+  const web=PACKS.find(p=>p.id===native.id);assert.ok(web);
+  for(const key of ['id','stage','className','subject','title','sections','notice','source','reviewStatus'])assert.deepEqual(web[key],native[key]);
+  assert.deepEqual(web.sections.filter(browserGuide),native.sections.filter(isAnswerGuide));
+ }
+ for(const query of ['','Mathematics','quADRatic','Primary 3','safe observation','not found'])for(const stage of ['All','Nursery','Primary 1–3','Primary 4–6','JSS 1–3','SS 1–3'])assert.deepEqual(searchPacks(query,stage).map(p=>p.id),filterOfflinePacks(query,stage).map(p=>p.id));
+ const html=readFileSync(new URL('../community-access.html',import.meta.url),'utf8');
+ const client=readFileSync(new URL('../js/community-access.js',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/<script[^>]*(?:account|firebase)|type="password"|data-account-slot/);
+ assert.doesNotMatch(client,/(?:fetch|localStorage|sessionStorage|indexedDB|XMLHttpRequest|innerHTML)/);
+ assert.match(html,/does not sign you out/);assert.match(html,/connect-src 'none'/);assert.match(html,/form-action 'none'/);
+});

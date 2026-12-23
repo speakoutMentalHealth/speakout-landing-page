@@ -66,6 +66,14 @@ test("every maintained page with a header loads account controls at the right de
   for(const path of walk(root)){
     const name=relative(root,path);if(/^(seed-|cleanup-)/.test(name))continue;
     const source=readFileSync(path,'utf8');if(!source.includes('<header'))continue;
+    // The explicitly public classroom/projector presentation is isolated from
+    // accounts by design. All other maintained pages retain the shared controls.
+    if(name==='community-access.html'){
+      assert.doesNotMatch(source,/account-controls\.js|firebase-config\.js|data-account-slot|type="password"/);
+      assert.match(source,/does not sign you out of other SpeakOut pages/);
+      continue;
+    }
+
     const script=source.match(/<script type="module" src="([^"]*js\/account-controls\.js)(\?(?:student|academy)Gateway=1)?"><\/script>/);
     assert.ok(script,`${name} needs account controls`);
     // Worker templates are delivered at the original /pages/ URL, not their storage path.

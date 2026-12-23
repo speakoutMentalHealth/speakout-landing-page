@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const output=fileURLToPath(new URL('../src/offline-packs.generated.json',import.meta.url));
+const webOutput=resolve(root,'js/community-access-packs.js');
 const sources=[
  ['early-years-counting-pack.html',1],
  ['primary-home-learning-packs.html',6],
@@ -104,6 +105,9 @@ const collections=sources.map(([source,count])=>{
  return {source,sha256,reviewStatus:'unreviewed',...collection};
 });
 const serialized=JSON.stringify(collections)+'\n';
-if(process.argv.includes('--check'))assert.equal(readFileSync(output,'utf8'),serialized,'Bundled public packs drifted from web source. Run node scripts/generate-offline-packs.mjs and review the diff.');
-else writeFileSync(output,serialized);
+const webSerialized='// Generated public supplementary drafts. Regenerate from the allowlisted original web pages.\nexport const PUBLIC_LEARNING_COLLECTIONS = '+serialized.trim()+';\n';
+if(process.argv.includes('--check')){
+ assert.equal(readFileSync(output,'utf8'),serialized,'Bundled public packs drifted from web source. Run node scripts/generate-offline-packs.mjs and review the diff.');
+ assert.equal(readFileSync(webOutput,'utf8'),webSerialized,'Public presentation packs drifted from web source.');
+}else{writeFileSync(output,serialized);writeFileSync(webOutput,webSerialized);}
 console.log('Public draft learning packs: '+collections.reduce((n,c)=>n+c.packs.length,0)+' exact rendered variants across '+collections.length+' source pages.');

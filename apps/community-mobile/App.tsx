@@ -12,6 +12,7 @@ import { createSessionGeneration } from './src/session-generation';
 import { colors, layoutFor, zoneTheme } from './src/design';
 import { DepartmentWorkspace } from './src/DepartmentWorkspace';
 import { LearningActivity } from './src/LearningActivities';
+import { CommunityAccess } from './src/CommunityAccess';
 import { offlinePack, OFFLINE_PACKS } from './src/offline-packs';
 import { AcademyLearning } from './src/AcademyLearning';
 import type { AcademyRequest } from './src/academy-api';
@@ -76,7 +77,7 @@ function PlaceCard({ item, open, facility = false, visual = false, lowData = fal
     <SymbolTile item={item}/><View style={s.flexCopy}><Text style={s.placeTitle}>{facility ? item.facility : item.title}</Text><Text style={s.caption}>{facility ? item.title : item.subtitle}</Text></View><Text style={s.chevron} accessible={false}>›</Text>
   </Pressable>;
 }
-function Home({ route, lowData, workspace }: { route: (route: Route) => void; lowData: boolean; workspace: Workspace|null }) {
+function Home({ route, lowData, workspace, onAccessMode, accessBusy }: { route: (route: Route) => void; lowData: boolean; workspace: Workspace|null;onAccessMode:()=>void;accessBusy:boolean }) {
   const {width,fontScale}=useWindowDimensions();
   const layout=layoutFor(width,fontScale);
   const open=(department:DepartmentId)=>route({tab:'explore',department});
@@ -96,6 +97,7 @@ function Home({ route, lowData, workspace }: { route: (route: Route) => void; lo
       </View>
     </View>
     <Pressable accessibilityRole="button" accessibilityLabel="Open Learn Anywhere" onPress={()=>route({tab:'explore',department:'academy',activity:'learning-catalog'})} style={({pressed})=>[s.journeyCard,s.passportTeaser,pressed&&s.pressed]}><View style={s.journeyMark}><Text style={s.campusMarkText}>▤</Text></View><View style={s.flexCopy}><Text style={s.overline}>READY TO READ OFFLINE</Text><Text style={s.h2}>Learn Anywhere</Text><Text style={s.caption}>{OFFLINE_PACKS.length} supplementary learning packs and interactive practice tools.</Text></View><Text style={s.chevron}>›</Text></Pressable>
+    <Action title={accessBusy?'Preparing guest view…':'Community Access Mode'} secondary onPress={onAccessMode} disabled={accessBusy}/>
     <View style={s.sectionHeader}><View style={s.flexCopy}><Text accessibilityRole="header" style={s.h2}>Explore departments</Text><Text style={s.caption}>Find the support or opportunity you need.</Text></View><Pressable accessibilityRole="button" onPress={() => route({ tab: 'explore' })} style={s.textButton}><Text style={s.link}>View all ›</Text></Pressable></View>
     <View style={s.featureGrid}>{FEATURED.map(id=>{const item=departmentById(id)!;return <View key={id} style={{width:col}}><PlaceCard item={item} visual lowData={lowData} open={()=>open(id)}/></View>})}</View>
     <View style={[s.journeyGrid,layout.wideHero&&s.journeyWide]}>
@@ -197,8 +199,8 @@ function Passport({ dashboard, workspace, busy, message, goAccount, onRefresh }:
   </>;
 }
 
-function Account({ busy, signedIn, workspace, login, logout, openWorkspace, openDepartment, openPassport, message, lowData, setLowData }: {
-  busy: boolean; signedIn: boolean; workspace: Workspace|null; openWorkspace: ()=>void; openDepartment:(id:DepartmentId)=>void; openPassport:()=>void; login: (email:string,password:string)=>void; logout:()=>void; message:string; lowData:boolean; setLowData:(b:boolean)=>void;
+function Account({ busy, signedIn, workspace, login, logout, openWorkspace, openDepartment, openPassport, message, lowData, setLowData, onAccessMode, accessBusy }: {
+  busy: boolean; signedIn: boolean; workspace: Workspace|null; openWorkspace: ()=>void; openDepartment:(id:DepartmentId)=>void; openPassport:()=>void; login: (email:string,password:string)=>void; logout:()=>void; message:string; lowData:boolean; setLowData:(b:boolean)=>void;onAccessMode:()=>void;accessBusy:boolean;
 }) {
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
@@ -232,6 +234,8 @@ function Account({ busy, signedIn, workspace, login, logout, openWorkspace, open
     </View>}
     <View style={s.panel}><Text style={s.h2}>Community access</Text>
       <View style={s.setting}><View style={{ flex:1, gap:4 }}><Text style={s.placeTitle}>Low-data mode</Text><Text style={s.caption}>Hide photography and use the lightweight directory.</Text></View><Switch accessibilityLabel="Low-data mode" value={lowData} onValueChange={setLowData}/></View>
+      <Action title={accessBusy?'Preparing guest view…':'Open Community Access Mode'} secondary disabled={busy||accessBusy} onPress={onAccessMode}/>
+      <Text style={s.caption}>A public learning view for shared tablets and projectors. Entering it closes the native account session.</Text>
       <Text style={s.body}>Shared-device mode is always on. When you background the app, it clears the private session. It never persists tokens or learning records to disk.</Text>
     </View>
     <Text style={s.caption}>Directory {DIRECTORY_VERSION} · Native development prototype. Production access, registration, recovery and account deletion are not enabled.</Text>
@@ -243,6 +247,9 @@ function CommunityApp() {
   const layout=layoutFor(width,fontScale);
   const [route,setRoute] = useState<Route>({tab:'home'});
   const [lowData,setLowData] = useState(false);
+  const [accessMode,setAccessMode]=useState(false);
+  const [accessPending,setAccessPending]=useState(false);
+  const accessEntering=useRef(false);
   const [dashboard,setDashboard] = useState<Dashboard|null>(null);
   const [workspace,setWorkspace] = useState<Workspace|null>(null);
   const [signedIn,setSignedIn] = useState(false);
@@ -272,6 +279,18 @@ function CommunityApp() {
     clearPrivate(notice);
     await close();
   },[clearPrivate,close]);
+
+  const openAccessMode=useCallback(async()=>{
+    if(accessEntering.current||busyRef.current)return;
+    accessEntering.current=true;setAccessPending(true);
+    try{
+      await logout('Native session cleared for Community Access Mode.');
+      if(closeFailed.current){setRoute({tab:'account'});return;}
+      if(AppState.currentState!=='active')return;
+      setRoute({tab:'home'});setAccessMode(true);
+    }finally{accessEntering.current=false;setAccessPending(false);}
+  },[logout]);
+  const exitAccessMode=useCallback(()=>{setRoute({tab:'home'});setAccessMode(false);},[]);
 
   const readAcademy = useCallback(async (request:AcademyRequest)=>{
     const user=userRef.current;
@@ -344,7 +363,7 @@ function CommunityApp() {
     await Linking.openURL(url);
   },[logout]);
   const load = useCallback(async (credentials?: {email:string,password:string})=>{
-    if (busyRef.current || closingRef.current) return;
+    if (busyRef.current || closingRef.current || accessEntering.current) return;
     if (closeFailed.current) { setMessage('Restart this app before signing in.');return; }
     if (!credentials && !userRef.current) return;
     busyRef.current=true; setBusy(true); setMessage(''); setDashboard(null); setWorkspace(null);
@@ -418,6 +437,7 @@ function CommunityApp() {
     return ()=>{links.remove();app.remove();generation.invalidate();void closeStageSession().catch(()=>{});};
   },[generation,logout]);
   useEffect(()=>{
+    if(accessMode)return;
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{
       if(route.participation){setRoute({tab:'explore',department:route.department});return true;}
       if(route.media){setRoute(route.department==='media'&&route.media==='kids'?{tab:'explore',department:'media',media:'studio'}:{tab:'explore',department:route.department});return true;}
@@ -431,7 +451,7 @@ function CommunityApp() {
       return false;
     });
     return ()=>back.remove();
-  },[route]);
+  },[route,accessMode]);
 
   const renderNav=(rail:boolean)=><View style={rail?s.rail:ios?s.navGlass:s.navAndroid}>
       {rail&&<Text style={s.railLabel}>COMMUNITY</Text>}
@@ -442,6 +462,7 @@ function CommunityApp() {
       </Pressable>)}
       {rail&&<View style={s.railFoot}><Text style={s.caption}>Development preview</Text><Text style={s.caption}>Shared-device privacy</Text></View>}
     </View>;
+  if(accessMode)return <SafeAreaView style={s.safe} edges={['top','bottom','left','right']}><StatusBar style="dark"/>{foreground?<CommunityAccess onExit={exitAccessMode}/>:<View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Public guest view paused.</Text></View>}</SafeAreaView>;
   return <SafeAreaView style={s.safe} edges={['top','bottom','left','right']}>
     <StatusBar style="dark"/>
     <View style={[s.header,ios&&s.headerIOS]}>
@@ -455,7 +476,7 @@ function CommunityApp() {
       {layout.rail&&renderNav(true)}
       {!foreground ? <View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Private information is hidden.</Text></View> :
         <ScrollView ref={libraryScrollRef} style={s.scrollOuter} key={route.tab+(route.department||'')+(route.activity||'')+(route.pack||'')+(route.academy||'')+(route.library||'')+(route.mindcheck||'')+(route.media||'')+(route.participation||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll,{paddingHorizontal:layout.gutter}]}>
-          {route.tab==='home'&&<Home route={setRoute} lowData={lowData} workspace={workspace}/>}
+          {route.tab==='home'&&<Home route={setRoute} lowData={lowData} workspace={workspace} onAccessMode={()=>void openAccessMode()} accessBusy={busy||accessPending}/>}
           {route.tab==='explore'&&route.department==='academy'&&route.academy==='protected'&&<AcademyLearning enabled={STAGING_AUTH_ENABLED} approved={signedIn&&!!workspace} read={readAcademy} onBack={()=>setRoute({tab:'explore',department:'academy'})} onAccount={()=>{returnToMindCheckRef.current=false;returnToLibraryRef.current=false;returnToAcademyRef.current=true;setRoute({tab:'account'});}}/>}
           {route.tab==='explore'&&route.department==='library'&&route.library==='native'&&<LibraryLearning enabled={STAGING_AUTH_ENABLED} approved={signedIn&&!!workspace} lowData={lowData} scrollTop={()=>libraryScrollRef.current?.scrollTo({y:0,animated:false})} read={readNativeLibrary} onBack={()=>setRoute({tab:'explore',department:'library'})} onAccount={()=>{returnToMindCheckRef.current=false;returnToAcademyRef.current=false;returnToLibraryRef.current=true;setRoute({tab:'account'});}} onWebBook={id=>void openLibraryWeb(id)}/>}
           {route.tab==='explore'&&route.department==='wellbeing'&&route.mindcheck==='hub'&&<MindCheckHub enabled={STAGING_AUTH_ENABLED} approved={signedIn&&!!workspace} lowData={lowData} readStatus={readNativeMindCheckStatus} onOpen={openMindCheckWeb} onBack={()=>setRoute({tab:'explore',department:'wellbeing'})} onAccount={()=>{returnToAcademyRef.current=false;returnToLibraryRef.current=false;returnToMindCheckRef.current=true;setRoute({tab:'account'});}}/>}
@@ -463,7 +484,7 @@ function CommunityApp() {
           {route.tab==='explore'&&route.participation&&<ParticipationHub mode={route.participation} stage={STAGING_AUTH_ENABLED} lowData={lowData} onOpen={openParticipationWeb} onBack={()=>setRoute({tab:'explore',department:route.department})} onMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} onAccount={()=>{returnToAcademyRef.current=false;returnToLibraryRef.current=false;returnToMindCheckRef.current=false;setRoute({tab:'account'});}}/>}
           {route.tab==='explore'&&!route.academy&&!route.library&&!route.mindcheck&&!route.media&&!route.participation&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})} activity={route.activity} pack={route.pack} openPack={id=>{if(route.department&&route.activity==='learning-catalog'&&isActivityAllowed(route.department,'learning-catalog')&&offlinePack(id,route.department==='children'))setRoute({...route,pack:id});}} closePack={()=>setRoute({...route,pack:undefined})} openActivity={activity=>{if(route.department&&isActivityAllowed(route.department,activity))setRoute({...route,activity,pack:undefined});}} backActivity={()=>setRoute({tab:'explore',department:route.department,view:route.view})} openAcademy={()=>setRoute({tab:'explore',department:'academy',academy:'protected'})} openLibrary={()=>setRoute({tab:'explore',department:'library',library:'native'})} openMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} openMedia={()=>setRoute({tab:'explore',department:'media',media:'studio'})} openKids={()=>setRoute({tab:'explore',department:route.department==='media'?'media':'children',media:'kids'})} openParticipation={mode=>setRoute({tab:'explore',department:mode,participation:mode})}/>}
           {route.tab==='passport'&&<Passport dashboard={dashboard} workspace={workspace} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()}/>}
-          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} openDepartment={department=>setRoute({tab:'explore',department})} openPassport={()=>setRoute({tab:'passport'})} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
+          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} openDepartment={department=>setRoute({tab:'explore',department})} openPassport={()=>setRoute({tab:'passport'})} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData} onAccessMode={()=>void openAccessMode()} accessBusy={accessPending}/>}
         </ScrollView>}
     </View>
     {!layout.rail&&renderNav(false)}

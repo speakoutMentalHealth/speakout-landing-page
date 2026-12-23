@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const origin='https://speakout-portal-staging.web.app';
-const paths=['community.html','community-passport.html','community-events.html','community-contribution.html','community-welfare.html','community-media.html','community-kiddies.html','community-offline.html','mindcheck-community.html','community-learning-centre.html','manifest.webmanifest','community-sw.js','css/pages/community-app.css','css/pages/community-passport.css','js/community-passport-model.js','js/community-passport-controller.js','js/community-passport-web.js','js/community-events-web.js','js/firebase-config.js','js/platform-config.js'];
+const paths=['community.html','community-passport.html','community-events.html','community-contribution.html','community-welfare.html','community-media.html','community-kiddies.html','community-offline.html','community-access.html','css/pages/community-access.css','js/community-access.js','js/community-access-packs.js','mindcheck-community.html','community-learning-centre.html','manifest.webmanifest','community-sw.js','css/pages/community-app.css','css/pages/community-passport.css','js/community-passport-model.js','js/community-passport-controller.js','js/community-passport-web.js','js/community-events-web.js','js/firebase-config.js','js/platform-config.js'];
 const digest=b=>createHash('sha256').update(b).digest('hex');
 for(const path of paths){
  const expected=digest(await readFile(path));let matched=false;

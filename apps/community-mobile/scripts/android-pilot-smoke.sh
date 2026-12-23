@@ -161,10 +161,43 @@ wait_for_view 'Learn Anywhere' pack-reader-back
 open_activity children learning-catalog
 wait_for_view '13 learning packs' guardian-index scroll
 adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/children/activity/learning-catalog/pack/senior-secondary-home-learning-packs-2-math' -p "$package"
-wait_for_view '13 learning packs' guardian-blocked-reader
+# Android may background/reopen the Activity while delivering a rejected URI.
+# The shared-device policy then resets to public Home. Either public Home or
+# the existing restricted collection is valid; the older pack must never open.
+sleep 3
+adb shell uiautomator dump /sdcard/speakout-ui.xml >/dev/null
+adb exec-out cat /sdcard/speakout-ui.xml > "$out/guardian-blocked-reader.xml"
+grep -Eq '13 learning packs|A place to belong, learn and thrive\.' "$out/guardian-blocked-reader.xml"
+if grep -Fq 'Quadratic expressions' "$out/guardian-blocked-reader.xml"; then
+  echo 'Older learner pack unexpectedly opened in the Children’s Centre' >&2; exit 1
+fi
+adb exec-out screencap -p > "$out/guardian-blocked-reader.png"
+open_activity children learning-catalog
+wait_for_view '13 learning packs' guardian-after-blocked-reader scroll
 open_activity recreation community-planner
 wait_for_view 'Community session planner' community-planner
 echo 'Native public activities, offline interactive reactions and guardian resource filtering passed.'
+
+# Presentation mode must be a guest-only native screen, isolated from all ordinary
+# navigation even if a public department deep link arrives while it is open.
+tap_label 'Home'
+tap_label 'Community Access Mode'
+wait_for_view 'Learn together.' access-mode
+if grep -Eq 'content-desc="(Passport|Account)"' "$out/access-mode.xml"; then
+  echo 'Private navigation appeared in guest presentation mode' >&2; exit 1
+fi
+tap_label 'Toggle large reading text'
+wait_for_view 'Large reading text' access-mode-large
+python3 - "$out/access-mode-large.xml" <<'PY_CHECK'
+import sys,xml.etree.ElementTree as ET
+assert any(n.get('content-desc')=='Toggle large reading text' and n.get('checked')=='true' for n in ET.parse(sys.argv[1]).iter('node')), 'Large reading text switch did not activate'
+PY_CHECK
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/academy' -p "$package"
+wait_for_view 'Learn together.' access-mode-deep-link
+tap_label 'Exit Community Access Mode'
+wait_for_view 'A place to belong, learn and thrive.' access-mode-exit
+echo 'Native Community Access Mode passed offline guest navigation isolation.'
+
 
 # Separate public media journeys must be usable without accounts or internet.
 adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/media/channels' -p "$package" | tee "$out/media-centre-link.txt"
