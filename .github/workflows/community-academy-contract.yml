@@ -1,0 +1,42 @@
+name: SpeakOut Academy structured integration
+on:
+  pull_request:
+    paths:
+      - 'workers/platform-api/**'
+      - 'js/academy-workspace-policy.js'
+      - 'js/profile-approval.js'
+      - 'apps/community-mobile/src/academy-api.ts'
+      - 'apps/community-mobile/src/AcademyLearning.tsx'
+      - 'tests/phase-speakout-community-academy-native.test.mjs'
+      - '.github/workflows/community-academy-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: speakout-academy-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  academy-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: workers/platform-api/package-lock.json
+      - name: Verify protected source corpus and native transport contract
+        run: node --test tests/phase-speakout-community-academy-native.test.mjs
+      - name: Install pinned Worker dependencies
+        working-directory: workers/platform-api
+        run: npm ci
+      - name: Compile staging Worker (dry run, no deployment)
+        working-directory: workers/platform-api
+        run: npm run check
+      - name: Compile production Worker (dry run, no deployment)
+        working-directory: workers/platform-api
+        run: npm run check:production

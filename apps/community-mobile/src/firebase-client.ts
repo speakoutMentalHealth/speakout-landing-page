@@ -3,6 +3,7 @@ import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, signOu
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import { readDashboard, PlatformError, type Dashboard } from './platform';
 import { classifyWorkspace, resolveStageWorkspace, type Workspace } from './role-workspaces';
+import { readAcademy, type AcademyRequest, type AcademyResult } from './academy-api';
 import { STAGING_FIREBASE_CONFIG } from './staging-config';
 
 // Native device pilot is explicitly enabled during a synthetic staging test only.
@@ -29,6 +30,15 @@ export async function loadStageRole(user: User): Promise<Workspace> {
 
 export function loadStageWorkspace(user: User): Promise<{workspace: Workspace; dashboard: Dashboard|null}> {
   return resolveStageWorkspace(() => loadStageRole(user), () => readDashboard(() => user.getIdToken(), user.uid));
+}
+
+/** Revalidate the approved account before and after each protected Academy read. */
+export async function loadStageAcademy(user: User, request: AcademyRequest): Promise<AcademyResult> {
+  const previous = await loadStageRole(user);
+  const result = await readAcademy(() => user.getIdToken(),request);
+  const current = await loadStageRole(user);
+  if (previous.role !== current.role) throw new PlatformError('Your account role changed. Sign in again.',403);
+  return result;
 }
 
 export async function closeStageSession(): Promise<void> {

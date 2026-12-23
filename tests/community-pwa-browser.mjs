@@ -24,7 +24,7 @@ const server=createServer(async(req,res)=>{
     if(!u.pathname.startsWith(basePath)){res.writeHead(404);res.end();return;}
     const relative=decodeURIComponent(u.pathname.slice(basePath.length));
     observed.push({path:relative,query:u.search,cookie:req.headers.cookie||'',method:req.method,authorization:req.headers.authorization||''});
-    if(relative==='credential-passport.html'){
+    if(['credential-passport.html','pages/academy-native-catalogue.html'].includes(relative)){
       res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store, private'});res.end('<h1>SYNTHETIC PRIVATE RECORD — never cached</h1>');return;
     }
     if(['js/account-controls.js','js/community-identity.js'].includes(relative)){res.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});res.end('/* Fixture: no real account or backend initialization. */');return;}
@@ -81,6 +81,8 @@ try{
   assert.deepEqual(cached,[...shell,...learning].map(p=>basePath+p).sort());
   const protectedOnline=await page.evaluate(async()=>await (await fetch('credential-passport.html')).text());
   assert.match(protectedOnline,/SYNTHETIC PRIVATE RECORD/);
+  const academyOnline=await page.evaluate(async()=>await (await fetch('pages/academy-native-catalogue.html')).text());
+  assert.match(academyOnline,/SYNTHETIC PRIVATE RECORD/);
   await page.evaluate(async()=>{await fetch('community.html?token=synthetic');await fetch('community.html',{headers:{Authorization:'Bearer synthetic'}});});
   assert.deepEqual(Object.values(await inventory()).flat().sort(),cached);
   // Desktop and compact web app views share the same working PWA controls.
@@ -95,10 +97,11 @@ try{
   await context.setOffline(true);
   const online=await page.evaluate(async()=>Promise.all([
     fetch('credential-passport.html').then(()=>true,()=>false),
+    fetch('pages/academy-native-catalogue.html').then(()=>true,()=>false),
     fetch('community.html?token=synthetic').then(()=>true,()=>false),
     fetch('community.html',{headers:{Authorization:'Bearer synthetic'}}).then(()=>true,()=>false),
     fetch('virtual-lab-activity.html?lab=fractions&token=synthetic').then(()=>true,()=>false)
-  ]));assert.deepEqual(online,[false,false,false,false]);
+  ]));assert.deepEqual(online,[false,false,false,false,false]);
   await page.goto(base+'community.html',{waitUntil:'domcontentloaded'});
   await waitText('#pwa-offline-status','saved on this browser.');
   await page.getByRole('link',{name:'Learning tools',exact:true}).click();

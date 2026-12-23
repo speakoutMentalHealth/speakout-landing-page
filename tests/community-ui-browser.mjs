@@ -83,6 +83,7 @@ try{
  assert.equal(await fallback.locator('[data-department]:visible').count(),10);
  assert.ok(await fallback.locator('#department-academy .service-link').isVisible());
  assert.equal(await fallback.locator('#department-academy .service-link').getAttribute('href'),'school-without-walls.html');
+ assert.ok(await fallback.locator('#department-academy a[href="pages/academy-native-catalogue.html"]').isVisible());
  await noJS.close();
  console.log('PASS: directory and existing service links remain usable without JavaScript');
 }finally{await browser.close();}

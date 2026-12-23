@@ -105,6 +105,15 @@ PY
   adb exec-out screencap -p > "$out/activity-action-failure.png" || true
   return 1
 }
+# The protected Academy entry is reachable but must not expose private lesson content to a guest.
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/academy' -p "$package" | tee "$out/academy-protected-link.txt"
+wait_for_view 'Browse Academy lessons' academy-protected-entry scroll
+tap_label 'Browse Academy lessons'
+wait_for_view 'Use your approved SpeakOut account to open the protected Academy collection.' academy-protected-guest
+if grep -Fq 'Find a lesson' "$out/academy-protected-guest.xml"; then
+  echo 'Protected catalogue unexpectedly visible to guest' >&2
+  exit 1
+fi
 open_activity academy guided-study
 wait_for_view 'Equivalent fractions' guided-study
 tap_label '3/6'
