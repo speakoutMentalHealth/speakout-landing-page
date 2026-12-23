@@ -26,10 +26,10 @@ test('every real non-core class-subject combination has three distinct ten-week 
   }
   assert.equal(new Set(allTopics).size,15,grade+' '+subject);if(pairLinks===30)fullyLinkedPairs++;else assert.equal(pairLinks,0);
  }
- assert.equal(total,6570);assert.equal(linked,990);assert.equal(linkedTerms,99);assert.equal(fullyLinkedPairs,33);
+ assert.equal(total,6570);assert.equal(linked,1170);assert.equal(linkedTerms,117);assert.equal(fullyLinkedPairs,39);
 });
 test('subject weeks pair one authored concept with a separate applied task; no approval claims or duplicate IDs',()=>{
- assert.equal(SUBJECT_WEEKLY_UNITS.length,990);assert.equal(LESSONS.length,2852);assert.equal(new Set(LESSONS.map(x=>x.id)).size,LESSONS.length);
+ assert.equal(SUBJECT_WEEKLY_UNITS.length,1170);assert.equal(LESSONS.length,3032);assert.equal(new Set(LESSONS.map(x=>x.id)).size,LESSONS.length);
  const concepts=new Set(),explanations=new Set();for(const u of SUBJECT_WEEKLY_UNITS){
   assert.equal(u.format,'subject-weekly');assert.equal(u.alignment,'subject-framework-only');assert.equal(u.reviewStatus,'educator-review-pending');
   for(const f of ['explanation','example','practice','activity','objective'])assert.ok(u[f].length>=3,u.id+' '+f);
@@ -37,7 +37,7 @@ test('subject weeks pair one authored concept with a separate applied task; no a
   if(u.stage==='Learn'){assert.ok(!concepts.has(u.conceptId));assert.ok(!explanations.has(u.explanation));concepts.add(u.conceptId);explanations.add(u.explanation);}
   else{const prior=getLesson(u.relatedLesson);assert.equal(prior.conceptId,u.conceptId);assert.equal(prior.week+1,u.week);assert.notEqual(prior.practice,u.practice);assert.notEqual(prior.answer,u.answer);}
  }
- assert.equal(concepts.size,495);assert.equal(explanations.size,495);
+ assert.equal(concepts.size,585);assert.equal(explanations.size,585);
 });
 test('practice paper is available only for complete linked terms, with traceable questions and suggested marking',()=>{
  let n=0;
@@ -52,7 +52,7 @@ test('practice paper is available only for complete linked terms, with traceable
    for(const q of paper.questions){assert.equal(q.question,getLesson(q.id).practice);assert.equal(q.answer,getLesson(q.id).answer);}n++;
   }else{assert.equal(review.length,0);assert.equal(paper,null);}
  }
- assert.equal(n,144);
+ assert.equal(n,162);
 });
 test('representative numeric answer keys agree with independently computed values',()=>{
  const cases=[
@@ -90,11 +90,12 @@ test('environmental chemistry visual explains the same fictional data as its exa
  assert.deepEqual(cells,['A','2','B','8']);
 });
 
-test('independent assessment tasks cover every newly linked Nursery, Primary and JSS digital term without recycling weekly questions',()=>{
+test('independent assessment tasks cover every newly linked Nursery, Primary JSS digital, Business Studies and Further Mathematics terms without recycling weekly questions',()=>{
  let exams=0,observations=0,tasks=0;
  for(const plan of COURSE_PLANS){
   const paper=getIndependentAssessment(plan.grade,plan.subject,plan.term);
-  const expected=plan.grade.startsWith('Nursery')||plan.subject==='Basic Digital Literacy'||(plan.subject==='Digital Technologies'&&plan.grade.startsWith('JSS'));
+  const expanded=['Business Studies','Further Mathematics'].includes(plan.subject);
+  const expected=expanded||plan.grade.startsWith('Nursery')||plan.subject==='Basic Digital Literacy'||(plan.subject==='Digital Technologies'&&plan.grade.startsWith('JSS'));
   assert.equal(Boolean(paper),expected,plan.grade+' '+plan.subject);
   if(!paper)continue;
   assert.equal(paper.reviewStatus,'educator-review-pending');assert.equal(paper.questions.length,5);
@@ -103,15 +104,15 @@ test('independent assessment tasks cover every newly linked Nursery, Primary and
   assert.deepEqual(paper.questions.map(q=>q.number),[1,2,3,4,5]);
   const isEarly=plan.grade.startsWith('Nursery');
   assert.equal(paper.kind,isEarly?'observation':'independent-draft');
-  assert.equal(paper.totalMarks,isEarly?null:20);
+  assert.equal(paper.totalMarks,isEarly?null:expanded?40:20);
   for(const q of paper.questions){
    assert.ok(getLesson(q.id));assert.ok(!allPractice.has(q.question));assert.ok(q.answer.length>=20);
-   assert.equal(q.marks,isEarly?null:4);
+   assert.equal(q.marks,isEarly?null:expanded?8:4);
    if(!isEarly)assert.match(q.answer,/mark/);tasks++;
   }
   if(isEarly)observations++;else exams++;
  }
- assert.equal(observations,27);assert.equal(exams,18);assert.equal(tasks,225);
+ assert.equal(observations,27);assert.equal(exams,36);assert.equal(tasks,315);
 });
 test('pictorial cues render label equivalents and distinct accurate models',async()=>{
  const {renderTeachingVisual}=await import('../js/community-teaching-visuals.js');
@@ -123,4 +124,39 @@ test('pictorial cues render label equivalents and distinct accurate models',asyn
  assert.ok(cards.every(c=>c.children[0].attributes['aria-hidden']==='true'));
  const sum=renderTeachingVisual('course-primary-5-basic-digital-literacy-t2-w5',el);
  assert.match(sum.children.at(-1).value,/4 \+ 7 = 11/);
+});
+
+test('new structured courses carry individual objectives, 40-minute teaching plans and multipart assessment rubrics',()=>{
+ let concepts=0,questions=0;
+ for(const plan of COURSE_PLANS.filter(p=>['Business Studies','Further Mathematics'].includes(p.subject))){
+  assert.equal(plan.weeks.filter(w=>w.lessonId).length,10);
+  const paper=getIndependentAssessment(plan.grade,plan.subject,plan.term);
+  assert.equal(paper.totalMarks,40);assert.equal(paper.questions.length,5);assert.match(paper.duration,/50–60 min/);
+  for(const q of paper.questions){
+   const u=getLesson(q.id);assert.ok(u.objective.length>=35);assert.ok(u.explanation.length>=180);
+   assert.ok(u.teacherNote.length>=120);assert.match(u.teacherNote,/5 min/);
+   assert.match(q.question,/\(a\)/);assert.match(q.question,/\(b\)/);
+   assert.match(q.answer,/8 marks/);assert.equal(q.marks,8);questions++;
+   assert.equal(u.stage,'Learn');assert.equal(getLesson(getSubjectWeeklyLesson(plan.grade,plan.subject,plan.term,u.week+1).id).teacherNote,u.teacherNote);concepts++;
+  }
+ }
+ assert.equal(concepts,90);assert.equal(questions,90);
+ const early=getSubjectWeeklyLesson('Nursery 1','Health and social habits',1,1);
+ assert.doesNotMatch(early.objective,/recognise or demonstrate recognise/);
+ assert.match(early.objective,/adult support/);
+});
+test('representative independently computed structured assessment answers agree with authored keys',()=>{
+ const rubric=(grade,subject,term,n)=>getIndependentAssessment(grade,subject,term).questions[n-1].answer;
+ assert.match(rubric('JSS 1','Business Studies',2,4),new RegExp(String(2*75+140)));
+ assert.match(rubric('JSS 2','Business Studies',2,4),new RegExp(String(8*300-(1200+500+350))));
+ assert.match(rubric('JSS 3','Business Studies',1,5),new RegExp(String(720/(110-70))));
+ assert.match(rubric('JSS 3','Business Studies',2,3),new RegExp(String(1000+180).replace(/(\d)(\d{3})/,'$1,$2')));
+ assert.match(rubric('SS 1','Further Mathematics',1,5),new RegExp(String(10*(7+(7+9*4))/2)));
+ assert.match(rubric('SS 2','Further Mathematics',1,5),new RegExp(String(10*3**3)));
+ assert.match(rubric('SS 2','Further Mathematics',2,3),/−1\/8/);
+ assert.equal(2*(3/4)**2-3*(3/4)+1,-1/8);
+ assert.match(rubric('SS 3','Further Mathematics',2,1),new RegExp(String(-2*3**2+12*3+1)));
+ assert.match(rubric('SS 3','Further Mathematics',2,5),/127\/48/);
+ assert.ok(Math.abs((127/48)**2-7)<.00044);
+ assert.match(rubric('SS 3','Further Mathematics',3,5),new RegExp(String(7*7)));
 });

@@ -103,6 +103,26 @@
         ]
       },
       {
+        "source": "/community-member-curriculum.html",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/community-member-curriculum.js",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/community-member-practice-backend.js",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/community-study-progress-model.js",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/academy-return.js",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
         "source": "/community-curriculum.html",
         "headers": [
           {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}

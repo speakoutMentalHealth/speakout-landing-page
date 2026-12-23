@@ -70,8 +70,8 @@ for filename in sorted(here.glob('course-lessons-*.txt')):
         code,grade,term=current
         for i,c in enumerate(items,1):
             prefix=[grade_name(grade),subject(code,grade),term,i]
-            expansion.append(prefix+c[:6])
-            assessments.append(prefix+c[6:])
+            expansion.append(prefix+c[:6]+c[8:10])
+            assessments.append(prefix+c[6:8]+([8] if len(c)==10 else []))
     for i,line in enumerate(filename.read_text().splitlines(),1):
         if not line or line.startswith('#'):continue
         if '|' in line and ' / ' not in line:
@@ -81,13 +81,17 @@ for filename in sorted(here.glob('course-lessons-*.txt')):
             seen.add(current);items=[]
         else:
             c=line.split(' / ')
-            assert current is not None and len(c)==8 and all(x.strip() for x in c),(filename,i,line)
+            assert current is not None and len(c) in (8,10) and all(x.strip() for x in c),(filename,i,line)
             assert len(c[0])>=100 and len(c[6])>=15 and len(c[7])>=20,(filename,i)
             assert len({c[2],c[4],c[6]})==3 and c[2]!=c[3] and c[4]!=c[5],(filename,i)
             if not current[1].startswith('N'):assert 'mark' in c[7],(filename,i)
+            if len(c)==10:
+                assert not current[1].startswith('N') and len(c[0])>=180 and len(c[8])>=35 and len(c[9])>=120 and '8 marks' in c[7],(filename,i)
             items.append(c)
     flush_expansion()
-assert len(expansion)==225 and len(assessments)==225 and len(seen)==99
+assert len(expansion)==len(assessments) and len(rows)+len(expansion)==len(seen)*5
+# Every linked class-subject pair must contain all three terms.
+assert all(sum((code,grade,t) in seen for t in (1,2,3)) in (0,3) for code,grade in outlines)
 assert len({row[4] for row in rows+expansion})==len(rows)+len(expansion)
 assert len({tuple(row[:4]) for row in assessments})==len(assessments)
 result=[[grade_name(g),subject(c,g),*topics] for (c,g),topics in outlines.items()]

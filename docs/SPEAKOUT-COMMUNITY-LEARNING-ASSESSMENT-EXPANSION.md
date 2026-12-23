@@ -1,5 +1,7 @@
 # SpeakOut Community — learning and assessment expansion (course5)
 
+For the next Business Studies, Further Mathematics and private study increment, see [course6 acceptance register](SPEAKOUT-COMMUNITY-COURSE6-ACCEPTANCE.md). This document records course5.
+
 This increment builds on [course4](SPEAKOUT-COMMUNITY-COURSE-DEPTH.md). It is original supplementary content and proposed term sequencing, not official NERDC outcome alignment or educator-approved courses.
 
 ## Coverage

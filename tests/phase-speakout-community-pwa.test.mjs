@@ -35,6 +35,7 @@ test('offline collection lists every offline learning page and excludes private 
   assert.match(worker,/LAB_QUERIES = new Set\(\['\?lab=fractions','\?lab=balance','\?lab=circuit','\?lab=logic'\]\)/);
   assert.match(offline,/not yet educator-approved or curriculum-certified/);
   assert.match(offline,/Member accounts, private records/);
+  assert.ok(!learning.some(path=>/community-member-|community-study-progress/.test(path)));
   assert.match(page,/The offline collection does not save sign-in credentials/);
   assert.match(page,/<script type="module" src="js\/account-controls\.js"><\/script>/);
   assert.match(client,/window\.top!==window\.self/);assert.match(client,/another site worker is active/);
@@ -75,7 +76,7 @@ test('service-worker execution rejects protected and arbitrary query requests an
   assert.equal(run('cacheFor(input)',new Request(scope+'community.html',{method:'POST'})),null);
   assert.equal(run('cacheFor(input)',new Request('https://other.test/community.html')),null);
   assert.equal(run('cacheFor(input)',new Request(scope+'virtual-lab-activity.html?lab=fractions')).url,scope+'virtual-lab-activity.html');
-  const version='?v=20261223-course5';
+  const version='?v=20261223-course6';
   const releaseAssets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js"];
   for(const path of releaseAssets){
     assert.equal(run('cacheFor(input)',new Request(scope+path+version)).url,scope+path);

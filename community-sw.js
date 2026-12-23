@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v18'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v19'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -26,7 +26,7 @@ const communityUrl = new URL('community.html',SCOPE).href;
 const offlineUrl = new URL('community-offline.html',SCOPE).href;
 const labActivityUrl = new URL('virtual-lab-activity.html',SCOPE).href;
 const LAB_QUERIES = new Set(['?lab=fractions','?lab=balance','?lab=circuit','?lab=logic']);
-const RELEASE_QUERY = '?v=20261223-course5';
+const RELEASE_QUERY = '?v=20261223-course6';
 const releaseUrls = new Set([
   'css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-weekly-data.js','js/community-teaching-visuals.js','js/community-core-practice-data.js','js/community-subject-bank.js','js/community-course-data.js','js/community-course-expansion-data.js','js/community-practice-store.js'
 ].map(path=>new URL(path,SCOPE).href));

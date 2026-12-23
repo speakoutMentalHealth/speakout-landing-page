@@ -21,7 +21,7 @@ const emails=['a','b'].map(x=>tag+'-'+x+'@example.test');
 const password='Stage-'+randomBytes(24).toString('base64url')+'!9a';
 const names={course:'Synthetic Community course '+tag,certificate:'Synthetic Community certificate '+tag,credential:'Synthetic Community credential '+tag};
 const newsId='000-'+tag+'-published',draftId='000-'+tag+'-draft';
-const docs=new Set(),plannedDocs=new Set(),results=[];
+const docs=new Set(),plannedDocs=new Set(),practiceDocs=new Map(),results=[];
 let browser=null,adminToken='',currentStep='staging authorization';
 const firestore='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
 const authURL=op=>'https://identitytoolkit.googleapis.com/v1/accounts:'+op+'?key='+AUTH_KEY;
@@ -74,6 +74,27 @@ async function removeFixture(path){
    const version=existing.data.updateTime;
    if(typeof version!=='string'||!version)return false;
    const r=await fetchSafe(firestore+'/'+path+'?currentDocument.updateTime='+encodeURIComponent(version),{method:'DELETE',headers:{authorization:'Bearer '+adminToken}});if(r.ok||r.status===404)return true;
+  }catch{}
+  await new Promise(r=>setTimeout(r,1000*(attempt+1)));
+ }
+ return false;
+}
+async function removePracticeFixture(path,uid){
+ // No arbitrary prefix deletion: this exact plan was created by the synthetic UI.
+ // Verify the owner profile still belongs to this run, then compare the exact record
+ // schema and delete conditionally at its observed version.
+ if(path!=='communityStudyProgress/'+uid+'/plans/jss-2-digital-technologies-t1'||!safeId(uid)||!docs.has('users/'+uid))return false;
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const owner=await jsonRequest(firestore+'/users/'+uid,'GET',undefined,adminToken);
+   if(owner.status!==200||owner.data?.fields?.syntheticFixture?.stringValue!==tag)return false;
+   const existing=await jsonRequest(firestore+'/'+path,'GET',undefined,adminToken);
+   if(existing.status===404)return true;
+   const f=existing.data?.fields;
+   if(existing.status!==200||Object.keys(f||{}).length!==2||f.kind?.stringValue!=='unreviewed-study-markers-v1'||!/^\d+$/.test(f.mask?.integerValue||'')||Number(f.mask.integerValue)<1||Number(f.mask.integerValue)>1023)return false;
+   const version=existing.data.updateTime;if(typeof version!=='string'||!version)return false;
+   const response=await fetchSafe(firestore+'/'+path+'?currentDocument.updateTime='+encodeURIComponent(version),{method:'DELETE',headers:{authorization:'Bearer '+adminToken}});
+   if(response.ok||response.status===404)return true;
   }catch{}
   await new Promise(r=>setTimeout(r,1000*(attempt+1)));
  }
@@ -187,6 +208,59 @@ try{
   await denied('/v1/library/native',403,{action:'shelf'},a.token);
   await denied('/v1/mindcheck/community-status',403,{},a.token);
  });
+ await check('private weekly practice sync across independent devices, ownership and clearing',async()=>{
+  // Account a was suspended above. Restore only this synthetic profile for the
+  // cross-account denial check, never a real account.
+  await changeStatus(a.uid,'approved');
+  const path='communityStudyProgress/'+b.uid+'/plans/jss-2-digital-technologies-t1';practiceDocs.set(path,b.uid);
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  let productionAttempt=false;
+  const origins=new Set([HOST,'https://speakout-portal-staging.firebaseapp.com','https://www.gstatic.com','https://identitytoolkit.googleapis.com','https://securetoken.googleapis.com','https://firestore.googleapis.com','https://firebaseinstallations.googleapis.com']);
+  async function newDevice(){
+   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+   await context.route('**/*',async route=>{
+    const url=new URL(route.request().url());if(!origins.has(url.origin)){if(/speakoutmentalhealth\.org|speaakout-portal|speakout-platform-api\.speakout-platform-api/.test(url.hostname))productionAttempt=true;await route.abort();return;}
+    if(/speaakout-portal|AIzaSyARxKEaNvQhl4ZPKj4ZRxA0boiZJGqNOQ4/.test(url.href+(route.request().postData()||''))){productionAttempt=true;await route.abort();return;}
+    await route.continue();
+   });
+   const page=await context.newPage();
+   await page.goto(HOST+'/community-member-curriculum.html#jss-2',{waitUntil:'domcontentloaded'});
+   await page.locator('#member-gate').waitFor({state:'visible'});
+   assert(await page.locator('#main').isHidden(),'Study shell visible before account approval.');
+   await page.evaluate(async({email,password})=>{
+    const {auth}=await import('/js/firebase-config.js');if(auth.app.options.projectId!=='speakout-portal-staging')throw Error('Wrong Firebase environment.');
+    const api=await import('https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js');await api.signInWithEmailAndPassword(auth,email,password);
+   },{email:b.email,password});
+   await page.locator('#member-start').waitFor({state:'visible',timeout:30000});
+   assert(await page.locator('#main').isHidden(),'Practice enabled without explicit learner action.');
+   await page.locator('#member-start').click();await page.locator('#studio').waitFor({state:'visible',timeout:30000});
+   await page.locator('#plan-subject').selectOption('Digital Technologies');
+   return {page,context};
+  }
+  async function waitCount(page,count){await page.waitForFunction(n=>document.getElementById('session-count')?.textContent===n+' of 10 lessons marked practised',count,{timeout:30000});}
+  const one=await newDevice();await waitCount(one.page,0);
+  await one.page.locator('#continue-plan').click();await one.page.locator('#mark-practised').click();
+  await one.page.getByText('Saved as practised to your account. Not an assessed grade.',{exact:true}).waitFor({timeout:30000});
+  await one.page.locator('#return-to-list').click();await waitCount(one.page,1);
+  const owner=await jsonRequest(firestore+'/'+path,'GET',undefined,b.token);
+  assert(owner.status===200&&owner.data?.fields?.mask?.integerValue==='1','Owner marker was not stored on server.');
+  const cross=await jsonRequest(firestore+'/'+path,'GET',undefined,a.token);
+  assert(cross.status===403,'Different approved learner could read owner marker.');
+  const two=await newDevice();await waitCount(two.page,1);
+  assert((await two.page.locator('#continue-title').innerText()).includes('Week 2'),'Second device did not resume at next weekly objective.');
+  await two.page.locator('#continue-plan').click();await two.page.locator('#mark-practised').click();
+  await two.page.getByText('Saved as practised to your account. Not an assessed grade.',{exact:true}).waitFor({timeout:30000});
+  await two.page.locator('#return-to-list').click();await waitCount(two.page,2);
+  await one.page.locator('.practice-settings summary').click();await one.page.locator('#member-refresh-markers').click();await waitCount(one.page,2);
+  await one.page.locator('#member-clear-term').click();await one.page.locator('#member-confirm-clear').click();await waitCount(one.page,0);
+  const deleted=await jsonRequest(firestore+'/'+path,'GET',undefined,b.token);assert(deleted.status===404,'Clearing term did not remove server marker document.');
+  await two.page.locator('.practice-settings summary').click();await two.page.locator('#member-refresh-markers').click();await waitCount(two.page,0);
+  await two.page.locator('#member-signout').click();await two.page.waitForURL(HOST+'/community-curriculum.html',{timeout:30000});
+  await one.context.close();await two.context.close();
+  assert(!productionAttempt,'Production request attempted during private practice test.');
+  await browser.close();browser=null;
+ });
+
 }catch(error){
  failed=true;
  // Do not dump browser traces, raw upstream bodies, passwords, tokens or account data.
@@ -196,6 +270,7 @@ try{
  await browser?.close().catch(()=>{});
  let cleanup=true;
  if(adminToken){
+  for(const [path,uid] of practiceDocs)if(!await removePracticeFixture(path,uid)){cleanup=false;console.error('Exact synthetic practice cleanup failed.');}
   for(const path of [...plannedDocs].reverse())if(!await removeFixture(path)){cleanup=false;console.error('Exact synthetic document cleanup failed: '+path);}
   for(const email of emails)if(!await deleteAuthByEmail(email)){cleanup=false;console.error('Synthetic Auth cleanup failed for run '+tag);}
  }
