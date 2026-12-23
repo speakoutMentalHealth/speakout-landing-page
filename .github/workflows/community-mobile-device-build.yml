@@ -273,6 +273,14 @@ jobs:
             xcrun simctl io "$device" screenshot "$file"
             test -s "$file"
           done
+          xcrun simctl openurl "$device" 'speakout-community-dev://department/media/channels'
+          sleep 3
+          xcrun simctl io "$device" screenshot artifacts/ios/media-centre.png
+          test -s artifacts/ios/media-centre.png
+          xcrun simctl openurl "$device" 'speakout-community-dev://department/children/family-media'
+          sleep 3
+          xcrun simctl io "$device" screenshot artifacts/ios/kiddies-centre.png
+          test -s artifacts/ios/kiddies-centre.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -135,3 +135,18 @@ wait_for_view '5 resource groups' guardian-index scroll
 open_activity recreation community-planner
 wait_for_view 'Community session planner' community-planner
 echo 'Native public activities, offline interactive reactions and guardian resource filtering passed.'
+
+# Separate public media journeys must be usable without accounts or internet.
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/media/channels' -p "$package" | tee "$out/media-centre-link.txt"
+wait_for_view 'Stories that bring us together.' media-centre
+# No network is enabled: explicitly loading a remote catalogue must fail honestly.
+tap_label 'Load video catalogue'
+wait_for_view 'The catalogue could not be loaded.' media-offline scroll
+adb shell am start -W -a android.intent.action.VIEW -d 'speakout-community-dev://department/children/family-media' -p "$package" | tee "$out/kiddies-centre-link.txt"
+wait_for_view 'Small moments. Big discoveries.' kiddies-centre
+wait_for_view 'Ages 3–5' kiddies-learning-stages scroll
+if grep -Fq 'Discover published videos' "$out/kiddies-learning-stages.xml"; then
+  echo 'General TV catalogue unexpectedly displayed in family learning' >&2
+  exit 1
+fi
+echo 'Native Media Centre, offline catalogue recovery and separate Kiddies learning stages passed.'
