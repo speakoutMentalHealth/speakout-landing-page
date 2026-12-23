@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {GRADES,GRADE_GROUPS,LESSONS,offerings,countSubject,filterLessons,getLesson,TRADE,PATHWAYS,SOURCES,WEEKLY_PLANS,EXTENDED_UNITS,getTermPlan,getWeeklyLesson,getTermReview} from '../js/community-curriculum-model.js';
+import {GRADES,GRADE_GROUPS,LESSONS,offerings,countSubject,filterLessons,getLesson,TRADE,PATHWAYS,SOURCES,WEEKLY_PLANS,EXTENDED_UNITS,getTermPlan,getWeeklyLesson,getTermReview,CORE_PRACTICE_UNITS,SUBJECT_STARTERS,WEEKLY_UNITS,getSubjectTerm} from '../js/community-curriculum-model.js';
 import {ORIGINAL_UNITS} from '../js/community-curriculum-data.js';
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8');
 const departments=['reception','academy','library','children','wellbeing','welfare','media','events','contribution','recreation'];
@@ -19,7 +19,7 @@ test('ten differentiated static public entrances and preserved directory service
    assert.ok(existsSync(new URL(href[1],new URL(path,root))),slug+': '+href[1]);
   }
   assert.match(html,/Skip to main content/);assert.match(html,/aria-label="Breadcrumb"/);
-  assert.equal([...html.matchAll(/class="door"/g)].length,3);assert.equal([...html.matchAll(/class="resource-card"/g)].length,3);assert.match(html,/id="department-toolkit"/);
+  assert.equal([...html.matchAll(/class="door"/g)].length,3);assert.equal([...html.matchAll(/class="resource-card"/g)].length,6);assert.match(html,/id="department-toolkit"/);assert.equal([...html.matchAll(/class="station-card"/g)].length,3);assert.equal([...html.matchAll(/class="related-card"/g)].length,3);
   assert.match(html,/<script type="module" src="\.\.\/js\/account-controls\.js"><\/script>/);
   assert.match(html,/data-no-sign-in-metrics/);assert.match(html,/data-account-slot/);assert.doesNotMatch(html,/<form|<iframe/);
  }
@@ -30,7 +30,7 @@ test('ten differentiated static public entrances and preserved directory service
 });
 test('original content and public supplementary packs have valid, nonduplicate IDs, no approval claims and meaningful independent practice',()=>{
  assert.equal(GRADES.length,15);assert.equal(GRADE_GROUPS.length,5);
- assert.equal(ORIGINAL_UNITS.length,192);assert.equal(LESSONS.length,395);
+ assert.equal(ORIGINAL_UNITS.length,192);assert.equal(LESSONS.length,1862);
  assert.equal(LESSONS.filter(x=>x.kind==='pack').length,46);
  assert.equal(new Set(LESSONS.map(x=>x.id)).size,LESSONS.length);
  const unique=new Set();
@@ -48,11 +48,11 @@ test('original content and public supplementary packs have valid, nonduplicate I
  for(const item of LESSONS.filter(x=>x.kind==='pack'))assert.equal(item.reviewStatus,'educator-review-pending');
 });
 test('curriculum filter and coverage reflect actual lesson availability, including unfilled choices',()=>{
- assert.equal(filterLessons({grade:'Primary 1',subject:'Mathematics',term:'2'}).length,2);
- assert.equal(filterLessons({grade:'SS 3',subject:'Physics',term:'1'}).length,1);
+ assert.equal(filterLessons({grade:'Primary 1',subject:'Mathematics',term:'2'}).length,11);
+ assert.equal(filterLessons({grade:'SS 3',subject:'Physics',term:'1'}).length,2);
  assert.equal(filterLessons({grade:'Primary 5',term:'supplementary'}).length,4);
- assert.equal(filterLessons({grade:'SS 1',subject:'French'}).length,0);
- assert.equal(countSubject('SS 1','French'),0);
+ assert.equal(filterLessons({grade:'SS 1',subject:'French'}).length,3);
+ assert.equal(countSubject('SS 1','French'),3);
  assert.equal(TRADE.length,6);assert.deepEqual(Object.keys(PATHWAYS),['Science','Humanities','Business']);
  assert.ok(offerings('JSS 1').some(g=>g.subjects.includes('Digital Technologies')));
  assert.ok(offerings('Primary 4').some(g=>g.subjects.includes('Basic Digital Literacy')));
@@ -72,34 +72,54 @@ test('curriculum studio stays public, explicit about its limits, and isolated fr
 });
 
 test('45 proposed core term plans are complete as plans, with explicit extended lesson links and no false review claims',()=>{
- assert.equal(WEEKLY_PLANS.length,45);assert.equal(EXTENDED_UNITS.length,157);assert.equal(EXTENDED_UNITS.reduce((s,x)=>s+x.checks.length,0),406);
+ assert.equal(WEEKLY_PLANS.length,45);assert.equal(EXTENDED_UNITS.length,157);assert.equal(EXTENDED_UNITS.reduce((s,x)=>s+x.checks.length,0),407);
  assert.equal(WEEKLY_PLANS.reduce((s,p)=>s+2*p.weeks.length,0),900);
  let anchors=0;
  for(const grade of GRADES)for(const term of [1,2,3]){
   const plan=getTermPlan(grade,term);assert.ok(plan);assert.deepEqual(plan.weeks.map(w=>w.week),[1,2,3,4,5,6,7,8,9,10]);
   assert.equal(new Set(plan.weeks.map(w=>w.math)).size,10);assert.equal(new Set(plan.weeks.map(w=>w.language)).size,10);
-  for(const strand of ['M','L']){const linked=plan.weeks.map(w=>getWeeklyLesson(grade,term,w.week,strand)).filter(Boolean);assert.equal(linked.length,1);anchors+=linked.length;assert.equal(linked[0].checks.length,3);}
-  const review=getTermReview(grade,term);assert.equal(review.length,8);for(const c of review)assert.ok(c.question&&c.answer&&getLesson(c.id));
+  for(const strand of ['M','L']){const linked=plan.weeks.map(w=>getWeeklyLesson(grade,term,w.week,strand)).filter(Boolean);assert.equal(linked.length,10);anchors+=linked.length;assert.ok(linked.every(x=>x.checks.length>=2));}
+  const review=getTermReview(grade,term);assert.equal(review.length,20);for(const c of review)assert.ok(c.question&&c.answer&&getLesson(c.id));
  }
- assert.equal(anchors,90);
+ assert.equal(anchors,900);
  for(const unit of EXTENDED_UNITS){assert.equal(unit.reviewStatus,'educator-review-pending');assert.equal(unit.alignment,'subject-framework-only');assert.ok(offerings(unit.grade).flatMap(g=>g.subjects).includes(unit.subject));assert.ok(unit.explanation.length>100);assert.ok(unit.example.length>25);assert.ok(unit.activity.length>20);assert.ok(unit.checks.every(c=>c.question!==c.answer&&c.question&&c.answer));}
 });
 test('visual aids map to real lessons, and service pages provide direct practical resource routes',async()=>{
- const {VISUAL_IDS}=await import('../js/community-teaching-visuals.js');assert.equal(VISUAL_IDS.length,34);assert.equal(new Set(VISUAL_IDS).size,34);
+ const {VISUAL_IDS}=await import('../js/community-teaching-visuals.js');assert.equal(VISUAL_IDS.length,79);assert.equal(new Set(VISUAL_IDS).size,79);
  for(const id of VISUAL_IDS)assert.ok(getLesson(id)?.checks?.length,id);
  for(const [slug,page] of [['library','library-welcome.html'],['children','community-kiddies.html'],['wellbeing','mindcheck-community.html'],['welfare','community-welfare.html'],['media','community-media.html'],['events','community-events.html'],['contribution','community-contribution.html']]) assert.ok(read(page).includes('entrances/'+slug+'.html#department-toolkit'));
 });
 
 test('release assets are explicitly versioned together and revalidated without broad caching',()=>{
- const version='?v=20261223-weekly2',assets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js"],page=read('community-curriculum.html'),worker=read('community-sw.js'),hosting=JSON.parse(read('firebase.json')).hosting;
+ const version='?v=20261223-core3',assets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js"],page=read('community-curriculum.html'),worker=read('community-sw.js'),hosting=JSON.parse(read('firebase.json')).hosting;
  for(const asset of assets.slice(0,3))assert.ok(page.includes(asset+version));
  for(const asset of [assets[3],assets[5]])assert.ok(read('js/community-curriculum.js').includes('./'+asset.split('/').pop()+version));
- assert.ok(read('js/community-curriculum-model.js').includes('./community-weekly-data.js'+version));
+ for(const asset of [assets[4],assets[6],assets[7]])assert.ok(read('js/community-curriculum-model.js').includes('./'+asset.split('/').pop()+version));
  for(const slug of departments)assert.ok(read('entrances/'+slug+'.html').includes(assets[0]+version));
  assert.ok(worker.includes("RELEASE_QUERY = '"+version+"'"));
- for(const route of ['community-curriculum.html','entrances/**',...assets]){
+ for(const route of ['community-curriculum.html','entrances/**',...assets,'js/community-entrance-activity.js']){
   const header=hosting.headers.find(h=>h.source==='/'+route)?.headers.find(h=>h.key==='Cache-Control');
   assert.match(header?.value||'',/max-age=0/);
  }
  assert.equal(getWeeklyLesson('SS 2',3,7,'M').title,'Estimate mean from grouped data');
+});
+
+test('all actual class/subject offerings now have term resources, but the trade selector is not a course',()=>{
+ assert.equal(CORE_PRACTICE_UNITS.length,810);assert.equal(WEEKLY_UNITS.length,900);
+ assert.equal(SUBJECT_STARTERS.length,657);assert.equal(new Set(SUBJECT_STARTERS.map(x=>x.sourceModule)).size,171);
+ let count=0;
+ for(const grade of GRADES)for(const subject of new Set(offerings(grade).flatMap(g=>g.subjects))){
+  if(subject==='One trade subject')continue;
+  count++;
+  for(const term of [1,2,3])assert.ok(getSubjectTerm(grade,subject,term).length,grade+' '+subject+' '+term);
+ }
+ assert.equal(count,249);
+ for(const u of CORE_PRACTICE_UNITS){assert.equal(u.format,'focused-practice');assert.equal(u.reviewStatus,'educator-review-pending');assert.equal(u.title,getTermPlan(u.grade,u.term).weeks[u.week-1][u.strand==='M'?'math':'language']);assert.equal(u.checks.length,2);}
+ for(const u of SUBJECT_STARTERS){assert.equal(u.format,'subject-starter');assert.equal(u.reviewStatus,'educator-review-pending');assert.equal(u.week,null);assert.ok(u.sourceModule&&u.checks.length===2);}
+});
+test('public practice interaction has no durable or account state and entries use real linked destinations',()=>{
+ const js=read('js/community-entrance-activity.js');
+ assert.doesNotMatch(js,/fetch\(|localStorage|sessionStorage|indexedDB|document\.cookie|firebase|innerHTML/);
+ assert.match(js,/aria-pressed/);
+ for(const slug of departments){const html=read('entrances/'+slug+'.html');assert.equal([...html.matchAll(/data-correct="true"/g)].length,3);assert.match(html,/js\/community-entrance-activity\.js\?v=20261223-core3/);}
 });

@@ -1,4 +1,6 @@
-import {WEEKLY_PLANS,EXTENDED_UNITS} from './community-weekly-data.js?v=20261223-weekly2';
+import {WEEKLY_PLANS,EXTENDED_UNITS} from './community-weekly-data.js?v=20261223-core3';
+import {CORE_PRACTICE_ROWS} from './community-core-practice-data.js?v=20261223-core3';
+import {SUBJECT_BANK} from './community-subject-bank.js?v=20261223-core3';
 import {ORIGINAL_UNITS} from './community-curriculum-data.js';
 import {PUBLIC_LEARNING_COLLECTIONS} from './community-access-packs.js';
 
@@ -50,18 +52,50 @@ const existing=PUBLIC_LEARNING_COLLECTIONS.flatMap(collection=>collection.packs.
  const grade=p.className==='Nursery'?'Nursery 1':p.className;
  return {...p,id:'pack-'+p.id,grade,subject:subjectOf(p,grade),originalSubject:p.subject,term:null,kind:'pack',reviewStatus:'educator-review-pending',source:collection.source,notice:collection.notice};
 }));
-export const LESSONS=[...ORIGINAL_UNITS.map(p=>({...p,kind:'lesson'})),...EXTENDED_UNITS.map(p=>({...p,kind:'lesson'})),...existing];
+const codeGrades={N:'Nursery',P:'Primary',J:'JSS',S:'SS'};
+const gradeFor=code=>codeGrades[code[0]]+' '+code.slice(1);
+const levelCode=grade=>Object.keys(codeGrades).find(k=>grade.startsWith(codeGrades[k]+' '));
+const coreSubject=(grade,strand)=>grade.startsWith('Nursery')?(strand==='M'?'Early numeracy':'Language and communication'):grade.startsWith('SS ')?(strand==='M'?'General Mathematics':'English Language'):(strand==='M'?'Mathematics':'English Studies');
+const plans=new Map(WEEKLY_PLANS.map(p=>[p.grade+'|'+p.term,p]));
+const miniNote=(grade)=>grade.startsWith('Nursery')?'With a trusted adult, use safe pictures or accessible gestures; participation is voluntary.':grade.startsWith('Primary')?'Try on paper, then explain or show how your answer follows the example. Ask an educator for help if needed.':'Show your reasoning, including units, evidence or qualifications where relevant. Ask an educator to check your explanation.';
+export const CORE_PRACTICE_UNITS=CORE_PRACTICE_ROWS.map(([code,term,strand,week,explanation,example,practice,answer])=>{
+ const grade=gradeFor(code),plan=plans.get(grade+'|'+term),objective=plan.weeks[week-1][strand==='M'?'math':'language'];
+ const checks=[{question:practice,answer},{question:'Explain the key idea from the worked example in your own words, using the picture, calculation or sentence if useful.',answer:'Compare your explanation with this model: '+example+' Key idea: '+explanation}];
+ return {id:'weekly-'+code.toLowerCase()+'-t'+term+'-'+strand.toLowerCase()+'-w'+week,grade,term,strand,week,subject:coreSubject(grade,strand),title:objective,explanation,example,practice,answer,checks,activity:miniNote(grade),kind:'lesson',format:'focused-practice',reviewStatus:'educator-review-pending',alignment:'subject-framework-only'};
+});
+const coreSubjects=new Set(['Early numeracy','Language and communication','Mathematics','English Studies','English Language','General Mathematics','One trade subject']);
+const bankIndex=new Map(SUBJECT_BANK.map(row=>[[row[0],row[1],row[2]].join('|'),row]));
+const subjectSlug=s=>normalize(s).replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
+const bandActivity=grade=>{
+ const level=Number(grade.split(' ').at(-1));
+ if(grade.startsWith('Nursery'))return 'Adult-guided: use drawings or safe familiar materials, model the example, and allow a choice, sign or gesture instead of spoken answers.';
+ if(grade.startsWith('Primary'))return level<=3?'Draw or label a simple example and explain it in one sentence with teacher support.':'Apply the concept to a different fictional example and compare it with the model in two sentences.';
+ if(grade.startsWith('JSS'))return 'Create an original diagram, table or short response using fictional information, then explain your method and what evidence supports it.';
+ return 'Develop an original application using supplied or fictional data. State assumptions, compare with the worked model, explain limitations and ask your subject teacher for feedback.';
+};
+export const SUBJECT_STARTERS=GRADES.flatMap(grade=>[...new Set(offerings(grade).flatMap(x=>x.subjects))].filter(s=>!coreSubjects.has(s)).flatMap(subject=>[1,2,3].map(term=>{
+ const band=levelCode(grade),row=bankIndex.get([subject,band,term].join('|'))||bankIndex.get([subject,'*',term].join('|'));
+ if(!row)throw new Error('Missing subject starter: '+grade+' '+subject+' '+term);
+ const [,scope,,title,explanation,example,practice,answer]=row;
+ return {id:'starter-'+gradeSlug(grade)+'-t'+term+'-'+subjectSlug(subject),grade,subject,term,title,explanation,example,practice,answer,checks:[{question:practice,answer},{question:'Apply the central idea to a second fictional example. Explain why your result or interpretation fits.',answer:'Use the key idea and worked example as your rubric. '+explanation+' '+example}],activity:bandActivity(grade),kind:'lesson',format:'subject-starter',sourceModule:subjectSlug(subject)+'-'+scope.toLowerCase()+'-t'+term,week:null,strand:null,reviewStatus:'educator-review-pending',alignment:'subject-framework-only'};
+})));
+export const WEEKLY_UNITS=[...EXTENDED_UNITS.filter(u=>u.week!==null),...CORE_PRACTICE_UNITS];
+export const LESSONS=[...ORIGINAL_UNITS.map(p=>({...p,kind:'lesson'})),...EXTENDED_UNITS.map(p=>({...p,kind:'lesson'})),...CORE_PRACTICE_UNITS,...SUBJECT_STARTERS,...existing];
+const lessonById=new Map(LESSONS.map(item=>[item.id,item]));
+const weeklyByKey=new Map(WEEKLY_UNITS.map(p=>[[p.grade,p.term,p.week,p.strand].join('|'),p]));
+const lessonsByGrade=new Map(GRADES.map(g=>[g,LESSONS.filter(item=>item.grade===g)]));
+export const getSubjectTerm=(grade,subject,term)=>LESSONS.filter(item=>item.grade===grade&&item.subject===subject&&item.term===Number(term));
 export { WEEKLY_PLANS, EXTENDED_UNITS };
-export const getTermPlan=(grade,term)=>WEEKLY_PLANS.find(p=>p.grade===grade&&p.term===Number(term));
-export const getWeeklyLesson=(grade,term,week,strand)=>EXTENDED_UNITS.find(p=>p.grade===grade&&p.term===Number(term)&&p.week===Number(week)&&p.strand===strand);
+export const getTermPlan=(grade,term)=>plans.get(grade+'|'+Number(term));
+export const getWeeklyLesson=(grade,term,week,strand)=>weeklyByKey.get([grade,Number(term),Number(week),strand].join('|'));
 export function getTermReview(grade,term){
- const anchors=EXTENDED_UNITS.filter(p=>p.grade===grade&&p.term===Number(term)&&p.week!==null);
- const originals=ORIGINAL_UNITS.filter(p=>p.grade===grade&&p.term===Number(term)&&anchors.some(a=>a.subject===p.subject));
- return [...anchors.flatMap(p=>p.checks.map(check=>({...check,subject:p.subject,title:p.title,id:p.id}))),...originals.map(p=>({question:p.practice,answer:p.answer,subject:p.subject,title:p.title,id:p.id}))];
+ // One objective-specific check for each of the twenty planned goals, in weekly order.
+ const plan=getTermPlan(grade,term);if(!plan)return [];
+ return plan.weeks.flatMap(({week})=>['M','L'].map(strand=>getWeeklyLesson(grade,term,week,strand)).filter(Boolean).map(unit=>({...unit.checks[0],week:unit.week,subject:unit.subject,title:unit.title,id:unit.id})));
 }
 export function filterLessons({grade,subject='all',term='all',query=''}) {
  const words=normalize(query).split(/\s+/).filter(Boolean);
- return LESSONS.filter(item=>item.grade===grade&&(subject==='all'||item.subject===subject)&&(term==='all'||(term==='supplementary'?item.term===null:item.term===Number(term)))&&words.every(word=>normalize([item.title,item.subject,item.explanation??'',item.checks?.map(c=>c.question).join(' ')??'',item.sections?.flatMap(s=>[s.title,...s.blocks.flatMap(b=>b.items)]).join(' ')??''].join(' ')).includes(word)));
+ return (lessonsByGrade.get(grade)||[]).filter(item=>(subject==='all'||item.subject===subject)&&(term==='all'||(term==='supplementary'?item.term===null:item.term===Number(term)))&&words.every(word=>normalize([item.title,item.subject,item.explanation??'',item.checks?.map(c=>c.question).join(' ')??'',item.sections?.flatMap(s=>[s.title,...s.blocks.flatMap(b=>b.items)]).join(' ')??''].join(' ')).includes(word)));
 }
-export function countSubject(grade,subject){return LESSONS.filter(p=>p.grade===grade&&p.subject===subject).length;}
-export function getLesson(id){return LESSONS.find(item=>item.id===id);}
+export function countSubject(grade,subject){return (lessonsByGrade.get(grade)||[]).filter(p=>p.subject===subject).length;}
+export function getLesson(id){return lessonById.get(id);}

@@ -2,6 +2,7 @@ from pathlib import Path
 from html import escape as e
 import runpy
 KITS=runpy.run_path(str(Path(__file__).with_name("department-kits.py")))["KITS"]
+EXP=runpy.run_path(str(Path(__file__).with_name("department-expansion.py")))
 root=Path(__file__).resolve().parents[3]
 # Every destination is an existing first-party service or the new public curriculum studio.
 data={
@@ -61,16 +62,31 @@ for slug,(name,headline,intro,image,cta,url,secondary,url2,doors,steps,faq) in d
     questions=''.join('<details><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>' for q,a in faq)
     stephtml=''.join('<li>'+e(s)+'</li>' for s in steps)
     ktitle,kdesc,resources=KITS[slug]
+    resources=resources+EXP["EXTRAS"][slug]
     toolkit='<section id="department-toolkit" class="department-toolkit" aria-labelledby="toolkit-title"><div class="toolkit-intro"><h2 id="toolkit-title">'+e(ktitle)+'</h2><p>'+e(kdesc)+'</p></div><div class="toolkit-grid">'
     for i,(title,desc,items,label,link) in enumerate(resources,1):
         toolkit+='<article class="resource-card"><div class="resource-label">'+e(desc)+'</div><h3>'+e(title)+'</h3><ol>'+''.join('<li>'+e(item)+'</li>' for item in items)+'</ol><a href="'+e(link)+'">'+e(label)+' <span aria-hidden="true">→</span></a></article>'
     toolkit+='</div></section>'
+    stitle,cases=EXP['STATIONS'][slug]
+    station='<section id="department-activity" class="department-activity" aria-labelledby="activity-title"><div class="activity-head"><div><h2 id="activity-title">'+e(stitle)+'</h2><p>Try three short fictional scenarios. Feedback stays on this page; no responses are saved.</p></div><p class="station-status" role="status">0 of 3 explored</p></div><div class="station-grid">'
+    for i,(question,a,b,correct,rationale) in enumerate(cases,1):
+        answers=[a,b]
+        station+='<article class="station-card" data-station="'+str(i)+'"><h3>'+e(question)+'</h3><div class="station-choices" role="group" aria-label="Choose an answer">'
+        for j,option in enumerate(answers):
+            station+='<button type="button" class="station-choice" data-correct="'+str(j==correct).lower()+'" aria-pressed="false">'+e(option)+'</button>'
+        station+='</div><p class="station-feedback" role="status" hidden></p><details class="station-fallback"><summary>See suggested answer</summary><p>'+e(answers[correct])+'. '+e(rationale)+'</p></details><p class="station-rationale" hidden>'+e(rationale)+'</p></article>'
+    station+='</div><button type="button" class="reset-station" hidden>Reset activity</button></section>'
+    related='<section id="related-departments" class="related-departments" aria-labelledby="related-title"><h2 id="related-title">Continue exploring</h2><div class="related-grid">'
+    for desc,link,label in EXP['ROUTES'][slug]:
+        related+='<a class="related-card" href="'+e(link)+'"><strong>'+e(label)+'</strong><span>'+e(desc)+'</span><span aria-hidden="true" class="related-arrow">→</span></a>'
+    related+='</div></section>'
+
     html=f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f7"><title>{e(name)} | SpeakOut Community</title><meta name="description" content="{e(intro)}"><link rel="icon" href="../images/logo.png"><link rel="stylesheet" href="../css/pages/community-entrance.css?v=20261223-weekly2"><script type="module" src="../js/account-controls.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f7"><title>{e(name)} | SpeakOut Community</title><meta name="description" content="{e(intro)}"><link rel="icon" href="../images/logo.png"><link rel="stylesheet" href="../css/pages/community-entrance.css?v=20261223-core3"><script type="module" src="../js/account-controls.js"></script><script type="module" src="../js/community-entrance-activity.js?v=20261223-core3"></script></head>
 <body data-department="{slug}"><a class="skip" href="#main">Skip to main content</a><header class="sitebar" data-no-sign-in-metrics><div class="sitebar-inner"><a class="sitebrand" href="../community.html"><img src="../images/logo.png" width="42" height="42" alt=""><span>SpeakOut<small>COMMUNITY</small></span></a><div class="sitebar-actions"><nav class="community-links" aria-label="Community links"><a href="../community.html#departments">All departments</a></nav><div data-account-slot><a class="account-fallback" href="../auth/auth.html#login">Sign in</a></div></div></div></header>
 <main id="main"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../community.html">Community</a><span aria-hidden="true">›</span><a href="../community.html#departments">Departments</a><span aria-hidden="true">›</span><span aria-current="page">{e(name)}</span></nav>
 <section class="entrance-hero" aria-labelledby="entrance-title"><div class="hero-copy"><div class="department-label">{e(name)}</div><h1 id="entrance-title">{e(headline)}</h1><p>{e(intro)}</p><div class="action-row"><a class="action" href="{e(url)}">{e(cta)} <span aria-hidden="true">→</span></a><a class="soft-action" href="{e(url2)}">{e(secondary)}</a></div></div><div class="hero-art"><img src="../images/{image}" alt="" width="1536" height="1024" fetchpriority="high"></div></section>
-<section aria-labelledby="start"><div class="section-heading"><h2 id="start">Explore this department</h2><a class="toolkit-jump" href="#department-toolkit">Practical resources ↓</a></div><div class="door-grid">{cards}</div></section>
-{toolkit}<div class="feature-section"><section class="guide-panel"><h2>How to get started</h2><ol>{stephtml}</ol></section><section class="note-panel"><h2>Good to know</h2>{questions}</section></div></main>
+<nav class="entrance-jumps" aria-label="Department sections"><a href="#start">Explore</a><a href="#department-toolkit">Resources</a><a href="#department-activity">Try an activity</a><a href="#related-departments">Related departments</a></nav><section aria-labelledby="start"><div class="section-heading"><h2 id="start">Explore this department</h2><a class="toolkit-jump" href="#department-toolkit">Practical resources ↓</a></div><div class="door-grid">{cards}</div></section>
+{toolkit}{station}{related}<div class="feature-section"><section class="guide-panel"><h2>How to get started</h2><ol>{stephtml}</ol></section><section class="note-panel"><h2>Good to know</h2>{questions}</section></div></main>
 <footer class="footer"><span>SpeakOut Mental Health Outreach</span><a href="../community.html">Return to Community</a><a href="../pages/contact.html">Get in touch</a></footer></body></html>'''
     (root/'entrances'/f'{slug}.html').write_text(html+'\n')

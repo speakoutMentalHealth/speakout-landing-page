@@ -139,7 +139,7 @@ try{
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
   await page.locator('a[href="community-curriculum.html"]').click();
-  await waitText('#lesson-count','395');
+  await waitText('#lesson-count','1862');
   await page.locator('#grade-select').selectOption('SS 3');
   await page.locator('#subject-filter').selectOption('General Mathematics');
   await page.locator('#term-filter').selectOption('1');

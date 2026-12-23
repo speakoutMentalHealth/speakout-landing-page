@@ -1,0 +1,198 @@
+S1|1|M
+Place values in base b are powers of b; digits must be smaller than b. / 1011₂=8+0+2+1=11₁₀. / Convert 11010₂ to decimal and 13₁₀ to binary. / 26 and 1101₂.
+Rational indices represent roots and powers; for positive a, a^(m/n)=(ⁿ√a)^m. / 27^(2/3)=3²=9. / Evaluate 16^(3/4). / 8.
+Simplify radicals by extracting perfect-square factors; combine like radicals only. / √50+√8=5√2+2√2=7√2. / Simplify √72−√18. / 3√2.
+-
+A logarithm tells exponent: log₁₀ 10ⁿ=n. / log₁₀ 1000=3, log₁₀ 0.01=−2. / Find log₁₀ 100000. / 5.
+For positive inputs, log(ab)=log a+log b, log(a/b)=log a−log b. / log₁₀ 100+log₁₀ 10=3. / Evaluate log₁₀ 1000−log₁₀ 10. / 2.
+A set contains distinct elements; union includes either set, intersection shared elements. / A={1,2,3}, B={2,4}; A∪B={1,2,3,4}; A∩B={2}. / If C={1,3,5}, D={3,5,7}, intersection? / {3,5}.
+Use inclusion-exclusion: n(A∪B)=n(A)+n(B)−n(A∩B). / 15 in A, 12 in B, 5 both gives 22 in either. / 20,18,7 both; union? / 31.
+Use common units and ratio part totals; percentage has base original. / Share ₦900 in ratio 2:3: 5 parts, ₦180 each →₦360 and ₦540. / Divide 84 in ratio 3:4. / 36 and 48.
+Check base digits, logarithm domains and set counts. / If sets have 10 and 8 members, intersection 12 is impossible. / Can union of sets size 9 and 7 with overlap 3 be 16? / No; union 13.
+S1|1|L
+Analyse grammatical role rather than length. / In The child who read aloud smiled, who read aloud is relative clause modifying child. / Identify function of because it rained in We stayed because it rained. / Adverbial clause expressing reason.
+Identify grammatical head, ignoring intervening prepositional phrase. / The box of pencils is heavy: head box. / Choose: The list of titles is/are complete. / Is.
+Tense locates a situation in time; aspect presents completion or duration. / She had read uses past tense perfect aspect; she was reading past progressive. / Analyse They have completed the task. / Present tense (have), perfect aspect.
+Voice affects focus: active emphasises agent, passive affected entity. / The researcher analysed data versus The data were analysed by the researcher. / Why might a report use the latter? / To focus on data/process; agent may be secondary or known.
+Ambiguous pronouns have multiple plausible antecedents. / Ada told Musa that she had won usually points she to Ada, but context matters. / Rewrite Tayo told Emeka he won if Emeka won. / Tayo told Emeka that Emeka had won.
+-
+Use surrounding definitions, contrast and examples; verify if uncertain. / Transient means short-lived in The transient rain stopped within minutes. / Infer meticulous from She checked every detail carefully. / Very careful and thorough.
+Preserve central claim and qualifications; remove incidental examples. / Library usage rose in a small survey after longer hours, but cause uncertain. / Summarise A pilot measured 20 participants: 14 finished, but selection was not random. / 14 of 20 completed the pilot; nonrandom selection limits generalisation.
+A claim is supported only by evidence relevant to its scope. / Five positive comments establish those comments, not everyone agrees. / Assess 30 of 50 surveyed prefer printed books, so all students prefer print. / Overgeneralises; only 60% of surveyed students established.
+A developed paragraph states topic, supports it, explains relevance and closes. / A title aids navigation because it previews subject, helping readers decide relevance. / Write a developed explanation about clear headings. / Model: headings divide content by purpose; readers can locate a section quickly; use relevant example.
+S1|2|M
+Combine terms with identical variable powers; respect sign. / 3x²−x+2x²+4x=5x²+3x. / Simplify 4a²−3a+7−a²+5a. / 3a²+2a+7.
+For monic quadratic, choose factors with product constant and sum linear coefficient. / x²−7x+12=(x−3)(x−4). / Factor x²+2x−15. / (x+5)(x−3).
+Set quadratic equal to zero and use zero-product property. / x²+x−6=(x+3)(x−2)=0, x=−3,2. / Solve x²−5x+6=0. / x=2 or 3.
+Complete square by adding/subtracting half linear coefficient squared. / x²+6x+5=(x+3)²−4; roots −1,−5. / Solve x²−8x+7=0 by completing square. / (x−4)²=9 → x=1 or 7.
+-
+Roots are x-values where graph meets x-axis; repeated roots may touch it. / y=(x−1)(x+4) intercepts (1,0),(−4,0). / Find x-intercepts of y=x²−16. / (−4,0),(4,0).
+Eliminate using equal operations or substitute; verify both equations. / 2x+y=9, x−y=3 →3x=12→x=4,y=1. / Solve x+y=11, 2x−y=4. / x=5, y=6.
+Clear nonzero denominators and isolate required variable. / s=(u+v)t/2 → v=2s/t−u, t≠0. / Rearrange y=(x−3)/4 for x. / x=4y+3.
+Apply equal operations; reverse inequality sign when dividing by negative. / 7−2x≤3 →−2x≤−4→x≥2. / Solve 5−3x>11. / x<−2.
+Create equation with feasible domain and interpret roots. / Rectangle sides x and x+2 with area 15: x²+2x−15=0 roots 3,−5; length 3. / Rectangle sides x and x+4 area 21. / x=3 (−7 invalid), other side 7.
+S1|2|L
+Setting can shape character choices; development is change revealed through actions. / A quiet newcomer gradually joins group study in a supportive room. / What suggests development if a character first refuses help then accepts it? / Changed attitude or trust, supported by actions.
+-
+Figurative devices create association, emphasis or sensory imagery. / The walls listened personifies walls and evokes secrecy. / Analyse The street was a ribbon of light. / Metaphor compares illuminated street with ribbon, suggesting continuous narrow brightness.
+Rhythm arises from stresses, repetition and line breaks; imagery evokes senses. / Original lines: Tap, tap, rain on the roof; silver streams along the lane. Repetition evokes sound. / Identify imagery in silver streams along the lane. / Visual imagery of shining flowing water.
+Direct speech uses exact words; reported speech preserves meaning adjusted to viewpoint/time. / “I will return tomorrow,” she said becomes She said she would return the next day. / Report He said, “I have finished.” / He said that he had finished.
+Place modifiers close to what they modify. / Running to class, Ada saw the bell avoids suggesting the bell ran. / Correct Walking past the shelf, the book fell on Tola. / As Tola walked past the shelf, the book fell.
+Choose narrative perspective deliberately and maintain access restrictions. / First-person narrator can tell own observations but not others' unspoken thoughts. / Write two first-person sentences about hearing an unexpected knock. / E.g. I heard a knock. I wondered who was outside.
+Specific images create vivid description without unsupported detail. / Instead of lovely sky, write pale clouds stretched above the trees. / Describe a fictional empty classroom with sound and sight. / E.g. Light crossed bare desks; a clock ticked.
+Literary responses connect interpretation with brief textual evidence and explanation. / The phrase a thread of light suggests weak hope through metaphor. / Analyse original line: The courtyard breathed after the rain. / Personification suggests refreshed calm or vitality after rain; cite breathed.
+Revision checks consistent viewpoint, temporal order and varied rhythms. / Replace abrupt time jump with Two days later; vary repetitive openings. / Improve I opened the door. I went inside. I sat down. / E.g. I opened the door and stepped inside. Then I sat down.
+S1|3|M
+Alternate and corresponding angles are equal on parallel lines; co-interior sum 180°. / If one co-interior angle 72°, other 108°. / Corresponding angle to 124°? / 124°.
+Congruence criteria include SSS, SAS, ASA; similarity uses equal angles or proportional corresponding sides. / 3,4,5 and 9,12,15 are similar scale 3. / Two triangles have sides 5,7 and included angle 60° identical. Congruent? / Yes by SAS.
+Pythagoras applies only to right triangles and uses hypotenuse squared. / Legs 9,12 give hypotenuse 15. / Hypotenuse 17 and leg 8; other leg? / 15.
+-
+Partition compound figures without overlap; outside boundary only for perimeter. / L-shape made of 6×2 and 2×3 rectangles: total area 18. / Rectangle 10×8 with corner 3×2 removed; remaining area? / 74 square units.
+Prism volume=constant cross-sectional area×length; cylinder V=πr²h. / Triangular area 12 cm², prism length 7 cm, V=84 cm³. / Cylinder radius 4, height 5. / 80π cubic units.
+Gradient=(y₂−y₁)/(x₂−x₁), undefined for vertical line. / Points (2,1),(5,7) give slope 2. / Gradient between (−1,4),(3,−4). / −2.
+Use non-overlapping class boundaries and count observations. / Values 1,3,5,7 grouped 0≤x<4,4≤x<8 have frequencies 2,2. / Classify 2,4,4,9 into [0,5),[5,10). / 3 and 1.
+Mean sum/count, median sorted middle, mode highest frequency. / 1,3,3,9 mean 4, median 3, mode 3. / Find summaries for 2,4,4,6,9. / Mean 5, median 4, mode 4.
+Select model: equally likely probability or appropriate geometry formula. / Square divided in four equal regions gives P(chosen region)=1/4 under uniform selection. / Circle radius 2: area; uniformly choose half its area, probability? / 4π, 1/2.
+S1|3|L
+Audience, purpose and register determine structure and language. / Official report informs administrators in neutral formal register. / Identify appropriate register for pupil club poster. / Accessible, inviting language suited to pupils.
+Editorial opinions interpret or advocate; factual statements are independently checkable. / Library has 100 books is checkable; library is excellent is evaluation. / Classify We should expand the library. / Opinion or recommendation needing support.
+Compare source scope, methods and evidence rather than popularity. / A dated local survey is more relevant to local preferences than an unrelated national anecdote. / Which better supports current timetable usage: recent schedule records or a five-year-old guess? / Recent relevant schedule records.
+Formal letters use courteous wording, precise request and appropriate closing. / Dear Coordinator, I am writing to request the published schedule. / Draft request for a fictional seminar's entry requirements. / Clear request, relevant event, polite closing.
+Connectives show logical relationships: however contrast, therefore result, moreover addition. / Demand increased; however, space remained fixed. / Choose connective for cause/result: Data were incomplete; __, no conclusion was drawn. / Therefore or consequently.
+-
+Report from the evidence, label limits and avoid embellishment. / 18 of 24 attended; attendance 75%, not satisfaction. / Report 12 of 20 chose group study. / 60% of surveyed group chose group study; no inference beyond sample.
+Summaries preserve denominators, units, time and scope. / 32 of 40 books returned=80%. / Summarise 45 of 60 responded, 15 did not. / 75% responded; 25% did not.
+Speech structure: opening, main points with examples, conclusion. / Introduce reading access, discuss formats and time, close with practical proposal. / Outline speech on labelled library shelves. / Problem, benefit, example, proposed improvements, closing.
+Precision avoids vague words and unsupported absolutes. / Many replaced by 18 of 24 when data given. / Revise All pupils enjoyed it; evidence is 12 of 15 respondents liked it. / Twelve of fifteen respondents said they liked it.
+S2|1|M
+An arithmetic sequence has fixed difference between consecutive terms. / 7,11,15,19 difference 4. / Is 10,7,4,1 arithmetic? Next? / Yes d=−3; −2.
+-
+A geometric sequence has fixed ratio of successive nonzero terms. / 3,6,12,24 ratio 2. / Identify common ratio of 81,27,9. / 1/3.
+Geometric nth term a×r^(n−1) uses first term a, common ratio r and position n. / 5,10,20... eighth term=5×2⁷=640. / Find fifth term of 3,9,27,... / 3×3⁴=243.
+Finite geometric sum Sₙ=a(1−rⁿ)/(1−r) for r≠1; if r=1, na. / First four 2,4,8,16 sum 30. / Sum first five terms of 3,6,12,... / 3(2⁵−1)=93.
+Repeated proportional change compounds each period; model A=P(1+r)^n in hypothetical data. / 100 units grow 10% twice: 100×1.1²=121. / 200 units grow 5% twice. / 220.5 units.
+For log equations, require positive argument and convert to exponential form or use shared-base properties. / log₂ x=4 gives x=16. / Solve log₁₀(x−1)=2. / x=101.
+Apply powers and radical simplification carefully. / 81^(1/2)+√12=9+2√3. / Simplify 27^(2/3) + √75. / 9+5√3.
+Substitute linear equation into quadratic; verify all solutions. / y=x+2, y=x²: x²−x−2=0 → x=2 or −1, y=4 or 1. / y=2x, y=x². / (0,0),(2,4).
+Identify sequence or growth relationship and explain conditions. / Pattern 4,7,10 adds 3; nth term 3n+1. / A model starts 80 and doubles each stage after stage 1. Stage 5? / 80×2⁴=1280.
+S2|1|L
+Subordinate clauses can function as noun, relative or adverbial units. / That she won in That she won surprised us is noun clause subject. / Identify function of when the bell rang in We left when the bell rang. / Adverbial clause of time.
+Nominalisation turns verbs/adjectives into nouns, useful in formal discussion but can obscure actors. / The team decided becomes The team's decision. / Nominalise The class investigated the issue. / The class's investigation of the issue.
+-
+A misplaced modifier can attach to the wrong noun. / She almost read every book differs from She read almost every book. / Correct Covered in dust, Ada picked up the shelf if shelf is dusty. / Ada picked up the shelf covered in dust.
+Vary sentence structures according to emphasis; short sentences can foreground conclusion. / Although the room was crowded, everyone found a seat. Then silence. / Combine The light failed. We continued using daylight with contrast. / Although the light failed, we continued using daylight.
+Register distinguishes technical terms from general words; choose based on reader knowledge. / Use precipitation for water falling from atmosphere in scientific context, rain where appropriate. / Explain photosynthesis in accessible language. / Plants use light energy to make sugars from water and carbon dioxide.
+Tone arises from word choice and framing; compare text evidence. / Unfortunately the plan failed versus The exciting trial continues suggests different attitudes. / Compare “We regret the change” and “We welcome the change”. / First apologetic/regretful, second positive/approving.
+Arguments may depend on unstated premises. / We need more desks because more pupils arrive assumes desk supply cannot accommodate them. / Identify assumption in Extend hours to increase attendance. / People would attend during extra hours, and access matters; evidence needed.
+Extract main claim and necessary caveats; rephrase accurately. / A trial improved results for volunteers but cannot establish population effect. / Summarise In a small nonrandom group, 12 of 15 completed tasks after new labels were added. / 12 of 15 in a nonrandom trial completed after labels; wider effect unverified.
+Focused analysis links a precise claim to evidence and its significance. / The imperative Please return emphasises expected action while remaining courteous. / Analyse expression We strongly recommend checking sources. / Strongly signals emphasis; recommend advises rather than orders.
+S2|2|M
+To solve quadratic inequalities, find roots and test sign intervals. / (x−1)(x−4)>0 positive outside roots: x<1 or x>4. / Solve (x+2)(x−3)≤0. / −2≤x≤3.
+Domain excludes zero denominators and negative radicands for real square roots. / f(x)=1/(x−2) requires x≠2. / Domain of √(x+5). / x≥−5.
+Composition applies the inner function first, then outer. / f(x)=2x+1,g(x)=x², f(g(3))=19. / f(x)=x−4,g(x)=3x; find g(f(6)). / 6.
+Solve y=mx+b for x with m≠0, then write inverse. / f(x)=2x+3, inverse f⁻¹(x)=(x−3)/2. / Inverse of f(x)=5x−10? / (x+10)/5.
+For y=a(x−h)²+k vertex (h,k); a controls direction and stretch. / y=−(x−2)²+3 vertex (2,3), opens down. / Describe y=(x+4)²−1. / Vertex (−4,−1), opens up.
+Sine rule a/sin A=b/sin B; cosine rule c²=a²+b²−2ab cos C. / a=b=5,C=60°, c=5. / Find c for a=6,b=8,C=90°. / 10.
+-
+Inscribed angle subtending same arc is half central angle; angle in semicircle is 90°. / Central angle 100° gives inscribed angle 50° on same arc. / Central angle 140°, same arc inscribed? / 70°.
+Bearings are clockwise from north and expressed in three digits. / A point east is 090°, reciprocal direction 270°. / Reverse bearing of 035°? / 215°.
+Diagram first and interpret solution in context. / Two sides 5,8 included 60° produce c²=25+64−40=49, c=7. / Find third side for lengths 7,8 included 60°. / √57 units.
+S2|2|L
+A protagonist is central to the action; supporting characters may reveal their traits or influence choices. / A friend challenges a hesitant protagonist, showing the central character's change. / Explain effect of a helpful supporting character in a story of overcoming a setback. / Can enable change or contrast with protagonist; use textual evidence.
+Narrative bias can arise through limited viewpoint or selective framing. / First-person narrator may report own perceptions rather than corroborated facts. / Why is a narrator's accusation not automatically proof? / Perspective may be incomplete or biased; supporting evidence needed.
+Complex figurative language may support several interpretations. / A locked door in a story may symbolise exclusion or uncertainty depending on context. / Interpret The city wore a mask of light. / Metaphor suggests illuminated appearance concealing other realities; qualify based on context.
+-
+Compare themes using common criteria and specific evidence from each text. / Two fictional extracts: one character shares tools, another hoards them. / Compare possible treatment of cooperation. / First supports cooperation; second shows contrast or costs of withholding; evidence actions.
+Literary argument uses defensible thesis, evidence and explanation of how language supports it. / The repeated phrase not yet creates suspense and reinforces delay. / Argue effect of original line The silent door refused to open. / Personification emphasises obstacle and may create frustration/tension.
+Report dialogue faithfully and adapt pronouns and tense where appropriate. / “I will return,” she said → She said she would return. / Convert “We have arrived,” the pupils said. / The pupils said that they had arrived.
+A sustained narrative plans arc, viewpoint, pacing and resolution. / Establish goal, obstacle, decision, consequence. / Outline a fictional story about rebuilding a damaged book display. / Introduce purpose; damage; collaborative repair; reflection; consistent viewpoint.
+Imagery and sentence length can shape atmosphere and pacing. / Rain drummed. The dark corridor stretched ahead. / Rewrite The room was quiet using sensory imagery and varied length. / E.g. The clock ticked in the empty room. Nobody spoke.
+Revise general claims to more precise interpretations supported by the text. / The poem is sad becomes Repeated images of closed doors suggest isolation. / Refine The setting is bad using cold, empty hall as evidence. / The cold, empty hall creates a lonely or unwelcoming atmosphere.
+S2|3|M
+Distance=√[(Δx)²+(Δy)²]; midpoint averages each coordinate. / (1,2),(5,8): distance √52=2√13, midpoint (3,5). / Find distance and midpoint between (−2,1),(4,9). / 10, (1,5).
+Use y−y₁=m(x−x₁) for a line through a point, or y=mx+c for intercept form. / Through (2,3), slope 4: y=4x−5. / Line through (1,2),(3,8). / m=3, y=3x−1.
+Parallel nonvertical lines share slope; perpendicular nonvertical slopes multiply to −1. / Slope 2 perpendicular to −1/2. / Slope of line perpendicular to −3/4? / 4/3.
+Cuboid SA=2(lw+lh+wh); closed cylinder SA=2πr²+2πrh. / r=3,h=5 gives 48π. / Closed cylinder r=4,h=6. / 80π square units.
+Cone volume=(1/3)πr²h; sphere=(4/3)πr³. / Cone r=3,h=9 gives 27π; sphere r=3 gives 36π. / Sphere radius 6? / 288π cubic units.
+Use non-overlapping class intervals, widths, frequencies and total. / Observations 2,5,9,12 in [0,10),[10,20) give 3,1. / Group 4,7,10,11,19 using [0,10) and [10,20). / 2,3; total 5.
+-
+Cumulative frequency is running sum and shows how many observations meet upper class threshold. / f=4,6,5 gives cumulative 4,10,15. / Cumulative frequencies for 3,7,2,8? / 3,10,12,20.
+Independent events have P(A and B)=P(A)P(B). / Two fair independent coin flips both heads: 1/2×1/2=1/4. / Fair die twice, both six? / 1/36.
+Identify required statistical or geometric measure and evaluate result. / Midpoint between (0,0) and (6,8) is (3,4), distance 10. / For data 2,4,8,10 find mean then range. / Mean 6, range 8.
+S2|3|L
+Formal reports use purpose, method, findings and limitations or recommendations as appropriate. / A reading survey can state sample, responses and limits separately. / Why include method? / So readers can assess how findings were obtained and reliability.
+Rhetorical choices such as repetition, contrast and questions can persuade but do not replace evidence. / “Every page, every reader” repeats structure for inclusion. / Identify effect of repeated We can in a speech. / Emphasises collective agency; not evidence alone.
+-
+An unsupported generalisation projects beyond the evidence. / Two pupils disliked a book, so all dislike it is unjustified. / Revise Seven volunteers liked the trial, so every pupil will like it. / Seven volunteers liked it; wider views are not established.
+A balanced essay defines issue, develops competing reasons, weighs evidence and concludes. / Extend opening hours: greater access versus resource needs, evaluate data. / Outline argument on silent and group study spaces. / Introduce aims; benefits of each; constraints; evidence-based balance.
+A fair counterargument states strongest relevant opposing reason and answers it without distortion. / More opening hours may help access yet require staff; assess demand and capacity. / Counter an argument for longer study sessions fairly. / Acknowledge possible practice gains; consider scheduling and learner needs; propose evidence-based duration.
+Match vocabulary, tone and detail to audience and purpose. / For parents, clarify terms and practical implications; for pupils, concise instructions. / Draft opening of article for learners about public learning materials. / E.g. Choose a topic, try practice and ask a teacher about what you do not understand.
+Separate agreements and disagreements and attribute views accurately. / Text A favours print for focus; B favours digital for search. / Summarise difference without endorsing either. / A prioritises focus; B search convenience.
+Plan presentation with clear purpose, main points supported by examples, transition and conclusion. / Reading data: sample, results, comparison, limitation. / Outline 3-minute report on fictional 20 readers, 12 print, 8 digital. / Introduce survey; 60% print and 40% digital; limited sample; conclude.
+Editing checks register, paragraph logic and whether each claim has relevant support. / Replace Clearly everybody agrees with 12 of 20 respondents agreed. / Edit They are all happy based only on 9 positive comments. / Nine respondents provided positive comments; other views unknown.
+S3|1|M
+Collect like terms, distribute, factor shared terms and verify by expansion. / 6x²−9x=3x(2x−3). / Factor 2x²−8x and simplify 3a+2a−4. / 2x(x−4); 5a−4.
+Choose inverse algebra, factoring or simultaneous elimination depending on equation. / x²−4x+3=0 →x=1,3. / Solve 2x+5=17, then x+y=10 with that x. / x=6, y=4.
+-
+Check domains and use correct power/root/log relations. / √48=4√3; log₁₀ 0.001=−3; 8^(2/3)=4. / Simplify √98 and evaluate log₁₀100 and 16^(3/4). / 7√2, 2, 8.
+Arithmetic uses fixed difference; geometric uses fixed ratio. / 2,5,8 has nth 3n−1; 2,6,18 has nth 2×3^(n−1). / Fifth terms of 4,7,... and 3,6,...? / 16,48.
+Intercepts are locations where x=0 or y=0; vertex and gradient help identify shape. / y=x²−9 crosses x at ±3, y at −9. / Find intercepts of y=2x−6. / (3,0),(0,−6).
+Isolate the variable using inverse operations and preserve units. / d=vt gives t=d/v when v≠0. / Rearrange A=πr² for nonnegative r and find r if A=49π. / r=√(A/π), 7 units.
+Ratio scales and percentage change use correct reference quantities. / 100 increasing 10% twice gives 121, not 120. / Share 160 in 3:5, then increase smaller share by 20%. / 60,100; smaller becomes 72.
+Choose efficient method then substitute to check. / x²−25=0 uses difference of squares rather than lengthy formula. / Efficiently solve x²−49=0 and 4x−8=0. / x=±7; x=2.
+Check candidates against original expression, domains and real-world restrictions. / √x=−2 has no real solution; squaring gives extraneous 4. / Can x=2 solve (x²−4)/(x−2)=0? / No, undefined at x=2.
+S3|1|L
+Concord follows subject; tense and aspect should match time relations. / The collection of books is complete; it was completed yesterday. / Correct The list of names are updated yesterday. / The list of names was updated yesterday.
+Precision requires clear reference and suitable words. / She gave it to her can be clarified with nouns. / Rewrite Amina told Tola she passed if Amina passed. / Amina told Tola that Amina herself passed.
+Determine phrase/clause role, such as subject, complement or modifier. / What she wrote in What she wrote mattered functions as subject. / Identify role of who arrived in The student who arrived sat. / Relative clause modifying student.
+Punctuation structures meaning. / Let's eat, Ada addresses Ada; omission changes reading. / Explain difference We invited learners, teachers and mentors versus We invited learners teachers and mentors. / Commas distinguish list items, making categories clearer.
+Use contrast and nearby evidence to infer meaning; avoid confident guesses without context. / The terse reply contained only two words; terse means brief. / Infer resilient in The plant recovered after damage. It proved resilient. / Able to recover.
+Explicit detail is directly stated; note quantities, actors and qualifiers. / At noon, 14 of 20 learners completed the task. / When and how many completed? / Noon, 14 of 20.
+-
+Separate what is asserted, the evidence, and the evaluation of its relevance. / Claim: extra hours helped access. Evidence: 12 of 20 surveyed attended. Evaluation: no comparison baseline, so impact not established. / Identify limitation of Five learners liked the change; therefore everyone likes it. / Evidence covers five respondents only; universal claim is unsupported.
+A summary compresses main points in original wording within the given limit. / Forty readers visited. Fifteen borrowed books. Others read onsite. → Forty visited; fifteen borrowed and others read onsite. / Summarise in ≤12 words: In a survey of 20, 12 chose print and 8 digital. / Of 20 surveyed readers, 12 preferred print and eight digital.
+Check argument, relevance, cohesion, concord and punctuation. / The evidence suggest everyone agree becomes The evidence suggests some respondents agree, if sample limited. / Correct The results shows 6 of 10 liked it, so all do. / The results show six of ten liked it; wider views unknown.
+S3|2|M
+Use congruence to establish exact equality, similarity for ratios, angle-sum equations for missing angles. / Similar triangles sides 3,4,5 and 6,8,10 scale 2. / If similar ratio small:large=2:5 and small side 6, large? / 15.
+Use right-triangle ratios or sine/cosine rule depending on known quantities. / Right triangle opposite 5, hypotenuse 13, sin=5/13. / Triangle sides 4 and 7 included 60°, third side? / √37.
+Circle angles subtending same chord/arc in same segment are equal; central angle equals double inscribed for same arc. / Central 96° gives inscribed 48°. / Angle subtended by diameter at circumference? / 90°.
+Use distance formula and slope-intercept or point-slope form. / Through (1,1),(4,5), distance 5, slope 4/3, line y−1=(4/3)(x−1). / Distance from (0,0) to (6,8), line? / 10; y=(4/3)x.
+Bearings clockwise from north; angle of elevation measured above horizontal. / Right triangle rise 10, horizontal 20: tan θ=0.5. / Horizontal distance 12, rise 5, tan angle and approximate degrees? / 5/12, about 22.6°.
+Use square units for area/surface area and cube units for volume. / Cuboid 4×3×2: SA52, V24. / Cube side 5 cm: surface area and volume? / 150 cm², 125 cm³.
+Grouped data lose individual precision; cumulative frequencies accumulate counts. / Interval frequencies 4,5,6 give cumulative 4,9,15. / Frequency total and cumulative after second interval for 7,3,10? / 20; 10.
+-
+Check magnitudes, dimensions, bounds and assumptions. / A probability 1.2 is invalid; a triangle's third side must obey triangle inequality. / Can sides 3,4,8 form a triangle? / No, 3+4<8.
+Select methods across geometry and statistics, showing work. / Rectangle 12×5 diagonal 13; values 2,3,5 mean 10/3. / Find cylinder volume r=2,h=6 and median of 1,4,6,8,10. / 24π cubic units; 6.
+S3|2|L
+Analyse motivation only from textual evidence; consider alternatives. / Character waits by door holding a letter may anticipate news; evidence limited. / Why might character repeatedly check the clock before a meeting? / Possibly anticipation or concern about timing; not certain.
+Theme is broader meaning; viewpoint shapes access and interpretation. / A first-person account of sharing may support cooperation while revealing narrator's perspective. / Theme suggested by repeated choices to include excluded classmates? / Inclusion or fairness, with evidence.
+-
+Imagery evokes senses; tone expresses attitude. / The harsh scrape of the gate creates auditory image; reluctantly suggests unwillingness. / Analyse The golden morning welcomed us. / Visual imagery and personification create a hopeful welcoming tone.
+Narrative structure orders events and conflict to develop interest. / Opening goal, obstacle, decision, consequence, resolving scene. / What effect can starting at the climax have? / Creates immediate tension, then may reveal context retrospectively.
+A response develops interpretation through selected brief evidence and analysis. / “The door remained shut” supports theme of exclusion if surrounding context fits. / Support a claim about loneliness using original line Only one chair stood beneath the light. / Single chair imagery may suggest solitude; qualify based on context.
+Choose a composition purpose, narrator, central image or storyline and progression. / Descriptive plan: overall scene, sensory details, shifts, closing impression. / Plan a story about restoring a forgotten garden. / Setting, goal, obstacle, actions, resolution and reflective ending.
+Use practice time deliberately: brief plan, draft, review. / Prompt a fictional first visit to a library; opening arrival, search, discovery, conclusion. / Write a paragraph establishing setting and event. / Model: The room was quiet except for turning pages. I found a label that guided me to the story shelf.
+Check references, transitions and sentence rhythm. / The room was dark. However, a small lamp lit the desk. / Improve The club met. The club planned. They completed it. / The club met to plan its project, then completed the agreed work.
+Evaluate literary argument for thesis, relevance, evidence, analysis and alternative readings. / Claim the poem is hopeful because light returns, supported by wording; explain context. / Is The author is sad because the poem mentions rain adequate? / No; distinguish speaker/author and use relevant textual evidence.
+S3|3|M
+Diagnose using representative number questions; check error type (operation, place, domain). / 3/4÷1/2=3/2, not 3/8. / Evaluate −3+7, 2/3×9/4, and 10% of 80. / 4, 3/2, 8.
+Revision links algebra methods to graphs and checks. / x²−4=(x−2)(x+2); graph zeros ±2. / Factor x²−3x−10 and state roots. / (x−5)(x+2); 5,−2.
+Distinguish length, area and volume; convert units before calculating. / 2 m×50 cm =2 m×0.5 m=1 m². / Cuboid 20 cm×1 m×50 cm: volume in m³? / 0.2×1×0.5=0.1 m³.
+Label opposite, adjacent and hypotenuse relative to chosen angle. / Right triangle legs 5,12, hypotenuse 13; angle opposite 5 has sin5/13. / For angle opposite 12, sin, cos, tan? / 12/13,5/13,12/5.
+-
+Translate mixed applications into equations and check reasonableness. / A hypothetical square plot perimeter 48 has side 12 and area 144. / A rectangular area 60 has length 12. Perimeter? / Width 5, perimeter 34.
+Original mixed practice: solve each independently and show method. / For x²−5x+6=0 roots 2,3, and rectangle 8×6 diagonal 10. / Calculate HCF(24,36); solve 3x+2=20; P(odd on fair die). / 12, x=6, 1/2.
+Find the first incorrect step and correct the rule. / Error: 2(x+3)=2x+3; correct distribute both →2x+6. / Correct 1/3+1/4=2/7 and explain. / Common denominator 12 gives 4/12+3/12=7/12; do not add denominators.
+Practice across topics exposes uneven mastery. / Sequence 3,7,11 nth 4n−1; probability P(not 6)=5/6. / Solve x²=64 over reals; mean of 5,7,9; 15% of 200. / x=±8, mean 7, 30.
+Choose strategies based on types of errors, not just score. / If an area answer uses cm rather than cm², revisit dimensions. / Which topic to revisit after writing 0.2 as 2%? / Decimal-percent conversion: multiply by 100, correct 20%.
+S3|3|L
+Comprehension questions may ask explicit facts, inference, vocabulary or evaluation. / Text: Twelve learners visited a study room at noon. Who/when asks facts; why would require more evidence. / Identify question type: What does visited mean in “Twelve learners visited a study room at noon”? / Vocabulary in context.
+Select relevant evidence and paraphrase without changing scope. / 12 of 20 pupils chose stories → A majority of surveyed pupils chose stories. / Paraphrase Seven of ten respondents completed work. / Seventy percent of respondents completed work; avoid universal claim.
+Purpose, register and audience relate: explain to peers differently than report to administrators. / Poster invites participation; report informs. / Compare a casual invitation and a formal report. / Invitation friendly, action-oriented; report neutral, evidence-focused.
+Formal letters use precise polite register; informal letters may be conversational, with appropriate greetings/closings. / Dear Coordinator versus Dear Tola. / Outline each for asking about a fictional reading event. / Formal: enquiry purpose, details request, courteous close; informal: friendly greeting, interest, question, sign-off.
+-
+A report should preserve supplied facts, method and limitations, without invented causes. / Of 30 surveyed, 18 preferred print, 12 digital; print 60%. / Write two factual sentences on 24 respondents, 10 chose science, 14 fiction. / Twenty-four responded. Fourteen chose fiction and ten science, a difference of four.
+Practice comprehension on an original miniature passage: A survey of 25 learners found 15 chose printed books. The survey did not ask why. / Explicit fact: 15 chose print; inference about motives prohibited without evidence. / What percentage chose print and what limitation is stated? / 60%; reasons were not asked.
+Review errors by identifying the rule and correcting it. / The group were ready → The group was ready when treated as a unit. / Correct Each of the pupils have returned the books. / Each of the pupils has returned the books.
+A sustained composition should develop the given prompt with clear structure and revision. / Prompt an imagined lost notebook; plan beginning, conflict, resolution, revise consistency. / Write an opening paragraph introducing the missing notebook and setting. / Model: The classroom was quiet after lessons. Ada reached for her notebook, but the familiar blue cover was nowhere on her desk.
+A personal checklist stems from errors and includes practical next actions. / Missed inference questions → practise linking conclusions to exact clues; unclear tense → proofread verbs. / What item belongs on a checklist after confusing opinion with verified fact? / Check whether claim is evidence-supported, distinguish judgement and verify scope.

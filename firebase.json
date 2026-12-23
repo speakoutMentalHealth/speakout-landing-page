@@ -151,6 +151,24 @@
         ]
       },
       {
+        "source": "/js/community-core-practice-data.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-subject-bank.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-entrance-activity.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
         "source": "**",
         "headers": [
           {
