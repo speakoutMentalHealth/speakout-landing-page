@@ -6,6 +6,13 @@ out="${2:?evidence directory required}"
 package=org.speakoutmentalhealth.community.dev
 mkdir -p "$out"
 adb wait-for-device
+# The CI emulator may retain an Ethernet/NAT route after wifi and cellular are disabled.
+# Never change firewall settings on a physical or member device.
+case "$(adb get-serialno)" in emulator-*) ;; *) echo 'Refusing to run offline firewall test on a non-emulator' >&2; exit 1;; esac
+adb shell getprop ro.kernel.qemu | tr -d '\r' | grep -Fxq 1
+adb root
+adb wait-for-device
+test "$(adb shell id -u | tr -d '\r')" = 0
 adb shell input keyevent 82
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
@@ -14,6 +21,18 @@ adb install -r "$apk"
 adb shell am force-stop "$package"
 adb shell svc wifi disable
 adb shell svc data disable
+# Reject outbound IPv4 AND IPv6 sockets belonging to the exact development app UID.
+# This is an ephemeral, freshly provisioned Google APIs emulator. Fail closed if
+# either firewall rule cannot be applied; disabling radios alone is not evidence.
+app_uid="$(adb shell cmd package list packages -U "$package" | tr -d '\r' | awk -v p="package:$package" '$1==p && $2 ~ /^uid:[0-9]+$/ {sub(/^uid:/,"",$2); print $2}')"
+[[ "$app_uid" =~ ^[0-9]+$ ]] && [ "$app_uid" -ge 10000 ]
+for table in iptables ip6tables; do
+  adb shell "$table" -I OUTPUT 1 -m owner --uid-owner "$app_uid" -j REJECT
+  adb shell "$table" -C OUTPUT -m owner --uid-owner "$app_uid" -j REJECT
+  adb shell "$table" -S OUTPUT > "$out/$table-offline.txt"
+  grep -Fq -- "--uid-owner $app_uid" "$out/$table-offline.txt"
+done
+printf 'Development app UID %s isolated by both IPv4 and IPv6 OUTPUT rules.\n' "$app_uid" > "$out/network-isolation.txt"
 adb logcat -c
 adb shell am start -W -n "$package/.MainActivity" | tee "$out/launch.txt"
 grep -Fq "Status: ok" "$out/launch.txt"

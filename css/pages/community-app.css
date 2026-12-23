@@ -41,3 +41,5 @@ body.low-data .hero-visual,body.low-data .feature-image img,body.low-data .passp
 @media(max-width:700px){.role-workspace{grid-template-columns:minmax(0,1fr);align-items:start;padding:18px;gap:14px}.role-workspace .account-actions,.role-workspace .account-actions button{width:100%}}
 
 .role-shortcuts{grid-column:1/-1}.role-shortcuts h4{font-size:.83rem;font-weight:730;margin:0 0 8px}.role-shortcuts ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.role-shortcuts a{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;background:#fff;border:1px solid #bcdace;border-radius:12px;color:#1b4a73;font-size:.84rem;font-weight:700;text-decoration:none}.role-shortcuts a:hover{text-decoration:underline}.role-shortcuts a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.passport-secondary-link{color:#dce8f5;font-size:.84rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}

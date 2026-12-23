@@ -22,6 +22,7 @@ import { MediaCentre, type MediaTarget } from './src/MediaCentre';
 import { mediaURL, familyURL, episodeURL } from './src/media-model';
 import { ParticipationHub, type ParticipationTarget } from './src/ParticipationHub';
 import { participationURL, articleURL, type ParticipationMode } from './src/participation-model';
+import { passportStatus } from './src/passport-model';
 
 const ios = Platform.OS === 'ios';
 const TABS: { id: Tab; name: string }[] = [
@@ -185,10 +186,10 @@ function Passport({ dashboard, workspace, busy, message, goAccount, onRefresh }:
       </View>)}
       <Text accessibilityRole="header" style={s.h2}>Certificates</Text>
       {dashboard.certificates.length === 0 && <Text style={s.body}>No certificates returned.</Text>}
-      {dashboard.certificates.map((item,index)=><View key={index} style={s.panel}><Text style={s.placeTitle}>{item.title}</Text><Text style={s.caption}>{item.issuer} · {item.status.replaceAll('_',' ')}</Text></View>)}
+      {dashboard.certificates.map((item,index)=><View key={index} style={s.panel}><Text style={s.placeTitle}>{item.title}</Text><Text style={s.caption}>{item.issuer} · {passportStatus(item.status)}</Text></View>)}
       <Text accessibilityRole="header" style={s.h2}>Provider credentials</Text>
       {dashboard.credentials.length === 0 && <Text style={s.body}>No provider credentials returned.</Text>}
-      {dashboard.credentials.map((item,index)=><View key={index} style={s.panel}><Text style={s.placeTitle}>{item.title}</Text><Text style={s.caption}>{item.issuer} · {item.status.replaceAll('_',' ')}</Text></View>)}
+      {dashboard.credentials.map((item,index)=><View key={index} style={s.panel}><Text style={s.placeTitle}>{item.title}</Text><Text style={s.caption}>{item.issuer} · {passportStatus(item.status)}</Text></View>)}
       <Text style={s.caption}>Only existing server records are shown. Verification does not grant professional licensure. Sharing and editing are not enabled in this pilot.</Text>
     </>}
   </>;

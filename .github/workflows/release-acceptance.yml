@@ -267,6 +267,34 @@ jobs:
         if: ${{ success() && steps.credentials.outcome == 'success' }}
         run: node tests/kpa-results-browser-pilot.mjs
 
+      # This single trusted native Community branch has explicit owner authorization for the
+      # staging web rollout. Never deploy a PR to the production default project.
+      - name: Recheck Community staging rollout admission
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 620 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/community-app-first-native-foundation'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node tests/staging-pr-head-guard.mjs
+          node -e 'const fs=require("fs"); const s=JSON.parse(fs.readFileSync(process.env.FIREBASE_SERVICE_ACCOUNT_FILE)); if(s.project_id!=="speakout-portal-staging") throw Error("Wrong staging credential project");'
+          node --test tests/phase-speakout-community-passport.test.mjs tests/phase-speakout-community-participation.test.mjs
+          mkdir -p artifacts/community-staging
+          git rev-parse HEAD > artifacts/community-staging/checkout.txt
+          printf '%s\n' "$PR_HEAD_SHA" > artifacts/community-staging/pr-head.txt
+
+      - name: Deploy Community web app to isolated Firebase staging Hosting
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 620 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/community-app-first-native-foundation'
+        run: npx --yes firebase-tools@latest deploy --only hosting --project speakout-portal-staging --non-interactive
+
+      - name: Verify deployed Community web bytes
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 620 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/community-app-first-native-foundation'
+        run: node tests/community-staging-hosting.mjs
+
+      - name: Real synthetic Community web and native API integration
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 620 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/community-app-first-native-foundation'
+        run: node tests/community-staging-live.mjs
+
       - name: Record release result
         if: always()
         env:
@@ -288,3 +316,4 @@ jobs:
       - name: Remove temporary credentials
         if: always()
         run: rm -f "$RUNNER_TEMP/firebase-staging.json" "$RUNNER_TEMP/cloudinary-staging.json"
+
