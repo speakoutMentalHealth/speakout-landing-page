@@ -3,6 +3,7 @@ import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, signOu
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import { readDashboard, PlatformError, type Dashboard } from './platform';
 import { classifyWorkspace, resolveStageWorkspace, type Workspace } from './role-workspaces';
+import { readLibrary, type LibraryRequest, type LibraryResult } from './library-api';
 import { readAcademy, type AcademyRequest, type AcademyResult } from './academy-api';
 import { STAGING_FIREBASE_CONFIG } from './staging-config';
 
@@ -52,4 +53,14 @@ export function friendlyAuthError(error: unknown): string {
   if (code === 'auth/too-many-requests') return 'Please wait before trying to sign in again.';
   if (code === 'permission-denied') return 'This account is not permitted to access the service.';
   return 'Could not sign in or load your account. Check your synthetic staging credentials and try again.';
+}
+
+/** Protected Library calls revalidate the currently approved profile before and after reading. */
+export async function loadStageLibrary(user: User, request: LibraryRequest): Promise<LibraryResult> {
+  const verify=async()=>{try{return await loadStageRole(user);}catch(error){if(error instanceof PlatformError&&error.status===403)throw new PlatformError(error.message,401);throw error;}};
+  const previous=await verify();
+  const result=await readLibrary(()=>user.getIdToken(),request);
+  const current=await verify();
+  if(previous.role!==current.role)throw new PlatformError('Your account role changed. Sign in again.',401);
+  return result;
 }

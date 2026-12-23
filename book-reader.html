@@ -143,6 +143,7 @@ import { readingLibraryHref } from "./js/library-navigation.js";
 import { libraryAccess,canReadLibraryBook,memberManuscript } from "./js/library-access-policy.js";
 import { librarySignIn } from "./js/library-return.js";
 import { narrationLanguage, rankNarrationVoices, splitNarrationText } from "./js/library-narration.js";
+import { nativeLibraryWebStage, compatibleReading, webReadingEdition, checkedReadingProgress, readNativeLibraryWeb } from "./js/library-native-web.js";
 import { publicBookShareControls, showBookLoadIssue } from "./js/public-book-experience.js";
 
 const params = new URLSearchParams(location.search);
@@ -470,8 +471,30 @@ function updateProgress(){
   completeBtn.disabled = preview;
 }
 
+let nativeSyncState=null;
+let nativeSaveQueue=Promise.resolve();
+const usesSharedProgress=()=>nativeLibraryWebStage(location.hostname)&&compatibleReading(item,slides);
+const matchesReading=(epoch,uid,bookId)=>readingEpoch===epoch&&currentUser?.uid===uid&&auth.currentUser?.uid===uid&&item?.id===bookId;
 async function loadProgress(){
   if(preview || !currentUser || !item || !canAccess(item)) return;
+
+  if(usesSharedProgress()){
+    const epoch=readingEpoch, user=currentUser, bookId=item.id;
+    nativeSyncState=null;
+    try{
+      const edition=await webReadingEdition(item,slides);
+      const value=await readNativeLibraryWeb(user,{action:"book",bookId});
+      if(!matchesReading(epoch,user.uid,bookId))return;
+      if(value.edition!==edition||value.sections.length!==slides.length||value.sections.some((part,i)=>part.id!==slides[i].id||part.title!==slides[i].title))throw Error("Different reading edition.");
+      const progress=checkedReadingProgress(value.progress,slides.length);
+      if(progress.conflict)throw Error("Saved progress belongs to another edition.");
+      completed=new Set(progress.completedSlides);currentIndex=progress.currentSlideIndex;
+      nativeSyncState={epoch,uid:user.uid,bookId,edition};
+    }catch{
+      if(matchesReading(epoch,user.uid,bookId))readerStatus.textContent="Shared reading progress unavailable or edition changed. Reopen the title before saving.";
+    }
+    return;
+  }
 
   try{
     const snap = await getDoc(doc(db,"readingProgress",progressDocumentId()));
@@ -497,6 +520,27 @@ async function loadProgress(){
 async function saveProgress(){
   if(preview || !currentUser || !item || !canAccess(item)) return;
 
+  if(usesSharedProgress()){
+    const sync=nativeSyncState,user=currentUser;
+    if(!sync||!matchesReading(sync.epoch,sync.uid,sync.bookId)){readerStatus.textContent="Shared reading progress unavailable. Reopen this book before saving.";return;}
+    const update={action:"save-progress",bookId:sync.bookId,edition:sync.edition,currentSlideIndex:currentIndex,completedSlides:[...completed]};
+    const operation=async()=>{
+      if(!matchesReading(sync.epoch,sync.uid,sync.bookId))return;
+      try{
+        const result=await readNativeLibraryWeb(user,update);
+        if(!matchesReading(sync.epoch,sync.uid,sync.bookId))return;
+        const progress=checkedReadingProgress(result.progress,slides.length);
+        if(progress.conflict)throw Error("Reading edition changed.");
+        progress.completedSlides.forEach(i=>completed.add(i));
+        readerStatus.textContent=progress.percent===100?"Guide completed and progress saved.":"Reading position saved across devices.";
+        renderToc();
+        updateProgress();
+      }catch{if(matchesReading(sync.epoch,sync.uid,sync.bookId))readerStatus.textContent="Progress was not confirmed. Reopen the book or try again.";}
+    };
+    nativeSaveQueue=nativeSaveQueue.then(operation,operation);
+    await nativeSaveQueue;
+    return;
+  }
   const percent = slides.length
     ? Math.round((completed.size / slides.length) * 100)
     : 0;
@@ -732,7 +776,7 @@ async function loadItem(epoch=readingEpoch){
 
     if(currentUser && !preview && allowed){
       try{
-        await trackBookOpen(item);
+        if(!usesSharedProgress())await trackBookOpen(item);
       }catch(trackError){
         console.warn("Could not record reading activity:", trackError);
       }
@@ -907,6 +951,7 @@ document.addEventListener("keydown",event=>{
 
 onAuthStateChanged(auth,async user=>{
   const epoch=++readingEpoch;
+  nativeSyncState=null;nativeSaveQueue=Promise.resolve();
   audiobookPlayer.reset();stopListening(false);
   shell.style.display = "none";
   document.querySelector(".mobile-reader-tools").hidden = true;
@@ -932,7 +977,7 @@ onAuthStateChanged(auth,async user=>{
   renderNav(currentProfile);
   await loadItem(epoch);
   if(epoch!==readingEpoch)return;
-  readerStatus.textContent = !currentUser && !preview && item && libraryAccess(item)==="free" ? "You can read without an account. Sign in only if you want to save progress." : "";
+  if(!currentUser && !preview && item && libraryAccess(item)==="free")readerStatus.textContent="You can read without an account. Sign in only if you want to save progress.";
 });
 
 if(!speechSupported()){
