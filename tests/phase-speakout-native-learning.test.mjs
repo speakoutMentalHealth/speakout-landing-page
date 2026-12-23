@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync,existsSync} from 'node:fs';
+import * as native from '../apps/community-mobile/src/learning-public.ts';
+import {BROWSER_SERVICES} from '../apps/community-mobile/src/department-workspaces.ts';
+import * as study from '../js/guided-study-model.js';
+import * as labs from '../js/virtual-labs-model.js';
+import {planCommunity} from '../js/community-planner-model.js';
+const json=JSON.parse(readFileSync(new URL('../data/home-learning-catalog.json',import.meta.url),'utf8'));
+test('native supplementary examples and all answers preserve the existing public web examples',()=>{
+ assert.deepEqual(native.LESSONS,study.LESSONS.map(({link,...x})=>x));
+ assert.deepEqual(native.LABS,labs.LABS.map(({topic,...x})=>x));
+ for(const l of study.LESSONS)for(let i=0;i<l.choices.length;i++)assert.deepEqual(native.practice(l.id,i),study.practice(l.id,i));
+ for(const l of labs.LABS)for(let i=0;i<l.choices.length;i++)assert.deepEqual(native.checkUnderstanding(l.id,i),labs.checkUnderstanding(l.id,i));
+});
+test('native interactive laboratory and session-planning formulas match their web counterparts',()=>{
+ for(let p=2;p<=12;p++)for(let s=0;s<=p;s++)assert.deepEqual(native.fractionModel(p,s),labs.fractionModel(p,s));
+ for(const a of [1,3,10])for(const b of [1,3,5])for(const c of [1,5,10])for(const d of [1,4,5])assert.deepEqual(native.balanceModel(a,b,c,d),labs.balanceModel(a,b,c,d));
+ for(const v of [1,6,12])for(const r of [1,3,12])for(const c of [true,false])assert.deepEqual(native.circuitModel(v,r,c),labs.circuitModel(v,r,c));
+ for(const g of ['AND','OR','XOR','NOT'])for(const a of [0,1])for(const b of [0,1])assert.deepEqual(native.logicModel(g,a,b),labs.logicModel(g,a,b));
+ for(const groups of [1,6,12])for(const minutes of [60,180,480])assert.deepEqual(native.planCommunity({...native.DEFAULT_PLAN,groups,minutes}),planCommunity({...native.DEFAULT_PLAN,groups,minutes}));
+});
+test('native resource index retains real source IDs, URLs and review state; same-origin service paths exist',()=>{
+ assert.deepEqual(native.RESOURCE_INDEX,json.resources.filter(x=>x.review_status==='unreviewed').map(({id,level,subject,topic,resource_url,review_status})=>({id,level,subject,topic,resource_url,review_status})));
+ for(const r of native.RESOURCE_INDEX)assert.ok(existsSync(new URL('../'+r.resource_url,import.meta.url)),r.resource_url);
+ for(const {url} of Object.values(BROWSER_SERVICES)){const loc=new URL(url);if(loc.hostname==='speakoutmentalhealth.org')assert.ok(existsSync(new URL('..'+loc.pathname,import.meta.url)),loc.pathname);}
+});

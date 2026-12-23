@@ -3,7 +3,7 @@
  * A place is a conceptual campus mapping, not a claim that a physical building exists.
  * Route identifiers are stable; web pages remain separate, guarded web journeys.
  */
-export const DIRECTORY_VERSION = '2026-12-22.1';
+export const DIRECTORY_VERSION = '2026-12-23.1';
 const SITE = 'https://speakoutmentalhealth.org';
 const MINDCHECK = 'https://mindcheck.speakoutmentalhealth.org';
 
@@ -49,17 +49,31 @@ export const DEPARTMENT_EXPERIENCE = {
 } as const satisfies Record<DepartmentId, { action: string; related: readonly DepartmentId[] }>;
 
 export type Tab = 'home' | 'explore' | 'passport' | 'account';
-export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus' };
+export type ActivityId = 'guided-study' | 'virtual-labs' | 'learning-catalog' | 'community-planner';
+export type Route = { tab: Tab; department?: DepartmentId; view?: 'campus'; activity?: ActivityId };
+const ACTIVITY_ACCESS: Partial<Record<DepartmentId, readonly ActivityId[]>> = {
+  academy: ['guided-study','virtual-labs','learning-catalog','community-planner'],
+  library: ['learning-catalog'],
+  children: ['learning-catalog'],
+  contribution: ['community-planner'],
+  recreation: ['community-planner'],
+};
+export function isActivityAllowed(department: string, activity: string): activity is ActivityId {
+  return Object.prototype.hasOwnProperty.call(ACTIVITY_ACCESS, department) &&
+    (ACTIVITY_ACCESS[department as DepartmentId]?.some(value => value === activity) ?? false);
+}
 
 export function departmentById(id: string): Department | undefined {
   return DEPARTMENTS.find(item => item.id === id);
 }
 
-/** Development custom-scheme links are public only. No private IDs, query strings or tokens. */
+/** Development custom-scheme links are public departments and approved offline activities only. No private IDs, query strings or tokens. */
 export function parseDepartmentLink(url: string): Route | null {
-  const match = /^speakout-community-dev:\/\/department\/([a-z-]+)$/.exec(url);
+  const match = /^speakout-community-dev:\/\/department\/([a-z-]+)(?:\/activity\/([a-z-]+))?$/.exec(url);
   if (!match || !departmentById(match[1])) return null;
-  return { tab: 'explore', department: match[1] as DepartmentId };
+  const department=match[1] as DepartmentId;
+  if(match[2]) return isActivityAllowed(department,match[2]) ? {tab:'explore',department,activity:match[2]} : null;
+  return { tab: 'explore', department };
 }
 
 export function departmentWebUrl(id: string): string | undefined {

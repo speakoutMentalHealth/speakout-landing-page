@@ -264,6 +264,15 @@ jobs:
           xcrun simctl io "$device" screenshot artifacts/ios/academy.png
           test -s artifacts/ios/home.png
           test -s artifacts/ios/academy.png
+          for journey in academy/guided-study academy/virtual-labs library/learning-catalog children/learning-catalog recreation/community-planner; do
+            department="${journey%/*}"
+            activity="${journey#*/}"
+            xcrun simctl openurl "$device" "speakout-community-dev://department/$department/activity/$activity"
+            sleep 3
+            file="artifacts/ios/$department-$activity.png"
+            xcrun simctl io "$device" screenshot "$file"
+            test -s "$file"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

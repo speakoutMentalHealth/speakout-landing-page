@@ -4,11 +4,13 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import type { User } from 'firebase/auth';
-import { DEPARTMENTS, DEPARTMENT_EXPERIENCE, departmentById, departmentWebUrl, DIRECTORY_VERSION, parseDepartmentLink, type Department, type DepartmentId, type Route, type Tab } from './src/community';
+import { DEPARTMENTS, DEPARTMENT_EXPERIENCE, departmentById, DIRECTORY_VERSION, parseDepartmentLink, isActivityAllowed, type ActivityId, type Department, type DepartmentId, type Route, type Tab } from './src/community';
 import { closeStageSession, friendlyAuthError, loadLearning, openStageSession, STAGING_AUTH_ENABLED } from './src/firebase-client';
 import { type Dashboard } from './src/platform';
 import { createSessionGeneration } from './src/session-generation';
 import { colors, layoutFor, zoneTheme } from './src/design';
+import { DepartmentWorkspace } from './src/DepartmentWorkspace';
+import { LearningActivity } from './src/LearningActivities';
 
 const ios = Platform.OS === 'ios';
 const TABS: { id: Tab; name: string }[] = [
@@ -92,7 +94,7 @@ function Home({ route, lowData }: { route: (route: Route) => void; lowData: bool
   </>;
 }
 
-function Explore({ open, selected, back, lowData, campus, setCampus }: { open: (id: DepartmentId) => void; selected?: DepartmentId; back: () => void;lowData:boolean;campus:boolean;setCampus:(value:boolean)=>void }) {
+function Explore({ open, selected, back, lowData, campus, setCampus, activity, openActivity, backActivity }: { open: (id: DepartmentId) => void; selected?: DepartmentId; back: () => void;lowData:boolean;campus:boolean;setCampus:(value:boolean)=>void;activity?:ActivityId;openActivity:(id:ActivityId)=>void;backActivity:()=>void }) {
   const [query, setQuery] = useState('');
   const [zone,setZone]=useState<'All'|Department['zone']>('All');
   const [error, setError] = useState('');
@@ -100,6 +102,7 @@ function Explore({ open, selected, back, lowData, campus, setCampus }: { open: (
   const { width,fontScale } = useWindowDimensions();
   const layout=layoutFor(width,fontScale);
   if (department && selected) {
+    if(activity&&isActivityAllowed(selected,activity))return <LearningActivity id={activity} department={selected} onBack={backActivity}/>;
     const experience=DEPARTMENT_EXPERIENCE[selected];
     const theme=zoneTheme[department.zone];
     const photo=lowData?undefined:pictures[selected];
@@ -112,14 +115,13 @@ function Explore({ open, selected, back, lowData, campus, setCampus }: { open: (
           <Text accessibilityRole="header" style={s.heroTitle}>{department.title}</Text><Text style={s.heroBody}>{department.subtitle}</Text>
         </View>
       </View>
+      <DepartmentWorkspace department={selected} onActivity={openActivity} onBrowser={url=>{setError('');Linking.openURL(url).catch(()=>setError('Unable to open your browser.'));}}/>
+      {!!error&&<Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
       <View style={[s.detailGrid,layout.wideHero&&s.detailGridWide]}>
         <View style={[s.panel,s.servicePanel,layout.wideHero&&s.servicePanelWide]}>
-          <Text accessibilityRole="header" style={s.h2}>Your next step</Text><Text style={s.body}>{department.purpose}</Text>
-          {departmentWebUrl(selected) ? <>
-            <Action title={experience.action+' ↗'} onPress={() => { const url=departmentWebUrl(selected);setError('');if(url)Linking.openURL(url).catch(()=>setError('Unable to open your browser.')); }}/>
-            <Text style={s.caption}>Opens the existing service in your browser. Its own session and permissions apply; this app never transfers your sign-in token.</Text>
-          </> : <Action title={experience.action} secondary onPress={()=>{setCampus(true);}}/>}
-          {!!error&&<Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
+          <Text accessibilityRole="header" style={s.h2}>About this department</Text><Text style={s.body}>{department.purpose}</Text>
+          {!department.web&&<Action title={experience.action} secondary onPress={()=>{setCampus(true);}}/>}
+          {department.web&&<Text style={s.caption}>Online services retain their own session and permissions. No sign-in token is transferred from the app.</Text>}
         </View>
         <View style={[s.panel,s.facilityPanel,layout.wideHero&&s.facilityPanelWide,{backgroundColor:theme.tint}]}>
           <Text style={[s.eyebrowDark,{color:theme.accent}]}>FUTURE PHYSICAL COMMUNITY</Text><Text accessibilityRole="header" style={s.h2}>{department.facility}</Text>
@@ -271,6 +273,7 @@ function CommunityApp() {
   },[generation,logout]);
   useEffect(()=>{
     const back=BackHandler.addEventListener('hardwareBackPress',()=>{
+      if(route.department&&route.activity){setRoute({tab:'explore',department:route.department,view:route.view});return true;}
       if(route.department){setRoute({tab:'explore',view:route.view});return true;}
       if(route.tab!=='home'){setRoute({tab:'home'});return true;}
       return false;
@@ -299,9 +302,9 @@ function CommunityApp() {
     <View style={[s.shell,layout.rail&&s.shellWide]}>
       {layout.rail&&renderNav(true)}
       {!foreground ? <View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Private information is hidden.</Text></View> :
-        <ScrollView style={s.scrollOuter} key={route.tab+(route.department||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll,{paddingHorizontal:layout.gutter}]}>
+        <ScrollView style={s.scrollOuter} key={route.tab+(route.department||'')+(route.activity||'')} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.scroll,{paddingHorizontal:layout.gutter}]}>
           {route.tab==='home'&&<Home route={setRoute} lowData={lowData}/>}
-          {route.tab==='explore'&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})}/>}
+          {route.tab==='explore'&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})} activity={route.activity} openActivity={activity=>{if(route.department&&isActivityAllowed(route.department,activity))setRoute({...route,activity});}} backActivity={()=>setRoute({tab:'explore',department:route.department,view:route.view})}/>}
           {route.tab==='passport'&&<Passport dashboard={dashboard} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()}/>}
           {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData}/>}
         </ScrollView>}

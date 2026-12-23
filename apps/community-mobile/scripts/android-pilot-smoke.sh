@@ -18,14 +18,21 @@ adb logcat -c
 adb shell am start -W -n "$package/.MainActivity" | tee "$out/launch.txt"
 grep -Fq "Status: ok" "$out/launch.txt"
 wait_for_view() {
-  local expected="$1" file="$2"
-  for _ in $(seq 1 12); do
+  local expected="$1" file="$2" scroll="${3:-}"
+  local attempt
+  for attempt in $(seq 1 12); do
     if adb shell uiautomator dump /sdcard/speakout-ui.xml >/dev/null 2>&1 &&
        adb exec-out cat /sdcard/speakout-ui.xml > "$out/$file.xml" &&
        grep -Fq "$expected" "$out/$file.xml"; then
       adb exec-out screencap -p > "$out/$file.png"
       echo "Verified view: $expected"
       return 0
+    fi
+    if [ "$scroll" = scroll ] && [ "$attempt" -ge 2 ] && [ "$attempt" -le 7 ]; then
+      local size width height
+      size="$(adb shell wm size | tail -1 | tr -d '\r' | awk '{print $NF}')"
+      width="${size%x*}"; height="${size#*x}"
+      adb shell input swipe "$((width/2))" "$((height*72/100))" "$((width/2))" "$((height*40/100))" 300
     fi
     sleep 3
   done
@@ -54,3 +61,68 @@ read -r x y < "$out/account-coordinates.txt"
 adb shell input tap "$x" "$y"
 wait_for_view 'Only authorized synthetic staging student credentials.' account
 echo 'Offline launch, public Academy deep link and unauthed staging warning passed.'
+
+# Public activity deep links must resolve only to allowlisted native tools. Keep the
+# network disabled for every action; no browser or real account is used.
+open_activity() {
+  local department="$1" activity="$2"
+  adb shell am start -W -a android.intent.action.VIEW -d "speakout-community-dev://department/$department/activity/$activity" -p "$package" | tee "$out/$department-$activity-link.txt"
+  grep -Fq 'Status: ok' "$out/$department-$activity-link.txt"
+}
+tap_label() {
+  local label="$1"
+  local attempt
+  for attempt in $(seq 1 7); do
+    adb shell uiautomator dump /sdcard/speakout-ui.xml >/dev/null 2>&1 || continue
+    adb exec-out cat /sdcard/speakout-ui.xml > "$out/activity-current.xml"
+    local coords
+    coords="$(python3 - "$out/activity-current.xml" "$label" <<'PY'
+import re,sys,xml.etree.ElementTree as ET
+root=ET.parse(sys.argv[1])
+matches=[]
+for node in root.iter('node'):
+    if sys.argv[2] in (node.get('text'),node.get('content-desc')) and node.get('enabled')=='true':
+        b=[int(x) for x in re.findall(r'\d+',node.get('bounds',''))]
+        if len(b)==4 and b[2]>b[0] and b[3]>b[1]:
+            matches.append(((b[2]-b[0])*(b[3]-b[1]),(b[0]+b[2])//2,(b[1]+b[3])//2))
+if matches:
+    _,x,y=max(matches); print(x,y)
+PY
+)"
+    if [ -n "$coords" ]; then
+      local x y
+      read -r x y <<< "$coords"
+      adb shell input tap "$x" "$y"
+      return 0
+    fi
+    # Derive swipe coordinates from the provisioned emulator display size.
+    local size width height
+    size="$(adb shell wm size | tail -1 | tr -d '\r' | awk '{print $NF}')"
+    width="${size%x*}"; height="${size#*x}"
+    adb shell input swipe "$((width/2))" "$((height*76/100))" "$((width/2))" "$((height*32/100))" 350
+  done
+  echo "Activity action not visible: $label" >&2
+  adb exec-out screencap -p > "$out/activity-action-failure.png" || true
+  return 1
+}
+open_activity academy guided-study
+wait_for_view 'Equivalent fractions' guided-study
+tap_label '3/6'
+tap_label 'Check answer'
+# Result may sit just below the submit button; inspect before scrolling.
+wait_for_view 'Correct!' guided-study-feedback scroll
+open_activity academy virtual-labs
+wait_for_view 'Fraction studio' fraction-lab
+tap_label 'Increase Selected parts'
+# Feedback is a live React Native calculation, not a captured static web page.
+wait_for_view '3/4 = 3/4' fraction-lab-result scroll
+open_activity library learning-catalog
+wait_for_view 'Learning resource index' resource-index
+tap_label 'Search learning resources'
+adb shell input text Mathematics
+wait_for_view '4 resource groups' resource-search scroll
+open_activity children learning-catalog
+wait_for_view '5 resource groups' guardian-index scroll
+open_activity recreation community-planner
+wait_for_view 'Community session planner' community-planner
+echo 'Native public activities, offline interactive reactions and guardian resource filtering passed.'
