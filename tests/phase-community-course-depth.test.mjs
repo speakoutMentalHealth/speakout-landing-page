@@ -77,3 +77,15 @@ test('practice storage defaults off, persists only valid IDs with explicit write
  const denied=createPracticeStore(()=>{throw Error('blocked');},ids);assert.equal(denied.read().available,false);assert.equal(denied.write(['abc']),false);assert.equal(denied.clear(),false);
  assert.doesNotMatch(readFileSync(new URL('../js/community-practice-store.js',import.meta.url),'utf8'),/fetch\(|indexedDB|document\.cookie|firebase|XMLHttpRequest/);
 });
+
+test('environmental chemistry visual explains the same fictional data as its example',async()=>{
+ const {renderTeachingVisual}=await import('../js/community-teaching-visuals.js');
+ const el=(tag,value='',className='')=>({tag,value,className,children:[],append(...nodes){this.children.push(...nodes);}});
+ const id='course-jss-3-intermediate-science-t2-w9',lesson=getLesson(id);
+ const fig=renderTeachingVisual(id,el);
+ assert.match(lesson.title,/Environmental chemistry/);assert.match(lesson.example,/nitrate 2 and 8/);
+ assert.match(fig.children[0].value,/nitrate concentration/);
+ assert.match(fig.children.at(-1).value,/four times sample A/);
+ const cells=fig.children[1].children[0].children[1].children.flatMap(row=>row.children.map(cell=>cell.value));
+ assert.deepEqual(cells,['A','2','B','8']);
+});
