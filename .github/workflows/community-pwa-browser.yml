@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'community.html'
+      - 'community-curriculum.html'
+      - 'css/pages/community-curriculum.css'
+      - 'css/pages/community-entrance.css'
+      - 'js/community-curriculum*.js'
       - 'community-offline.html'
       - 'community-access.html'
       - 'js/community-access*.js'

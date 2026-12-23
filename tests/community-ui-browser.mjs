@@ -37,7 +37,11 @@ try{
   assert.equal(await page.locator('.hero-visual').isVisible(),false);
   await page.locator('#low-data').click();
   assert.ok(await page.locator('.hero-visual').isVisible());
-  await page.locator('a[href="#department-wellbeing"]').first().click();
+  await page.locator('.feature[href="entrances/wellbeing.html"]').click();
+  await page.waitForURL('**/entrances/wellbeing.html');
+  assert.match(await page.locator('h1').innerText(),/Space to breathe/);
+  await page.goBack({waitUntil:'networkidle'});
+  await page.locator('.campus-grid a[href="#department-wellbeing"]').click();
   await page.waitForFunction(()=>location.hash==='#department-wellbeing');
   await page.locator('#department-wellbeing').waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('#department-wellbeing details').open);

@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright';
+const base=process.env.COMMUNITY_UI_BASE_URL||'http://127.0.0.1:8176';
+const out='artifacts/community-ui-browser';await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox']}:{})});
+const slugs=['reception','academy','library','children','wellbeing','welfare','media','events','contribution','recreation'];
+try{
+ for(const [width,height] of [[320,780],[390,844],[820,1100],[1440,1000]]){
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});await page.emulateMedia({reducedMotion:'reduce'});await page.route('https://**/*',route=>route.abort());
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  for(const slug of slugs){
+   await page.goto(base+'/entrances/'+slug+'.html',{waitUntil:'networkidle'});
+   assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('.action').isVisible());assert.equal(await page.locator('.door').count(),3);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' '+width+' overflow');
+   assert.ok(await page.locator('.hero-art img').evaluate(img=>img.complete&&img.naturalWidth>0),slug+' broken photo');
+   if(width===390||width===1440)await page.screenshot({path:out+'/entrance-'+slug+'-'+width+'.png',fullPage:true});
+  }
+  await page.goto(base+'/community-curriculum.html#nursery-1',{waitUntil:'networkidle'});await page.locator('#studio').waitFor({state:'visible'});
+  assert.equal(await page.locator('#lesson-count').innerText(),'238');assert.equal(await page.locator('#class-title').innerText(),'Nursery 1');
+  const mobile=width<=620;
+  if(mobile)await page.locator('#grade-select').selectOption('Primary 4');else await page.locator('button[data-grade="Primary 4"]').click();
+  assert.equal(await page.locator('#class-title').innerText(),'Primary 4');
+  await page.locator('#subject-filter').selectOption('Mathematics');await page.locator('#term-filter').selectOption('2');assert.equal(await page.locator('.lesson-card').count(),1);
+  await page.locator('.lesson-card').click();await page.locator('#reader').waitFor({state:'visible'});assert.match(await page.locator('#reader-title').innerText(),/Fractions and mixed numbers/);
+  assert.equal(await page.locator('.reader-section details').getAttribute('open'),null);
+  await page.locator('.reader-section summary').click();assert.match(await page.locator('.reader-section details p').innerText(),/2\/3/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'reader overflow '+width);
+  if(width===390||width===1440)await page.screenshot({path:out+'/curriculum-reader-'+width+'.png',fullPage:true});
+  await page.locator('#return-to-list').click();assert.equal(await page.locator('#term-filter').inputValue(),'2');
+  if(mobile)await page.locator('#grade-select').selectOption('SS 1');else await page.locator('button[data-grade="SS 1"]').click();
+  await page.locator('#subject-filter').selectOption('French');assert.ok(await page.locator('.empty').isVisible());assert.match(await page.locator('.empty').innerText(),/needs authoring/);
+  await page.locator('#subject-filter').selectOption('all');await page.locator('#topic-search').fill('Binary');assert.equal(await page.locator('.lesson-card').count(),1);
+  await page.locator('#topic-search').fill('');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'catalogue overflow '+width);
+  if(width===390||width===1440)await page.screenshot({path:out+'/curriculum-catalogue-'+width+'.png',fullPage:true});
+  assert.deepEqual(errors,[]);await page.close();console.log('PASS: ten complete entrances and real curriculum filters/readers at '+width+' × '+height);
+ }
+}finally{await browser.close();}

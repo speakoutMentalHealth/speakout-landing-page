@@ -3,6 +3,13 @@ on:
   pull_request:
     paths:
       - 'community.html'
+      - 'entrances/**'
+      - 'community-curriculum.html'
+      - 'css/pages/community-entrance.css'
+      - 'css/pages/community-curriculum.css'
+      - 'js/community-curriculum*.js'
+      - 'tests/community-entrance-curriculum-browser.mjs'
+      - 'tests/phase-community-web-first.test.mjs'
       - 'css/pages/community-app.css'
       - 'css/pages/community-surface-system.css'
       - 'tests/community-surface-inventory.mjs'
@@ -50,6 +57,7 @@ jobs:
           done
           node tests/community-ui-browser.mjs
           node tests/community-department-surface-browser.mjs
+          node tests/community-entrance-curriculum-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

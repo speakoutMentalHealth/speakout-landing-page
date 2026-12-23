@@ -138,7 +138,18 @@ try{
   await waitText('#reader-notice','Adult supervision required');
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
-  await page.locator('a[href="guided-study-studio.html"]').click();
+  await page.locator('a[href="community-curriculum.html"]').click();
+  await waitText('#lesson-count','238');
+  await page.locator('#grade-select').selectOption('SS 3');
+  await page.locator('#subject-filter').selectOption('General Mathematics');
+  await page.locator('#term-filter').selectOption('1');
+  await page.locator('.lesson-card').click();
+  await waitText('#reader-title','Logarithms and equations');
+  await page.locator('.reader-section summary').click();
+  assert.match(await page.locator('.reader-section details p').textContent(),/64/);
+  await page.screenshot({path:resolve(out,'curriculum-offline.png')});
+  await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
+    await page.locator('a[href="guided-study-studio.html"]').click();
   await waitText('#lesson-title','Equivalent fractions');
   await page.locator('input[name=answer][value="1"]').check();await page.locator('#check').click();
   assert.match(await page.locator('#feedback').textContent(),/^Correct\./);

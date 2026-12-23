@@ -30,7 +30,7 @@ test('cache policy is an explicit complete public-only inventory with anonymous 
   assert.doesNotMatch(client,/localStorage|sessionStorage|indexedDB|document\.cookie|firebase/);
 });
 test('offline collection lists every offline learning page and excludes private account routes',()=>{
-  const htmlFiles=learning.filter(x=>x.endsWith('.html'));assert.equal(htmlFiles.length,13);
+  const htmlFiles=learning.filter(x=>x.endsWith('.html'));assert.equal(htmlFiles.length,14);
   for(const route of htmlFiles.filter(x=>x!=='virtual-lab-activity.html'))assert.ok(offline.includes('href="'+route+'"'),route);
   assert.match(worker,/LAB_QUERIES = new Set\(\['\?lab=fractions','\?lab=balance','\?lab=circuit','\?lab=logic'\]\)/);
   assert.match(offline,/not yet educator-approved or curriculum-certified/);
