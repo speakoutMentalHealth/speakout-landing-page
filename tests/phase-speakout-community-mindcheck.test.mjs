@@ -23,6 +23,7 @@ test('public/native journey parity; only fixed origin and age-entry preferences,
  for(const id of MINDCHECK_ADULT_JOURNEYS){const url=new URL(mindCheckURL(id));assert.equal(url.origin,'https://mindcheck.speakoutmentalhealth.org');assert.equal(url.pathname,'/age-entry.html');assert.deepEqual([...url.searchParams],[['entry',id]]);}
  for(const id of MINDCHECK_SUPPORT_JOURNEYS)assert(!new URL(mindCheckURL(id)).search);
  for(const id of ['https://ev.il','__proto__','constructor','../guide','guide?token=x','guide&uid=other',undefined,null,{}])assert.equal(mindCheckURL(id),null);
+ assert.match(html,/<script type="module" src="js\/account-controls\.js"><\/script>/);assert.match(html,/<header[^>]*data-no-sign-in-metrics/);assert.match(read("js/account-controls.js"),/!header\.hasAttribute\?\.\("data-no-sign-in-metrics"\)/);
  assert.doesNotMatch(html,/<(?:form|input|iframe|textarea)\b/i);assert.match(html,/Community does not collect your date of birth, mood, diary, screening answers or report contents/);
 });
 test('read-only status is minimal, private, owner-bound, and stage-fenced',async()=>{

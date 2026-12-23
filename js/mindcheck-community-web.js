@@ -32,7 +32,7 @@ async function setup(){
   check.disabled=true;check.textContent='Checking…';
   const abortTimer=setTimeout(()=>requestController.abort(),15000);
   try{
-   // No account initialization until the person explicitly requests a status check.
+   // Read status only after explicit action; reuse the shared browser account session.
    if(!auth){
     const [config,firebase]=await Promise.all([import('../firebase-config.js'),import('https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js')]);
     if(attempt!==generation||document.visibilityState!=='visible')return;

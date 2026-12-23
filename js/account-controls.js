@@ -69,7 +69,8 @@ if(header){
 
   onAuthStateChanged(auth, user=>{
     signedIn = Boolean(user);
-    if(user && typeof user.getIdTokenResult === "function") {
+    // Sensitive resource hubs can retain account controls without recording a visit as a sign-in.
+    if(user && !header.hasAttribute?.("data-no-sign-in-metrics") && typeof user.getIdTokenResult === "function") {
       import("./sign-in-metrics.js").then(module=>module.recordSignIn(user)).catch(()=>{});
     }
     updateHeaderActions();
@@ -80,3 +81,4 @@ if(header){
     status.textContent = "Account connection unavailable. Refresh to try again.";
   });
 }
+
