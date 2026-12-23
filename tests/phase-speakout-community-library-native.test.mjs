@@ -73,6 +73,7 @@ test('web adapter uses only staging service with same edition and no support con
 test('PWA excludes Library private routes and production Worker route is disabled',()=>{
  const sw=readFileSync(new URL('../community-sw.js',import.meta.url),'utf8'),worker=readFileSync(new URL('../workers/platform-api/src/index.js',import.meta.url),'utf8'),web=readFileSync(new URL('../book-reader.html',import.meta.url),'utf8');
  assert(!sw.includes("'book-reader.html'"));assert(!sw.includes("'e-library.html'"));assert(!sw.includes('/v1/library/native'));
+ assert(worker.includes('if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"})'));
  assert(worker.includes('if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return nativeLibraryService({enabled:false,data})'));
  assert(web.includes('nativeLibraryWebStage(location.hostname)&&compatibleReading(item,slides)'));
 });
