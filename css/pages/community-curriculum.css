@@ -45,3 +45,30 @@ body[data-learning-stage="senior"]{--learn-accent:#4d387b;--learn-tint:#f1ecfa}
 @media(max-width:620px){.session-progress{grid-template-columns:1fr}.reader-actions button{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.primary-button,.secondary-button,.week-open,.lesson-card{transition:none;transform:none!important}}
 @media print{.reader-actions{display:none}.teacher-guide:not([open]){display:none}}
+
+/* Course planning and printable, separate assessment paper/guide. */
+.studio-stats{flex-wrap:wrap}
+.practice-settings{margin:12px 0 16px;padding:12px 15px;background:#fff;border:1px solid #d8e3f0;border-radius:13px;color:#173c6d}
+.practice-settings summary,.subject-extras summary{cursor:pointer;font-weight:780;min-height:44px;display:list-item;padding:8px 0}
+.practice-settings p{font-size:.86rem;line-height:1.55;margin:4px 0 10px}
+.practice-settings label{display:flex;align-items:center;gap:9px;font-size:.88rem;font-weight:750;min-height:44px}
+.practice-settings input{width:21px;height:21px;accent-color:#245da4;flex-shrink:0}
+.practice-settings .secondary-button{min-height:44px;margin:6px 0}
+.practice-settings #practice-storage-status:not(:empty){background:#edf5ff;padding:10px;border-radius:9px;color:#173c6d}
+.subject-week .week-goals{grid-template-columns:minmax(0,1fr)}
+.subject-week .week-goal{border:0}
+.subject-extras{background:#fff;border:1px solid #d7e2f0;border-radius:14px;padding:10px 15px;margin-top:10px}
+.subject-extras article{margin-top:10px}
+.assessment-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end}
+.paper-intro,.assessment-paper{padding:20px;background:white;border:1px solid #dce6f2;border-radius:15px;margin:15px 0}
+.paper-intro p{margin-bottom:10px;line-height:1.55}.paper-intro .paper-mode{min-height:44px}
+.assessment-list{padding-left:1.8rem}.assessment-list li{padding:14px 0;border-bottom:1px solid #dce6f2;break-inside:avoid}
+.assessment-list li p{margin:5px 0}.paper-marks{font-size:.85rem;color:#425a77;font-weight:700}.paper-answer{background:#eaf4ee;color:#1d5037;padding:12px;border-radius:10px}
+.answer-lines{height:58px;margin-top:10px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 26px,#d3deeb 27px,#d3deeb 28px)}
+@media(max-width:620px){.assessment-actions{justify-content:stretch;width:100%}.assessment-actions button{flex:1 1 100%}.paper-intro,.assessment-paper{padding:13px}.practice-settings{padding:10px}}
+@media print{.paper-mode,.practice-settings{display:none!important}.paper-intro,.assessment-paper{border:0;padding:0}.answer-lines{background:none;border-bottom:1px solid #8a98a8;print-color-adjust:exact}.paper-answer{background:white!important;border-left:2px solid #333}.assessment-list li{border-bottom:1px solid #ccc}}
+.particle-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.particle-panel{display:grid;gap:7px;color:#173c6d;font-size:.85rem;text-align:center}
+.particle-box{position:relative;aspect-ratio:1/1;border:2px solid #8da4ca;border-radius:10px;background:#f8fbff;overflow:hidden}
+.model-particle{position:absolute;display:block;width:11%;aspect-ratio:1;border-radius:100%;background:#245da4;transform:translate(-50%,-50%);border:1px solid #163d75}
+@media print{.model-particle{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

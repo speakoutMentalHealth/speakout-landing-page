@@ -55,3 +55,5 @@ Run from repository root:
 - `node tests/community-entrance-curriculum-browser.mjs` and `node tests/community-pwa-browser.mjs` with a working browser and staging test configuration. CI and isolated staging byte-verification results remain the release evidence, not assumptions.
 
 Release identifier `20261223-core3`; public worker version 16 supports only explicitly listed versioned static URLs and never captures protected or query-bearing private responses. Revalidation headers cover curriculum and entrances. The public scenario module runs online; the optional public curriculum download includes the core and starter data. No protected writes, student profiles, authentication changes or production rollout are part of this increment.
+
+See [class-specific course depth and acceptance register](SPEAKOUT-COMMUNITY-COURSE-DEPTH.md) for the subsequent outline and science draft expansion.

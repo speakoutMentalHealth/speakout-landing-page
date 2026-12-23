@@ -163,6 +163,18 @@
         ]
       },
       {
+        "source": "/js/community-course-data.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-practice-store.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
         "source": "/js/community-entrance-activity.js",
         "headers": [
           {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}

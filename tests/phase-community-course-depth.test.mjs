@@ -1,0 +1,79 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {GRADES,offerings,COURSE_PLANS,SUBJECT_WEEKLY_UNITS,LESSONS,getSubjectPlan,getSubjectWeeklyLesson,getSubjectReview,getAssessmentDraft,getLesson} from '../js/community-curriculum-model.js';
+import {PRACTICE_KEY,createPracticeStore} from '../js/community-practice-store.js';
+const core=new Set(['Mathematics','Early numeracy','English Studies','English Language','Language and communication','General Mathematics','One trade subject']);
+const terms=[1,2,3],weeks=Array.from({length:10},(_,i)=>i+1);
+test('every real non-core class-subject combination has three distinct ten-week draft sequences',()=>{
+ const expected=[];
+ for(const grade of GRADES)for(const subject of new Set(offerings(grade).flatMap(x=>x.subjects)))if(!core.has(subject))expected.push([grade,subject]);
+ assert.equal(expected.length,219);assert.equal(COURSE_PLANS.length,657);
+ const sequences=new Set();let total=0,linked=0,linkedTerms=0,fullyLinkedPairs=0;
+ for(const [grade,subject] of expected){
+  const allTopics=[];let pairLinks=0;
+  for(const term of terms){
+   const p=getSubjectPlan(grade,subject,term);assert.ok(p,grade+' '+subject+' '+term);
+   assert.equal(p.reviewStatus,'educator-review-pending');assert.equal(p.alignment,'subject-framework-only');assert.deepEqual(p.weeks.map(w=>w.week),weeks);
+   const topics=p.weeks.filter(w=>w.stage==='Learn').map(w=>w.topic);assert.equal(new Set(topics).size,5);allTopics.push(...topics);
+   const signature=topics.join('|');assert.ok(!sequences.has(signature),signature);sequences.add(signature);
+   let n=0;for(const w of p.weeks){
+    total++;assert.ok(w.objective.length>20);assert.equal(w.stage,w.week%2?'Learn':'Apply');assert.equal(w.topic,p.weeks[2*Math.floor((w.week-1)/2)].topic);
+    const unit=getSubjectWeeklyLesson(grade,subject,term,w.week);
+    if(w.lessonId){assert.equal(unit.id,w.lessonId);assert.equal(unit.grade,grade);assert.equal(unit.subject,subject);assert.equal(unit.week,w.week);assert.equal(unit.term,term);assert.equal(unit.objective,w.objective);assert.equal(getLesson(unit.id),unit);n++;}else assert.equal(unit,undefined);
+   }
+   assert.ok(n===0||n===10);linked+=n;pairLinks+=n;if(n===10)linkedTerms++;
+  }
+  assert.equal(new Set(allTopics).size,15,grade+' '+subject);if(pairLinks===30)fullyLinkedPairs++;else assert.equal(pairLinks,0);
+ }
+ assert.equal(total,6570);assert.equal(linked,540);assert.equal(linkedTerms,54);assert.equal(fullyLinkedPairs,18);
+});
+test('science weeks pair one authored concept with a separate applied task; no approval claims or duplicate IDs',()=>{
+ assert.equal(SUBJECT_WEEKLY_UNITS.length,540);assert.equal(LESSONS.length,2402);assert.equal(new Set(LESSONS.map(x=>x.id)).size,LESSONS.length);
+ const concepts=new Set(),explanations=new Set();for(const u of SUBJECT_WEEKLY_UNITS){
+  assert.equal(u.format,'subject-weekly');assert.equal(u.alignment,'subject-framework-only');assert.equal(u.reviewStatus,'educator-review-pending');
+  for(const f of ['explanation','example','practice','activity','objective'])assert.ok(u[f].length>=3,u.id+' '+f);
+  assert.ok(u.answer.trim(),u.id+' answer');assert.notEqual(u.practice,u.answer);assert.equal(u.checks[0].question,u.practice);assert.equal(u.checks[0].answer,u.answer);
+  if(u.stage==='Learn'){assert.ok(!concepts.has(u.conceptId));assert.ok(!explanations.has(u.explanation));concepts.add(u.conceptId);explanations.add(u.explanation);}
+  else{const prior=getLesson(u.relatedLesson);assert.equal(prior.conceptId,u.conceptId);assert.equal(prior.week+1,u.week);assert.notEqual(prior.practice,u.practice);assert.notEqual(prior.answer,u.answer);}
+ }
+ assert.equal(concepts.size,270);assert.equal(explanations.size,270);
+});
+test('practice paper is available only for complete linked terms, with traceable questions and suggested marking',()=>{
+ let n=0;
+ for(const grade of GRADES)for(const term of terms){
+  const p=getAssessmentDraft(grade,'core',term);assert.equal(p.questions.length,20);assert.equal(p.totalMarks,40);assert.equal(p.reviewStatus,'educator-review-pending');n++;
+  for(const q of p.questions){assert.equal(q.marks,2);assert.equal(q.question,getLesson(q.id).checks[0].question);assert.equal(q.answer,getLesson(q.id).checks[0].answer);}
+ }
+ for(const p of COURSE_PLANS){
+  const review=getSubjectReview(p.grade,p.subject,p.term),paper=getAssessmentDraft(p.grade,p.subject,p.term);
+  if(p.weeks.every(w=>w.lessonId)){
+   assert.equal(review.length,10);assert.equal(paper.totalMarks,20);assert.equal(paper.reviewStatus,'educator-review-pending');assert.deepEqual(paper.questions.map(q=>q.number),weeks);assert.deepEqual(paper.questions.map(q=>q.week),weeks);
+   for(const q of paper.questions){assert.equal(q.question,getLesson(q.id).practice);assert.equal(q.answer,getLesson(q.id).answer);}n++;
+  }else{assert.equal(review.length,0);assert.equal(paper,null);}
+ }
+ assert.equal(n,99);
+});
+test('representative numeric answer keys agree with independently computed values',()=>{
+ const cases=[
+  ['SS 1','Physics',1,1,3600,/m/],['SS 1','Physics',1,3,7-2,/N/],['SS 1','Physics',1,5,6-(-2),/m/],['SS 1','Physics',1,7,(15-3)/6,/m\/s/],['SS 1','Physics',1,9,-3*4,/m/],
+  ['SS 3','Physics',1,1,.5*4*2**2,/J/],['SS 3','Physics',1,3,1/.25,/Hz/],['SS 3','Physics',1,5,1/(1/10-1/15),/cm/],['SS 3','Physics',1,7,5*2,/J/],['SS 3','Physics',1,9,5-1.5,/A/],
+  ['SS 1','Chemistry',1,1,90/30,/g\/cm/],['SS 1','Chemistry',1,3,27-13],['SS 1','Chemistry',1,9,2*2],['JSS 2','Intermediate Science',1,9,(3+5+7)/3],
+ ];
+ for(const [grade,subject,term,week,num,unit] of cases){const answer=getSubjectWeeklyLesson(grade,subject,term,week).answer;const value=Number(answer.replace('−','-').match(/[+-]?\d+(?:\.\d+)?/)[0]);assert.ok(Math.abs(value-num)<1e-8,answer);if(unit)assert.match(answer,unit);}
+});
+test('practice storage defaults off, persists only valid IDs with explicit writes, and clears its own key',()=>{
+ const data=new Map([['outside-key','keep']]);
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ const ids=new Set(['abc','def']);const store=createPracticeStore(()=>storage,ids);
+ assert.deepEqual(store.read(),{enabled:false,ids:[],available:true});assert.equal(data.size,1);
+ assert.equal(store.write(['abc','unknown','abc',0,'def']),true);
+ assert.deepEqual(JSON.parse(data.get(PRACTICE_KEY)),{version:1,enabled:true,ids:['abc','def']});
+ assert.deepEqual(createPracticeStore(()=>storage,ids).read(),{enabled:true,ids:['abc','def'],available:true});
+ assert.equal(store.clear(),true);assert.deepEqual(store.read(),{enabled:false,ids:[],available:true});assert.equal(data.get('outside-key'),'keep');
+ for(const bad of ['{',JSON.stringify({version:2,enabled:true,ids:['abc']}),JSON.stringify({version:1,enabled:true,ids:['abc'],name:'private'}),'x'.repeat(350001)]){
+  data.set(PRACTICE_KEY,bad);assert.equal(store.read().enabled,false);assert.deepEqual(store.read().ids,[]);
+ }
+ const denied=createPracticeStore(()=>{throw Error('blocked');},ids);assert.equal(denied.read().available,false);assert.equal(denied.write(['abc']),false);assert.equal(denied.clear(),false);
+ assert.doesNotMatch(readFileSync(new URL('../js/community-practice-store.js',import.meta.url),'utf8'),/fetch\(|indexedDB|document\.cookie|firebase|XMLHttpRequest/);
+});

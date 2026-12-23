@@ -8,7 +8,7 @@ const slugs=['reception','academy','library','children','wellbeing','welfare','m
 try{
  for(const [width,height] of [[320,780],[390,844],[820,1100],[1440,1000]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1});await page.emulateMedia({reducedMotion:'reduce'});await page.route('https://**/*',route=>route.abort());
-  const releaseQuery='?v=20261223-core3',versioned=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-entrance-activity.js"],requested=new Set();
+  const releaseQuery='?v=20261223-course4',versioned=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-entrance-activity.js"],requested=new Set();
   // Block the old same-path URLs as a regression for stale returning-browser module caches.
   await page.route(url=>versioned.some(path=>url.pathname==='/'+path)&&!url.search,route=>route.abort());
   page.on('request',request=>{const url=new URL(request.url());if(url.search===releaseQuery)requested.add(url.pathname.slice(1));});
@@ -26,7 +26,7 @@ try{
    if(width===390||width===1440)await page.screenshot({path:out+'/entrance-'+slug+'-'+width+'.png',fullPage:true});
   }
   await page.goto(base+'/community-curriculum.html#nursery-1',{waitUntil:'networkidle'});await page.locator('#studio').waitFor({state:'visible'});
-  assert.equal(await page.locator('#lesson-count').innerText(),'1862');assert.deepEqual([...requested].sort(),[...versioned].sort());assert.equal(await page.locator('#class-title').innerText(),'Nursery 1');
+  assert.equal(await page.locator('#lesson-count').innerText(),'2402');assert.deepEqual([...requested].sort(),[...versioned].sort());assert.equal(await page.locator('#class-title').innerText(),'Nursery 1');
   const mobile=width<=620;
   if(mobile)await page.locator('#grade-select').selectOption('Primary 4');else await page.locator('button[data-grade="Primary 4"]').click();
   assert.equal(await page.locator('#class-title').innerText(),'Primary 4');
@@ -46,7 +46,19 @@ try{
 
   if(mobile)await page.locator('#grade-select').selectOption('SS 1');else await page.locator('button[data-grade="SS 1"]').click();
   await page.locator('#subject-filter').selectOption('French');assert.equal(await page.locator('.lesson-card').count(),3);
-  await page.locator('#plan-subject').selectOption('French');assert.match(await page.locator('#plan-summary').innerText(),/starter sequence only/);await page.locator('[data-subject-lesson]').first().click();assert.match(await page.locator('#reader-review').innerText(),/Shared grade-band starter/);await page.locator('#return-to-list').click();
+  await page.locator('#plan-subject').selectOption('French');assert.match(await page.locator('#plan-summary').innerText(),/10 planned only/);assert.equal(await page.locator('.week-item').count(),10);assert.equal(await page.locator('#open-assessment').isVisible(),false);await page.locator('.subject-extras summary').click();await page.locator('[data-subject-lesson]').first().click();assert.match(await page.locator('#reader-review').innerText(),/Shared grade-band starter/);await page.locator('#return-to-list').click();
+  await page.locator('#plan-subject').selectOption('Physics');assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons · 0 planned only/);
+  assert.equal(await page.locator('.week-item').count(),10);
+  await page.locator('[data-week="1"] summary').click();await page.locator('[data-week="1"] [data-anchor]').click();assert.match(await page.locator('#reader-title').innerText(),/measurement/i);
+  await page.locator('#reader-next').click();assert.match(await page.locator('#reader-title').innerText(),/^Apply:/);
+  await page.locator('.practice-list summary').first().click();assert.ok((await page.locator('.practice-list details p').first().innerText()).length>10);
+  await page.locator('#return-to-list').click();await page.locator('.practice-settings summary').click();await page.locator('#remember-practice').check();assert.match(await page.locator('#session-note').innerText(),/Remembered in this browser/);
+  await page.locator('[data-week="2"] summary').click();await page.locator('[data-week="2"] [data-anchor]').click();await page.locator('#mark-practised').click();await page.locator('#return-to-list').click();assert.match(await page.locator('#session-count').innerText(),/1 of 10/);
+  await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('#class-title').innerText(),'SS 1');await page.locator('#plan-subject').selectOption('Physics');assert.match(await page.locator('#session-count').innerText(),/1 of 10/);
+  await page.locator('#open-assessment').click();assert.equal(await page.locator('.assessment-list li').count(),10);assert.equal(await page.locator('.paper-answer').count(),0);
+  await page.locator('.paper-mode').click();assert.equal(await page.locator('.paper-answer').count(),10);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'answer guide overflow');
+  await page.locator('#return-to-list').click();await page.locator('.practice-settings summary').click();await page.locator('#forget-practice').click();assert.match(await page.locator('#session-count').innerText(),/0 of 10/);
+  await page.reload({waitUntil:'networkidle'});assert.match(await page.locator('#session-note').innerText(),/This visit only/);await page.locator('#plan-subject').selectOption('Physics');assert.match(await page.locator('#session-count').innerText(),/0 of 10/);
   await page.locator('#plan-subject').selectOption('core');
   await page.locator('#subject-filter').selectOption('all');await page.locator('#topic-search').fill('Binary');assert.ok(await page.locator('.lesson-card').count()>=1);
   await page.locator('#topic-search').fill('');
