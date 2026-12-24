@@ -2,8 +2,8 @@
   "status": "educator-review-pending",
   "scope": "non-core class-subject outlines only; core maths and language excluded",
   "total": 219,
-  "detailedDrafts": 42,
-  "outlineOnly": 177,
+  "detailedDrafts": 45,
+  "outlineOnly": 174,
   "items": [
     {
       "grade": "Nursery 1",
@@ -926,29 +926,29 @@
     {
       "grade": "Primary 4",
       "subject": "Pre-vocational Studies",
-      "status": "outline-only",
+      "status": "detailed-draft",
       "expectedTeachingClusters": 15,
       "expectedWeeklyLessons": 30,
-      "authoredTeachingClusters": 0,
-      "independentQuestions": 0
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
     },
     {
       "grade": "Primary 5",
       "subject": "Pre-vocational Studies",
-      "status": "outline-only",
+      "status": "detailed-draft",
       "expectedTeachingClusters": 15,
       "expectedWeeklyLessons": 30,
-      "authoredTeachingClusters": 0,
-      "independentQuestions": 0
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
     },
     {
       "grade": "Primary 6",
       "subject": "Pre-vocational Studies",
-      "status": "outline-only",
+      "status": "detailed-draft",
       "expectedTeachingClusters": 15,
       "expectedWeeklyLessons": 30,
-      "authoredTeachingClusters": 0,
-      "independentQuestions": 0
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
     },
     {
       "grade": "JSS 1",
