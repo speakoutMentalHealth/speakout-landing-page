@@ -13,15 +13,15 @@ node docs/digital-technologies/build-catalogue-drafts.mjs /tmp/new-speakout-digi
 
 The existing source rows remain intact. The 45 new rows are appended using the original model's data contract. The builder converts the same original material into one candidate full-length course and one candidate companion handbook (not independently authored material). Committed course.json and book.json are the generated draft records, and readiness.json is the local structural check report. Both deliberately have draft status and publicationAllowed=false. Review exact content, schema compatibility, cover asset rights/existence and assessment representation against the deployed catalogue before any controlled draft import. No admin, production or live staging action is performed by the builder.
 
-## Scope and coverage
+## Scope and coverage (including subsequent Primary 4–6 pre-vocational expansion)
 
 | Band | Total non-core combinations | Detailed teaching drafts | Outline-only |
 |---|---:|---:|---:|
 | Nursery | 9 | 9 | 0 |
-| Primary | 57 | 9 | 48 |
+| Primary | 57 | 12 | 45 |
 | JSS | 51 | 9 | 42 |
 | SS | 102 | 15 | 87 |
-| Overall | 219 | 42 | 177 |
+| Overall | 219 | 45 | 174 |
 
 The machine-readable curriculum-inventory.json lists the exact class-subject rows and counts. It does not claim detailed weekly coverage for core Mathematics/English, official curriculum alignment, or completed national exams. Even detailed drafts need external educator review and refinement. Some previously completed concept pairs do not yet have independent assessment questions; see inventory.
 
