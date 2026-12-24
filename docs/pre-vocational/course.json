@@ -1,0 +1,670 @@
+{
+  "id": "pre-vocational-foundations-to-paper-enterprise-v1",
+  "title": "Pre-vocational Studies: Practical Skills and Enterprise",
+  "category": "career-development",
+  "courseType": "internal",
+  "status": "draft",
+  "reviewStatus": "pending-educator-review",
+  "publicationAllowed": false,
+  "author": "SpeakOut Mental Health Outreach (AI-assisted draft)",
+  "shortDescription": "An adult-guided upper-primary supplementary programme covering materials and design, practical work, resource planning, fictional costing, quality checks and a safe paper enterprise proposal.",
+  "description": "Original AI-assisted supplementary learning draft; independent educator and technical review required. Not an approved national curriculum, accredited course or examination. All examples are hypothetical; no real transactions, hazardous tools, food handling, private data or unsupervised work.",
+  "outcomes": [
+    "Identify occupations and transferable skills",
+    "Plan safe, supervised paper designs",
+    "Compare material suitability and resource costs",
+    "Keep fictional records and evaluate product quality",
+    "Develop a paper enterprise proposal with clear assumptions"
+  ],
+  "prerequisites": [
+    "Support from an educator or caregiver; basic arithmetic and paper or accessible drawing tools. No real trading, hazardous tools, chemicals, food handling or industrial work."
+  ],
+  "coverUrl": "images/learning-covers/course-career-v1.png",
+  "modules": [
+    {
+      "title": "Primary 4 · Term 1",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Resources and occupations",
+          "content": "<h4>Concept</h4><p>Resources include time, materials, tools, money and people’s knowledge. An occupation is a type of work that meets a need or provides a service. Several occupations may contribute to one ordinary product. A school desk may involve a designer, carpenter, transporter and repair worker; each uses different resources and skills. Respect work rather than ranking people by their occupation.</p><h4>Worked example</h4><p>A fictional school needs a notice board. Paper and a frame are materials; a designer plans it; a teacher approves its location; time is also a resource.</p><h4>Practice</h4><p>Name one material and one human resource for a paper badge.</p><h4>Model response</h4><p>Paper is a material; a person's skill or time is a human resource.</p><h4>Application</h4><p>Choose a fictional reading corner and make a resource-to-role table with three rows.</p><h4>Application response</h4><p>Example: books/readers, shelves/organizer, labels/designer; explain each role.</p><h4>Learning objective</h4><p>Describe and apply resources and occupations using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for resources and occupations. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Choose a fictional reading corner and make a resource-to-role table with three rows."
+        },
+        {
+          "title": "Household tools and safe use concepts",
+          "content": "<h4>Concept</h4><p>Tools help us do specific tasks, such as measuring, marking, joining or carrying. Choose a tool based on its purpose, condition and adult instruction. A drawing of a ruler is safe for identifying what a ruler does; a real cutting, electrical or heated tool must not be used by a child without appropriate supervision and approved arrangements. If something is unfamiliar or damaged, stop and ask an adult.</p><h4>Worked example</h4><p>A ruler is used to measure the length of a paper strip, while a pencil marks the measurement. A picture of scissors represents a different purpose; use paper illustrations rather than demonstrating cutting.</p><h4>Practice</h4><p>Which tool measures a length?</p><h4>Model response</h4><p>A ruler or other suitable measuring tool.</p><h4>Application</h4><p>Draw four tools used in familiar tasks and label their purpose; mark which require adult assistance.</p><h4>Application response</h4><p>Labels may include measure, mark, carry or join; flagged tools should match the approved safety guidance.</p><h4>Learning objective</h4><p>Describe and apply household tools and safe use concepts using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for household tools and safe use concepts. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Draw four tools used in familiar tasks and label their purpose; mark which require adult assistance."
+        },
+        {
+          "title": "Materials and their purposes",
+          "content": "<h4>Concept</h4><p>Materials have properties: paper can be folded, cardboard is relatively stiff, cloth can bend, and some plastics resist water. A designer chooses a material by considering the task, strength, ease of use, available resources and environmental impact. Similar materials can differ, so test an everyday sample safely with adult permission or use pictures. Do not assume one property makes a material suitable for every job.</p><h4>Worked example</h4><p>A fictional sign for an indoor notice board can use cardboard because it holds its shape. A folded paper note is easier to carry in a pocket.</p><h4>Practice</h4><p>Which pictured material is more suitable for a rigid indoor sign: tissue or cardboard?</p><h4>Model response</h4><p>Cardboard, because it holds its shape better.</p><h4>Application</h4><p>Make a table comparing paper, cardboard and cloth against stiffness and flexibility. Choose a material for a fictional bookmark.</p><h4>Application response</h4><p>Cardboard may hold shape; paper folds; cloth bends. Choice justified by use and available sample.</p><h4>Learning objective</h4><p>Describe and apply materials and their purposes using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for materials and their purposes. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Make a table comparing paper, cardboard and cloth against stiffness and flexibility. Choose a material for a fictional bookmark."
+        },
+        {
+          "title": "Simple design planning",
+          "content": "<h4>Concept</h4><p>Design planning begins with a purpose, followed by a sketch, list of materials, estimated size and steps for checking the result. A sketch shows an idea before time and materials are spent. Measurements make planning clearer, but a drawing is not a finished product. Include labels and a simple test of whether the product meets the purpose.</p><h4>Worked example</h4><p>A book separator should fit inside a notebook. Draw a rectangle 4 cm by 12 cm on paper and label its width and length; decide whether the label can be read.</p><h4>Practice</h4><p>What should a design sketch show besides its appearance?</p><h4>Model response</h4><p>Useful labels, dimensions or intended purpose.</p><h4>Application</h4><p>Sketch a paper pencil-holder concept using a rectangle and label size, materials and a test; do not construct it.</p><h4>Application response</h4><p>Label planned dimensions and materials; test whether it would hold the intended pictured items.</p><h4>Learning objective</h4><p>Describe and apply simple design planning using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for simple design planning. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Sketch a paper pencil-holder concept using a rectangle and label size, materials and a test; do not construct it."
+        },
+        {
+          "title": "Responsibility in shared tasks",
+          "content": "<h4>Concept</h4><p>Shared tasks work best when responsibilities are agreed, materials are accessible and people are treated fairly. Responsibility means completing an agreed safe part, communicating if help is needed and caring for shared items. A team can divide work by role and adjust for different abilities. A person who needs a different participation method is not failing the team.</p><h4>Worked example</h4><p>In a fictional poster project, one learner chooses labels, another draws a layout, and another checks words. They agree how to return materials and ask the teacher for support if needed.</p><h4>Practice</h4><p>What should a learner do if their task becomes difficult?</p><h4>Model response</h4><p>Ask for suitable help or agree on a revised role.</p><h4>Application</h4><p>Create a three-person team plan for a paper resource guide. Assign roles and a respectful way to handle missing materials.</p><h4>Application response</h4><p>Example: planner, writer, checker; share or request replacement through teacher, without blame.</p><h4>Learning objective</h4><p>Describe and apply responsibility in shared tasks using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for responsibility in shared tasks. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Create a three-person team plan for a paper resource guide. Assign roles and a respectful way to handle missing materials."
+        }
+      ]
+    },
+    {
+      "title": "Primary 4 · Term 2",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Plant care and labelled growth stages",
+          "content": "<h4>Concept</h4><p>Plants grow through stages that depend on species and conditions. A seed may germinate, develop roots and shoots, and become a young plant. Plants need suitable growing conditions, including water and light for many familiar green plants. A diagram is a simplified model; real plants vary. Observe safe teacher-provided pictures rather than touching unknown plants or consuming seeds.</p><h4>Worked example</h4><p>A bean-plant picture series shows seed, small root, shoot and young plant. The pictures can be ordered to tell a growth story.</p><h4>Practice</h4><p>Which stage follows the seed beginning to grow in the simple picture series?</p><h4>Model response</h4><p>A germinating seed with an emerging root or shoot.</p><h4>Application</h4><p>Draw four labelled stages and identify two conditions a teacher might discuss.</p><h4>Application response</h4><p>Seed, germination, seedling, young plant; examples suitable water/light/conditions.</p><h4>Learning objective</h4><p>Describe and apply plant care and labelled growth stages using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for plant care and labelled growth stages. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Draw four labelled stages and identify two conditions a teacher might discuss."
+        },
+        {
+          "title": "Soil and water resources",
+          "content": "<h4>Concept</h4><p>Soil supports many plants by providing a place for roots and holding water and nutrients. Different soils vary in texture and drainage. Water is a shared resource, so its thoughtful use matters. A school investigation should use safe pictures or teacher-approved materials; unknown soil may contain hazards. Observation is different from assuming a soil type is always best.</p><h4>Worked example</h4><p>Two fictional garden diagrams show water pooling in one container and draining quickly in another. The teacher describes differences in texture and the plants' needs.</p><h4>Practice</h4><p>Why do plant roots need suitable soil conditions?</p><h4>Model response</h4><p>Soil supports roots and may hold water and nutrients.</p><h4>Application</h4><p>Compare the diagrams and propose what to observe before deciding which conditions suit a chosen plant.</p><h4>Application response</h4><p>Observe drainage, moisture and plant needs; no conclusion from texture alone.</p><h4>Learning objective</h4><p>Describe and apply soil and water resources using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for soil and water resources. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Compare the diagrams and propose what to observe before deciding which conditions suit a chosen plant."
+        },
+        {
+          "title": "Food storage awareness",
+          "content": "<h4>Concept</h4><p>Food storage helps keep suitable foods in appropriate conditions and reduces avoidable spoilage. Different products have different storage directions; packaging labels and responsible adult guidance matter. A child's task is to recognize clean, covered storage and report damaged packaging, unusual changes or uncertainty to an adult, not to determine whether unfamiliar food is safe to eat. Do not taste food to investigate it.</p><h4>Worked example</h4><p>Pictures show a labelled sealed food container and another open beside litter. A learner identifies the covered, clean arrangement and asks an adult about the instructions.</p><h4>Practice</h4><p>What should you do if a package appears damaged?</p><h4>Model response</h4><p>Tell a responsible adult; do not taste it to check.</p><h4>Application</h4><p>Use three fictional package labels to identify where storage instructions appear and what to ask a caregiver.</p><h4>Application response</h4><p>Find storage directions; ask how to follow them or whether item is safe; no testing by tasting.</p><h4>Learning objective</h4><p>Describe and apply food storage awareness using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for food storage awareness. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Use three fictional package labels to identify where storage instructions appear and what to ask a caregiver."
+        },
+        {
+          "title": "Textiles and patterns on paper",
+          "content": "<h4>Concept</h4><p>Textiles are materials made from fibres; they can be woven, knitted or made by other techniques. Patterns are repeated arrangements of lines, shapes or motifs. A simple garment diagram labels parts and measurements, but a paper design is not a sewing instruction. Compare patterns through drawings or familiar safe samples; sharp tools and machines require approved adult supervision.</p><h4>Worked example</h4><p>Draw a strip with triangle, circle, triangle, circle. A fabric print might repeat that motif; changing the colours does not necessarily change the shape pattern.</p><h4>Practice</h4><p>What shape follows triangle, circle, triangle, circle?</p><h4>Model response</h4><p>Triangle.</p><h4>Application</h4><p>Design a repeating pattern of three paper shapes and label one motif. Sketch a fictional pocket with an orientation mark.</p><h4>Application response</h4><p>Any consistent repeat, such as square–star–circle; pocket drawing shows orientation.</p><h4>Learning objective</h4><p>Describe and apply textiles and patterns on paper using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for textiles and patterns on paper. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Design a repeating pattern of three paper shapes and label one motif. Sketch a fictional pocket with an orientation mark."
+        },
+        {
+          "title": "Budget fictional materials",
+          "content": "<h4>Concept</h4><p>A budget is a plan for how available resources will be used. Add known quantities multiplied by their unit costs, then compare the total with a stated allowance. If a plan exceeds the allowance, revise quantities or choose a suitable alternative. Money examples in class are fictional and do not describe prices in a real market. A budget is not a promise that every cost will stay the same.</p><h4>Worked example</h4><p>A paper project has ₦500. Three sheets at an illustrative ₦80 cost ₦240, and tape costs ₦120. Total ₦360; remaining ₦140.</p><h4>Practice</h4><p>What is the cost of four sheets priced at ₦80 each?</p><h4>Model response</h4><p>₦320.</p><h4>Application</h4><p>Plan two markers at ₦100 each and five cards at ₦40 each within ₦450. Calculate remaining amount.</p><h4>Application response</h4><p>₦200 + ₦200 = ₦400; remaining ₦50.</p><h4>Learning objective</h4><p>Describe and apply budget fictional materials using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for budget fictional materials. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Plan two markers at ₦100 each and five cards at ₦40 each within ₦450. Calculate remaining amount."
+        }
+      ]
+    },
+    {
+      "title": "Primary 4 · Term 3",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Enterprise and community services",
+          "content": "<h4>Concept</h4><p>An enterprise organizes resources to supply something people need or want. It may be a commercial activity or a community service. A useful enterprise starts by understanding the need and agreeing on safe, authorized work. Income is not the same as profit because materials and other costs must be considered. School practice can use fictional examples rather than collecting real payments.</p><h4>Worked example</h4><p>A fictional student club plans to make reading cards for a school event. It estimates materials and checks whether classmates actually need cards before proceeding.</p><h4>Practice</h4><p>What should an enterprise understand before creating a product?</p><h4>Model response</h4><p>The intended customer's or community's need.</p><h4>Application</h4><p>Imagine a classroom stationery service and describe the need, a product or service, and a resource.</p><h4>Application response</h4><p>Example: organizing pencils, label cards, time and materials; no real sales.</p><h4>Learning objective</h4><p>Describe and apply enterprise and community services using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for enterprise and community services. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Imagine a classroom stationery service and describe the need, a product or service, and a resource."
+        },
+        {
+          "title": "Produce and trade concepts",
+          "content": "<h4>Concept</h4><p>Produce refers to goods obtained through activities such as farming; trade is the exchange or sale of goods and services. A supply chain describes stages from producer to user. Each stage can add a useful service, such as transport or storage. The final price is influenced by more than the original product cost. A diagram can help show where different occupations contribute.</p><h4>Worked example</h4><p>A fictional farmer harvests tomatoes, a distributor transports them, a shop displays them and a household buys them. The example shows movement and exchange; it does not describe actual prices.</p><h4>Practice</h4><p>Who produces the tomatoes in this example?</p><h4>Model response</h4><p>The farmer.</p><h4>Application</h4><p>Draw a chain for fictional grain from farmer to household, labelling one service and the user.</p><h4>Application response</h4><p>Farmer→transport/distributor→shop→household; transport or retail is a service.</p><h4>Learning objective</h4><p>Describe and apply produce and trade concepts using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for produce and trade concepts. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Draw a chain for fictional grain from farmer to household, labelling one service and the user."
+        },
+        {
+          "title": "Compare material costs",
+          "content": "<h4>Concept</h4><p>Comparing materials requires attention to quantity, unit price and suitability. A lower total cost may reflect a smaller pack rather than a better unit value. Divide pack price by the number of units to compare a common quantity. The lowest unit cost is not always the best choice if the project needs fewer items, has storage limits or requires different material quality.</p><h4>Worked example</h4><p>Pack A has 5 sheets for ₦200, so ₦40 each. Pack B has 10 for ₦350, so ₦35 each. A project needing five sheets still spends less buying A.</p><h4>Practice</h4><p>Which pack has lower unit price?</p><h4>Model response</h4><p>Pack B at ₦35 per sheet.</p><h4>Application</h4><p>Compare 4 labels at ₦160 and 8 labels at ₦280. Calculate unit costs and choose for a project needing exactly four.</p><h4>Application response</h4><p>₦40 vs ₦35; four-pack costs less in total when only four needed.</p><h4>Learning objective</h4><p>Describe and apply compare material costs using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for compare material costs. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Compare 4 labels at ₦160 and 8 labels at ₦280. Calculate unit costs and choose for a project needing exactly four."
+        },
+        {
+          "title": "Design a simple product drawing",
+          "content": "<h4>Concept</h4><p>A product drawing communicates a plan. Front or top views can show different features, and labels explain materials, measurements or purpose. A design should consider the users' needs, safe materials and what can be made with available resources. Drawings should not exaggerate the finished result; record what remains uncertain and how a maker would verify the design.</p><h4>Worked example</h4><p>A fictional book-marking card has a title area, large-print subject label and blank space for notes. The drawing shows a 5 cm by 15 cm rectangle with labels.</p><h4>Practice</h4><p>Why put measurements on a design?</p><h4>Model response</h4><p>They communicate intended size and support checking suitability.</p><h4>Application</h4><p>Design a paper timetable card with two views or one labelled plan, dimensions and an accessible label.</p><h4>Application response</h4><p>A labelled rectangle with readable day/time areas and stated width/height; explain one choice.</p><h4>Learning objective</h4><p>Describe and apply design a simple product drawing using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for design a simple product drawing. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Design a paper timetable card with two views or one labelled plan, dimensions and an accessible label."
+        },
+        {
+          "title": "Reflect on responsible work",
+          "content": "<h4>Concept</h4><p>Responsible work means considering the people, resources and environment affected by a task. Fair attribution acknowledges who contributed. Quality checking compares a result with its planned requirements. Careful cleanup, safe supervision and avoiding waste are important even for small classroom activities. Reflecting on a mistake is a way to learn rather than a reason to blame someone.</p><h4>Worked example</h4><p>A fictional group prints labels in the wrong size. They identify the measurement error, redesign one sample and check it before using more paper.</p><h4>Practice</h4><p>Why test one sample before producing many?</p><h4>Model response</h4><p>It can reveal errors before wasting more resources.</p><h4>Application</h4><p>Write a reflection on a fictional poster task: what worked, what did not, one improvement and how to reduce waste.</p><h4>Application response</h4><p>Clear reflection linking one issue to a concrete improvement; reuse safe paper where appropriate.</p><h4>Learning objective</h4><p>Describe and apply reflect on responsible work using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for reflect on responsible work. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Write a reflection on a fictional poster task: what worked, what did not, one improvement and how to reduce waste."
+        }
+      ]
+    },
+    {
+      "title": "Primary 5 · Term 1",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Work roles and skills",
+          "content": "<h4>Concept</h4><p>Work roles are sets of responsibilities; skills are learned ways to perform tasks. A person may use the same transferable skill, such as communication, measurement or organization, in different occupations. Work can involve a combination of practical and thinking skills. Choose school activities that let different learners participate, rather than assuming everyone must work in the same way.</p><h4>Worked example</h4><p>A fictional gardener and tailor both use measurement; a librarian and shop worker both organize items and communicate with users.</p><h4>Practice</h4><p>Name one transferable skill shared by a gardener and designer.</p><h4>Model response</h4><p>Measurement or planning, with a reason.</p><h4>Application</h4><p>Compare two occupations using a three-column table: role, skill, reason the skill matters.</p><h4>Application response</h4><p>Example: teacher communication—explain ideas; carpenter measuring—fit parts; any reasonable matches.</p><h4>Learning objective</h4><p>Describe and apply work roles and skills using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for work roles and skills. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Compare two occupations using a three-column table: role, skill, reason the skill matters."
+        },
+        {
+          "title": "Tools and maintenance concepts",
+          "content": "<h4>Concept</h4><p>Tool maintenance aims to keep equipment suitable for its intended work. A person should follow approved instructions, check visible condition before use and report damage to a qualified adult. Cleaning, storage and inspection routines differ by tool; a school learner should not attempt repairs to electrical, heated, sharp or powered equipment. Use photographs or labelled diagrams instead of repairs in this exercise.</p><h4>Worked example</h4><p>A fictional classroom ruler has a broken edge and unclear markings. The learner reports this and uses a separate verified ruler instead of fixing or forcing the damaged one.</p><h4>Practice</h4><p>What should you do with an unfamiliar damaged tool?</p><h4>Model response</h4><p>Stop, report it and ask an authorized adult.</p><h4>Application</h4><p>Sort six picture actions as appropriate adult-supervised care or inappropriate repair. Explain why.</p><h4>Application response</h4><p>Store safely, report damage and check visible condition are examples; opening electrical equipment or sharpening tools without authorization are inappropriate.</p><h4>Learning objective</h4><p>Describe and apply tools and maintenance concepts using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for tools and maintenance concepts. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Sort six picture actions as appropriate adult-supervised care or inappropriate repair. Explain why."
+        },
+        {
+          "title": "Safe workspaces",
+          "content": "<h4>Concept</h4><p>A safe workspace is organized so people can move, see instructions and identify who can help. Clear walkways, suitable lighting, appropriate supervision and labelled materials reduce avoidable hazards. Learners should not touch unfamiliar chemicals, electrical connections or equipment. If a potential hazard is noticed, report it rather than attempting an unsafe fix. Accessibility is part of workspace planning.</p><h4>Worked example</h4><p>A fictional classroom drawing has bags in a walkway, a clear exit path in another corner and a labelled storage area. Students identify the blocked walkway and tell the teacher.</p><h4>Practice</h4><p>Why keep a walkway clear?</p><h4>Model response</h4><p>To reduce obstacles and support safe movement.</p><h4>Application</h4><p>Annotate a fictional workspace diagram with three improvements and describe whom to tell about an unknown hazard.</p><h4>Application response</h4><p>Clear path, label materials, suitable lighting/accessible layout; tell teacher or responsible adult.</p><h4>Learning objective</h4><p>Describe and apply safe workspaces using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for safe workspaces. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Annotate a fictional workspace diagram with three improvements and describe whom to tell about an unknown hazard."
+        },
+        {
+          "title": "Material selection",
+          "content": "<h4>Concept</h4><p>Material selection compares properties against a design specification. Consider strength, flexibility, weight, durability, availability and appropriate safety. A material that is suitable for an indoor label may be unsuitable for a wet place; one that costs less may need frequent replacement. Compare using paper drawings, labelled samples approved by a teacher or simple observation, not hazardous tests.</p><h4>Worked example</h4><p>A fictional bookshelf label must stay flat, be readable and easy to replace. Cardboard may be practical indoors, while cloth is flexible but may need a frame.</p><h4>Practice</h4><p>What two requirements matter for a bookshelf label?</p><h4>Model response</h4><p>Readable and stays flat, or other reasonable criteria.</p><h4>Application</h4><p>Make a comparison table for three safe materials and select one for an indoor notice label.</p><h4>Application response</h4><p>Compare stiffness, readability and availability; justify choice based on criteria.</p><h4>Learning objective</h4><p>Describe and apply material selection using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for material selection. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Make a comparison table for three safe materials and select one for an indoor notice label."
+        },
+        {
+          "title": "Product quality",
+          "content": "<h4>Concept</h4><p>Product quality means meeting agreed characteristics such as size, readability, appearance and suitable reliability for the intended task. Quality is different from expensive decoration. A checklist helps compare a sample with the plan. If a defect is found, identify cause and revise before repeating the work. Avoid unsupported claims that all samples are perfect when only one was checked.</p><h4>Worked example</h4><p>Three fictional labels should be 8 cm long. Measured lengths are 8, 7 and 8 cm. The 7 cm sample does not meet the stated size requirement.</p><h4>Practice</h4><p>Which label fails the stated specification?</p><h4>Model response</h4><p>The one measuring 7 cm.</p><h4>Application</h4><p>Create a quality checklist for a paper reading card: size, legible title, correct topic and undamaged edges. Assess a fictional sample.</p><h4>Application response</h4><p>Record pass/fail for each and correction for any failure; no actual cutting necessary.</p><h4>Learning objective</h4><p>Describe and apply product quality using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for product quality. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Create a quality checklist for a paper reading card: size, legible title, correct topic and undamaged edges. Assess a fictional sample."
+        }
+      ]
+    },
+    {
+      "title": "Primary 5 · Term 2",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Crop and animal care concepts",
+          "content": "<h4>Concept</h4><p>Crop care and animal care both depend on appropriate conditions, observation and responsible supervision. Crops need suitable growing conditions; animals require species-appropriate shelter, water, food and care planned by knowledgeable adults. The correct care differs between plants and animals and across species. Learners should observe safe pictures or approved supervised settings, not approach unknown animals or handle farm chemicals.</p><h4>Worked example</h4><p>A picture chart shows a plant needing suitable light and water and an animal with shelter and water. A caregiver explains that requirements cannot simply be copied from one species to another.</p><h4>Practice</h4><p>Who should help determine the care required by an unfamiliar animal?</p><h4>Model response</h4><p>A knowledgeable responsible adult, animal-care professional or teacher.</p><h4>Application</h4><p>Compare fictional plant and animal needs in two columns; identify a safe observation method.</p><h4>Application response</h4><p>Plant suitable light/water; animal appropriate shelter/food/water; use pictures or supervised observation.</p><h4>Learning objective</h4><p>Describe and apply crop and animal care concepts using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for crop and animal care concepts. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Compare fictional plant and animal needs in two columns; identify a safe observation method."
+        },
+        {
+          "title": "Food hygiene principles",
+          "content": "<h4>Concept</h4><p>Food hygiene concerns practices that reduce contamination and help food remain suitable for its intended use. Clean hands, clean utensils and appropriate separation of foods are general principles, but specific handling and storage instructions should come from a responsible educator or authoritative food-safety guidance. Children should not prepare or taste unfamiliar food for a lesson or handle hot/sharp equipment.</p><h4>Worked example</h4><p>A fictional food-preparation illustration shows a clean labelled work surface and another with rubbish beside utensils. Learners identify the better arrangement and discuss adult guidance.</p><h4>Practice</h4><p>Why should cleaning and food handling follow adult-approved instructions?</p><h4>Model response</h4><p>To reduce avoidable contamination and risks.</p><h4>Application</h4><p>Create a picture-based checklist for a supervised food activity, including reporting damaged packaging and clean preparation areas.</p><h4>Application response</h4><p>Use clean area/utensils, handwashing, appropriate storage and report concerns; adult checks procedures.</p><h4>Learning objective</h4><p>Describe and apply food hygiene principles using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for food hygiene principles. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Create a picture-based checklist for a supervised food activity, including reporting damaged packaging and clean preparation areas."
+        },
+        {
+          "title": "Textile fibres and garment diagrams",
+          "content": "<h4>Concept</h4><p>Textile fibres may be natural or manufactured. Fibres are used to make yarns or textile structures; cloth properties differ according to fibre and construction. A garment diagram can label body sections and intended measurements, but construction requires proper skill and supervision. Choose a fabric for a purpose using labelled property descriptions rather than assuming every fabric of one fibre has identical behaviour.</p><h4>Worked example</h4><p>A fictional garment drawing labels collar, sleeve and body. A teacher shows an approved description of a light flexible fabric and a stiffer fabric, comparing suitability for different designs.</p><h4>Practice</h4><p>Name two parts that a garment diagram may label.</p><h4>Model response</h4><p>Collar, sleeve, body or other accurate parts.</p><h4>Application</h4><p>Sketch a garment diagram and label three parts; write two questions to ask about fabric before choosing it.</p><h4>Application response</h4><p>Labels plus questions about flexibility, comfort, care, strength or use; no sewing required.</p><h4>Learning objective</h4><p>Describe and apply textile fibres and garment diagrams using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for textile fibres and garment diagrams. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Sketch a garment diagram and label three parts; write two questions to ask about fabric before choosing it."
+        },
+        {
+          "title": "Household resource planning",
+          "content": "<h4>Concept</h4><p>Household resource planning considers time, materials, services and shared responsibilities. A plan should distinguish needs, available resources and optional preferences. A task schedule can show who is available and avoid overloading one person. Use fictional household examples so no learner has to disclose family finances or care duties. Real family arrangements vary and should not be judged by the worksheet.</p><h4>Worked example</h4><p>A fictional household schedules buying paper, organizing books and checking a shared room. Roles are chosen by availability and ability with adult support.</p><h4>Practice</h4><p>Why use a schedule?</p><h4>Model response</h4><p>To coordinate time and responsibilities.</p><h4>Application</h4><p>Make a fictional three-task plan with estimated time, materials and a fair allocation of roles.</p><h4>Application response</h4><p>Any coherent plan: tasks, realistic estimated times, materials and adaptable responsibility.</p><h4>Learning objective</h4><p>Describe and apply household resource planning using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for household resource planning. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Make a fictional three-task plan with estimated time, materials and a fair allocation of roles."
+        },
+        {
+          "title": "Record fictional expenses",
+          "content": "<h4>Concept</h4><p>Expense records show what resources were planned or used. A simple table records date, item, quantity, unit cost and total. Compute each line by multiplying quantity by unit cost, then add totals. A record lets you compare a plan with the actual fictional expenditure. Avoid asking classmates to disclose real home budgets, account information or purchase records.</p><h4>Worked example</h4><p>Three notebooks at ₦150 cost ₦450; two pens at ₦70 cost ₦140. Total ₦590. If budget was ₦650, remaining is ₦60.</p><h4>Practice</h4><p>What is the cost of five pens at ₦70 each?</p><h4>Model response</h4><p>₦350.</p><h4>Application</h4><p>Prepare a fictional expense table for 4 folders at ₦90, 2 sheets at ₦40 and one label at ₦50. Add totals.</p><h4>Application response</h4><p>₦360 + ₦80 + ₦50 = ₦490.</p><h4>Learning objective</h4><p>Describe and apply record fictional expenses using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for record fictional expenses. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Prepare a fictional expense table for 4 folders at ₦90, 2 sheets at ₦40 and one label at ₦50. Add totals."
+        }
+      ]
+    },
+    {
+      "title": "Primary 5 · Term 3",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Small enterprise ideas",
+          "content": "<h4>Concept</h4><p>Small enterprise ideas should link a genuine need with available resources and safe, authorized work. Brainstorm several possibilities before selecting one. Consider who benefits, what materials are needed, likely cost and how to test the idea. A fictional school enterprise activity can be completed on paper without accepting payments, publishing personal contacts or promoting an actual business.</p><h4>Worked example</h4><p>A fictional reading club wants clearer shelf labels. Two ideas are colour-and-word label cards and a printed topic guide. Students choose the one that best suits the need.</p><h4>Practice</h4><p>What should a business or community idea address?</p><h4>Model response</h4><p>A real or clearly stated fictional need.</p><h4>Application</h4><p>Brainstorm three ideas for a fictional school reading corner; compare resources and usefulness, then choose one.</p><h4>Application response</h4><p>Three reasonable ideas with comparison and justified choice; no real sales.</p><h4>Learning objective</h4><p>Describe and apply small enterprise ideas using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for small enterprise ideas. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Brainstorm three ideas for a fictional school reading corner; compare resources and usefulness, then choose one."
+        },
+        {
+          "title": "Market research with fictional data",
+          "content": "<h4>Concept</h4><p>Market research gathers evidence about a group's needs before making decisions. A useful question is clear and not leading; results should be interpreted with sample limitations. Use fictional response counts in class rather than asking for personal information or real purchases. A preference count suggests what respondents chose but does not guarantee sales or wider community demand.</p><h4>Worked example</h4><p>A fictional survey of 10 responses has 6 for reading cards, 3 for bookmarks and 1 for folders. Reading cards are most selected in this sample.</p><h4>Practice</h4><p>Which item received the fewest responses?</p><h4>Model response</h4><p>Folders, one response.</p><h4>Application</h4><p>Write one non-leading question and make a bar chart of counts 4 folders, 7 labels, 3 cards. State one limitation.</p><h4>Application response</h4><p>Question asks preference among options; chart labels; small fictional sample not whole market.</p><h4>Learning objective</h4><p>Describe and apply market research with fictional data using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for market research with fictional data. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Write one non-leading question and make a bar chart of counts 4 folders, 7 labels, 3 cards. State one limitation."
+        },
+        {
+          "title": "Cost and price arithmetic",
+          "content": "<h4>Concept</h4><p>Cost is the expense of producing or obtaining an item; price is what is charged to a customer in a fictional model. Revenue is price multiplied by quantity sold. Profit is revenue minus relevant costs; if costs exceed revenue the result is a loss. A simple model may omit transport, time or other charges, so state assumptions. Classroom computations are not advice to run a real business.</p><h4>Worked example</h4><p>A fictional design costs ₦300 to produce five cards and each is priced at ₦100. If all sell, revenue ₦500 and illustrative profit ₦200.</p><h4>Practice</h4><p>What if only three cards sell at ₦100 while total cost stays ₦300?</p><h4>Model response</h4><p>Revenue ₦300; profit ₦0 in this simplified model.</p><h4>Application</h4><p>Compute cost ₦400 and 6 cards sold at ₦90. State profit and one omitted expense.</p><h4>Application response</h4><p>Revenue ₦540; profit ₦140; possible transport, time or packaging.</p><h4>Learning objective</h4><p>Describe and apply cost and price arithmetic using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for cost and price arithmetic. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Compute cost ₦400 and 6 cards sold at ₦90. State profit and one omitted expense."
+        },
+        {
+          "title": "Packaging and communication",
+          "content": "<h4>Concept</h4><p>Packaging can protect or identify products and communicate useful information. A label should be clear, accurate and appropriate to the item; it must not exaggerate claims. Designing a fictional paper package lets learners consider shape, readability, use of materials and waste. Real packaging for food or products has additional rules and needs qualified review, which this paper exercise does not provide.</p><h4>Worked example</h4><p>A fictional bookmark sleeve displays its name, quantity and paper-material description in large text. It avoids unsupported claims like indestructible.</p><h4>Practice</h4><p>What makes a product label useful?</p><h4>Model response</h4><p>Clear accurate information relevant to the item.</p><h4>Application</h4><p>Design a paper sleeve for two fictional bookmarks with four useful label elements and one way to reduce waste.</p><h4>Application response</h4><p>Name, quantity, material, instructions/care if relevant; minimal material use.</p><h4>Learning objective</h4><p>Describe and apply packaging and communication using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for packaging and communication. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Design a paper sleeve for two fictional bookmarks with four useful label elements and one way to reduce waste."
+        },
+        {
+          "title": "Evaluate a product plan",
+          "content": "<h4>Concept</h4><p>Evaluating a product plan means comparing the idea with agreed requirements and evidence. Ask whether it meets a need, can be produced safely with available materials, communicates honestly and uses resources responsibly. A prototype can be a labelled drawing; review can identify weaknesses before anything is made. A decision not to proceed can be responsible when evidence is insufficient.</p><h4>Worked example</h4><p>A fictional folder plan costs more than its budget and has an unreadable label. The group changes its size, updates the label and rechecks the revised estimate.</p><h4>Practice</h4><p>Why review a plan before making many items?</p><h4>Model response</h4><p>It helps identify cost, design and safety problems early.</p><h4>Application</h4><p>Use a checklist for a fictional notice card: need, cost, readable label, material suitability, safe plan. Suggest one revision.</p><h4>Application response</h4><p>Score each as met/not met or unclear; propose revision with reason.</p><h4>Learning objective</h4><p>Describe and apply evaluate a product plan using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for evaluate a product plan. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Use a checklist for a fictional notice card: need, cost, readable label, material suitability, safe plan. Suggest one revision."
+        }
+      ]
+    },
+    {
+      "title": "Primary 6 · Term 1",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Vocational pathways and transferable skills",
+          "content": "<h4>Concept</h4><p>Vocational pathways develop knowledge and skills used in work. Different pathways may involve design, agriculture, communication, administration, technical maintenance or services. Many skills transfer between pathways, such as planning, accurate measurement, teamwork and problem solving. Young learners should explore interests safely without being pushed into a single career or unsafe work. A school activity can use fictional roles and supervised observation.</p><h4>Worked example</h4><p>A fictional shop display designer uses communication and planning; a technician uses observation and measurement. Both can use a checklist.</p><h4>Practice</h4><p>Name two transferable skills and explain a context for one.</p><h4>Model response</h4><p>Planning and communication; any accurate example.</p><h4>Application</h4><p>Create a pathway map comparing three fictional occupations and two skills for each.</p><h4>Application response</h4><p>Reasonable role and skill matches, including one shared skill.</p><h4>Learning objective</h4><p>Describe and apply vocational pathways and transferable skills using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for vocational pathways and transferable skills. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Create a pathway map comparing three fictional occupations and two skills for each."
+        },
+        {
+          "title": "Work safety and supervision",
+          "content": "<h4>Concept</h4><p>Work safety involves identifying hazards, deciding who can safely act and using agreed controls under appropriate supervision. A hazard is something that may cause harm; risk considers the chance and possible seriousness. Children should not handle unfamiliar machines, electricity, chemicals or hazardous tools. Report concerns to responsible adults and use paper simulations to practise reasoning about workspaces.</p><h4>Worked example</h4><p>A fictional workroom has a loose cable crossing a path. The learner notices a possible trip hazard and tells the supervisor rather than repairing electrical equipment.</p><h4>Practice</h4><p>What's the difference between noticing a hazard and being authorized to fix it?</p><h4>Model response</h4><p>Noticing/reporting does not grant permission or skill to repair it.</p><h4>Application</h4><p>Mark three hazards in a fictional workspace picture and identify safe reporting or supervisor actions.</p><h4>Application response</h4><p>Obstructed path, unlabelled container, damaged equipment; report, avoid touching; authorized adult assesses.</p><h4>Learning objective</h4><p>Describe and apply work safety and supervision using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for work safety and supervision. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Mark three hazards in a fictional workspace picture and identify safe reporting or supervisor actions."
+        },
+        {
+          "title": "Design specification",
+          "content": "<h4>Concept</h4><p>A design specification states what a product must do and the conditions it must meet. Requirements should be measurable when possible; for example, a paper sign must fit a space 15 cm wide and have readable text. Constraints include resources, safety and expected use. A specification guides selection and quality checks; if requirements conflict, discuss and revise rather than ignoring one silently.</p><h4>Worked example</h4><p>A fictional desk timetable card must fit 12 by 18 cm, show weekdays clearly, and use no more than two sheets of paper. These criteria can be checked against a drawing.</p><h4>Practice</h4><p>Why is 'looks nice' less useful than a stated size requirement?</p><h4>Model response</h4><p>Size is measurable; appearance alone is subjective.</p><h4>Application</h4><p>Write four design requirements for a fictional study guide cover and explain one test for each.</p><h4>Application response</h4><p>Dimensions, readability, safe material, resource limit; matching tests.</p><h4>Learning objective</h4><p>Describe and apply design specification using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for design specification. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Write four design requirements for a fictional study guide cover and explain one test for each."
+        },
+        {
+          "title": "Resource efficiency",
+          "content": "<h4>Concept</h4><p>Resource efficiency means meeting a need while using resources thoughtfully, reducing avoidable waste and preserving quality. Plan quantities before work starts, reuse suitable safe materials where appropriate and test one sample before making many. Efficiency is not simply using the cheapest material or skipping safety. A choice should consider whether the final task is still achieved.</p><h4>Worked example</h4><p>A fictional group needs 20 labels and plans 24 to allow for errors. Testing one readable sample first may reduce the need for extra sheets.</p><h4>Practice</h4><p>Why should safety not be sacrificed for cheaper materials?</p><h4>Model response</h4><p>An efficient plan must still meet safe requirements.</p><h4>Application</h4><p>Compare two fictional plans: 5 sheets creating 20 labels, or 4 sheets creating 20 labels of required quality. Explain preference and limitation.</p><h4>Application response</h4><p>Second uses fewer sheets if quality/safety match; confirm both actually meet criteria.</p><h4>Learning objective</h4><p>Describe and apply resource efficiency using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for resource efficiency. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Compare two fictional plans: 5 sheets creating 20 labels, or 4 sheets creating 20 labels of required quality. Explain preference and limitation."
+        },
+        {
+          "title": "Quality inspection concepts",
+          "content": "<h4>Concept</h4><p>Inspection checks whether a completed or proposed item matches its requirements. Use a clear checklist rather than an overall impression. Measurements and labels can reveal specific defects. Record whether each criterion passes or fails, identify an improvement and recheck. A tiny sample is evidence about that sample, not every future item.</p><h4>Worked example</h4><p>A fictional paper label must be 6 cm wide, identify topic and be readable. Sample A meets all three; B lacks topic; C is 7 cm wide. Separate defects are recorded.</p><h4>Practice</h4><p>Which sample fails topic identification?</p><h4>Model response</h4><p>B.</p><h4>Application</h4><p>Create a check table for A, B and C with dimensions, label and visibility; recommend corrections.</p><h4>Application response</h4><p>A pass, B add topic, C correct width; recheck with requirements.</p><h4>Learning objective</h4><p>Describe and apply quality inspection concepts using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for quality inspection concepts. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Create a check table for A, B and C with dimensions, label and visibility; recommend corrections."
+        }
+      ]
+    },
+    {
+      "title": "Primary 6 · Term 2",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Agriculture and food systems",
+          "content": "<h4>Concept</h4><p>Agriculture and food systems involve growing, raising, transporting, processing, selling and using food resources. Different stages depend on appropriate skills, safe practices, transport and storage. A chain can show how production connects with households or institutions, but real food safety decisions require qualified guidance. Observe fictional diagrams rather than handling animals, machinery or unknown foods.</p><h4>Worked example</h4><p>A fictional maize chain shows farm, supplier, processor, shop and household. Each stage provides a different service, and the final product may differ from the original crop.</p><h4>Practice</h4><p>Which step changes raw produce into a different form?</p><h4>Model response</h4><p>Processing, where appropriate.</p><h4>Application</h4><p>Draw and label a four-stage fictional food chain and identify one factor that can disrupt it.</p><h4>Application response</h4><p>Producer→transport→processing/retail→user; disruption might be transport delay or storage issue.</p><h4>Learning objective</h4><p>Describe and apply agriculture and food systems using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for agriculture and food systems. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Draw and label a four-stage fictional food chain and identify one factor that can disrupt it."
+        },
+        {
+          "title": "Materials and manufacturing",
+          "content": "<h4>Concept</h4><p>Manufacturing transforms materials into products through planned processes. A simple model includes choosing materials, design, preparation, assembly and quality checks. Different processes require specialized equipment and safety controls. For school projects, represent manufacturing using safe paper models and diagrams under teacher guidance, not actual industrial tools. Good material choices balance suitability, availability, cost and resource use.</p><h4>Worked example</h4><p>A fictional cardboard display board is designed, material quantity is estimated, a sample is checked and the plan is revised. Industrial production might use specialized equipment; that is not part of this lesson.</p><h4>Practice</h4><p>Why check a sample before a larger batch?</p><h4>Model response</h4><p>To find design problems early and avoid waste.</p><h4>Application</h4><p>Draw a process map for a paper display card from requirement to inspection, with at least four stages.</p><h4>Application response</h4><p>Requirement→design→material selection→sample/model→check/revise.</p><h4>Learning objective</h4><p>Describe and apply materials and manufacturing using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for materials and manufacturing. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Draw a process map for a paper display card from requirement to inspection, with at least four stages."
+        },
+        {
+          "title": "Household planning and care",
+          "content": "<h4>Concept</h4><p>Household planning includes organizing time, materials and shared responsibilities to meet ordinary needs. Make a list of priorities, estimate effort and adapt when circumstances change. Care work should respect people's choices and abilities; not all families have the same resources or arrangements. Learners should use fictional scenarios, not personal disclosures or instructions to carry out adult responsibilities.</p><h4>Worked example</h4><p>A fictional study group plans a shared space: organize books in 10 minutes, prepare paper in 5 and check the timetable in 5. They can redistribute tasks to accommodate different abilities.</p><h4>Practice</h4><p>How long do the three planned tasks take in total if done one after another?</p><h4>Model response</h4><p>20 minutes.</p><h4>Application</h4><p>Create a timetable for four fictional shared tasks and explain how it could be adjusted if one takes longer.</p><h4>Application response</h4><p>List task/time/role, provide buffer or reassign appropriately; avoid overload.</p><h4>Learning objective</h4><p>Describe and apply household planning and care using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for household planning and care. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Create a timetable for four fictional shared tasks and explain how it could be adjusted if one takes longer."
+        },
+        {
+          "title": "Sustainable resource management",
+          "content": "<h4>Concept</h4><p>Sustainable resource management aims to meet present needs while considering future use and environmental effects. Reduce avoidable consumption, repair or reuse suitable items with appropriate adult help, and follow local waste-handling arrangements. Recycling systems and material acceptance vary. Never handle unknown rubbish, sharp objects or hazardous waste; use fictional waste-stream diagrams instead of collecting materials.</p><h4>Worked example</h4><p>A fictional classroom can print two-sided when suitable, reuse blank sides of safe paper and make a smaller number of trial cards before producing the final set.</p><h4>Practice</h4><p>Name one way to reduce paper waste in a class project.</p><h4>Model response</h4><p>Use both sides where appropriate or test a sample first.</p><h4>Application</h4><p>Compare three fictional poster plans by number of sheets and readability need; choose a resource-efficient option with a reason.</p><h4>Application response</h4><p>Choose smallest suitable material use that still meets design criteria; explain why quality/accessibility matter.</p><h4>Learning objective</h4><p>Describe and apply sustainable resource management using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for sustainable resource management. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Compare three fictional poster plans by number of sheets and readability need; choose a resource-efficient option with a reason."
+        },
+        {
+          "title": "Safety and hygiene",
+          "content": "<h4>Concept</h4><p>Safety and hygiene are related but distinct. Safety concerns reducing harm from hazards, while hygiene concerns practices that support cleanliness and reduce contamination. Follow approved instructions and report uncertain conditions. A clean-looking workplace may still have hazards; a safe-looking room may still need appropriate cleaning. Avoid handling unknown substances or real equipment as an investigation.</p><h4>Worked example</h4><p>A fictional workspace has clean desks but a blocked walkway. Another has clear paths but rubbish near materials. Each needs a different corrective action under adult supervision.</p><h4>Practice</h4><p>Does a clean-looking desk guarantee a safe workspace?</p><h4>Model response</h4><p>No; hazards such as blocked paths can remain.</p><h4>Application</h4><p>Mark which problems in a fictional illustration are mainly safety, hygiene or both, and describe safe reporting.</p><h4>Application response</h4><p>Blocked path safety; rubbish/dirty area hygiene and sometimes hazard; report to responsible adult.</p><h4>Learning objective</h4><p>Describe and apply safety and hygiene using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for safety and hygiene. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Mark which problems in a fictional illustration are mainly safety, hygiene or both, and describe safe reporting."
+        }
+      ]
+    },
+    {
+      "title": "Primary 6 · Term 3",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Enterprise and customers",
+          "content": "<h4>Concept</h4><p>Enterprise decisions begin with understanding a customer's or community's need and identifying what value a product or service provides. A customer may use, buy or choose a product; other stakeholders may also be affected. Research should avoid personal data and unsupported promises. A school proposal is a learning activity, not an authorization to conduct trade or collect payments.</p><h4>Worked example</h4><p>A fictional class needs an easier reading-card organizer. The proposed enterprise offers labelled dividers; a teacher and learners are possible stakeholders.</p><h4>Practice</h4><p>Who is a stakeholder besides the intended user?</p><h4>Model response</h4><p>Teacher, coordinator or another person affected by the proposal.</p><h4>Application</h4><p>Write a short fictional customer profile based on task needs, not personal characteristics, and describe two design choices.</p><h4>Application response</h4><p>Example: needs quick subject identification; large subject labels and clear grouping.</p><h4>Learning objective</h4><p>Describe and apply enterprise and customers using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for enterprise and customers. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Write a short fictional customer profile based on task needs, not personal characteristics, and describe two design choices."
+        },
+        {
+          "title": "Costing and budgeting",
+          "content": "<h4>Concept</h4><p>Costing estimates resources needed to make or deliver a product. A budget sets a spending limit or planned allocation. Distinguish one-time costs from costs per item; add them to calculate a simple total. If a forecast exceeds the budget, reduce scope or revise design responsibly, without removing safety requirements. Actual costs may vary; these numbers are illustrative.</p><h4>Worked example</h4><p>A fictional label project has fixed design cost ₦200 and variable cost ₦30 per card. Ten cards cost ₦200 + ₦300 = ₦500.</p><h4>Practice</h4><p>What is the total cost of 15 cards at the same assumptions?</p><h4>Model response</h4><p>₦200 + ₦450 = ₦650.</p><h4>Application</h4><p>For a budget of ₦800, fixed cost ₦200 and unit cost ₦50, calculate maximum whole cards if no other costs.</p><h4>Application response</h4><p>(800−200)/50 = 12 cards.</p><h4>Learning objective</h4><p>Describe and apply costing and budgeting using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for costing and budgeting. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "For a budget of ₦800, fixed cost ₦200 and unit cost ₦50, calculate maximum whole cards if no other costs."
+        },
+        {
+          "title": "Ethical marketing",
+          "content": "<h4>Concept</h4><p>Ethical marketing communicates the real purpose and benefits of a product without inventing features, fake reviews or misleading scarcity. It should respect the audience, avoid inappropriate pressure and explain relevant limitations. A school worksheet can design a fictional poster without publishing offers or collecting contact details. Clear language and readable design help audiences understand what is offered.</p><h4>Worked example</h4><p>A fictional bookmark is described as ‘paper bookmark with a subject label’ rather than ‘guaranteed to improve exam grades’. Its description states what the item actually does.</p><h4>Practice</h4><p>Why is a guaranteed grade improvement claim inappropriate?</p><h4>Model response</h4><p>It is unsupported by the product example and could mislead users.</p><h4>Application</h4><p>Rewrite a fictional poster claiming an ordinary notebook makes every learner first in class. Replace it with accurate description and clear limitations.</p><h4>Application response</h4><p>Example: 'A labelled notebook for organizing revision notes; results depend on study and other factors.'</p><h4>Learning objective</h4><p>Describe and apply ethical marketing using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for ethical marketing. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Rewrite a fictional poster claiming an ordinary notebook makes every learner first in class. Replace it with accurate description and clear limitations."
+        },
+        {
+          "title": "Record keeping",
+          "content": "<h4>Concept</h4><p>Record keeping maintains useful evidence of resources, activities and decisions. A simple table lists date, item, number, cost and purpose; a stock list records items coming in or going out. Records should use consistent categories and avoid unnecessary personal information. Correct mistakes transparently so the original and updated values can be understood. Never create fake records to make a plan look successful.</p><h4>Worked example</h4><p>A fictional stock list begins with 12 notebooks, adds 4 and uses 5. Remaining stock is 11; the record shows each movement in order.</p><h4>Practice</h4><p>What is the remaining quantity if 8 starts, 3 arrive and 2 leave?</p><h4>Model response</h4><p>9.</p><h4>Application</h4><p>Make a stock movement table: start 20 cards, make 6, use 8, find 1 damaged and remove it. Calculate usable remainder.</p><h4>Application response</h4><p>20+6−8−1=17.</p><h4>Learning objective</h4><p>Describe and apply record keeping using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for record keeping. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Make a stock movement table: start 20 cards, make 6, use 8, find 1 damaged and remove it. Calculate usable remainder."
+        },
+        {
+          "title": "Develop a paper-based enterprise proposal",
+          "content": "<h4>Concept</h4><p>A paper enterprise proposal explains the need, intended users, design, resources, roles, estimated costs, quality checks, risks and next steps. It should distinguish assumptions from observed evidence and explain what still needs approval. A proposal can be revised without spending money or launching a service. Review the plan for fairness, privacy, accessibility and safe supervision before any further activity.</p><h4>Worked example</h4><p>A fictional study-card stand proposes 12 cards, material list, estimated cost, a clear label design and an adult supervisor. Its plan is a paper prototype, not an active business.</p><h4>Practice</h4><p>What should a proposal disclose about costs that are not yet known?</p><h4>Model response</h4><p>State them as estimates or unresolved items rather than guarantees.</p><h4>Application</h4><p>Prepare a one-page proposal for a fictional library shelf label set: need, design, costs, roles, test and limitation.</p><h4>Application response</h4><p>Include coherent need, labelled design, arithmetic, safe roles, quality test and unresolved approval.</p><h4>Learning objective</h4><p>Describe and apply develop a paper-based enterprise proposal using a safe fictional example.</p><h4>Facilitator guidance</h4><p>Use a labelled picture or paper plan for develop a paper-based enterprise proposal. Model the example orally, allow pointing or written responses, and review the application against its stated criteria; no real sales, hazardous tools or personal disclosures.</p>",
+          "activity": "Prepare a one-page proposal for a fictional library shelf label set: need, design, costs, roles, test and limitation."
+        }
+      ]
+    }
+  ],
+  "finalAssessment": {
+    "kind": "review-only-assessment-bank",
+    "questions": [
+      {
+        "term": 1,
+        "grade": "Primary 4",
+        "title": "Resources and occupations",
+        "question": "Describe two occupations that help create a classroom poster, two resources they use, and why teamwork matters.",
+        "answer": "5 marks: 2 roles, 2 matching resources, 1 cooperation explanation.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 4",
+        "title": "Household tools and safe use concepts",
+        "question": "Choose a suitable pictured tool for measuring, marking and carrying paper. Explain what to do if a tool is damaged or unfamiliar.",
+        "answer": "5 marks: 3 suitable matches, 1 stop using, 1 ask responsible adult.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 4",
+        "title": "Materials and their purposes",
+        "question": "Compare two safe materials for a reusable indoor label, state two properties and explain a choice.",
+        "answer": "5 marks: 2 properties, 2 suitability explanations, 1 stated limitation.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 4",
+        "title": "Simple design planning",
+        "question": "Plan a paper reading-card design: purpose, sketch with two dimensions, material and test criterion.",
+        "answer": "5 marks: 1 purpose, 2 dimensions/diagram, 1 material, 1 test.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 4",
+        "title": "Responsibility in shared tasks",
+        "question": "Explain two responsible actions when a team shares paper and markers. Describe a fair response when one learner cannot complete their task.",
+        "answer": "5 marks: 2 actions, 2 fair response reasoning, 1 care for shared resources.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 4",
+        "title": "Plant care and labelled growth stages",
+        "question": "Sequence four provided growth pictures, label each and explain why two plants may develop at different rates.",
+        "answer": "5 marks: 4 labels/order, 1 different conditions or species.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 4",
+        "title": "Soil and water resources",
+        "question": "Explain two functions of soil, one reason water use matters and a safe method of observing differences without touching unknown soil.",
+        "answer": "5 marks: 2 soil functions, 1 resource reason, 2 safe observation.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 4",
+        "title": "Food storage awareness",
+        "question": "Explain why storage labels matter, identify two signs in a picture that require adult attention, and state a safe response.",
+        "answer": "5 marks: 1 purpose, 2 signs, 2 report and do not taste.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 4",
+        "title": "Textiles and patterns on paper",
+        "question": "Continue an AB pattern for four positions and create a three-part motif. Explain the difference between motif and repeat.",
+        "answer": "5 marks: 2 continuation, 2 original consistent repeat, 1 explanation.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 4",
+        "title": "Budget fictional materials",
+        "question": "A fictional project allowance is ₦600. Buy four cards at ₦75 each and three envelopes at ₦60. Calculate total and balance; propose a revision if envelopes increase by ₦30 each.",
+        "answer": "5 marks: 2 ₦480, 1 ₦120, 2 new total ₦570 and balance ₦30 or justified revision.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 4",
+        "title": "Enterprise and community services",
+        "question": "Describe a fictional enterprise and a community service. Identify a need and two resources for one of them.",
+        "answer": "5 marks: 2 distinct examples, 1 need, 2 resources.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 4",
+        "title": "Produce and trade concepts",
+        "question": "Explain producer, distributor and consumer roles in a fictional fruit chain and why storage or transport might matter.",
+        "answer": "5 marks: 3 roles, 2 useful service explanation.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 4",
+        "title": "Compare material costs",
+        "question": "Pack X has 6 cards at ₦240; Y has 12 at ₦420. Calculate unit prices and justify a choice for six cards.",
+        "answer": "5 marks: 2 unit prices (40,35), 2 total comparison, 1 reason.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 4",
+        "title": "Design a simple product drawing",
+        "question": "Make a labelled sketch of a fictional reusable paper-folder cover, two measurements, material and one user-needs feature.",
+        "answer": "5 marks: 1 sketch, 2 labels/dimensions, 1 material, 1 user feature.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 4",
+        "title": "Reflect on responsible work",
+        "question": "A group notices a product plan uses too much paper and an incorrect label. Propose two improvements, a quality check and a fair way to acknowledge team work.",
+        "answer": "5 marks: 2 improvements, 1 check, 2 fairness and explanation.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 5",
+        "title": "Work roles and skills",
+        "question": "Describe two occupations, identify one shared skill and explain how it is used differently.",
+        "answer": "5 marks: 2 role details, 1 skill, 2 explanations.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 5",
+        "title": "Tools and maintenance concepts",
+        "question": "Explain why inspection, correct storage and reporting damage matter. Identify two tasks that require trained adult assistance.",
+        "answer": "5 marks: 3 explanations, 2 restricted tasks.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 5",
+        "title": "Safe workspaces",
+        "question": "Inspect a pictured workspace with clutter, a missing label and inaccessible desk. Suggest three changes and explain why reporting unfamiliar hazards matters.",
+        "answer": "5 marks: 3 changes, 2 safety explanation.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 5",
+        "title": "Material selection",
+        "question": "Choose a material for a paper prototype that must fold and fit inside a folder. Compare two alternatives against three requirements.",
+        "answer": "5 marks: 3 criterion comparisons, 1 choice, 1 reason.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 5",
+        "title": "Product quality",
+        "question": "A label specification requires 10 cm length and clear subject name. Samples are 10 cm readable, 9 cm readable, 10 cm unreadable. Classify each and suggest fixes.",
+        "answer": "5 marks: 3 classifications, 2 targeted corrections.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 5",
+        "title": "Crop and animal care concepts",
+        "question": "Give two crop-care considerations and two animal-care considerations. Explain why different species require different care.",
+        "answer": "5 marks: 4 appropriate considerations, 1 species-specific explanation.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 5",
+        "title": "Food hygiene principles",
+        "question": "Compare two pictured kitchens, identify three hygiene improvements and explain why unfamiliar food should not be tasted in an investigation.",
+        "answer": "5 marks: 3 improvements, 2 safe reasoning.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 5",
+        "title": "Textile fibres and garment diagrams",
+        "question": "Compare two fictional fabric descriptions (light/flexible and stiff/heavier) for a paper garment proposal. Label three garment parts and justify a selection.",
+        "answer": "5 marks: 3 labels, 2 suitability reasons.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 5",
+        "title": "Household resource planning",
+        "question": "Plan a fictional shared study-space tidy-up using four tasks, two materials and a fair role arrangement. Explain how to adapt if a person needs help.",
+        "answer": "5 marks: 2 tasks/resources, 2 fair roles, 1 adaptation.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 5",
+        "title": "Record fictional expenses",
+        "question": "Record 3 cards at ₦120, 2 pens at ₦80 and 4 labels at ₦25. Calculate total and difference from ₦700.",
+        "answer": "5 marks: 3 line totals 360/160/100, 1 total 620, 1 balance 80.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 5",
+        "title": "Small enterprise ideas",
+        "question": "Identify a fictional classroom need, propose two enterprise ideas, select one and explain resource and safety considerations.",
+        "answer": "5 marks: 1 need, 2 ideas, 2 choice and justification.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 5",
+        "title": "Market research with fictional data",
+        "question": "Given fictional counts A=5, B=8, C=2, total responses and most selected item. Explain one reason not to assume all learners share that preference.",
+        "answer": "5 marks: 1 total 15, 1 B, 1 chart or comparison, 2 limitation.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 5",
+        "title": "Cost and price arithmetic",
+        "question": "A fictional bookmark batch costs ₦600; seven sell at ₦100. Compute revenue and profit. If five sell, calculate loss.",
+        "answer": "5 marks: 2 revenue 700 and profit 100, 2 revenue 500 and loss 100, 1 clear interpretation.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 5",
+        "title": "Packaging and communication",
+        "question": "Evaluate a fictional package with tiny text and an unsupported durability claim. Propose three changes and one way to reduce unnecessary material.",
+        "answer": "5 marks: 3 changes, 1 waste reduction, 1 explanation.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 5",
+        "title": "Evaluate a product plan",
+        "question": "Evaluate a plan for 10 labels at cost ₦700 against a budget of ₦600 and a readability need. Recommend two improvements and a recheck.",
+        "answer": "5 marks: 1 budget mismatch, 2 revisions, 1 readability check, 1 repeat evaluation.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 6",
+        "title": "Vocational pathways and transferable skills",
+        "question": "Compare two pathways using role, skills and safe learning opportunities. Explain why interests can change.",
+        "answer": "5 marks: 2 roles, 2 skills/opportunities, 1 flexible development explanation.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 6",
+        "title": "Work safety and supervision",
+        "question": "Define hazard in your own words, identify two pictured examples and explain a safe response to each.",
+        "answer": "5 marks: 1 definition, 2 hazards, 2 safe responses.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 6",
+        "title": "Design specification",
+        "question": "Design a specification for a paper bookmark using four measurable or observable requirements. Give a check for each.",
+        "answer": "5 marks: 4 suitable requirements/checks, 1 coherent purpose.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 6",
+        "title": "Resource efficiency",
+        "question": "A group planned 12 labels but discarded 4 after a design mistake. Explain two ways to reduce waste and one quality check.",
+        "answer": "5 marks: 2 prevention ideas, 2 reasons, 1 check.",
+        "marks": 5
+      },
+      {
+        "term": 1,
+        "grade": "Primary 6",
+        "title": "Quality inspection concepts",
+        "question": "Given three paper-card samples and a 5 cm width, correct label, readable text specification, explain how to document and resolve defects.",
+        "answer": "5 marks: 3 criterion-based checks, 1 correction, 1 recheck.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 6",
+        "title": "Agriculture and food systems",
+        "question": "Describe four roles in a fictional agricultural supply chain and explain why safe transport or storage matters.",
+        "answer": "5 marks: 4 roles, 1 safety/resource explanation.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 6",
+        "title": "Materials and manufacturing",
+        "question": "Compare two fictional manufacturing plans using material, stages, quality and safety. Recommend one with a reasoned explanation.",
+        "answer": "5 marks: 4 comparison features, 1 justified recommendation.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 6",
+        "title": "Household planning and care",
+        "question": "Plan a fictional household study corner using a task list, resource list, time estimates and a fair adjustment option.",
+        "answer": "5 marks: 2 tasks/resources, 1 times, 2 fair adjustment.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 6",
+        "title": "Sustainable resource management",
+        "question": "Explain three ways a fictional school project can reduce resource use and why some discarded items need specialist handling.",
+        "answer": "5 marks: 3 strategies, 2 safety/environment reasoning.",
+        "marks": 5
+      },
+      {
+        "term": 2,
+        "grade": "Primary 6",
+        "title": "Safety and hygiene",
+        "question": "Compare safety and hygiene using two examples, then describe appropriate actions when a learner notices an unfamiliar hazard.",
+        "answer": "5 marks: 2 distinctions, 2 examples, 1 safe reporting.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 6",
+        "title": "Enterprise and customers",
+        "question": "A fictional school wants an indoor notice organizer. Identify two stakeholder needs, a proposed product and one test of usefulness.",
+        "answer": "5 marks: 2 needs, 1 proposal, 2 testing explanation.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 6",
+        "title": "Costing and budgeting",
+        "question": "A fictional stationery project has fixed cost ₦150 and ₦40 per item. Compute costs for 10 and 15; with ₦700 budget, find maximum whole items.",
+        "answer": "5 marks: 2 costs 550/750, 2 maximum 13, 1 remainder ₦30 or valid reasoning.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 6",
+        "title": "Ethical marketing",
+        "question": "Identify two misleading claims in a fictional advertisement and rewrite each honestly. Explain why labels and limitations matter.",
+        "answer": "5 marks: 2 identifying claims, 2 rewrites, 1 ethical reason.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 6",
+        "title": "Record keeping",
+        "question": "A fictional workgroup records 15 labels, adds 7, distributes 6, removes 2 damaged. Find remainder and explain why recording corrections matters.",
+        "answer": "5 marks: 2 movements, 1 remainder 14, 2 traceability explanation.",
+        "marks": 5
+      },
+      {
+        "term": 3,
+        "grade": "Primary 6",
+        "title": "Develop a paper-based enterprise proposal",
+        "question": "Submit a paper proposal for a fictional school organizer, with two requirements, design sketch, cost model, role plan and quality check. State one assumption.",
+        "answer": "5 marks: 1 requirements/design, 1 costing, 1 roles, 1 quality check, 1 clear assumption.",
+        "marks": 5
+      }
+    ]
+  },
+  "contentVersion": "1.0"
+}
