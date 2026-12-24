@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+<title id="title">Study feedback loop</title><desc id="desc">Set an observable goal, attempt without notes, check against a trusted source, correct the error, and try a new example. Return to the goal if your explanation is still incomplete.</desc>
+<rect width="960" height="560" fill="#f8fafc"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2d5973"/></marker></defs>
+<g font-family="Arial, sans-serif" fill="#19334a">
+<text x="48" y="63" font-size="33" font-weight="bold">Study with a feedback loop</text>
+<text x="48" y="101" font-size="19">Evidence of learning matters more than pages read.</text>
+<g fill="#fff" stroke="#aabac9" stroke-width="2">
+<rect x="48" y="155" width="255" height="124" rx="15"/><rect x="353" y="155" width="255" height="124" rx="15"/><rect x="658" y="155" width="255" height="124" rx="15"/><rect x="658" y="350" width="255" height="124" rx="15"/><rect x="353" y="350" width="255" height="124" rx="15"/>
+</g>
+<g font-size="21" font-weight="bold"><text x="69" y="193">1. Set goal</text><text x="374" y="193">2. Attempt</text><text x="679" y="193">3. Check</text><text x="679" y="388">4. Correct</text><text x="374" y="388">5. Try again</text></g>
+<g font-size="18"><text x="69" y="227">Define what you can</text><text x="69" y="250">demonstrate.</text><text x="374" y="227">Use your own thinking</text><text x="374" y="250">before looking.</text><text x="679" y="227">Compare with a</text><text x="679" y="250">trusted source.</text><text x="679" y="422">Explain the error and</text><text x="679" y="445">revise your reasoning.</text><text x="374" y="422">Solve a different</text><text x="374" y="445">example independently.</text></g>
+<g fill="none" stroke="#2d5973" stroke-width="3" marker-end="url(#arrow)"><path d="M304 217H343"/><path d="M609 217H648"/><path d="M785 280V340"/><path d="M657 412H618"/><path d="M352 412H175V290"/></g>
+<text x="188" y="365" font-size="17">If unresolved,</text><text x="188" y="385" font-size="17">refine the question.</text>
+<text x="48" y="525" font-size="18" font-weight="bold">Record your attempt, correction and next action in a study log.</text>
+</g></svg>
