@@ -6,14 +6,10 @@ on:
     branches: [main]
     paths:
       - "index.html"
-      - "pages/about.html"
-      - "pages/news.html"
-      - "pages/article.html"
-      - "pages/impact.html"
-      - "pages/schools.html"
-      - "pages/donate.html"
-      - "pages/academy.html"
-      - "pages/resources.html"
+      - "pages/**.html"
+      - "community*.html"
+      - "ecosystem.html"
+      - "entrances/**.html"
       - "auth.html"
       - ".github/workflows/verify-public-website.yml"
 
@@ -46,15 +42,26 @@ jobs:
           # Each live marker must first exist in the exact checked-out release source.
           # Otherwise a stale workflow assertion could fail after a correct deployment.
           checks = {
-              "/": ("index.html", 'id="home-newsroom-title"'),
-              "/pages/about.html": ("pages/about.html", 'id="how-we-work"'),
-              "/pages/news.html": ("pages/news.html", 'id="instagram"'),
-              "/pages/article.html": ("pages/article.html", 'id="story-heading"'),
-              "/pages/impact.html": ("pages/impact.html", "School programmes"),
-              "/pages/schools.html": ("pages/schools.html", 'id="journey"'),
+              "/": ("index.html", "href=\"ecosystem.html\""),
+              "/pages/about.html": ("pages/about.html", "id=\"how-we-work\""),
+              "/pages/news.html": ("pages/news.html", "href=\"news-instagram.html\""),
+              "/pages/news-instagram.html": ("pages/news-instagram.html", "id=\"instagram\""),
+              "/pages/article.html": ("pages/article.html", "id=\"story-heading\""),
+              "/pages/impact.html": ("pages/impact.html", "href=\"impact-dashboard.html\""),
+              "/pages/impact-dashboard.html": ("pages/impact-dashboard.html", "School programmes"),
+              "/pages/schools.html": ("pages/schools.html", "href=\"schools-journey.html\""),
+              "/pages/schools-journey.html": ("pages/schools-journey.html", "id=\"journey\""),
               "/pages/donate.html": ("pages/donate.html", "School partnerships"),
-              "/pages/academy.html": ("pages/academy.html", "Open Member Portal"),
-              "/pages/resources.html": ("pages/resources.html", "Member Portal links open sign-in. Availability of individual handbooks is not confirmed here."),
+              "/pages/academy.html": ("pages/academy.html", "href=\"academy-courses.html\""),
+              "/pages/academy-courses.html": ("pages/academy-courses.html", "aria-label=\"Open member portal for course access\""),
+              "/pages/resources.html": ("pages/resources.html", "href=\"resources-downloads.html\""),
+              "/pages/resources-downloads.html": ("pages/resources-downloads.html", "Member Portal links open sign-in. Availability of individual handbooks is not confirmed here."),
+              "/pages/resources-browse.html": ("pages/resources-browse.html", "Member Portal links open sign-in. Availability of individual handbooks is not confirmed here."),
+              "/community.html": ("community.html", "href=\"community-departments.html\""),
+              "/community-departments.html": ("community-departments.html", "href=\"entrances/academy.html\""),
+              "/entrances/academy.html": ("entrances/academy.html", "href=\"academy-resources.html\""),
+              "/entrances/academy-resources.html": ("entrances/academy-resources.html", "id=\"department-toolkit\""),
+              "/ecosystem.html": ("ecosystem.html", "href=\"pages/volunteer.html\""),
           }
           failures = []
           for path, (source_path, marker) in checks.items():
@@ -70,7 +77,7 @@ jobs:
                                    "Cache-Control": "no-cache"})
                       with urllib.request.urlopen(request, timeout=20) as response:
                           page = response.read().decode("utf-8", "replace")
-                          old_claim = source_path in {"index.html", "pages/about.html", "pages/impact.html", "pages/schools.html", "pages/donate.html"} and '<strong data-count="21">21+</strong>' in page
+                          old_claim = source_path in {"index.html", "pages/about.html", "pages/impact.html", "pages/impact-dashboard.html", "pages/schools.html", "pages/schools-journey.html", "pages/donate.html"} and '<strong data-count="21">21+</strong>' in page
                           ok = response.status == 200 and marker in page and not old_claim
                           if old_claim:
                               print(f"{path}: retired unverified impact counter still published", flush=True)
