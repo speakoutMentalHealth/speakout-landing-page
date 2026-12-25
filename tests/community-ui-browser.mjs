@@ -49,9 +49,10 @@ try{
   await page.waitForURL('**/entrances/wellbeing.html');
   await page.goto(base+'/community-departments.html',{waitUntil:'networkidle'});
   const department=page.locator('#department-wellbeing');
+  await department.locator('summary').click();
+  assert.ok(await department.locator('.service-link').isVisible());
   assert.equal(await department.locator('.service-link').getAttribute('href'),'https://mindcheck.speakoutmentalhealth.org/');
   assert.match(await department.locator('.service-link').innerText(),/Visit MindCheck/);
-  await department.locator('summary').click();
   await department.screenshot({path:`${out}/department-card-${width}.png`});
   await department.locator('a[href="entrances/welfare.html"]').click();
   await page.waitForURL('**/entrances/welfare.html');
@@ -82,6 +83,8 @@ try{
  const fallback=await noJS.newPage();
  await fallback.goto(base+'/community-departments.html');
  assert.equal(await fallback.locator('[data-department]:visible').count(),10);
+ assert.ok(await fallback.locator('#department-academy .department-entrance').isVisible());
+ await fallback.locator('#department-academy summary').click();
  assert.ok(await fallback.locator('#department-academy .service-link').isVisible());
  assert.equal(await fallback.locator('#department-academy .service-link').getAttribute('href'),'school-without-walls.html');
  assert.ok(await fallback.locator('#department-academy a[href="pages/academy-native-catalogue.html"]').isVisible());

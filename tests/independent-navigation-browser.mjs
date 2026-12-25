@@ -24,6 +24,27 @@ try{
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' horizontal overflow at '+width);
       checked.add(path);
     }
+    await visit('index.html');
+    assert.equal(await page.locator('.journey-path-card').count(),6);
+    await page.waitForFunction(()=>{const img=document.querySelector('.journey-hero-art img');return img?.complete&&img.naturalWidth>0;},null,{timeout:15000});
+    assert.ok(await page.locator('.journey-hero-art img').evaluate(img=>img.naturalWidth>0));
+    assert.equal(await page.locator('.so-mobile-actions').isVisible(),false);
+    assert.match(await page.locator('.journey-home .hero-copy').innerText(),/SpeakOut Mental Health Outreach/);
+    await page.locator('.journey-home .pilot-primary').click();
+    await page.waitForURL('**/ecosystem.html');
+    assert.equal(await page.locator('.journey-directory-group').count(),5);
+    await page.locator('.journey-directory-next a[href="community-departments.html"]').click();
+    await page.waitForURL('**/community-departments.html');
+    await page.locator('#department-search').fill('academy');
+    assert.equal(await page.locator('[data-department]:visible').count(),1);
+    await page.locator('#department-academy .department-entrance').click();
+    await page.waitForURL('**/entrances/academy.html');
+    await page.locator('.journey-onward-grid a[href="library.html"]').click();
+    await page.waitForURL('**/entrances/library.html');
+    await page.locator('.breadcrumb a[href="../index.html"]').click();
+    await page.waitForURL('**/index.html');
+    await page.locator('.journey-path-card[href="entrances/wellbeing.html"]').click();
+    await page.waitForURL('**/entrances/wellbeing.html');
     await visit('community.html');
     await page.locator('[data-nav="departments"]:visible').click();
     await page.waitForURL('**/community-departments.html');
@@ -51,8 +72,9 @@ try{
     await page.waitForURL('**/entrances/academy-resources.html');
     await page.goto(base+'/pages/programs.html#school-clubs');
     await page.waitForURL('**/pages/program-school-clubs.html');
-    for(const path of ['community-departments.html','entrances/academy-resources.html','pages/programs.html','ecosystem.html']){
+    for(const path of ['index.html','community-departments.html','entrances/academy-resources.html','pages/programs.html','ecosystem.html']){
       await visit(path);
+      await page.locator('img:visible').evaluateAll(images=>Promise.race([Promise.all(images.filter(img=>img.getBoundingClientRect().top<innerHeight).map(img=>{img.loading='eager';return img.decode().catch(()=>{});})),new Promise(resolve=>setTimeout(resolve,2000))]));
       await page.screenshot({path:out+'/'+path.replaceAll('/','-').replace('.html','')+'-'+width+'.png'});
     }
     await context.close();
