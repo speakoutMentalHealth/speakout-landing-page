@@ -82,6 +82,18 @@ test('service-worker execution rejects protected and arbitrary query requests an
     assert.equal(run('cacheFor(input)',new Request(scope+path+version)).url,scope+path);
     for(const query of ['?v=old',version+'&token=x'])assert.equal(run('cacheFor(input)',new Request(scope+path+query)),null,path+query);
   }
+  const pathwayVersion='?v=20261225-pathways1';
+  const pathwayAssets=['css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-course-pathway-data.js'];
+  for(const path of pathwayAssets){
+    assert.equal(run('cacheFor(input)',new Request(scope+path+pathwayVersion)).url,scope+path);
+    assert.equal(run('cacheFor(input)',new Request(scope+path+pathwayVersion+'&token=x')),null);
+  }
+  const {PATHWAY_DATA}=await import('../js/community-course-pathway-data.js');
+  assert.equal(PATHWAY_DATA.length,5);
+  const generated=[...read('js/community-course-pathway-data.js').matchAll(/from "\.\/([^"]+)"/g)].map(m=>'js/'+m[1]);
+  assert.equal(generated.length,18);
+  for(const path of generated)assert.equal(run('cacheFor(input)',new Request(scope+path)).url,scope+path);
+  assert.equal(run('cacheFor(input)',new Request(scope+'community-member-curriculum.html'+pathwayVersion)),null);
   for(const path of ['community-curriculum.html','community.html','auth/auth.html','js/account-controls.js'])assert.equal(run('cacheFor(input)',new Request(scope+path+version)),null,path);
   const command=async action=>{
     let result,promise;

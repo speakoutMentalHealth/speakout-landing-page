@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { COURSE_OUTLINE_ROWS } from '../../js/community-course-data.js';
+import {getSubjectWeeklyLesson,getIndependentAssessment} from '../../js/community-curriculum-model.js';
 import { parseBatch } from './build-subject-batch.mjs';
 
 const languages = 'One Nigerian language';
@@ -57,8 +58,13 @@ const allTracksAuthored = baselineKeys.filter(([grade, subject]) =>
 );
 const byTrack = [...tracks].map(([track, subject]) => {
   const grades = [...coverage.get(track)];
+  let runtimeLinkedWeeklyUnits=0,runtimeLinkedTermPapers=0;
+  for(const grade of grades)for(let term=1;term<=3;term++){
+    for(let week=1;week<=10;week++)if(getSubjectWeeklyLesson(grade,subject,term,week,track))runtimeLinkedWeeklyUnits++;
+    if(getIndependentAssessment(grade,subject,term,track))runtimeLinkedTermPapers++;
+  }
   return {
-    track, subject, grades,
+    track, subject, grades,runtimeLinkedWeeklyUnits,runtimeLinkedTermPapers,
     authoredCombinations: grades.length,
     plannedCombinations: baselineKeys.filter(row => row[1] === subject).length,
     draftWeeklyUnitTargets: grades.length * 30,
@@ -68,7 +74,8 @@ const byTrack = [...tracks].map(([track, subject]) => {
 const report = {
   originalCombinedBaselineKeys: baselineKeys.length,
   baselineKeysWithAllAlternativeDrafts: allTracksAuthored.length,
-  linkedUnitsOrPapersAddedToRuntime: 0,
+  runtimeLinkedWeeklyUnits: byTrack.reduce((n,row)=>n+row.runtimeLinkedWeeklyUnits,0),
+  runtimeLinkedTermPapers: byTrack.reduce((n,row)=>n+row.runtimeLinkedTermPapers,0),
   byTrack,
 };
 if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(JSON.stringify(report, null, 2));

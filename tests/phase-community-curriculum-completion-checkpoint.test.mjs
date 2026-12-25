@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile,readdir } from 'node:fs/promises';
 import { report } from '../docs/curriculum-expansion/audit-pathway-drafts.mjs';
 import { COURSE_OUTLINE_ROWS } from '../js/community-course-data.js';
-import { getSubjectWeeklyLesson,getIndependentAssessment } from '../js/community-curriculum-model.js';
+import { getSubjectWeeklyLesson,getIndependentAssessment,getSubjectPathways } from '../js/community-curriculum-model.js';
 
 test('all 54 separate pathway variants are authored without inflating the 219-key outline',async()=>{
  const expected={hausa:12,igbo:12,yoruba:12,'christian-religious-studies':9,'islamic-studies':9};
@@ -35,21 +35,23 @@ test('all 54 separate pathway variants are authored without inflating the 219-ke
  }
  assert.equal(n,810);
 });
-test('every currently linked 30-week course has three independently linked term papers',()=>{
- let complete=0,weeks=0,papers=0;
+test('all 219 combinations have 30 linked weeks and three independent papers for every required selection',()=>{
+ let complete=0,weeks=0,papers=0,physicalWeeks=0,physicalPapers=0;
  for(const [grade,subject] of COURSE_OUTLINE_ROWS){
-  let linked=0,independent=0;
-  for(let term=1;term<=3;term++){
-   for(let week=1;week<=10;week++)if(getSubjectWeeklyLesson(grade,subject,term,week))linked++;
-   const paper=getIndependentAssessment(grade,subject,term);
-   if(paper){assert.equal(paper.questions.length,5);independent++;}
+  const choices=getSubjectPathways(grade,subject);
+  for(const pathway of choices.length?choices.map(x=>x.id):[null]){
+   for(let term=1;term<=3;term++){
+    for(let week=1;week<=10;week++){
+     const lesson=getSubjectWeeklyLesson(grade,subject,term,week,pathway);
+     assert.ok(lesson,grade+' '+subject+' '+pathway+' '+term+' '+week);
+     assert.equal(lesson.pathway||null,pathway);physicalWeeks++;
+    }
+    const paper=getIndependentAssessment(grade,subject,term,pathway);
+    assert.equal(paper.questions.length,5);assert.equal(paper.pathway||null,pathway);physicalPapers++;
+   }
   }
-  assert([0,30].includes(linked),grade+' '+subject+' partial runtime coverage');
-  if(linked===30){assert.equal(independent,3,grade+' '+subject);complete++;}
-  else assert.equal(independent,0);
-  weeks+=linked;papers+=independent;
+  complete++;weeks+=30;papers+=3;
  }
- assert(complete>=198);
- assert.equal(weeks,complete*30);
- assert.equal(papers,complete*3);
+ assert.equal(complete,219);assert.equal(weeks,6570);assert.equal(papers,657);
+ assert.equal(physicalWeeks,7560);assert.equal(physicalPapers,756);
 });

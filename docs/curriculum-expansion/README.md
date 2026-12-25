@@ -37,3 +37,27 @@ node --test docs/curriculum-expansion/build-subject-batch.test.mjs tests/phase-c
 At this checkpoint, runtime coverage is **198 of 219** class–subject keys, **5,940 of 6,570** linked weekly units and **594 of 657** independent term papers, with no completed key missing an independent term paper. All six historical groups (18 class–subject keys, 54 papers) have their assessment gaps closed. The original 21 not-yet-linked keys require separately selectable tracks: 12 Nigerian-language keys (Hausa, Igbo, Yoruba) and 9 combined religious-studies keys (Christian Religious Studies, Islamic Studies). Their separate editable sources now cover every required track-grade variant: 54 drafts, 810 teaching clusters, 1,620 planned weekly units and 162 independent draft term papers. These do not count toward runtime coverage or increase the 219-key denominator. The existing grade/subject/term/cluster model has no track discriminator; a separate authorized product/model and UI integration is required to avoid collisions. See `pathway-drafts/README.md`.
 
 All content remains educator-review-pending; actual relevant qualified professionals must review exact versions, language accuracy, faith-specific depth, marking, age appropriateness, safety and curriculum alignment. A passing offline test or audit is not educator sign-off, deployment, a declaration of complete runtime coverage or authorization to publish a later draft.
+
+## Authorized selectable-pathway integration (25 December 2026)
+
+The earlier 198-key checkpoint above is historical. The separately authorized integration links all 54 previously authored pathway variants without replacing their source material. The generated modules remain subject- and grade-band-specific, reproducible from editable TSVs. The model preserves all 657 baseline term outlines, exposes separate pathways under existing combined keys, and never defaults to a language or faith. The public and member curriculum interfaces identify the selected pathway on the lesson, review, examination and answer guide. Pathway practice is session-only by design, including in the member UI; no persistent language or religion choice/marker, account schema, security rule, or database change is introduced.
+
+| Audit category | Baseline keys (combined keys count once) | Actual separately selectable material |
+| --- | ---: | ---: |
+| Detailed class–subject combinations | 219 / 219 | 252 class–subject/pathway variants |
+| Linked weekly units | 6,570 / 6,570 | 7,560 |
+| Independent term papers | 657 / 657 | 756 |
+| Original combined keys with every required track | 21 / 21 | 54 track-grade variants |
+
+All 162 pathway papers have five distinct questions with separate 8-mark guides. Historical assessment gaps are closed. These counts exclude the core learning plans and are not evidence of official alignment or independent educator approval.
+
+Validation: source-to-module byte agreement, exact per-track audit, linkage/uniqueness, review and assessment separation, account slot exclusion, legacy curriculum and service-worker tests. The local browser test `tests/community-pathway-browser.mjs` exercises public UI and a synthetic member account adapter, not real authentication; browser execution requires a functioning Chromium installation. Full staging acceptance remains separate. No staging or production resource publication, CI deployment, billing, or database action is performed by this draft change.
+
+```
+node docs/curriculum-expansion/build-pathway-modules.mjs --check
+node docs/curriculum-expansion/audit-coverage.mjs
+node docs/curriculum-expansion/audit-pathway-drafts.mjs
+node --test docs/curriculum-expansion/build-subject-batch.test.mjs tests/phase-community-*.test.mjs tests/phase-speakout-community-pwa.test.mjs
+```
+
+Independent qualified educators must verify exact-version content, language accuracy and pronunciation, faith-specific content, age appropriateness, safeguards and assessment rubrics before publication. Use the separate release snapshot and release gates; newer material must not enter the previously approved release automatically.
