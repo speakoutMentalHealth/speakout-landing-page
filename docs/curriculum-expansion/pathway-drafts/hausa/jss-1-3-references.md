@@ -1,0 +1,10 @@
+# Hausa pathway, JSS 1–3
+
+Original lessons and questions use working models of Nigerian standard Hausa/Boko. Review by a fluent qualified Nigerian Hausa educator is pending, including morphology, aspect and focus forms, constituency, local greetings, accent, cultural appropriateness, assessment equivalence and any official syllabus alignment.
+
+- UCLA African Languages, [Hausa writing](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/pronunciation-writing/hausa-writing/), [noun gender and plurals](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/nouns-gender-plurals/), [subject pronouns](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/pronouns/) and [Hausa verb tense](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/verb-tense/), for verification of the worked forms.
+- UCLA African Languages, [identificational sentences](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/hausa-sentences-expressing-2/) and [Hausa language variation](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-language-variation-dialects/), for questions and recognition of dialect-specific patterns.
+- [University of Ibadan repository discussion of Hausa folktales](https://repository.ui.edu.ng/bitstreams/c3fac004-6fcf-419a-87aa-44e5de2181b6/download#page=20), for the documented hare and lion motif. The teaching maze is an original comparison.
+- [A study of Hausa and Polish proverbs](https://bibliotekanauki.pl/articles/522872.pdf#page=7), for attestation of Tura ta kai bango and Magana jari ce. Lesson scenarios and interpretations are original. Check local usage and context with the educator.
+
+The teaching materials preserve attribution and avoid claims of a universal tradition or semantics. Use verified ordinary spellings, classroom text models and fictional records. Any oral or personal exercise offers a consenting or fictional alternative.

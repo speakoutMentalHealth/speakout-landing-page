@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+<title id="title">Perimeter versus area</title>
+<desc id="desc">Two identical rectangles are 7 centimetres wide and 4 centimetres tall. Left: the boundary measures 22 centimetres. Right: 28 unit squares give an area of 28 square centimetres.</desc>
+<rect width="960" height="560" fill="#f8fafc"/>
+<g font-family="Arial, sans-serif" fill="#19334a">
+<text x="48" y="64" font-size="33" font-weight="bold">Perimeter and area measure different things</text>
+<text x="48" y="101" font-size="19">The same rectangle, two different questions.</text>
+<rect x="48" y="131" width="415" height="378" rx="20" fill="#fff" stroke="#cbd5e1"/>
+<rect x="497" y="131" width="415" height="378" rx="20" fill="#fff" stroke="#cbd5e1"/>
+<text x="73" y="176" font-size="25" font-weight="bold">Perimeter: boundary</text>
+<text x="522" y="176" font-size="25" font-weight="bold">Area: surface</text>
+<rect x="118" y="236" width="280" height="160" fill="#edf5fb" stroke="#115c92" stroke-width="6"/>
+<text x="258" y="221" font-size="20" text-anchor="middle">7 cm</text><text x="93" y="323" font-size="18" text-anchor="middle">4 cm</text>
+<text x="258" y="425" font-size="20" text-anchor="middle">7 cm</text><text x="425" y="323" font-size="18" text-anchor="middle">4 cm</text>
+<text x="255" y="467" font-size="22" font-weight="bold" text-anchor="middle">7 + 4 + 7 + 4 = 22 cm</text>
+<rect x="567" y="236" width="280" height="160" fill="#bfe6d6" stroke="#116b56" stroke-width="3"/>
+<path d="M607 236V396 M647 236V396 M687 236V396 M727 236V396 M767 236V396 M807 236V396 M567 276H847 M567 316H847 M567 356H847" fill="none" stroke="#116b56" stroke-width="2"/>
+<text x="707" y="221" text-anchor="middle" font-size="20">7 cm</text><text x="542" y="323" text-anchor="middle" font-size="18">4 cm</text>
+<text x="707" y="425" font-size="18" text-anchor="middle">28 squares, each 1 cm²</text>
+<text x="704" y="467" font-size="22" font-weight="bold" text-anchor="middle">7 × 4 = 28 cm²</text>
+</g></svg>

@@ -1,0 +1,929 @@
+{
+  "version": 1,
+  "releaseId": "community-resources-2026-12-24-v1",
+  "created": "2026-12-24",
+  "status": "draft",
+  "publicationAllowed": false,
+  "reviewStatus": "pending-human-review",
+  "provenance": "Original AI-assisted SpeakOut draft; no copied books, external media, identifiable personal data, or claimed institutional endorsement. Rights/editorial review pending.",
+  "references": {
+    "nerdc": {
+      "title": "NERDC New Basic Education Curriculum portal",
+      "url": "https://www.nerdc.gov.ng/content_manager/new_curriculum_home.html",
+      "role": "Class and subject mapping reference only; no official alignment asserted."
+    },
+    "who-stress": {
+      "title": "WHO: Doing What Matters in Times of Stress",
+      "url": "https://www.who.int/publications/i/item/9789240003927",
+      "role": "Further reading for professional review; no copied material or claims of endorsement."
+    },
+    "unicef-talk": {
+      "title": "UNICEF Parenting: How to talk to your kids about mental health",
+      "url": "https://www.unicef.org/parenting/mental-health/how-to-talk-to-kids-mental-health",
+      "role": "Further reading for caregiver and safeguarding review; no copied material."
+    }
+  },
+  "sections": [
+    {
+      "id": "academy",
+      "title": "SpeakOut Academy",
+      "requiredReview": "Qualified Nigerian educator; verify class placement and NERDC outcomes before any curriculum or exam claim.",
+      "intendedDestination": "Supplementary learning resources; do not import as complete courses or accredited exams.",
+      "referenceIds": [
+        "nerdc"
+      ],
+      "resources": [
+        {
+          "id": "so-res-academy-fraction-market-v1",
+          "title": "Fraction market: equal shares",
+          "audience": "Primary 4–6 (provisional)",
+          "minutes": 35,
+          "kind": "lesson",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Represent fractions as equal shares",
+            "Add fractions with the same denominator",
+            "Explain why the denominator stays unchanged"
+          ],
+          "body": [
+            "Imagine a tray holding eight equal slices of bread. One slice is one eighth of the tray; three slices are three eighths. The bottom number counts equal parts in the whole and the top number counts parts selected. If the pieces are unequal, the fraction model is not reliable. Draw a rectangle divided into eight identical cells, shade three, and label each shaded cell 1/8.",
+            "Amina selects 3/8 and Sani selects another 2/8 from the same whole. Together they select 5/8. Adding the numerators works because every part has the same size. The remaining fraction is 3/8 because 8 − 5 = 3. Do not add the denominators: the original tray still contains eight equal portions.",
+            "For halves and quarters, draw two rectangles of equal size. Shade one half in the first and two quarters in the second. The shaded area is equal, so 1/2 = 2/4. The drawing is evidence, not a rule to memorize without understanding."
+          ],
+          "activity": "Draw a strip of twelve equal cells. Colour 4/12 blue and 3/12 green without overlap; label coloured and uncoloured portions. Explain your result aloud or in writing.",
+          "checks": [
+            {
+              "question": "What fraction is coloured?",
+              "answer": "7/12; 4 + 3 = 7."
+            },
+            {
+              "question": "What fraction is uncoloured?",
+              "answer": "5/12; 12 − 7 = 5."
+            },
+            {
+              "question": "Why is 1/2 equal to 2/4?",
+              "answer": "Both cover the same amount of a whole divided into equal parts."
+            }
+          ],
+          "accessibility": "Paper strip with twelve equal cells; optional tactile raised lines; describe colours by labels as well."
+        },
+        {
+          "id": "so-res-academy-climate-and-water-v1",
+          "title": "The journey of water",
+          "audience": "Primary 5–6 (provisional)",
+          "minutes": 40,
+          "kind": "lesson",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Distinguish evaporation and condensation",
+            "Model a water cycle",
+            "Separate observation from explanation"
+          ],
+          "body": [
+            "Water can change state. When liquid water becomes water vapour, the process is evaporation. Water vapour is a gas, not the visible mist produced when tiny liquid droplets form. Sunlight supplies energy that helps water evaporate from rivers, soil and other surfaces.",
+            "As moist air cools, some vapour becomes tiny liquid droplets or ice crystals. This is condensation. Collections of droplets and ice crystals form clouds. When particles grow and fall, precipitation occurs. Rain can soak into the ground, collect in streams or return to larger bodies of water.",
+            "A simple investigation needs two shallow bowls containing equal amounts of water. Keep one in shade and one in a warm, safe location; mark the starting levels. Compare the levels later, allowing for wind and temperature. The investigation can show a difference in water loss but cannot isolate every factor unless the conditions are controlled."
+          ],
+          "activity": "Draw arrows between surface water, water vapour, cloud and rain. Label the processes. Predict how the water levels might change, record observations, and explain one limitation.",
+          "checks": [
+            {
+              "question": "Which process changes liquid into gas?",
+              "answer": "Evaporation."
+            },
+            {
+              "question": "What forms when water vapour cools sufficiently?",
+              "answer": "Liquid droplets or ice crystals, depending on conditions."
+            },
+            {
+              "question": "Why start both bowls with equal water?",
+              "answer": "To make comparison fairer by controlling the starting amount."
+            }
+          ],
+          "accessibility": "Four labelled drawings; use arrow labels and text alternative. Adult handles containers; do not taste investigation water."
+        },
+        {
+          "id": "so-res-academy-reading-for-evidence-v1",
+          "title": "Read, infer and prove",
+          "audience": "JSS 1–2 (provisional)",
+          "minutes": 40,
+          "kind": "lesson",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Distinguish explicit detail and inference",
+            "Quote supporting evidence",
+            "Identify unsupported interpretations"
+          ],
+          "body": [
+            "Original passage: On Wednesday, Kemi reached the school garden before the bell. She found the watering can empty and filled it from the tap near the classroom. The soil around the seedlings looked dry, so she watered only the marked rows. When Musa arrived, she asked him to record the date and check the remaining rows. At break time, they compared their notes with the class monitor.",
+            "An explicit detail is directly stated: Kemi reached the garden before the bell. An inference combines evidence with reasoning: she probably wanted to care for the seedlings because she sought water and watered the dry rows. Inferences are not certain simply because they are plausible.",
+            "When a question asks why a person acted, state a reason and point to the relevant line. Avoid invented details. The passage does not say who owns the garden, whether plants grew, or whether a teacher asked Kemi to arrive early. Good readers separate what is known from what must still be investigated."
+          ],
+          "activity": "Write one factual sentence, one inference with evidence, and one question the passage does not answer. Exchange answers with a partner and highlight the evidence.",
+          "checks": [
+            {
+              "question": "What did Kemi fill?",
+              "answer": "The watering can."
+            },
+            {
+              "question": "What suggests she noticed the seedlings needed attention?",
+              "answer": "The soil looked dry and she watered the marked rows."
+            },
+            {
+              "question": "Did a teacher instruct her to arrive early?",
+              "answer": "The passage does not establish that."
+            }
+          ],
+          "accessibility": "Provide the passage in large print and read it aloud; spoken responses are acceptable."
+        },
+        {
+          "id": "so-res-academy-ratio-and-rate-v1",
+          "title": "Rates and proportional reasoning",
+          "audience": "JSS 2–3 (provisional)",
+          "minutes": 45,
+          "kind": "lesson",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Simplify whole-number ratios",
+            "Find unit rates",
+            "Explain assumptions in proportional models"
+          ],
+          "body": [
+            "A ratio compares quantities. If a mixture uses 6 cups of water and 2 cups of juice, the water-to-juice ratio is 6:2, which simplifies to 3:1. Order matters: reversing the quantities gives a different ratio. A ratio itself does not tell you the total amount.",
+            "A unit rate compares a quantity with one unit of another. If a hypothetical minibus travels 90 km in 2 hours at a constant average rate, divide 90 by 2 to get 45 km/h. At the same average rate, 3 hours corresponds to 135 km. Real journeys involve stops and traffic, so this is a simplified mathematical prediction.",
+            "When two quantities are proportional, multiplying one quantity by a factor multiplies the other by the same factor. A fixed initial fee changes that relationship. For instance, a service charging ₦500 plus ₦100 per unit is not proportional to units alone, because at zero units it still costs ₦500."
+          ],
+          "activity": "Complete a table for 1, 2, 5 and 8 exercise books at an illustrative ₦120 each. Then calculate the total if an additional flat delivery fee of ₦300 applies.",
+          "checks": [
+            {
+              "question": "What is 18:6 simplified?",
+              "answer": "3:1."
+            },
+            {
+              "question": "How much do five books cost without delivery?",
+              "answer": "₦600."
+            },
+            {
+              "question": "How much do eight books cost including the flat fee?",
+              "answer": "₦1,260."
+            }
+          ],
+          "accessibility": "Two-column quantity/cost table; labels and plain text alternatives; prices illustrative, not market quotes."
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Digital Library",
+      "requiredReview": "Editorial accuracy, accessibility and rights review; short-format resources only, not full books.",
+      "intendedDestination": "Original reference cards and printable worksheets; existing book-catalogue minimums unchanged.",
+      "referenceIds": [],
+      "resources": [
+        {
+          "id": "so-res-library-source-checker-v1",
+          "title": "The source-checker's pocket reference",
+          "audience": "Age 12+ and adults",
+          "minutes": 25,
+          "kind": "reference-card",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Identify author, evidence and date",
+            "Corroborate claims independently",
+            "Keep a source note"
+          ],
+          "body": [
+            "Start with the claim rather than the headline. Write a precise sentence stating what would have to be true. For an article claiming a school changed its admission rules, the important evidence would be an official notice with a date and affected applicants, not a screenshot shared without context.",
+            "Identify the publisher and author. Look for their relationship to the subject, the date of the information and whether the source distinguishes evidence from opinion. A professional-looking page may still be wrong; an unfamiliar source may still provide useful evidence.",
+            "Compare with an independent source or the relevant primary record. If no reliable confirmation exists, mark the claim unverified instead of repeating it as fact. Save the title, author, date, URL and the part that supports your conclusion."
+          ],
+          "activity": "Use the source log: claim | original publisher | date | evidence | corroboration | verdict (supported, uncertain, contradicted). Apply to a fictional school announcement.",
+          "checks": [
+            {
+              "question": "Does a widely shared screenshot prove a policy change?",
+              "answer": "No; find the original official notice."
+            },
+            {
+              "question": "What should you record with a quotation?",
+              "answer": "Source, author/publisher, date and the relevant location."
+            },
+            {
+              "question": "What if reliable sources disagree?",
+              "answer": "Document the disagreement and uncertainty."
+            }
+          ],
+          "accessibility": "Print as a source log; source examples fictional."
+        },
+        {
+          "id": "so-res-library-note-taking-v1",
+          "title": "Make notes you can use",
+          "audience": "Age 10+ and adults",
+          "minutes": 30,
+          "kind": "worksheet",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Separate main ideas and supporting examples",
+            "Use retrieval prompts",
+            "Summarize without copying"
+          ],
+          "body": [
+            "A useful note helps you remember and apply information rather than preserving every sentence. Divide a page into a narrow question column and a wider explanation column. Record the main idea in your own words, followed by one example or diagram. Keep direct quotes brief and clearly marked.",
+            "After studying, cover your explanation column and answer the questions without looking. Check your notes and correct anything missing. Return later for another short review instead of rereading the same passage repeatedly. A missed answer identifies what to practise next; it is not a judgement about ability.",
+            "Example: question — What is condensation? Explanation — a change from gas to liquid, such as droplets forming on a cool surface. A summary at the bottom could connect temperature change to changes of state. For a difficult topic, add a question to ask your teacher rather than filling the gap with a guess."
+          ],
+          "activity": "Make three question/explanation pairs about a familiar topic, cover the explanation column, answer each, and write a two-sentence summary.",
+          "checks": [
+            {
+              "question": "Why paraphrase?",
+              "answer": "To check understanding while distinguishing your wording from the source."
+            },
+            {
+              "question": "What does retrieval mean here?",
+              "answer": "Try to recall an answer before looking."
+            },
+            {
+              "question": "What do you do with an unanswered question?",
+              "answer": "Flag it and seek a reliable explanation."
+            }
+          ],
+          "accessibility": "Printable two-column note template; can be used orally or with a screen reader."
+        },
+        {
+          "id": "so-res-library-copyright-reading-v1",
+          "title": "Responsible reading and sharing",
+          "audience": "Age 13+ and adults",
+          "minutes": 25,
+          "kind": "reference-card",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Distinguish access from permission to redistribute",
+            "Record licence information",
+            "Choose an authorized source"
+          ],
+          "body": [
+            "A book you can read online is not automatically a book you may copy into another website. A publisher may permit reading and prohibit redistribution. A downloaded file can likewise be subject to licence conditions. Use official links or material that the rights holder expressly allows you to share.",
+            "When choosing an open resource, record the exact title, creator, source and licence version. Read the actual licence and check whether it permits the proposed use, modification and distribution. Do not assume that a logo, cover image or new edition is covered merely because the underlying text is old.",
+            "For a classroom reading list, a short description written in your own words plus an authorized link is usually more appropriate than uploading an unverified copy. If the licence is unclear, leave the file out of the public catalogue and request rights review."
+          ],
+          "activity": "For a proposed fictional resource, fill in title, creator, source, permission evidence, allowed uses, attribution and outstanding questions. Mark unknown permissions as pending.",
+          "checks": [
+            {
+              "question": "Does free-to-read mean free-to-upload?",
+              "answer": "No."
+            },
+            {
+              "question": "Can a new translation be protected separately from the original?",
+              "answer": "Yes; verify rights for the exact edition."
+            },
+            {
+              "question": "What if rights are unclear?",
+              "answer": "Do not upload; seek clarification or use an authorized link."
+            }
+          ],
+          "accessibility": "Rights-review checklist only; not legal advice; no external books or covers included."
+        },
+        {
+          "id": "so-res-library-reading-circle-v1",
+          "title": "Community reading circle kit",
+          "audience": "Age 12+ and adult facilitators",
+          "minutes": 40,
+          "kind": "worksheet",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Prepare discussion questions",
+            "Make evidence-based contributions",
+            "Include quieter participants"
+          ],
+          "body": [
+            "Choose a short text that everyone can access legitimately. Before the meeting, introduce the title, author and expected time; offer an accessible format where possible. Ask readers to notice one surprising idea and one question, without requiring them to share personal experiences.",
+            "Begin with a factual question, then invite an interpretation and an application. Encourage participants to refer to the text instead of treating disagreement as a personal criticism. Give everyone time to think, and accept written, spoken or silent participation.",
+            "A facilitator might ask: What does the author actually say? What other explanation is possible? What evidence would change your mind? End with a summary of two shared insights and one unresolved question. Do not record names, photos or private disclosures without appropriate permission."
+          ],
+          "activity": "Use the following fictional prompt: A group improves a school garden by sharing tools and a timetable. Discuss one benefit, one challenge and a fair solution. Write a short review.",
+          "checks": [
+            {
+              "question": "Why begin with a factual question?",
+              "answer": "It establishes shared understanding of the text."
+            },
+            {
+              "question": "How can a quiet participant contribute?",
+              "answer": "Written notes or optional turns are valid."
+            },
+            {
+              "question": "What should a facilitator avoid recording?",
+              "answer": "Private disclosures or identifiable information without proper permission."
+            }
+          ],
+          "accessibility": "Printable discussion agenda and reflection sheet; no book rights required for the original prompt."
+        }
+      ]
+    },
+    {
+      "id": "mindcheck",
+      "title": "MindCheck",
+      "requiredReview": "Qualified mental-health professional and safeguarding reviewer; general education only, no screening, diagnosis or treatment.",
+      "intendedDestination": "Wellbeing resource cards; not clinical tools, assessment items or member health records.",
+      "referenceIds": [
+        "who-stress",
+        "unicef-talk"
+      ],
+      "resources": [
+        {
+          "id": "so-res-mindcheck-feelings-vocabulary-v1",
+          "title": "Understanding feelings without labels",
+          "audience": "Age 13+; adult support for younger readers",
+          "minutes": 20,
+          "kind": "wellbeing-card",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Name feelings without judging them",
+            "Distinguish feelings from actions",
+            "Choose a supportive next step"
+          ],
+          "body": [
+            "People can experience several feelings at once. A student may feel excited and worried about a new class. Rather than deciding the feeling is good or bad, try describing it in ordinary words. Recognising an emotion does not require acting on it, and it does not establish a mental-health condition.",
+            "A fictional learner, Tola, is disappointed after a group project changes. Tola can name that disappointment, step away briefly if comfortable, and decide whether to speak privately with the project leader. Other learners might respond differently to the same event. Avoid telling someone how they must feel.",
+            "Use language such as ‘I noticed...’ or ‘I feel...’ if that is comfortable. It is also fine to say you do not know what you feel. A trusted person can listen. If difficult feelings persist or interfere with everyday life, support from a qualified professional may be useful."
+          ],
+          "activity": "Read the fictional situation and name two possible feelings, one constructive action and one trusted support option. No personal disclosure required.",
+          "checks": [
+            {
+              "question": "Can someone feel excited and worried together?",
+              "answer": "Yes."
+            },
+            {
+              "question": "Does naming a feeling diagnose a condition?",
+              "answer": "No."
+            },
+            {
+              "question": "What if a feeling is difficult to handle alone?",
+              "answer": "Consider speaking with a trusted person or qualified professional."
+            }
+          ],
+          "accessibility": "Optional private reflection; never collect health responses or score participants."
+        },
+        {
+          "id": "so-res-mindcheck-stress-support-v1",
+          "title": "When demands feel overwhelming",
+          "audience": "Age 13+ and adults",
+          "minutes": 20,
+          "kind": "wellbeing-card",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Recognize stress without self-diagnosing",
+            "Choose one manageable practical step",
+            "Know when to seek support"
+          ],
+          "body": [
+            "Many people experience stress when responsibilities, uncertainty or changes pile up. Stress does not have a single appearance, and one difficult day is not enough to conclude that someone has a disorder. The goal of this card is to identify manageable supports, not to measure symptoms.",
+            "Consider a fictional learner with three school assignments and a family chore. Write the tasks on paper, identify what is time-sensitive, and choose one small action that can be completed now. Asking a teacher about a deadline or sharing a responsibility with a caregiver may be more realistic than trying to do everything alone.",
+            "If a pause feels helpful, take a comfortable moment to notice your surroundings, then return to a manageable task. No technique works for everyone, and it is fine to stop. If distress continues, affects daily functioning or raises safety concerns, seek appropriate local professional support. Urgent danger requires immediate assistance."
+          ],
+          "activity": "For the fictional learner, identify one task to clarify, one support person and one manageable action. Offer a no-disclosure alternative.",
+          "checks": [
+            {
+              "question": "Does one stress response apply to everyone?",
+              "answer": "No."
+            },
+            {
+              "question": "What is one practical support?",
+              "answer": "Ask for help with priorities or deadlines."
+            },
+            {
+              "question": "When should qualified support be considered?",
+              "answer": "When distress continues, interferes with life or creates safety concerns."
+            }
+          ],
+          "accessibility": "No timers, scores, diagnostic labels or personal-data collection."
+        },
+        {
+          "id": "so-res-mindcheck-supportive-listening-v1",
+          "title": "How to listen when someone opens up",
+          "audience": "Age 13+ and adults",
+          "minutes": 25,
+          "kind": "wellbeing-card",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Listen without trying to diagnose",
+            "Ask before offering suggestions",
+            "Recognise the limits of peer support"
+          ],
+          "body": [
+            "If a friend says they are having a difficult time, begin by giving them space to speak. You can acknowledge what they have said without assuming you understand every detail. Avoid comparing their experience to yours or immediately explaining what they should do.",
+            "A fictional conversation: Bolu says a school transition has been hard. A peer responds, ‘That sounds difficult. Would you like me to listen, or would you like help thinking through options?’ Bolu chooses to talk. The peer listens and allows a pause instead of pressing for sensitive details.",
+            "Friends are not clinicians and should not promise to solve another person's mental health concerns. Support someone in finding a trusted adult or qualified professional when appropriate. Do not promise absolute secrecy if someone is in immediate danger or a child may be unsafe; involve appropriate safeguarding help."
+          ],
+          "activity": "Role-play with a fictional situation using three responses: acknowledge, ask permission, suggest appropriate support. Let participants opt out without explanation.",
+          "checks": [
+            {
+              "question": "Should you offer a diagnosis based on a conversation?",
+              "answer": "No."
+            },
+            {
+              "question": "How can you learn what kind of help is welcome?",
+              "answer": "Ask whether the person wants listening or help with options."
+            },
+            {
+              "question": "What if immediate safety is at risk?",
+              "answer": "Seek appropriate urgent help and involve responsible support."
+            }
+          ],
+          "accessibility": "Use fictional scripts only; facilitator should explain safeguarding and confidentiality limits."
+        },
+        {
+          "id": "so-res-mindcheck-help-seeking-map-v1",
+          "title": "Build a personal support map",
+          "audience": "Age 13+ and adults",
+          "minutes": 20,
+          "kind": "wellbeing-card",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Identify types of support",
+            "Create a private next-step plan",
+            "Understand emergency boundaries"
+          ],
+          "body": [
+            "Support can come from different places. A trusted family member or friend may offer companionship; a teacher or school support professional may help with learning difficulties; a qualified health professional can assess health concerns. One person does not need to meet every need.",
+            "A fictional student lists a caregiver, a school counsellor and a nearby health facility as possible support options. The student checks which options actually exist and how to reach them, and identifies a backup if the first person is unavailable. Do not invent contact numbers or assume a service is open.",
+            "A private support map may include the kind of help sought, how to contact the service, and a backup plan. It is optional and should not be submitted to a public platform. When immediate danger arises, use appropriate local emergency services or an available urgent-care facility rather than relying on a learning resource."
+          ],
+          "activity": "Make a fictional support map with three roles, a normal contact pathway, and a backup. If you make a real map, keep it privately and check service details.",
+          "checks": [
+            {
+              "question": "Why have a backup person or service?",
+              "answer": "The first option might be unavailable."
+            },
+            {
+              "question": "Is this map a clinical assessment?",
+              "answer": "No."
+            },
+            {
+              "question": "Should you submit sensitive contacts or concerns online as part of the activity?",
+              "answer": "No; use a fictional example or private notes."
+            }
+          ],
+          "accessibility": "Blank private template; no contact claims or crisis numbers included."
+        }
+      ]
+    },
+    {
+      "id": "kiddies",
+      "title": "Kiddies TV",
+      "requiredReview": "Early-years educator, child safeguarding reviewer, production accessibility and rights checks; scripts are not rendered media.",
+      "intendedDestination": "Original episode scripts/storyboards for future media production; never label as playable video.",
+      "referenceIds": [],
+      "resources": [
+        {
+          "id": "so-res-kiddies-count-the-garden-v1",
+          "title": "Count the garden",
+          "audience": "Ages 4–6 with caregiver",
+          "minutes": 6,
+          "kind": "episode-script",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Count objects from 1 to 5",
+            "Match number to quantity",
+            "Practise taking turns"
+          ],
+          "body": [
+            "Scene 1 (0:00–0:20): A simple drawn garden shows one flower. Narrator: ‘Hello, little gardeners! One flower is waving. Point to one flower.’ Caption: ONE / 1. Hold the frame long enough to point.",
+            "Scene 2 (0:20–1:15): Show two, then three clearly separated flowers. Narrator: ‘Let's count them slowly: one, two. Now count three flowers with me.’ Display the numbers beside the flowers, not over them. Pause after each group for a response.",
+            "Scene 3 (1:15–2:00): Show four and five flowers in two rows. Narrator: ‘Touch each flower in the picture as we count. The last number tells us how many.’ Close: ‘Can you find five large safe objects near you, with a grown-up?’"
+          ],
+          "activity": "Caregiver draws five large circles; child points and counts. No tiny objects. Repeat at the child's pace.",
+          "checks": [
+            {
+              "question": "How many flowers in the first scene?",
+              "answer": "One."
+            },
+            {
+              "question": "What is the last number for five objects?",
+              "answer": "Five."
+            },
+            {
+              "question": "Can we count the same object twice?",
+              "answer": "No, point once to each object."
+            }
+          ],
+          "accessibility": "Storyboard: high-contrast flowers on plain background; captions, descriptive narration, no flashing transitions; runtime planned 2 minutes, activity 4."
+        },
+        {
+          "id": "so-res-kiddies-kind-words-v1",
+          "title": "Kind words, kind turns",
+          "audience": "Ages 5–7 with caregiver",
+          "minutes": 7,
+          "kind": "episode-script",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Practise requesting a turn",
+            "Offer a respectful response",
+            "Recognise different communication styles"
+          ],
+          "body": [
+            "Scene 1 (0:00–0:30): Two illustrated children, Ada and Dami, sit beside a box of crayons. Ada is using the green crayon. Dami says, ‘May I use it when you finish?’ Caption: ASK FOR A TURN.",
+            "Scene 2 (0:30–1:20): Ada replies, ‘Yes, I will pass it when I finish,’ and chooses an agreed waiting spot for the crayon. Dami draws with another colour. The narrator asks, ‘What can we do while we wait?’ A long pause allows answers. A character who communicates by pointing to a turn card is also shown.",
+            "Scene 3 (1:20–2:00): The children exchange materials and say thanks. Narrator: ‘We can ask, wait and help each other. If we need help, we can ask a grown-up.’ Show the words ASK, WAIT and SHARE with simple icons and spoken descriptions."
+          ],
+          "activity": "Practise with two large paper shapes and a caregiver. Choose a spoken or pointing response. Let the child choose whether to participate.",
+          "checks": [
+            {
+              "question": "What can Dami say?",
+              "answer": "May I use it when you finish?"
+            },
+            {
+              "question": "What can Dami do while waiting?",
+              "answer": "Use another colour or choose another activity."
+            },
+            {
+              "question": "Who can help if sharing becomes difficult?",
+              "answer": "A trusted grown-up."
+            }
+          ],
+          "accessibility": "Use fully clothed fictional illustrations; no real children's images, names or voice recordings."
+        },
+        {
+          "id": "so-res-kiddies-pattern-train-v1",
+          "title": "The pattern train",
+          "audience": "Ages 4–6 with caregiver",
+          "minutes": 7,
+          "kind": "episode-script",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Recognize AB patterns",
+            "Predict the next item",
+            "Create a repeating pattern"
+          ],
+          "body": [
+            "Scene 1 (0:00–0:30): Show a drawn train pulling a circle, a square, a circle and a square. Narrator: ‘Circle, square, circle, square. What comes next?’ Caption both words. Pause for a reply.",
+            "Scene 2 (0:30–1:10): Place a circle next and explain: ‘The pair repeats.’ Show a second train with star, moon, star, moon. Let viewers predict the next shape before revealing the star. Do not rely on colour alone.",
+            "Scene 3 (1:10–2:00): The narrator invites viewers to make their own two-shape repeating train on paper. Show a finished train: triangle, circle, triangle, circle. Close with ‘Patterns help us notice what repeats.’"
+          ],
+          "activity": "Caregiver draws two shapes alternately; child points to or draws the next. Use large shapes and non-colour cues.",
+          "checks": [
+            {
+              "question": "After circle, square, circle, square, what comes next?",
+              "answer": "Circle."
+            },
+            {
+              "question": "After star, moon, star, what comes next?",
+              "answer": "Moon."
+            },
+            {
+              "question": "What makes a pattern repeat?",
+              "answer": "The same group occurs again in order."
+            }
+          ],
+          "accessibility": "Slow motion, clear shape outlines, caption every narrated line."
+        },
+        {
+          "id": "so-res-kiddies-water-saver-v1",
+          "title": "A little water detective",
+          "audience": "Ages 6–8 with caregiver",
+          "minutes": 8,
+          "kind": "episode-script",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Identify everyday water use",
+            "Recognize a running tap",
+            "Ask an adult for repair help"
+          ],
+          "body": [
+            "Scene 1 (0:00–0:30): A fictional character, Remi, sees a tap running in an illustrated bathroom. Narrator: ‘Water is useful for washing and drinking when it is safe. Is this tap being used?’ Caption: NOTICE THE TAP.",
+            "Scene 2 (0:30–1:20): Remi asks an adult to turn the tap off after washing. Show a separate dripping tap, and the adult says they will check it. Narrator: ‘Tell a grown-up if you notice a leak. Do not try to fix pipes yourself.’",
+            "Scene 3 (1:20–2:30): Show three pictures: washing hands, filling a clean cup with safe water, and an unused running tap. Invite the child to identify useful water actions and the thing to report. Close with a reminder to follow caregivers' guidance about safe drinking water."
+          ],
+          "activity": "Walk with an adult and notice where water is used; never inspect pipes, climb or touch unknown liquids.",
+          "checks": [
+            {
+              "question": "What should you do when the tap is dripping?",
+              "answer": "Tell a grown-up."
+            },
+            {
+              "question": "Should a child fix the pipes?",
+              "answer": "No."
+            },
+            {
+              "question": "When do we use water?",
+              "answer": "For appropriate activities such as washing and safe drinking."
+            }
+          ],
+          "accessibility": "Storyboard leaves real plumbing and location unidentified; no filming minors; captions and text alternative."
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "title": "Skills Development",
+      "requiredReview": "Practitioner/editor review, accessibility and assessment validation; these are supplementary workshops, not full internal courses or certification.",
+      "intendedDestination": "Practice workshop resources; do not mark complete courses or add certificates.",
+      "referenceIds": [],
+      "resources": [
+        {
+          "id": "so-res-skills-portfolio-plan-v1",
+          "title": "Build your first personal portfolio",
+          "audience": "Age 15+ and adults",
+          "minutes": 60,
+          "kind": "workshop",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Define an audience and purpose",
+            "Plan projects and proof",
+            "Sketch a portfolio homepage"
+          ],
+          "body": [
+            "A portfolio demonstrates ability through examples, not exaggerated claims. Start by identifying a target audience such as employers, clients or course supervisors. Write a one-sentence introduction that honestly states what you can do and the type of work you want.",
+            "Sketch a homepage on paper: name and role, short introduction, two or three work samples, and a clear contact method. Each project card should explain the problem, your contribution, how you approached it, and a result you can verify. If you have no client work, use a clearly labelled practice project.",
+            "Build the first version with semantic HTML and simple CSS. Create a Git repository, keep revisions small, and write meaningful commit messages. Do not publish home addresses, private documents, API keys or another person's work without permission. Check that the page works on a narrow screen before sharing it."
+          ],
+          "activity": "Create a paper wireframe, two project-card descriptions, and a README with your portfolio goal. Then implement the first page in your own GitHub repository.",
+          "checks": [
+            {
+              "question": "What proves a portfolio claim?",
+              "answer": "A relevant example and verifiable explanation of your work."
+            },
+            {
+              "question": "How should a practice project be labelled?",
+              "answer": "Clearly as a practice or self-initiated project."
+            },
+            {
+              "question": "Where should API keys go?",
+              "answer": "Not in a public repository."
+            }
+          ],
+          "accessibility": "Assessment rubric: clarity 3, evidence 3, accessible layout 2, honest attribution/privacy 2."
+        },
+        {
+          "id": "so-res-skills-spreadsheet-budget-v1",
+          "title": "A practical spreadsheet budget",
+          "audience": "Age 14+ and adults",
+          "minutes": 55,
+          "kind": "workshop",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Organize income and planned expenses",
+            "Use SUM and subtraction",
+            "Compare actual and planned costs"
+          ],
+          "body": [
+            "Use fictional numbers so the exercise does not expose personal financial information. Enter a planned income of ₦10,000 and planned costs of ₦2,500 transport, ₦3,000 food, ₦1,000 supplies and ₦500 communication. Put each expense on its own row and format values as currency.",
+            "If costs are in cells B3:B6, use =SUM(B3:B6) to calculate planned spending. Subtract that total from income to get an illustrative remaining amount. Add an actual column and compute actual minus planned for each row. A positive expense difference means more was spent than planned.",
+            "Make a simple bar chart comparing planned and actual expenses by category. Avoid interpreting a single sample budget as financial advice. The exercise teaches data entry, calculation and checking. Check formulas after adding rows and avoid publishing real account or transaction information."
+          ],
+          "activity": "Enter actual transport ₦2,700, food ₦2,800, supplies ₦1,200 and communication ₦500. Compute totals and compare planned and actual balance.",
+          "checks": [
+            {
+              "question": "Planned total?",
+              "answer": "₦7,000."
+            },
+            {
+              "question": "Actual total?",
+              "answer": "₦7,200."
+            },
+            {
+              "question": "Difference in remaining amount?",
+              "answer": "₦200 less than planned; ₦2,800 instead of ₦3,000."
+            }
+          ],
+          "accessibility": "Use spreadsheet or paper table. Rubric: entries 2, formulas 4, interpretation 3, privacy 1."
+        },
+        {
+          "id": "so-res-skills-git-collaboration-v1",
+          "title": "GitHub for beginners: work in versions",
+          "audience": "Age 15+ and adults",
+          "minutes": 70,
+          "kind": "workshop",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Distinguish commit, branch and pull request",
+            "Write a clear commit message",
+            "Review a change before merging"
+          ],
+          "body": [
+            "Git keeps a record of versions of your files. A commit records a meaningful snapshot, while a branch allows a separate line of work. GitHub provides a place to host repositories and review changes. A pull request proposes changes for review; it is not the same as publishing a site.",
+            "Begin with a small README in a practice repository. Create a branch called practice-intro, edit one paragraph, and commit with a message explaining what changed. Compare the branch with the original and verify the change is exactly what you intended. Never commit credentials or private data.",
+            "A reviewer should ask whether the change solves the stated problem, is understandable and creates new risks. If correction is needed, add a small follow-up commit. Only merge after approval and required checks. For practice, use the repository's own interface and a non-production project."
+          ],
+          "activity": "Create a README branch, add a short fictional project description, commit, open a pull request and review the diff without merging until you understand it.",
+          "checks": [
+            {
+              "question": "What does a commit record?",
+              "answer": "A snapshot of tracked changes."
+            },
+            {
+              "question": "Why work on a branch?",
+              "answer": "To isolate proposed changes from the main line."
+            },
+            {
+              "question": "What should be checked before merging?",
+              "answer": "Diff, required tests, permissions and review."
+            }
+          ],
+          "accessibility": "Rubric: branch 2, meaningful commit 2, PR description 2, diff review 3, no secret exposure 1."
+        },
+        {
+          "id": "so-res-skills-customer-discovery-v1",
+          "title": "Interview users before building",
+          "audience": "Age 15+ and adults",
+          "minutes": 50,
+          "kind": "workshop",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Ask non-leading questions",
+            "Separate observation from assumption",
+            "Prioritize an inexpensive prototype"
+          ],
+          "body": [
+            "A useful service starts with a real problem. Instead of asking whether someone likes your proposed app, ask what they currently do, what is difficult and what they have already tried. Listen for actions and constraints, not only compliments.",
+            "For example, a fictional delivery customer says transport bookings require several phone calls. A leading question would be ‘Would you love an app that solves this?’ A better question is ‘Tell me about the last time you booked a delivery. What was the hardest step?’ Record anonymized themes, not unnecessary personal details.",
+            "Group findings into observed problems, hypotheses and evidence still needed. Sketch the smallest useful workflow and test it with a fictional or consenting participant. Do not collect financial information or personal identifiers when a simple usability exercise will do."
+          ],
+          "activity": "Draft five open questions, role-play with a partner using fictional details, identify one problem, and sketch a three-step service journey.",
+          "checks": [
+            {
+              "question": "Which is less leading: ‘Do you love our app?’ or ‘What happened when you last booked?’",
+              "answer": "The second."
+            },
+            {
+              "question": "Can one interview establish all users' needs?",
+              "answer": "No."
+            },
+            {
+              "question": "What should an early prototype test?",
+              "answer": "A specific hypothesis or difficult step."
+            }
+          ],
+          "accessibility": "Rubric: questions 3, evidence 3, prototype 3, privacy 1."
+        }
+      ]
+    },
+    {
+      "id": "community",
+      "title": "SpeakOut Community",
+      "requiredReview": "Community lead and safeguarding reviewer; no new services, live registration, opportunities or clinical claims.",
+      "intendedDestination": "Public educational and facilitator resources; do not alter member roles or access rules.",
+      "referenceIds": [
+        "unicef-talk"
+      ],
+      "resources": [
+        {
+          "id": "so-res-community-family-conversation-v1",
+          "title": "A family listening routine",
+          "audience": "Parents and caregivers",
+          "minutes": 25,
+          "kind": "facilitator-guide",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Invite a calm conversation",
+            "Listen without rushing to judgement",
+            "Choose a follow-up together"
+          ],
+          "body": [
+            "Choose an ordinary moment when neither person is rushed, such as a quiet walk or time after chores. Invite conversation rather than demanding disclosure. For example, ‘Is there anything you would like me to know about your week?’ If the child declines, respect that response and leave the invitation open.",
+            "Listen to what is said and acknowledge it without immediately judging, correcting or comparing. You might ask whether the child wants help thinking through a problem or would prefer to talk. Keep the child's developmental stage in mind and use words they understand.",
+            "Agree on a small practical follow-up when appropriate, such as speaking to a teacher with the child or making time for another conversation. If a concern involves abuse, harm or urgent safety, seek appropriate safeguarding or professional help; family listening is not a substitute for those services."
+          ],
+          "activity": "Use fictional examples to practise an opening question, a listening response and an agreed follow-up. Keep real private discussions off the platform.",
+          "checks": [
+            {
+              "question": "Can a child decline a conversation?",
+              "answer": "Yes; keep the invitation open."
+            },
+            {
+              "question": "Why ask before offering advice?",
+              "answer": "It helps understand what support is wanted."
+            },
+            {
+              "question": "What if urgent safety is at risk?",
+              "answer": "Seek appropriate urgent or safeguarding support."
+            }
+          ],
+          "accessibility": "Facilitator should never require disclosure; no child data or recordings."
+        },
+        {
+          "id": "so-res-community-mentor-meeting-v1",
+          "title": "A first mentorship meeting",
+          "audience": "Adult mentors and approved participants",
+          "minutes": 35,
+          "kind": "facilitator-guide",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Set a bounded learning goal",
+            "Agree on safe communication boundaries",
+            "Record a practical next step"
+          ],
+          "body": [
+            "A mentor can help someone think through a goal or challenge, but the relationship must have a clear scope and boundaries. Start by identifying one skill or decision the participant wants to explore. Explain the meeting's purpose, time limit and what mentoring cannot provide.",
+            "Use a fictional example: a participant wants feedback on a portfolio. The mentor asks about their aim, looks at a practice project and suggests a realistic next step. They avoid promising employment, taking control of accounts, asking for money or collecting unnecessary personal information.",
+            "For minors, mentoring must happen only through approved safeguarding arrangements and accountable institutional channels. Do not arrange unsupervised private exchanges or invite a child to share contact information. Record only non-sensitive learning outcomes as permitted by the actual programme."
+          ],
+          "activity": "Role-play a 15-minute fictional meeting: goal, question, feedback, next action. Include a way to end or escalate concerns through approved channels.",
+          "checks": [
+            {
+              "question": "Can a mentor promise employment?",
+              "answer": "No."
+            },
+            {
+              "question": "What is a suitable meeting note?",
+              "answer": "An agreed learning goal and next action, without unnecessary private details."
+            },
+            {
+              "question": "How should minors participate?",
+              "answer": "Only through approved safeguarding arrangements."
+            }
+          ],
+          "accessibility": "Use fictional profiles. No direct-message or matching functionality is implied."
+        },
+        {
+          "id": "so-res-community-volunteer-action-v1",
+          "title": "Plan a small volunteer project",
+          "audience": "Adult volunteers and supervised groups",
+          "minutes": 45,
+          "kind": "facilitator-guide",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Define a problem with community input",
+            "Plan safe tasks and resources",
+            "Review results honestly"
+          ],
+          "body": [
+            "Start by asking the relevant community or institution what support is actually useful. Do not assume that a project is wanted simply because volunteers are enthusiastic. A fictional school requests help arranging reading materials; the volunteer team confirms scope, permissions and a suitable supervisor before acting.",
+            "Divide the work into tasks, owners, materials and a completion criterion. For the reading example, identify available authorized books, label the shelves, and hand the inventory to a designated staff member. Avoid photographing students or collecting their information just to make an impact report.",
+            "Afterward, record what was actually delivered, what did not happen and what the institution can maintain. A useful review includes limitations and feedback. Do not inflate the number of people helped or imply that one event guarantees a lasting outcome."
+          ],
+          "activity": "Prepare a one-page plan: need, permission, supervisor, tasks, resources, risk controls, evidence of completion, and follow-up. Do not organize a live event from this worksheet alone.",
+          "checks": [
+            {
+              "question": "What comes before selecting tasks?",
+              "answer": "Confirm the need and authorization."
+            },
+            {
+              "question": "Should photos of children be required as evidence?",
+              "answer": "No; use safe, non-identifying evidence."
+            },
+            {
+              "question": "What belongs in an honest report?",
+              "answer": "Actual outputs, limitations and follow-up."
+            }
+          ],
+          "accessibility": "Template for approved coordinators; no volunteer opportunities implied."
+        },
+        {
+          "id": "so-res-community-community-goal-v1",
+          "title": "Personal growth: a seven-day experiment",
+          "audience": "Age 13+ and adults",
+          "minutes": 25,
+          "kind": "worksheet",
+          "status": "draft",
+          "publicationAllowed": false,
+          "objectives": [
+            "Choose a realistic learning action",
+            "Track effort without ranking people",
+            "Reflect and adapt"
+          ],
+          "body": [
+            "A growth goal is easier to work on when it describes a small action under your control. Instead of ‘Become excellent at public speaking,’ choose ‘Practise explaining a familiar topic for two minutes on three days.’ You can adapt the action to access needs, time and available support.",
+            "Create a simple seven-day plan with rest days allowed. On each chosen day, note whether the action happened and one observation about the process. A missed day is information, not a failure of character. Modify the plan if it is not realistic.",
+            "At the end, ask what helped, what made the task difficult, and what you want to try next. You do not have to share personal notes with other people or compete with them. If the goal involves health or significant distress, seek suitable qualified guidance rather than using a generic worksheet as treatment."
+          ],
+          "activity": "Choose a fictional learning goal, plan three short practice sessions, and write a reflection on an imaginary missed session. Real tracking remains private.",
+          "checks": [
+            {
+              "question": "What makes an action manageable?",
+              "answer": "It is specific, realistic and under your control."
+            },
+            {
+              "question": "What does a missed day tell you?",
+              "answer": "You may need to adapt the plan or seek support."
+            },
+            {
+              "question": "Must learners publish their personal progress?",
+              "answer": "No."
+            }
+          ],
+          "accessibility": "Seven-day table with optional checkmarks; no comparative scores, public profiles or personal data."
+        }
+      ]
+    }
+  ]
+}

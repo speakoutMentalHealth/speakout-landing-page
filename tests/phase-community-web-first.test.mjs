@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {GRADES,GRADE_GROUPS,LESSONS,offerings,countSubject,filterLessons,getLesson,TRADE,PATHWAYS,SOURCES,WEEKLY_PLANS,EXTENDED_UNITS,getTermPlan,getWeeklyLesson,getTermReview,CORE_PRACTICE_UNITS,SUBJECT_STARTERS,WEEKLY_UNITS,getSubjectTerm} from '../js/community-curriculum-model.js';
+import {GRADES,GRADE_GROUPS,LESSONS,offerings,countSubject,filterLessons,getLesson,TRADE,PATHWAYS,SOURCES,WEEKLY_PLANS,EXTENDED_UNITS,getTermPlan,getWeeklyLesson,getTermReview,CORE_PRACTICE_UNITS,SUBJECT_STARTERS,WEEKLY_UNITS,getSubjectTerm,getSubjectPathways} from '../js/community-curriculum-model.js';
 import {ORIGINAL_UNITS} from '../js/community-curriculum-data.js';
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8');
 const departments=['reception','academy','library','children','wellbeing','welfare','media','events','contribution','recreation'];
@@ -34,7 +34,7 @@ test('ten differentiated static public entrances and preserved directory service
 });
 test('original content and public supplementary packs have valid, nonduplicate IDs, no approval claims and meaningful independent practice',()=>{
  assert.equal(GRADES.length,15);assert.equal(GRADE_GROUPS.length,5);
- assert.equal(ORIGINAL_UNITS.length,192);assert.equal(LESSONS.length,3032);
+ assert.equal(ORIGINAL_UNITS.length,192);assert.equal(LESSONS.length,9422);
  assert.equal(LESSONS.filter(x=>x.kind==='pack').length,46);
  assert.equal(new Set(LESSONS.map(x=>x.id)).size,LESSONS.length);
  const unique=new Set();
@@ -55,8 +55,8 @@ test('curriculum filter and coverage reflect actual lesson availability, includi
  assert.equal(filterLessons({grade:'Primary 1',subject:'Mathematics',term:'2'}).length,11);
  assert.equal(filterLessons({grade:'SS 3',subject:'Physics',term:'1'}).length,12);
  assert.equal(filterLessons({grade:'Primary 5',term:'supplementary'}).length,4);
- assert.equal(filterLessons({grade:'SS 1',subject:'French'}).length,3);
- assert.equal(countSubject('SS 1','French'),3);
+ assert.equal(filterLessons({grade:'SS 1',subject:'French'}).length,33);
+ assert.equal(countSubject('SS 1','French'),33);
  assert.equal(TRADE.length,6);assert.deepEqual(Object.keys(PATHWAYS),['Science','Humanities','Business']);
  assert.ok(offerings('JSS 1').some(g=>g.subjects.includes('Digital Technologies')));
  assert.ok(offerings('Primary 4').some(g=>g.subjects.includes('Basic Digital Literacy')));
@@ -67,7 +67,7 @@ test('curriculum filter and coverage reflect actual lesson availability, includi
 });
 test('curriculum studio stays public, explicit about its limits, and isolated from identity or protected data',()=>{
  const page=read('community-curriculum.html'),js=read('js/community-curriculum.js'),model=read('js/community-curriculum-model.js'),worker=read('community-sw.js');
- assert.match(page,/not certified, educator-approved or a complete NERDC outcome map/);
+ assert.match(page,/not certified or a complete NERDC outcome map/);
  assert.match(page,/Nursery levels are flexible readiness groupings/);
  assert.match(js,/textContent/);assert.match(js,/reveal after practice/);
  assert.doesNotMatch(js+model,/innerHTML|localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|firebase|Authorization/);
@@ -96,8 +96,10 @@ test('visual aids map to real lessons, and service pages provide direct practica
 
 test('release assets are explicitly versioned together and revalidated without broad caching',()=>{
  const version='?v=20261223-course6',assets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js"],page=read('community-curriculum.html'),worker=read('community-sw.js'),hosting=JSON.parse(read('firebase.json')).hosting;
- for(const asset of assets.slice(0,3))assert.ok(page.includes(asset+version));
- for(const asset of [assets[3],assets[5],assets[9]])assert.ok(read('js/community-curriculum.js').includes('./'+asset.split('/').pop()+version));
+ assert.ok(page.includes(assets[0]+version));
+ for(const asset of assets.slice(1,3))assert.ok(page.includes(asset+"?v=20261225-pathways1"));
+ assert.ok(read('js/community-curriculum.js').includes('./'+assets[3].split('/').pop()+'?v=20261225-pathways1'));
+ for(const asset of [assets[5],assets[9]])assert.ok(read('js/community-curriculum.js').includes('./'+asset.split('/').pop()+version));
  for(const asset of [assets[4],assets[6],assets[7],assets[8],assets[10]])assert.ok(read('js/community-curriculum-model.js').includes('./'+asset.split('/').pop()+version));
  for(const slug of departments)assert.ok(read('entrances/'+slug+'.html').includes(assets[0]+version));
  assert.ok(worker.includes("RELEASE_QUERY = '"+version+"'"));
@@ -115,7 +117,8 @@ test('all actual class/subject offerings now have term resources, but the trade 
  for(const grade of GRADES)for(const subject of new Set(offerings(grade).flatMap(g=>g.subjects))){
   if(subject==='One trade subject')continue;
   count++;
-  for(const term of [1,2,3])assert.ok(getSubjectTerm(grade,subject,term).length,grade+' '+subject+' '+term);
+  const choices=getSubjectPathways(grade,subject);
+  for(const term of [1,2,3])for(const pathway of choices.length?choices.map(c=>c.id):[null])assert.ok(getSubjectTerm(grade,subject,term,pathway).length,grade+' '+subject+' '+term);
  }
  assert.equal(count,249);
  for(const u of CORE_PRACTICE_UNITS){assert.equal(u.format,'focused-practice');assert.equal(u.reviewStatus,'educator-review-pending');assert.equal(u.title,getTermPlan(u.grade,u.term).weeks[u.week-1][u.strand==='M'?'math':'language']);assert.equal(u.checks.length,2);}

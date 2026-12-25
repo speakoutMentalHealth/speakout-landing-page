@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+<title id="title">Project evidence and decision gates</title><desc id="desc">A problem statement leads to a prototype, then simulated tests. A failed test returns to the prototype. Successful simulated tests lead to independent review, then authorized pilot decision. A pilot is not public launch.</desc>
+<rect width="960" height="560" fill="#f8fafc"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2d5973"/></marker></defs>
+<g font-family="Arial, sans-serif" fill="#19334a">
+<text x="48" y="63" font-size="33" font-weight="bold">Evidence before a community pilot</text>
+<text x="48" y="102" font-size="19">A prototype result is not permission to launch.</text>
+<g fill="#fff" stroke="#aabac9" stroke-width="2"><rect x="48" y="152" width="250" height="108" rx="14"/><rect x="355" y="152" width="250" height="108" rx="14"/><rect x="662" y="152" width="250" height="108" rx="14"/><rect x="662" y="356" width="250" height="108" rx="14"/><rect x="355" y="356" width="250" height="108" rx="14"/></g>
+<g font-size="21" font-weight="bold"><text x="68" y="188">Problem and criteria</text><text x="375" y="188">Draft prototype</text><text x="682" y="188">Simulated tests</text><text x="682" y="392">Independent review</text><text x="375" y="392">Authorized pilot</text></g>
+<g font-size="17"><text x="68" y="222">Define evidence and scope.</text><text x="375" y="222">Use fictional records.</text><text x="682" y="222">Record observed results.</text><text x="682" y="426">Check exact version.</text><text x="375" y="426">Permission and controls.</text></g>
+<g fill="none" stroke="#2d5973" stroke-width="3" marker-end="url(#arrow)"><path d="M299 206H344"/><path d="M606 206H651"/><path d="M787 261V346"/><path d="M661 410H615"/></g>
+<path d="M662 246H630V300H480V270" fill="none" stroke="#a7452a" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="491" y="325" fill="#a7452a" font-size="17" font-weight="bold">Defect? Correct and retest.</text>
+<text x="48" y="390" font-size="18" font-weight="bold">If approval is pending:</text><text x="48" y="417" font-size="17">pause real operation;</text><text x="48" y="442" font-size="17">prepare drafts offline.</text>
+<text x="48" y="523" font-size="18" font-weight="bold">A public launch requires separate acceptance and actual operational evidence.</text>
+</g></svg>

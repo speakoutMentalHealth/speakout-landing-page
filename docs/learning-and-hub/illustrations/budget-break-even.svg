@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+<title id="title">Compare total costs with a fixed charge</title><desc id="desc">Fictional book prices: A is 180 naira per book, B is 160 naira per book plus 500 naira. At 24 books A costs 4320 and B 4340; at 25 both cost 4500; at 30 A costs 5400 and B 5300.</desc>
+<rect width="960" height="560" fill="#f8fafc"/>
+<g font-family="Arial, sans-serif" fill="#19334a">
+<text x="48" y="63" font-weight="bold" font-size="32">A smaller unit price may not mean a lower total</text>
+<text x="48" y="102" font-size="19">Fictional prices · same books · no other costs</text>
+<rect x="48" y="129" width="864" height="82" rx="14" fill="#e4eef9"/>
+<text x="72" y="164" font-size="21" font-weight="bold">Offer A = ₦180 × quantity</text>
+<text x="72" y="193" font-size="21" font-weight="bold">Offer B = ₦160 × quantity + ₦500 delivery</text>
+<rect x="48" y="235" width="864" height="244" rx="14" fill="#fff" stroke="#cbd5e1"/>
+<path d="M48 292H912 M48 354H912 M48 416H912 M242 235V479 M456 235V479 M668 235V479" stroke="#cbd5e1" fill="none" stroke-width="1.5"/>
+<g font-size="21">
+<text x="67" y="270" font-weight="bold">Quantity</text><text x="349" y="270" text-anchor="middle" font-weight="bold">A total</text><text x="562" y="270" text-anchor="middle" font-weight="bold">B total</text><text x="790" y="270" text-anchor="middle" font-weight="bold">Lower cost</text>
+<text x="67" y="330">24 books</text><text x="349" y="330" text-anchor="middle">₦4,320</text><text x="562" y="330" text-anchor="middle">₦4,340</text><text x="790" y="330" text-anchor="middle" fill="#115c92" font-weight="bold">A by ₦20</text>
+<rect x="49" y="355" width="862" height="60" fill="#edf7ef"/>
+<text x="67" y="393">25 books</text><text x="349" y="393" text-anchor="middle">₦4,500</text><text x="562" y="393" text-anchor="middle">₦4,500</text><text x="790" y="393" text-anchor="middle" fill="#116b56" font-weight="bold">Equal</text>
+<text x="67" y="455">30 books</text><text x="349" y="455" text-anchor="middle">₦5,400</text><text x="562" y="455" text-anchor="middle">₦5,300</text><text x="790" y="455" text-anchor="middle" fill="#115c92" font-weight="bold">B by ₦100</text>
+</g>
+<text x="48" y="523" font-size="20" font-weight="bold">Break-even: ₦500 ÷ ₦20 saved per book = 25 books.</text>
+</g></svg>

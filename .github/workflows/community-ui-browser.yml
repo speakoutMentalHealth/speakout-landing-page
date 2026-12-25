@@ -67,6 +67,8 @@ jobs:
           node tests/community-ui-browser.mjs
           node tests/community-department-surface-browser.mjs
           node tests/community-entrance-curriculum-browser.mjs
+          node tests/community-pathway-browser.mjs
+          node tests/learning-continuity-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

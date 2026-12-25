@@ -1,0 +1,670 @@
+{
+  "id": "digital-technologies-foundations-to-capstone-v1",
+  "title": "Digital Technologies: Foundations to Capstone",
+  "category": "digital-skills",
+  "courseType": "internal",
+  "status": "draft",
+  "reviewStatus": "pending-educator-review",
+  "publicationAllowed": false,
+  "author": "SpeakOut Mental Health Outreach (AI-assisted draft)",
+  "shortDescription": "An applied senior-secondary digital technologies study programme covering computing concepts, programming reasoning, databases, web systems, defensive security, responsible design and a reviewed capstone.",
+  "description": "Original AI-assisted supplementary learning draft; independent educator and technical review required. Not an approved national curriculum, accredited course or examination. All examples are hypothetical; no live systems, credentials or private data are needed.",
+  "outcomes": [
+    "Explain computing, data and network concepts",
+    "Design and trace algorithms with boundary tests",
+    "Model structured data and reason about web systems",
+    "Evaluate privacy, accessibility and defensive controls",
+    "Document and present a tested offline prototype"
+  ],
+  "prerequisites": [
+    "Comfortable with basic arithmetic and reading instructions; paper and pseudocode are supported. Direct work on live services is neither required nor authorized."
+  ],
+  "coverUrl": "images/learning-covers/course-digital-skills-v1.png",
+  "modules": [
+    {
+      "title": "SS 1 · Term 1",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Computer architecture",
+          "content": "<h4>Concept</h4><p>A computer system combines input, processing, memory, storage and output. The CPU executes instructions; RAM temporarily holds active instructions and data, while nonvolatile storage retains files when power is removed. Input and output devices communicate information; the operating system coordinates resources. A fast CPU cannot compensate for every bottleneck: slow storage, insufficient memory or a weak connection can limit a particular task. Distinguish capacity from speed.</p><h4>Worked example</h4><p>A student opens a spreadsheet stored on a drive. The operating system loads code and cells into RAM, CPU instructions calculate totals, and the display presents the result. Saving writes the changed file back to storage.</p><h4>Practice</h4><p>If unsaved work disappears after a power loss, which kind of memory may have lost its active contents?</p><h4>Model response</h4><p>Volatile RAM. Storage normally retains previously saved files.</p><h4>Application</h4><p>Draw an input–process–memory–storage–output diagram for editing a text file and identify two different possible bottlenecks.</p><h4>Application response</h4><p>Keyboard input; CPU processing; RAM active data; drive saved file; screen output. Limited RAM and slow storage can constrain different steps.</p><h4>Learning objective</h4><p>Apply computer architecture to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use labelled device cards; students draw arrows and discuss a bottleneck without handling hardware.</p>",
+          "activity": "Draw an input–process–memory–storage–output diagram for editing a text file and identify two different possible bottlenecks."
+        },
+        {
+          "title": "Data representation and units",
+          "content": "<h4>Concept</h4><p>Computers represent information using bits. An eight-bit byte can represent 256 distinct bit patterns, but the interpretation depends on an encoding. Binary place values increase by powers of two; for example, four positions represent 8, 4, 2 and 1. File size measures how much encoded information is stored. Decimal kB means 1000 bytes; KiB means 1024 bytes. Distinguish those conventions when comparing values.</p><h4>Worked example</h4><p>The pattern 1010 represents 8 + 2 = 10 when interpreted as an unsigned binary integer. A file of 2048 bytes is 2 KiB, or 2.048 kB.</p><h4>Practice</h4><p>Convert unsigned binary 1101 to decimal.</p><h4>Model response</h4><p>8 + 4 + 1 = 13.</p><h4>Application</h4><p>Calculate the number of possible patterns for 5 bits, then express 4096 bytes in KiB and decimal kB.</p><h4>Application response</h4><p>2^5 = 32 patterns; 4 KiB; 4.096 kB.</p><h4>Learning objective</h4><p>Apply data representation and units to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Build a labelled binary-place-value chart; learners may use cards or a text table.</p>",
+          "activity": "Calculate the number of possible patterns for 5 bits, then express 4096 bytes in KiB and decimal kB."
+        },
+        {
+          "title": "Operating systems and processes concepts",
+          "content": "<h4>Concept</h4><p>An operating system manages hardware resources and provides services to applications. A process is an executing program instance, with its own execution state and resources; a stored program is not a running process. A scheduler allocates CPU time among runnable tasks, and storage management provides files. Permission boundaries constrain which resources processes may access. Multiple applications can appear to run together even when a processor shares time among them.</p><h4>Worked example</h4><p>A word processor and calculator are open. The operating system distributes processor time, accepts keyboard input, and updates the display. Closing the calculator ends its process, not the stored application.</p><h4>Practice</h4><p>Explain the difference between an application installed on disk and an open application.</p><h4>Model response</h4><p>The installed application is stored code; opening it normally starts a running process.</p><h4>Application</h4><p>Draw a timeline in which task A runs for two time slices and B runs for one, then explain why saving a file is a separate operation.</p><h4>Application response</h4><p>A, B, A is a possible schedule; saving requests persistent storage rather than merely CPU time.</p><h4>Learning objective</h4><p>Apply operating systems and processes concepts to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Mock scheduler using printed task cards; no device administration.</p>",
+          "activity": "Draw a timeline in which task A runs for two time slices and B runs for one, then explain why saving a file is a separate operation."
+        },
+        {
+          "title": "Network models",
+          "content": "<h4>Concept</h4><p>A network connects devices through communication links and shared rules called protocols. A local network may connect computers within a school; larger networks can interconnect multiple local networks. In a client–server model, a client requests a service and a server provides a response; roles depend on the interaction. A router forwards data between networks, while a switch commonly connects devices inside a local network. Network performance depends on latency, throughput and reliability, not just signal indicators.</p><h4>Worked example</h4><p>A laptop requests a learning page through a school network. A router forwards traffic toward a server, which sends a response. The page may load slowly if the server or connection is congested.</p><h4>Practice</h4><p>Which device commonly forwards traffic between different networks?</p><h4>Model response</h4><p>A router.</p><h4>Application</h4><p>Sketch a client, switch, router and remote server. Trace a request and its response; label one plausible delay.</p><h4>Application response</h4><p>Client–switch–router–remote server; return direction reversed. Delay could occur at a busy network link or server.</p><h4>Learning objective</h4><p>Apply network models to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use paper network topology with directional arrows; do not connect to real school infrastructure.</p>",
+          "activity": "Sketch a client, switch, router and remote server. Trace a request and its response; label one plausible delay."
+        },
+        {
+          "title": "Accessibility and digital ethics",
+          "content": "<h4>Concept</h4><p>Accessible digital design offers multiple ways to perceive information and operate controls. Labels and headings help navigation; colour alone should not encode meaning; keyboard-only operation helps users who cannot use a mouse. Ethical use means collecting only necessary information, obtaining appropriate authorization and explaining the purpose. A feature can be visually attractive while excluding users or exposing their data; evaluate the design against concrete needs.</p><h4>Worked example</h4><p>A classroom schedule uses icons plus words, a logical heading structure and clearly labelled links. Students can read it without depending on red-green colour differences.</p><h4>Practice</h4><p>Why should an error message include text rather than a red border alone?</p><h4>Model response</h4><p>Some users may not perceive the colour; text explains the problem.</p><h4>Application</h4><p>Audit a fictional registration screen with an unlabeled button and a required home address for a simple public quiz. Suggest two improvements and justify them.</p><h4>Application response</h4><p>Give the button a descriptive label and remove unnecessary address collection; explain accessibility and data minimization.</p><h4>Learning objective</h4><p>Apply accessibility and digital ethics to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Provide plain-text mock screens and let learners suggest equivalent keyboard actions.</p>",
+          "activity": "Audit a fictional registration screen with an unlabeled button and a required home address for a simple public quiz. Suggest two improvements and justify them."
+        }
+      ]
+    },
+    {
+      "title": "SS 1 · Term 2",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Structured algorithms",
+          "content": "<h4>Concept</h4><p>An algorithm is a finite sequence of well-defined steps for solving a problem. Inputs must be specified, operations ordered, and expected outputs described. Pseudocode focuses on logic without requiring a particular programming language. Different correct algorithms may solve the same task; test a sequence on normal and edge inputs before translating it into code.</p><h4>Worked example</h4><p>For two exam scores, READ a and b; total ← a + b; average ← total / 2; DISPLAY average. Trace a=60, b=80: total 140; average 70.</p><h4>Practice</h4><p>Write the output when a=44 and b=56.</p><h4>Model response</h4><p>Average is 50.</p><h4>Application</h4><p>Design pseudocode to calculate the total cost of quantity q at unit price p. Include a response to an invalid negative quantity.</p><h4>Application response</h4><p>IF q &lt; 0 OR p &lt; 0 show invalid; ELSE total ← q × p; display total.</p><h4>Learning objective</h4><p>Apply structured algorithms to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Trace in a three-column input/state/output table; use illustrative prices.</p>",
+          "activity": "Design pseudocode to calculate the total cost of quantity q at unit price p. Include a response to an invalid negative quantity."
+        },
+        {
+          "title": "Variables and data types",
+          "content": "<h4>Concept</h4><p>Variables name stored values that can change during execution. A data type describes a value and which operations are meaningful: integers count whole items, real numbers model decimal measurements, booleans express true/false, and strings represent text. Input often arrives as text and may need validation and conversion before computation. A student ID can contain digits yet should be treated as text because leading zeros may matter.</p><h4>Worked example</h4><p>The strings '12' and '3' concatenate to '123' in many languages; converted numbers sum to 15. The identifier '0042' must preserve its zeros.</p><h4>Practice</h4><p>Which type is best for whether a student has submitted a task?</p><h4>Model response</h4><p>Boolean (true or false).</p><h4>Application</h4><p>Design variables and types for a fictional inventory: item code '007', quantity 4, unit price 250.50, available yes. Explain one validation.</p><h4>Application response</h4><p>Code string; quantity integer; price decimal; available boolean. Reject negative quantity or invalid numeric price.</p><h4>Learning objective</h4><p>Apply variables and data types to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use typed cards; do not use real student identifiers.</p>",
+          "activity": "Design variables and types for a fictional inventory: item code '007', quantity 4, unit price 250.50, available yes. Explain one validation."
+        },
+        {
+          "title": "Selection and iteration",
+          "content": "<h4>Concept</h4><p>Selection chooses actions based on conditions; iteration repeats actions. Conditions evaluate to true or false. A loop needs a stopping rule so it cannot run forever by accident. Count-controlled loops repeat a known number of times; condition-controlled loops continue while a condition holds. Off-by-one mistakes occur when the first or last item is omitted or processed twice.</p><h4>Worked example</h4><p>For scores [48, 63, 75], repeat for each score: if score ≥ 50, increase passes by 1. Starting at zero, the result is 2.</p><h4>Practice</h4><p>How many passes for [50, 49, 50]?</p><h4>Model response</h4><p>2; equality satisfies ≥ 50.</p><h4>Application</h4><p>Write pseudocode to count how many of [3, 10, 0, 7] exceed 5 and trace the running total.</p><h4>Application response</h4><p>FOR each n IF n &gt; 5 count ← count + 1; states 0,1,1,2.</p><h4>Learning objective</h4><p>Apply selection and iteration to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Learners use a loop trace table and explain boundary value equality.</p>",
+          "activity": "Write pseudocode to count how many of [3, 10, 0, 7] exceed 5 and trace the running total."
+        },
+        {
+          "title": "Functions and decomposition",
+          "content": "<h4>Concept</h4><p>A function encapsulates one task with a name, inputs and possibly a return value. Decomposition splits a larger problem into smaller responsibilities. A useful function has a clear contract, so callers know what inputs are valid and what result to expect. Reusing a tested function reduces repeated code; it does not remove the need to test how functions interact. Avoid hidden dependence on unrelated state.</p><h4>Worked example</h4><p>A price calculator separates validateQuantity(q), subtotal(q,p) and formatTotal(amount). The subtotal function returns q × p rather than printing or reading unrelated input.</p><h4>Practice</h4><p>What does subtotal(3, 200) return?</p><h4>Model response</h4><p>600.</p><h4>Application</h4><p>Design separate functions for converting minutes to seconds and labelling a duration as short if below 60 seconds. Test with 0.5 and 1 minute.</p><h4>Application response</h4><p>seconds(m)=60m; label(s)=short if s&lt;60. 0.5→30 short; 1→60 not short.</p><h4>Learning objective</h4><p>Apply functions and decomposition to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Draw function boxes; trace passed values before coding.</p>",
+          "activity": "Design separate functions for converting minutes to seconds and labelling a duration as short if below 60 seconds. Test with 0.5 and 1 minute."
+        },
+        {
+          "title": "Test cases and debugging",
+          "content": "<h4>Concept</h4><p>Testing compares actual behaviour against an expected result defined before running code. Normal cases represent ordinary input; boundary cases exercise thresholds; invalid cases should trigger a defined response. Debugging locates the cause of a discrepancy rather than simply changing expectations. Keep a small reproducible example, inspect intermediate state and retest after the correction.</p><h4>Worked example</h4><p>A function should accept ages 1–120 in a fictional form. Test 1 and 120 as valid, 0 and 121 as invalid, and 35 as normal. If 120 is rejected, inspect the upper comparison.</p><h4>Practice</h4><p>Why include exactly 120?</p><h4>Model response</h4><p>It is the upper allowed boundary and can expose a strict-versus-inclusive comparison error.</p><h4>Application</h4><p>Create five tests for quantity 0–20, distinguishing normal, boundary and invalid cases. State expected behaviour.</p><h4>Application response</h4><p>10 valid; 0 valid; 20 valid; −1 rejected; 21 rejected.</p><h4>Learning objective</h4><p>Apply test cases and debugging to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use expected/actual/status table; never modify results to pass a test.</p>",
+          "activity": "Create five tests for quantity 0–20, distinguishing normal, boundary and invalid cases. State expected behaviour."
+        }
+      ]
+    },
+    {
+      "title": "SS 1 · Term 3",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Relational data concepts",
+          "content": "<h4>Concept</h4><p>A relational table stores rows representing entities and columns representing attributes. A primary key uniquely identifies a row; a foreign key relates a row to another table. Consistent identifiers avoid reliance on names that can repeat. Relationships describe how entities connect, such as one class containing many enrolments. Data models should match the questions and avoid collecting unrelated private information.</p><h4>Worked example</h4><p>Tables Book(bookId,title) and Loan(loanId,bookId,returnDay) connect a loan to a book through bookId. Multiple loans can reference the same book over time.</p><h4>Practice</h4><p>Which column should uniquely identify a loan?</p><h4>Model response</h4><p>loanId, the primary key.</p><h4>Application</h4><p>Sketch tables for fictional club and membership with keys and explain one-to-many or many-to-many.</p><h4>Application response</h4><p>Club clubId; Membership membershipId, clubId, fictional learnerCode. One club has many membership rows; learner can join many clubs via memberships.</p><h4>Learning objective</h4><p>Apply relational data concepts to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use entirely fictional codes; cards represent rows.</p>",
+          "activity": "Sketch tables for fictional club and membership with keys and explain one-to-many or many-to-many."
+        },
+        {
+          "title": "Spreadsheet analysis",
+          "content": "<h4>Concept</h4><p>A spreadsheet organises cells into rows and columns. Formulas refer to values by cell address; relative references change when copied, while absolute references such as $B$1 remain fixed. Functions like SUM aggregate a labelled range. Charts should state what values and units they show. Always inspect data types, missing cells and formulas before interpreting results.</p><h4>Worked example</h4><p>B2:B4 contains 100, 150, 250; =SUM(B2:B4) returns 500. If C2 is a tax-free fictional unit count and $E$1 is unit price, =C2*$E$1 copies with a fixed price reference.</p><h4>Practice</h4><p>What happens to B2 when a formula is copied down one row?</p><h4>Model response</h4><p>A relative reference normally becomes B3.</p><h4>Application</h4><p>Build a table with unit counts 2, 5, 7 at a fixed illustrative price of 120. Write a formula for each line and total.</p><h4>Application response</h4><p>Line totals 240, 600, 840; total 1680; reference the fixed price absolutely.</p><h4>Learning objective</h4><p>Apply spreadsheet analysis to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use paper or spreadsheet; all figures fictional.</p>",
+          "activity": "Build a table with unit counts 2, 5, 7 at a fixed illustrative price of 120. Write a formula for each line and total."
+        },
+        {
+          "title": "Web architecture",
+          "content": "<h4>Concept</h4><p>Web architecture separates the user interface, server-side service and data storage. A browser requests resources using HTTP; the server returns a status, headers and a body. A static site may serve existing files without a database, while a dynamic service may compute a response. Client-side restrictions improve experience but cannot replace server authorization. A useful design separates page presentation from sensitive operations.</p><h4>Worked example</h4><p>Opening a public resource page requests HTML and CSS. Submitting a members-only form sends a request to a service that must independently check whether the user may act.</p><h4>Practice</h4><p>Can hiding an edit button alone protect a record?</p><h4>Model response</h4><p>No; the server must enforce authorization.</p><h4>Application</h4><p>Draw a public article request and a protected edit request. Label where permission must be checked.</p><h4>Application response</h4><p>Public browser→server→article; protected request→server authentication/authorization→allowed storage action, or rejection.</p><h4>Learning objective</h4><p>Apply web architecture to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use paper flow diagrams only; no live credentials or production access.</p>",
+          "activity": "Draw a public article request and a protected edit request. Label where permission must be checked."
+        },
+        {
+          "title": "Privacy and identity protection",
+          "content": "<h4>Concept</h4><p>Privacy protects people's information; identity protection helps stop unauthorized impersonation. A service should collect only the fields needed for a stated purpose. Authentication checks who is requesting access; authorization checks what they are allowed to do. Unique credentials and appropriate additional verification reduce account compromise risk. Do not share recovery codes or ask learners to reveal real passwords.</p><h4>Worked example</h4><p>A public study timetable needs no home address or identity document. An approved student dashboard needs identity verification and permission checks before showing private progress.</p><h4>Practice</h4><p>What is the difference between authentication and authorization?</p><h4>Model response</h4><p>Authentication verifies identity; authorization decides permitted actions.</p><h4>Application</h4><p>For a fictional resource feedback form, classify topic, rating, home address and real password by necessity. Explain what to exclude.</p><h4>Application response</h4><p>Topic and rating may support feedback; exclude home address and password as unnecessary; optional anonymous use.</p><h4>Learning objective</h4><p>Apply privacy and identity protection to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Discuss fictional scenarios only; never collect credentials in class.</p>",
+          "activity": "For a fictional resource feedback form, classify topic, rating, home address and real password by necessity. Explain what to exclude."
+        },
+        {
+          "title": "Design and evaluate a small application",
+          "content": "<h4>Concept</h4><p>A small application project begins with a user need, measurable requirements and a narrow scope. Create a wireframe, identify inputs and outputs, then design test cases before building. Success means the application solves the stated problem and handles errors, not that it has many features. Document limitations and data protection choices. A prototype can be paper-based and still provide useful feedback.</p><h4>Worked example</h4><p>A fictional revision planner lists topics and lets a learner mark a task complete. A first prototype stores only local task labels and completion flags; it does not require a login or personal profile.</p><h4>Practice</h4><p>Give one testable requirement for the revision planner.</p><h4>Model response</h4><p>For example, marking a task complete visibly changes its state.</p><h4>Application</h4><p>Sketch a lost-property noticeboard prototype using fictional item categories; define two requirements, two tests and one privacy constraint.</p><h4>Application response</h4><p>List and filter fictional item types; test empty list and category match; do not show names, contact details or precise locations.</p><h4>Learning objective</h4><p>Apply design and evaluate a small application to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Paper wireframe or local prototype; note that offline does not imply a secure private vault.</p>",
+          "activity": "Sketch a lost-property noticeboard prototype using fictional item categories; define two requirements, two tests and one privacy constraint."
+        }
+      ]
+    },
+    {
+      "title": "SS 2 · Term 1",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Binary and logic gates",
+          "content": "<h4>Concept</h4><p>Boolean logic uses true and false values. NOT reverses a value, AND is true only when both inputs are true, and OR is true when at least one is true. Truth tables enumerate every input combination. Logic gates implement these operations in digital circuits; their conceptual behaviour can be studied without physical electronics. A binary digit can represent a logical value in a chosen model.</p><h4>Worked example</h4><p>For A=1 and B=0, A AND B=0, A OR B=1, NOT A=0. The expression (A OR B) AND NOT B evaluates to 1.</p><h4>Practice</h4><p>Evaluate NOT (1 AND 0).</p><h4>Model response</h4><p>1.</p><h4>Application</h4><p>Complete the four-row truth table for A AND NOT B.</p><h4>Application response</h4><p>00→0, 01→0, 10→1, 11→0.</p><h4>Learning objective</h4><p>Apply binary and logic gates to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Paper truth tables only, no wiring or live equipment.</p>",
+          "activity": "Complete the four-row truth table for A AND NOT B."
+        },
+        {
+          "title": "Data structures concepts",
+          "content": "<h4>Concept</h4><p>A data structure organises values for particular operations. An array stores an ordered sequence; a record groups named related fields; a stack follows last-in-first-out; a queue follows first-in-first-out. Choosing a structure depends on access pattern and required operations, not its name. One structure can model a real situation only when its assumptions are suitable.</p><h4>Worked example</h4><p>A print-job list processed in arrival order is a queue. An undo history that reverses the latest change first resembles a stack.</p><h4>Practice</h4><p>Which structure fits undoing the most recent drawing action first?</p><h4>Model response</h4><p>A stack.</p><h4>Application</h4><p>Place jobs A, B, C in a queue, remove one, add D, then list remaining order. Compare with a stack.</p><h4>Application response</h4><p>Queue removes A, remaining B,C,D; stack would remove C and then contain A,B,D (top D).</p><h4>Learning objective</h4><p>Apply data structures concepts to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Act out queues using letter cards and permit non-movement alternatives.</p>",
+          "activity": "Place jobs A, B, C in a queue, remove one, add D, then list remaining order. Compare with a stack."
+        },
+        {
+          "title": "Network addressing concepts",
+          "content": "<h4>Concept</h4><p>Network addresses help identify endpoints for delivery within a network model. IPv4 addresses are 32-bit values generally written as four decimal octets; IPv6 addresses use 128 bits. Names such as domains can be resolved to addresses using DNS. An address identifies a network destination, not necessarily a particular human. Private address ranges can be reused within separate networks; routers and other network services handle forwarding.</p><h4>Worked example</h4><p>A browser resolving example.test in a fictional network gets a server address, then attempts a connection. If DNS fails, the domain request may fail even when the network link is working.</p><h4>Practice</h4><p>What service translates a domain name into an IP address in a typical network?</p><h4>Model response</h4><p>DNS.</p><h4>Application</h4><p>Given documentation examples 192.0.2.10 and 192.0.2.20, explain why different endpoint addresses matter; describe a possible DNS failure symptom.</p><h4>Application response</h4><p>They identify distinct destinations in the model; name lookup can fail without establishing a server failure.</p><h4>Learning objective</h4><p>Apply network addressing concepts to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use documentation-only examples; no network scanning or live probing.</p>",
+          "activity": "Given documentation examples 192.0.2.10 and 192.0.2.20, explain why different endpoint addresses matter; describe a possible DNS failure symptom."
+        },
+        {
+          "title": "Software lifecycle",
+          "content": "<h4>Concept</h4><p>Software development moves from understanding needs to design, implementation, testing, deployment and maintenance. These activities can recur as feedback arrives. Version control preserves changes and enables review, while tests provide evidence about behaviour. A release should have clear acceptance criteria and a way to correct or reverse problems. A prototype is a learning tool, not evidence that all production needs are met.</p><h4>Worked example</h4><p>A fictional homework reminder prototype first tests the list interface; feedback leads to a simpler filter; a later release tests reminders before enabling them.</p><h4>Practice</h4><p>Which activity helps check whether a change meets requirements?</p><h4>Model response</h4><p>Testing against explicit acceptance criteria.</p><h4>Application</h4><p>Plan stages for a paper school-event calendar and identify two review checkpoints.</p><h4>Application response</h4><p>Needs and design review; prototype; tests; reviewed release; maintenance. Check understandable dates and correct filtering before release.</p><h4>Learning objective</h4><p>Apply software lifecycle to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Learners draft a lifecycle board; no actual publishing required.</p>",
+          "activity": "Plan stages for a paper school-event calendar and identify two review checkpoints."
+        },
+        {
+          "title": "Privacy by design",
+          "content": "<h4>Concept</h4><p>Privacy by design considers data protection from the first requirement through operation and deletion. A system should specify why each field is collected, who can see it, when it is no longer needed and how errors are corrected. Default settings should avoid unnecessary exposure. Reducing data collected also reduces the amount at risk during a breach. Design for safe, authorized access rather than expecting users to configure everything.</p><h4>Worked example</h4><p>A fictional library feedback form allows anonymous comments on resource quality, avoids learner IDs and deletes test data after the agreed review period.</p><h4>Practice</h4><p>Why set a retention period?</p><h4>Model response</h4><p>To avoid keeping data beyond its necessary purpose.</p><h4>Application</h4><p>Redesign a fictional feedback form with name, school, topic, rating and phone number. Keep only necessary fields and describe a retention decision.</p><h4>Application response</h4><p>Topic and rating suffice for anonymous resource feedback; avoid identifying fields; define review-period deletion with authorized policy.</p><h4>Learning objective</h4><p>Apply privacy by design to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use fictional fields and no real attendees; policy decisions require actual institutional review.</p>",
+          "activity": "Redesign a fictional feedback form with name, school, topic, rating and phone number. Keep only necessary fields and describe a retention decision."
+        }
+      ]
+    },
+    {
+      "title": "SS 2 · Term 2",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Arrays and records",
+          "content": "<h4>Concept</h4><p>An array represents an indexed sequence of items; a record groups named fields for one entity. Lists of records combine order and structured attributes. Index numbering depends on the language; many start at zero. Before accessing a position, check the index is valid. When filtering records, use a clearly defined field rather than assuming all values have the same meaning.</p><h4>Worked example</h4><p>In a zero-indexed array ['red','green','blue'], index 1 is green. A book record can hold code B01, title and available flag.</p><h4>Practice</h4><p>What is the last valid index of a zero-indexed array with five items?</p><h4>Model response</h4><p>4.</p><h4>Application</h4><p>Filter fictional records A(available=true), B(false), C(true). List codes then count.</p><h4>Application response</h4><p>A,C; count 2.</p><h4>Learning objective</h4><p>Apply arrays and records to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Trace using row cards; distinguish a list index from a persistent code.</p>",
+          "activity": "Filter fictional records A(available=true), B(false), C(true). List codes then count."
+        },
+        {
+          "title": "Search and sort concepts",
+          "content": "<h4>Concept</h4><p>Linear search checks items one by one until a match is found or the list ends. Binary search repeatedly narrows a sorted list by comparing the target with a middle value. Binary search requires compatible ordering; applying it to unsorted data may fail. Sorting arranges values by a chosen key, possibly preserving or changing the order of equal keys depending on the algorithm. State what comparison you count.</p><h4>Worked example</h4><p>Find 7 in [2,4,7,9,12]: linear search checks 2,4,7. Binary search checks the middle item 7 first. This example does not mean binary search always finds a match immediately.</p><h4>Practice</h4><p>Why must a list be sorted for binary search?</p><h4>Model response</h4><p>The middle comparison only determines which half can contain the target if the ordering is consistent.</p><h4>Application</h4><p>Find 11 in [1,3,5,7,9,11,13] by binary search; list compared middle values.</p><h4>Application response</h4><p>7, then 11 (depending on conventional midpoint).</p><h4>Learning objective</h4><p>Apply search and sort concepts to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Students keep search intervals on paper, including a missing target test.</p>",
+          "activity": "Find 11 in [1,3,5,7,9,11,13] by binary search; list compared middle values."
+        },
+        {
+          "title": "Modular programming",
+          "content": "<h4>Concept</h4><p>Modular programming divides code into components with clear responsibilities and interfaces. A module may expose a function or a set of related operations while keeping implementation details internal. Cohesion means a module's responsibilities belong together; coupling refers to dependencies between modules. Explicit input/output contracts make replacement and tests easier. Decomposition should simplify reasoning rather than create unnecessary layers.</p><h4>Worked example</h4><p>A library prototype separates catalogue lookup, validation and interface rendering. A renderer receives records instead of fetching private data directly.</p><h4>Practice</h4><p>Why pass records to a display module instead of giving it unrestricted database access?</p><h4>Model response</h4><p>It limits responsibilities and dependencies and makes rendering testable with safe fixtures.</p><h4>Application</h4><p>Propose modules for a study planner that adds, lists and completes tasks; identify one contract for each.</p><h4>Application response</h4><p>Task validation, state operations, renderer; validate text, add/complete given ID, render given safe list.</p><h4>Learning objective</h4><p>Apply modular programming to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use diagram and callable pseudocode; do not require a live database.</p>",
+          "activity": "Propose modules for a study planner that adds, lists and completes tasks; identify one contract for each."
+        },
+        {
+          "title": "Database relationships",
+          "content": "<h4>Concept</h4><p>A relationship links entities using keys. A one-to-many relationship is represented by a foreign key on the many side; a many-to-many relationship usually uses a linking table. Referential integrity means references point to valid existing records. Unique constraints prevent duplicate identities or duplicate links when the business rules require it. Avoid names as keys when names may change or repeat.</p><h4>Worked example</h4><p>Students and courses are many-to-many. Enrolment(studentCode,courseCode) links them, and a unique pair prevents the same fictional student enrolling twice in one course.</p><h4>Practice</h4><p>Where do foreign keys belong in an enrolment linking table?</p><h4>Model response</h4><p>studentCode and courseCode reference their respective entity tables.</p><h4>Application</h4><p>Design a linking table for Book and Topic where books have multiple topics. Explain uniqueness and missing-topic handling.</p><h4>Application response</h4><p>BookTopic(bookId,topicId), unique pair; reject references to nonexistent topic IDs.</p><h4>Learning objective</h4><p>Apply database relationships to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use fictional identifiers; no personal student data.</p>",
+          "activity": "Design a linking table for Book and Topic where books have multiple topics. Explain uniqueness and missing-topic handling."
+        },
+        {
+          "title": "Query reasoning on fictional records",
+          "content": "<h4>Concept</h4><p>Queries select, filter, group and combine data according to explicit conditions. A filter keeps rows satisfying a condition; projection keeps selected columns; aggregation summarises values. Grouping changes the unit of analysis from individual rows to categories. Always check whether duplicates, missing values or a join could distort counts. Practice with fictional tables before any real system.</p><h4>Worked example</h4><p>Records A: fiction 2, B: science 5, C: fiction 3. Grouping by category and summing copies yields fiction 5 and science 5.</p><h4>Practice</h4><p>What is the result of selecting records with copies &gt; 3?</p><h4>Model response</h4><p>Only B (science, 5).</p><h4>Application</h4><p>Given rows X: art 4, Y: art 2, Z: science 6, filter copies≥3 and group by category.</p><h4>Application response</h4><p>Art 4; science 6. Y excluded.</p><h4>Learning objective</h4><p>Apply query reasoning on fictional records to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use printed table; no write queries or real database access.</p>",
+          "activity": "Given rows X: art 4, Y: art 2, Z: science 6, filter copies≥3 and group by category."
+        }
+      ]
+    },
+    {
+      "title": "SS 2 · Term 3",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Web client server and HTTP concepts",
+          "content": "<h4>Concept</h4><p>HTTP is a request-response protocol. A request includes a method, target and headers; responses include status codes, headers and often content. GET is intended for retrieving a representation without requesting a state change; POST can submit data for processing. Status codes indicate broad outcomes, such as 200 success, 404 not found and 403 forbidden. HTTPS protects data in transit between endpoints under its security assumptions but does not alone guarantee trustworthy content or permission checks.</p><h4>Worked example</h4><p>A browser GETs a public lesson and receives 200. A protected edit request received from an authenticated but unauthorized user returns 403.</p><h4>Practice</h4><p>What status commonly indicates a requested resource was not found?</p><h4>Model response</h4><p>404.</p><h4>Application</h4><p>Design expected responses for a public existing lesson, missing lesson and protected edit denied to an authenticated learner.</p><h4>Application response</h4><p>200, 404, 403 respectively; never expose private contents in denial.</p><h4>Learning objective</h4><p>Apply web client server and http concepts to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use fictional URL labels; no live endpoint probing.</p>",
+          "activity": "Design expected responses for a public existing lesson, missing lesson and protected edit denied to an authenticated learner."
+        },
+        {
+          "title": "Secure authentication principles",
+          "content": "<h4>Concept</h4><p>Authentication establishes that a request is associated with a claimed identity, while authorization determines whether an action is permitted. Passwords should not be shared or stored in readable form; established identity systems provide password-handling mechanisms. Additional authentication factors can reduce some compromise risks. Account recovery must be treated with similar care, because recovery can grant access. Never put secrets in client application source or public repositories.</p><h4>Worked example</h4><p>A fictional learner signs in to view their own progress. The server uses the authenticated account and checks record ownership. A different learner must not gain access by changing an ID in a request.</p><h4>Practice</h4><p>Why must server authorization occur even after login?</p><h4>Model response</h4><p>A logged-in user may lack permission for another record or restricted action.</p><h4>Application</h4><p>Write four expected access outcomes: guest views public resource, guest views private progress, learner views own progress, learner views another learner's progress.</p><h4>Application response</h4><p>Allow public; deny guest private; allow own if policy permits; deny other.</p><h4>Learning objective</h4><p>Apply secure authentication principles to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Paper access matrix; do not test a real service or ask for passwords.</p>",
+          "activity": "Write four expected access outcomes: guest views public resource, guest views private progress, learner views own progress, learner views another learner's progress."
+        },
+        {
+          "title": "Accessibility testing",
+          "content": "<h4>Concept</h4><p>Accessibility testing evaluates whether a digital interface supports different ways of perceiving and interacting. Automated checks can identify some problems such as missing labels, but manual keyboard and screen-reader checks reveal others. Test logical focus order, visible focus, text contrast, meaningful control names and error feedback. Do not interpret one automated score as proof of accessibility; record observed evidence and limitations.</p><h4>Worked example</h4><p>A form's ‘Submit’ button has a name, but tab navigation skips a required field. A manual keyboard test catches the issue even if the button passes a label check.</p><h4>Practice</h4><p>Why is an automated accessibility score insufficient?</p><h4>Model response</h4><p>It covers only some issues and cannot establish usable interaction for everyone.</p><h4>Application</h4><p>Plan a test for an unlabeled search field, colour-only error and inaccessible menu. State expected accessible behaviour.</p><h4>Application response</h4><p>Named field, textual error, keyboard-operable menu with visible focus.</p><h4>Learning objective</h4><p>Apply accessibility testing to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use paper cases or local prototype; students may describe rather than demonstrate keyboard use.</p>",
+          "activity": "Plan a test for an unlabeled search field, colour-only error and inaccessible menu. State expected accessible behaviour."
+        },
+        {
+          "title": "Ethical data analysis",
+          "content": "<h4>Concept</h4><p>Ethical data analysis asks whether data collection is appropriate and whether conclusions follow from evidence. Data may omit groups, contain errors or reflect biased sampling. An average can hide important differences; correlation does not establish causation. Use aggregate or fictional examples when personal records are unnecessary. Report uncertainty, methods and limitations rather than using numbers to claim an unsupported judgement about people.</p><h4>Worked example</h4><p>Five fictional respondents report study minutes 10, 10, 10, 10, 60. Mean 20; median 10. The mean is influenced by the high observation and does not establish what works for all students.</p><h4>Practice</h4><p>Why does the mean differ from the median here?</p><h4>Model response</h4><p>The high 60-minute value increases the mean.</p><h4>Application</h4><p>For sample [2,2,3,3,10], calculate mean and median and explain one limitation.</p><h4>Application response</h4><p>Mean 4; median 3; small sample and high value limit conclusions.</p><h4>Learning objective</h4><p>Apply ethical data analysis to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use synthetic counts; no ranking real learners or collecting health data.</p>",
+          "activity": "For sample [2,2,3,3,10], calculate mean and median and explain one limitation."
+        },
+        {
+          "title": "Prototype a service with documentation",
+          "content": "<h4>Concept</h4><p>A prototype should demonstrate a coherent interaction with a clear scope, test evidence and operating instructions. Explain what the prototype does and does not do. Document inputs, outputs, assumptions, errors and known limitations; use version control for code changes where available. A service is not production-ready merely because a demo succeeds. Feedback should lead to a small, traceable revision.</p><h4>Worked example</h4><p>A fictional transport timetable prototype uses fixed routes and no live tracking. The README explains how to run it, what data are fictional and how to test search for a missing route.</p><h4>Practice</h4><p>Why document fictional data?</p><h4>Model response</h4><p>So users do not mistake the demonstration for real availability or tracking.</p><h4>Application</h4><p>Prepare README headings for a paper library search prototype and three expected test outcomes.</p><h4>Application response</h4><p>Purpose, setup, usage, data assumptions, tests, limitations; exact match, missing query, empty query.</p><h4>Learning objective</h4><p>Apply prototype a service with documentation to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Paper, local HTML or pseudocode accepted; no actual member registration.</p>",
+          "activity": "Prepare README headings for a paper library search prototype and three expected test outcomes."
+        }
+      ]
+    },
+    {
+      "title": "SS 3 · Term 1",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Computational complexity introduction",
+          "content": "<h4>Concept</h4><p>Computational complexity describes how resource use changes as input size grows. An algorithm that checks every item typically uses O(n) comparisons; a nested all-pairs loop may use O(n²). O(log n) describes repeated halving in a compatible search. Big-O is an upper-bound growth description, not a stopwatch reading or exact operation count. Constants, hardware and input distribution can matter for practical performance.</p><h4>Worked example</h4><p>A linear scan of 100 items can check up to 100; a nested loop visiting each ordered pair can check 10,000. Doubling n doubles the linear upper count but quadruples the pair count.</p><h4>Practice</h4><p>How many ordered pair iterations for n=20 in the full nested model?</p><h4>Model response</h4><p>400.</p><h4>Application</h4><p>Compare counts for n=10,20,40 for a scan and full pair loop. Explain growth.</p><h4>Application response</h4><p>10/20/40 and 100/400/1600; linear doubles, quadratic quadruples.</p><h4>Learning objective</h4><p>Apply computational complexity introduction to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Graph counts on paper; do not treat complexity as literal runtime.</p>",
+          "activity": "Compare counts for n=10,20,40 for a scan and full pair loop. Explain growth."
+        },
+        {
+          "title": "Algorithm tradeoffs",
+          "content": "<h4>Concept</h4><p>Algorithm tradeoffs involve time, memory, correctness, implementation effort and input assumptions. A lookup table may use extra memory to avoid repeated computation; sorting once may improve repeated searches but costs setup work. Choose a method based on expected workloads and validate it against actual requirements. A faster result that is incorrect or violates access constraints is not a successful optimization.</p><h4>Worked example</h4><p>For one lookup in a small unsorted list, linear search is straightforward. For many lookups in a stable large list, sorting followed by binary search may be beneficial, while a keyed index can be another option.</p><h4>Practice</h4><p>Why might sorting be wasteful for one lookup?</p><h4>Model response</h4><p>It adds setup work that a single linear scan might avoid.</p><h4>Application</h4><p>Compare one search in 20 records with 1000 searches in a stable large catalogue. Recommend a strategy and note memory/maintenance cost.</p><h4>Application response</h4><p>Linear for small one-time search; consider sorted/indexed lookup for many repeated queries; setup, storage, updates matter.</p><h4>Learning objective</h4><p>Apply algorithm tradeoffs to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use workload cards rather than timing claims about unspecified hardware.</p>",
+          "activity": "Compare one search in 20 records with 1000 searches in a stable large catalogue. Recommend a strategy and note memory/maintenance cost."
+        },
+        {
+          "title": "Data modelling and integrity",
+          "content": "<h4>Concept</h4><p>Data modelling defines entities, attributes, relationships, constraints and lifecycle. Integrity includes valid types, required fields, unique identifiers and references to existing records. Constraints should be enforced where authoritative data is stored or processed, not only in the interface. Changes may need validation across several related records. A model should represent the smallest appropriate amount of personal information.</p><h4>Worked example</h4><p>A fictional library uses Book, Copy and Loan. A copy references an existing book; a loan references an available copy; the system should not permit two overlapping active loans for the same copy.</p><h4>Practice</h4><p>Which constraint prevents a copy referencing a nonexistent book?</p><h4>Model response</h4><p>Referential integrity (foreign-key constraint or equivalent authoritative check).</p><h4>Application</h4><p>Model a fictional lab equipment booking with equipment ID, booking ID and interval; specify two integrity rules.</p><h4>Application response</h4><p>Valid equipment ID, valid interval start&lt;end, no incompatible active bookings; enforce server-side.</p><h4>Learning objective</h4><p>Apply data modelling and integrity to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use fake times and categories; no real school schedules.</p>",
+          "activity": "Model a fictional lab equipment booking with equipment ID, booking ID and interval; specify two integrity rules."
+        },
+        {
+          "title": "Network reliability",
+          "content": "<h4>Concept</h4><p>Network reliability concerns whether a service can be reached and operates as expected over time. Latency measures delay, throughput measures delivery rate, and availability measures successful service over a defined window. A failure may originate in the client, network, server or dependency. Timeouts and bounded retries can help transient failures, but retrying unsafe mutations or repeatedly retrying a capacity failure can worsen problems. Report the observed failure rather than guessing its source.</p><h4>Worked example</h4><p>A fictional resource request succeeds on 98 of 100 checks. Observed success in this sample is 98%; it does not establish long-term availability. Two failures require investigation.</p><h4>Practice</h4><p>Why should you avoid unlimited retries?</p><h4>Model response</h4><p>They can increase load, duplicate actions or delay failure handling.</p><h4>Application</h4><p>A monitor records 45 successful of 50 requests. Calculate the observed success rate and propose two distinct things to investigate.</p><h4>Application response</h4><p>90%; examine connection or server/dependency health; sample is not long-term SLA.</p><h4>Learning objective</h4><p>Apply network reliability to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>No live service load testing; paper observations only.</p>",
+          "activity": "A monitor records 45 successful of 50 requests. Calculate the observed success rate and propose two distinct things to investigate."
+        },
+        {
+          "title": "Software architecture",
+          "content": "<h4>Concept</h4><p>Software architecture describes major components, their boundaries and interactions. A layered design may separate presentation, application logic and data access. Components should communicate through defined contracts; data validation and permission checks must remain in authoritative layers. Architecture tradeoffs include maintainability, deployment complexity, fault isolation, performance and costs. A simple single service can be suitable for a small project.</p><h4>Worked example</h4><p>A study planner has a browser UI, application service validating requests and storage component. Its UI may be replaced without changing the storage schema if contracts stay stable.</p><h4>Practice</h4><p>Which layer should enforce restricted changes to stored records?</p><h4>Model response</h4><p>The authoritative application/data layer, not the presentation alone.</p><h4>Application</h4><p>Sketch a three-layer book search prototype showing read request, validated parameters and result; identify failure handling.</p><h4>Application response</h4><p>UI input→service validation→data access→service response→UI; handle missing/invalid/error safely.</p><h4>Learning objective</h4><p>Apply software architecture to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use block diagrams and label trust boundaries.</p>",
+          "activity": "Sketch a three-layer book search prototype showing read request, validated parameters and result; identify failure handling."
+        }
+      ]
+    },
+    {
+      "title": "SS 3 · Term 2",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Testing boundary cases",
+          "content": "<h4>Concept</h4><p>Boundary tests focus on points where behaviour changes, including smallest and largest permitted values, empty collections and equality thresholds. Equivalence partitioning groups inputs expected to behave similarly, allowing targeted representative tests. Include invalid input, not merely happy paths. Tests should define expected results, then record actual results and retest fixes. A test suite cannot prove absence of every defect.</p><h4>Worked example</h4><p>A workshop accepts 1–25 seats. Tests 0,1,25,26 cover boundaries; 12 is a normal representative. A missing input should receive an understandable validation response.</p><h4>Practice</h4><p>Why test 25 rather than only 24?</p><h4>Model response</h4><p>25 is the inclusive maximum and may expose an off-by-one bug.</p><h4>Application</h4><p>Define six expected cases for an integer score 0–100: two normal/boundary and invalid/missing as appropriate.</p><h4>Application response</h4><p>Examples 0,100,50 accepted; −1,101,missing rejected.</p><h4>Learning objective</h4><p>Apply testing boundary cases to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>No real order placement; create expected/actual table.</p>",
+          "activity": "Define six expected cases for an integer score 0–100: two normal/boundary and invalid/missing as appropriate."
+        },
+        {
+          "title": "Structured data processing",
+          "content": "<h4>Concept</h4><p>Structured data processing separates parsing, validation, transformation and output. Parsing reads the representation; validation checks required fields and types; transformation applies a defined rule; output should preserve meaningful labels. Missing or invalid data require an explicit policy rather than silent conversion to zero. Keep original data intact where appropriate and use a small reproducible fixture to test the pipeline.</p><h4>Worked example</h4><p>Input rows A: '4', B: 'bad', C: '6'. Convert valid integer strings, flag B and sum valid rows to 10; report that one row was excluded.</p><h4>Practice</h4><p>Why not silently treat 'bad' as zero?</p><h4>Model response</h4><p>It hides an error and can distort downstream results.</p><h4>Application</h4><p>Process fictional rows X:2, Y:missing, Z:5. Return valid total and count excluded.</p><h4>Application response</h4><p>Total 7, one excluded; report missing value without guessing.</p><h4>Learning objective</h4><p>Apply structured data processing to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use synthetic records, not private data.</p>",
+          "activity": "Process fictional rows X:2, Y:missing, Z:5. Return valid total and count excluded."
+        },
+        {
+          "title": "Database normalization concepts",
+          "content": "<h4>Concept</h4><p>Database normalization organizes data to reduce avoidable redundancy and update anomalies. First normal form is commonly introduced as values organized into atomic fields and rows; second normal form addresses partial dependency on a composite key; third normal form reduces transitive dependencies among non-key attributes. Actual design depends on meaningful functional dependencies. Normalize for integrity, while intentional duplication requires explicit maintenance rules.</p><h4>Worked example</h4><p>A Loan table repeats book title for every loan. Put title in Book(bookId,title) and keep Loan(loanId,bookId,date) so a title correction happens in one place.</p><h4>Practice</h4><p>What problem occurs if a title changes in only one repeated loan row?</p><h4>Model response</h4><p>An update anomaly creates inconsistent data.</p><h4>Application</h4><p>Split fictional Order(orderId,itemId,itemName,qty) where itemId determines itemName. State new keys and linkage.</p><h4>Application response</h4><p>Item(itemId,itemName); OrderLine(orderId,itemId,qty), appropriate composite key if one line per item, itemId foreign key.</p><h4>Learning objective</h4><p>Apply database normalization concepts to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Explain functional dependencies using fictional tables and no actual records.</p>",
+          "activity": "Split fictional Order(orderId,itemId,itemName,qty) where itemId determines itemName. State new keys and linkage."
+        },
+        {
+          "title": "Interface usability and accessibility",
+          "content": "<h4>Concept</h4><p>Usability evaluates whether specified users can complete important tasks effectively and understand feedback. Accessibility ensures people with diverse abilities can perceive and operate the interface. Formative tests use clear tasks with observers noting errors and obstacles, not coaching every action. Record anonymized findings and prioritise issues by task impact. One successful participant or automated score cannot establish universal usability.</p><h4>Worked example</h4><p>A fictional catalogue user should find a book by topic. They miss a filter because its label is vague; revise the label and test the same task again, using keyboard and screen-reader pathways where available.</p><h4>Practice</h4><p>Why avoid coaching the participant through every step?</p><h4>Model response</h4><p>It masks obstacles users may encounter independently.</p><h4>Application</h4><p>Create two task tests for a fictional study planner, including an accessible alternative and a completion criterion.</p><h4>Application response</h4><p>Find next task; mark complete and confirm text feedback; keyboard/reader route; success when state and label correct.</p><h4>Learning objective</h4><p>Apply interface usability and accessibility to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use consenting adult or fictional role-play; no sensitive recording.</p>",
+          "activity": "Create two task tests for a fictional study planner, including an accessible alternative and a completion criterion."
+        },
+        {
+          "title": "Security threat modelling for defense",
+          "content": "<h4>Concept</h4><p>Defensive threat modelling identifies assets, system entry points, trust boundaries, plausible risks and mitigations. Start from what must be protected and the allowed actions. Consider accidental disclosure, unauthorized access, compromised accounts and service interruption. Prioritize based on likelihood and impact under stated assumptions. Verify defensive controls with controlled negative tests, not attempts against real systems. Document residual risk.</p><h4>Worked example</h4><p>A fictional grade viewer stores private records. A threat is one learner reading another's record; mitigation is authoritative ownership and role checks, tested with synthetic accounts and expected denial.</p><h4>Practice</h4><p>What should a threat model identify before choosing controls?</p><h4>Model response</h4><p>Assets, allowed access and trust boundaries.</p><h4>Application</h4><p>For a local study notebook, identify two assets, two risks and two defensive controls.</p><h4>Application response</h4><p>Notes and account credentials; unauthorized access and accidental loss; appropriate access controls, safe backup/recovery plan.</p><h4>Learning objective</h4><p>Apply security threat modelling for defense to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>No offensive testing or live targets; paper-based defensive scenarios only.</p>",
+          "activity": "For a local study notebook, identify two assets, two risks and two defensive controls."
+        }
+      ]
+    },
+    {
+      "title": "SS 3 · Term 3",
+      "description": "Five teaching clusters with worked models and practical application tasks.",
+      "lessons": [
+        {
+          "title": "Project requirements",
+          "content": "<h4>Concept</h4><p>A project requirement describes a needed observable result or constraint. Functional requirements specify behaviour; non-functional requirements describe qualities such as accessibility, reliability and privacy. Acceptance criteria state how a reviewer will know the requirement is met. Prioritization distinguishes must-have from desirable features, preventing unlimited scope. Validate requirements with appropriate stakeholders without collecting unrelated personal details.</p><h4>Worked example</h4><p>A fictional revision library must filter by subject; a measurable acceptance criterion is that selecting Mathematics shows only matching fictional items. A non-functional criterion is keyboard access to filtering.</p><h4>Practice</h4><p>Which is stronger: 'make it good' or 'filter results by selected subject'?</p><h4>Model response</h4><p>The second, because it can be tested.</p><h4>Application</h4><p>Define two functional and two non-functional requirements for a paper event guide, with one test each.</p><h4>Application response</h4><p>List/filter fictional events; keyboard navigation and clear error labels; expected tests for each.</p><h4>Learning objective</h4><p>Apply project requirements to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use fictional directory and no sign-ups; peer review requirements.</p>",
+          "activity": "Define two functional and two non-functional requirements for a paper event guide, with one test each."
+        },
+        {
+          "title": "Evaluate alternative designs",
+          "content": "<h4>Concept</h4><p>Design alternatives should be compared against agreed criteria rather than personal preference. Criteria can include user fit, cost, complexity, privacy, accessibility and maintainability. A decision matrix makes assumptions and tradeoffs explicit; numerical weights are modelling choices, not facts. Compare at least two viable options, use consistent scoring, and look for conditions that would change the decision.</p><h4>Worked example</h4><p>Option A is a static guide with low ongoing complexity; option B adds authenticated tracking but needs account and data safeguards. If tracking is not required, A may be preferable under a low-resource constraint.</p><h4>Practice</h4><p>Why should design weights be explained?</p><h4>Model response</h4><p>They reflect priorities and assumptions and can change the decision.</p><h4>Application</h4><p>Compare paper prototype and local web prototype for a fictional registration flow using three criteria, each scored 1–3 with reasons.</p><h4>Application response</h4><p>Any consistent justified matrix; paper low cost/access, web interaction fidelity; choose relative to goal.</p><h4>Learning objective</h4><p>Apply evaluate alternative designs to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Explain that a higher score is not a safety override; constraints remain mandatory.</p>",
+          "activity": "Compare paper prototype and local web prototype for a fictional registration flow using three criteria, each scored 1–3 with reasons."
+        },
+        {
+          "title": "Document testing evidence",
+          "content": "<h4>Concept</h4><p>Testing evidence is a reproducible record tied to a particular version of a product. Include test ID, version, input or setup, expected result, actual result and status; record failures honestly. Evidence should omit secrets and unnecessary personal information. A correction needs a new verification against the updated version. Passing a test on a different revision does not establish behaviour of the current version.</p><h4>Worked example</h4><p>Version v1 fails empty search. After correction v2 passes empty and normal searches. Both results are retained so the change and retest are visible.</p><h4>Practice</h4><p>What makes a failed test useful?</p><h4>Model response</h4><p>It identifies a reproducible discrepancy and supports correction and retest.</p><h4>Application</h4><p>Prepare a test evidence table for a mock calculator accepting positive inputs; include normal, zero/invalid and one hypothetical defect.</p><h4>Application response</h4><p>Three rows with expected and actual/status; zero policy explicit; defect marked fail, not hidden.</p><h4>Learning objective</h4><p>Apply document testing evidence to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Use local snapshots or handwritten logs; no credentials or private user data.</p>",
+          "activity": "Prepare a test evidence table for a mock calculator accepting positive inputs; include normal, zero/invalid and one hypothetical defect."
+        },
+        {
+          "title": "Ethical technology and data governance",
+          "content": "<h4>Concept</h4><p>Data governance defines responsible ownership, allowed use, access, retention, correction and release decisions. Ethical technology asks whether a system's use is justified, whether people can understand relevant decisions and whether harms can be reduced. Anonymized or synthetic data may serve many learning needs, but anonymization must not be assumed from removing only names. A policy should describe who may approve changes, handle incidents and review access.</p><h4>Worked example</h4><p>A fictional school dashboard shares class-level summary counts after review rather than individual results. Access changes require a responsible school officer; test fixtures use invented IDs.</p><h4>Practice</h4><p>Why does deleting names alone not always make data anonymous?</p><h4>Model response</h4><p>Other fields or combinations may still identify someone.</p><h4>Application</h4><p>Propose governance rules for a fictional attendance summary: roles, purpose, retention, release and incident contact role.</p><h4>Application response</h4><p>Authorized staff only, aggregate purpose, approved retention and review, no identifying public data; responsible officer handles issues.</p><h4>Learning objective</h4><p>Apply ethical technology and data governance to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>Discuss hypothetical data; actual institutional policies and legal requirements need separate review.</p>",
+          "activity": "Propose governance rules for a fictional attendance summary: roles, purpose, retention, release and incident contact role."
+        },
+        {
+          "title": "Present a reviewed capstone prototype",
+          "content": "<h4>Concept</h4><p>A capstone presentation explains a problem, requirements, design choices, prototype demonstration, testing evidence and remaining limits. A good project shows the relationship between user need and implemented behaviour, rather than claiming success based on appearance alone. Review safety, accessibility and privacy assumptions. Record peer feedback and identify revisions. An educational prototype is not automatically fit for public release.</p><h4>Worked example</h4><p>A fictional reading tracker shows task list, local completion state and a reset action. The presenter demonstrates a valid task, empty state and a retest after a fix, then explains why it has no cross-device sync.</p><h4>Practice</h4><p>Name two pieces of evidence stronger than a screenshot alone.</p><h4>Model response</h4><p>A test trace with expected/actual result and a reproducible demo or documented revision.</p><h4>Application</h4><p>Prepare a five-slide paper presentation for an offline study tool: problem, requirements, design, tests, limits/next actions.</p><h4>Application response</h4><p>Each slide links to a requirement or specific evidence; disclose unfinished functions and avoid real user data.</p><h4>Learning objective</h4><p>Apply present a reviewed capstone prototype to a fictional problem and justify the result.</p><h4>Facilitator guidance</h4><p>No public deployment; allow poster, written or oral presentation; evaluate evidence not presentation ability.</p>",
+          "activity": "Prepare a five-slide paper presentation for an offline study tool: problem, requirements, design, tests, limits/next actions."
+        }
+      ]
+    }
+  ],
+  "finalAssessment": {
+    "kind": "review-only-assessment-bank",
+    "questions": [
+      {
+        "term": 1,
+        "grade": "SS 1",
+        "title": "Computer architecture",
+        "question": "(a) Explain why RAM and storage are not interchangeable. (b) For a computer that opens a large document slowly but calculates quickly once open, propose a plausible bottleneck and a test that could distinguish it from low RAM.",
+        "answer": "8 marks: 2 each for RAM/storage distinction, plausible bottleneck and reason, controlled observation (storage activity versus memory pressure), limitation or alternative.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 1",
+        "title": "Data representation and units",
+        "question": "(a) Convert 10111 to decimal. (b) How many patterns can six bits represent? (c) Compare the byte counts of 3 kB and 3 KiB.",
+        "answer": "8 marks: 3 for 23 with working, 2 for 64 patterns, 3 for 3000 versus 3072 bytes and unit explanation.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 1",
+        "title": "Operating systems and processes concepts",
+        "question": "A learner says closing an app deletes its files. Explain why this is mistaken and distinguish process termination, scheduling and file storage.",
+        "answer": "8 marks: 2 for process termination, 2 for stored application/data, 2 for scheduling, 2 for clear corrected explanation.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 1",
+        "title": "Network models",
+        "question": "Compare a school file server and a web service accessed outside the school. Identify the client and server in each, and explain one difference in network scope.",
+        "answer": "8 marks: 2 for each correctly labelled model, 2 for local versus inter-network scope, 2 for a clear example of latency or reliability.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 1",
+        "title": "Accessibility and digital ethics",
+        "question": "A notice has pale text, no keyboard path and requires an unrelated phone number. Propose three improvements and explain their benefits.",
+        "answer": "8 marks: 3 for specific improvements, 3 for matching reasons, 2 for balancing privacy and usability.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 1",
+        "title": "Structured algorithms",
+        "question": "Write and trace an algorithm for three quantities 2, 4, 5 at unit price 100. Reject negative quantities; give a valid output.",
+        "answer": "8 marks: 2 inputs, 2 validation, 2 sum and multiplication, 2 trace (₦1,100).",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 1",
+        "title": "Variables and data types",
+        "question": "Assign suitable types for library card '00019', book count, reading time in minutes and membership active flag. Explain one conversion risk.",
+        "answer": "8 marks: 4 correct types, 2 preserving ID zeros, 2 explaining numeric conversion or validation.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 1",
+        "title": "Selection and iteration",
+        "question": "Given [4, 8, 8, 2, 9], write a loop counting values at least 8 and list each count state. Explain why using > instead of ≥ changes the result.",
+        "answer": "8 marks: 2 loop, 2 condition, 3 trace 0,1,2,2,3, 1 boundary explanation.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 1",
+        "title": "Functions and decomposition",
+        "question": "A programme sums marks and reports averages. Propose two pure functions, give each input/output and trace marks 30, 50, 70.",
+        "answer": "8 marks: 2 named responsibilities, 2 inputs/output, 2 sum 150, 2 mean 50 and contract.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 1",
+        "title": "Test cases and debugging",
+        "question": "A calculator accepts 1–10 tickets but rejects 10. Write five tests with expected results and propose a likely logic defect without guessing actual code.",
+        "answer": "8 marks: 5 distinct valid/boundary/invalid cases, 2 likely < instead of ≤ with reason, 1 retest advice.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 1",
+        "title": "Relational data concepts",
+        "question": "Design Event and Registration tables. State keys, relationship and one invalid record; explain how a constraint helps.",
+        "answer": "8 marks: 2 each for sensible schemas, primary/foreign keys, one-to-many, invalid missing event and constraint.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 1",
+        "title": "Spreadsheet analysis",
+        "question": "A sheet has 3, 4, 8 units at ₦200 in B1. Explain how to copy a row formula using $B$1 and compute line totals and total.",
+        "answer": "8 marks: 2 correct formula, 3 line totals 600/800/1600, 1 total 3000, 2 absolute reference explanation.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 1",
+        "title": "Web architecture",
+        "question": "Explain a browser/server/data flow for a fictional course catalogue and a teacher-only edit. Distinguish static content from a protected mutation.",
+        "answer": "8 marks: 2 clear client/server flow, 2 static resource, 2 authenticated edit, 2 server-side authority.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 1",
+        "title": "Privacy and identity protection",
+        "question": "Design a minimal account-protected lesson-progress service. Identify needed data, prohibited collection and checks before another person's record can be read.",
+        "answer": "8 marks: 2 purpose, 2 data minimization, 2 identity and ownership authorization, 2 disclosure/safety reasoning.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 1",
+        "title": "Design and evaluate a small application",
+        "question": "Propose a small offline reading tracker: two requirements, input/output, two tests including a boundary, and one limitation.",
+        "answer": "8 marks: 2 measurable requirements, 2 input/output, 2 tests, 2 limitation and privacy.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 2",
+        "title": "Binary and logic gates",
+        "question": "Build a truth table for (A OR B) AND C for all eight input combinations and explain when it is true.",
+        "answer": "8 marks: 6 correct outputs (000,001,010,011,100,101,110,111→0,0,0,1,0,1,0,1); 2 explanation C=1 and at least one A/B=1.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 2",
+        "title": "Data structures concepts",
+        "question": "Explain which data structure suits an ordered timetable, customer service queue, and fictional profile with fields. Describe an operation for each.",
+        "answer": "8 marks: 3 correct choices, 3 operations, 2 explanation of order/field assumptions.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 2",
+        "title": "Network addressing concepts",
+        "question": "Explain the roles of IP address, DNS and router in a fictional request. Distinguish name resolution failure from server response failure.",
+        "answer": "8 marks: 3 roles, 2 ordered request flow, 2 distinct failure explanations, 1 no identity inference from address.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 2",
+        "title": "Software lifecycle",
+        "question": "A feature was implemented but fails its accessibility requirement. Explain the next actions and why deployment should be delayed.",
+        "answer": "8 marks: 2 identify failed criterion, 2 fix/review, 2 retest evidence, 2 controlled release rationale.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 2",
+        "title": "Privacy by design",
+        "question": "For an event attendance prototype, propose purpose, minimum fields, access roles, retention and a test against unauthorized reading.",
+        "answer": "8 marks: 2 purpose/minimum fields, 2 roles, 2 retention, 2 concrete access test.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 2",
+        "title": "Arrays and records",
+        "question": "A list has records X(3), Y(0), Z(5), where number is copies. Filter records with copies > 0, sum them and give one index-boundary test.",
+        "answer": "8 marks: 2 filter X/Z, 2 sum 8, 2 valid pseudocode, 2 boundary test index 0/2 or invalid 3.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 2",
+        "title": "Search and sort concepts",
+        "question": "For sorted [2,5,8,12,17,20,25], trace linear and binary search for 20; count comparisons and state when binary search is inappropriate.",
+        "answer": "8 marks: 2 linear trace six comparisons, 2 binary 12 then 20, 2 counts, 2 sorted requirement.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 2",
+        "title": "Modular programming",
+        "question": "A fictional ordering tool has all logic in one routine. Define three cohesive modules, show a data-flow and write one test per module.",
+        "answer": "8 marks: 3 module responsibilities, 2 interfaces/data flow, 3 tests.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 2",
+        "title": "Database relationships",
+        "question": "Model clubs and activities where both can have many associations; give three tables, keys and a duplicate-prevention rule.",
+        "answer": "8 marks: 3 entities/link schema, 2 foreign keys, 1 unique pair, 2 referential integrity example.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 2",
+        "title": "Query reasoning on fictional records",
+        "question": "Given A:math 2, B:math 6, C:science 6, D:art 1, filter copies≥2, group and sum, and identify one reason results might be wrong.",
+        "answer": "8 marks: 2 filter A/B/C, 2 groups math 8 science 6, 2 correct aggregation reasoning, 2 missing/duplicate data limitation.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 2",
+        "title": "Web client server and HTTP concepts",
+        "question": "Describe a request-response exchange for a read-only catalogue and a protected update. Identify an expected method, status and server check for each.",
+        "answer": "8 marks: 2 read method/response, 2 update method/response, 2 permission check, 2 why HTTPS is not authorization.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 2",
+        "title": "Secure authentication principles",
+        "question": "A design hides teacher buttons but allows authenticated learners to request a teacher action. Explain the flaw and propose server-side checks and tests.",
+        "answer": "8 marks: 2 distinguish identity/permission, 2 server role/ownership, 3 allow and deny tests, 1 no exposure of credentials.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 2",
+        "title": "Accessibility testing",
+        "question": "Audit a fictional three-control interface. Give three manual tests and one automated check; describe how you would document failure and retest.",
+        "answer": "8 marks: 3 meaningful manual tests, 1 automatic check, 2 expected observations, 2 evidence/retest.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 2",
+        "title": "Ethical data analysis",
+        "question": "Given fictional counts [1,2,2,5,10], compute mean/median, explain why a claim that longer study causes higher scores is not justified by these counts, and propose better evidence.",
+        "answer": "8 marks: 2 mean 4, 2 median 2, 2 causal limitation, 2 improved evidence.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 2",
+        "title": "Prototype a service with documentation",
+        "question": "Create a prototype plan for a fictional club directory with requirements, one wireframe, two test cases, one limitation and privacy note.",
+        "answer": "8 marks: 2 requirements, 2 wireframe, 2 tests, 2 limitation/privacy.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 3",
+        "title": "Computational complexity introduction",
+        "question": "Compare a linear scan and an all-pairs loop for n=50 and n=100. State growth classifications and why measured time can differ.",
+        "answer": "8 marks: 4 counts (50/100;2500/10000), 2 O(n)/O(n²), 2 practical caveats.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 3",
+        "title": "Algorithm tradeoffs",
+        "question": "A catalogue changes every minute and has repeated searches. Compare scanning, sorted searching and maintaining an index; justify a choice under stated assumptions.",
+        "answer": "8 marks: 3 valid strategy descriptions, 3 tradeoff reasoning, 2 assumptions and validation.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 3",
+        "title": "Data modelling and integrity",
+        "question": "Design entities and rules for a fictional room booking system. Include primary reference, validity and overlapping reservations; explain where checks belong.",
+        "answer": "8 marks: 2 schema, 3 integrity rules, 2 authoritative enforcement, 1 limitation about concurrency.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 3",
+        "title": "Network reliability",
+        "question": "For 180 successes of 200 checks, calculate rate; distinguish latency, throughput and availability; outline safe response to repeated capacity failures.",
+        "answer": "8 marks: 2 90%, 3 definitions, 2 bounded stop/diagnosis, 1 sample limitation.",
+        "marks": 8
+      },
+      {
+        "term": 1,
+        "grade": "SS 3",
+        "title": "Software architecture",
+        "question": "Compare a single service with separate search and account components for a school prototype. Give benefits, costs and a recommended architecture with assumptions.",
+        "answer": "8 marks: 2 each design explanation, 2 integration tradeoffs, 2 justified recommendation with scale/maintenance assumptions.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 3",
+        "title": "Testing boundary cases",
+        "question": "Write boundary and partition tests for a 2–8 item order with integer quantity, including fractional input; explain defect detected by each boundary.",
+        "answer": "8 marks: 4 boundary cases 1/2/8/9, 2 normal and fractional, 2 expected results and rationale.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 3",
+        "title": "Structured data processing",
+        "question": "For values ['3','0','n/a','7','−2'], accept nonnegative integers. Give valid rows, excluded count, sum and one test.",
+        "answer": "8 marks: 3 valid rows 3/0/7, 2 excluded n/a/−2, 1 sum 10, 2 validation test/reason.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 3",
+        "title": "Database normalization concepts",
+        "question": "Given Enrolment(studentCode,courseCode,courseName,grade) where courseCode determines courseName, propose normalized tables and explain a partial dependency and anomaly.",
+        "answer": "8 marks: 3 corrected tables/keys, 2 partial dependency, 2 update anomaly, 1 referential linkage.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 3",
+        "title": "Interface usability and accessibility",
+        "question": "A prototype has a vague filter label and focus disappears after closing a modal. Design a test plan, two fixes and a retest criterion.",
+        "answer": "8 marks: 2 realistic tasks, 2 fixes, 2 measurable retest criteria, 2 anonymized evidence/accessibility method.",
+        "marks": 8
+      },
+      {
+        "term": 2,
+        "grade": "SS 3",
+        "title": "Security threat modelling for defense",
+        "question": "For a fictional resource admin, model assets, two risks, trust boundary and two defensive validation tests, plus one residual risk.",
+        "answer": "8 marks: 2 assets/boundary, 2 risks, 2 controls, 2 controlled tests/residual risk.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 3",
+        "title": "Project requirements",
+        "question": "Write four testable requirements for a fictional volunteer directory, including two functional and two quality requirements, and define acceptance criteria.",
+        "answer": "8 marks: 4 clear requirements, 4 measurable corresponding checks.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 3",
+        "title": "Evaluate alternative designs",
+        "question": "Given options A(4 ease,3 privacy,2 flexibility) and B(2,4,4), weights 2,3,1, calculate totals and interpret.",
+        "answer": "8 marks: 3 A=19, 3 B=20, 2 interpretation that weights/assumptions affect outcome.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 3",
+        "title": "Document testing evidence",
+        "question": "Given v1 normal test passed and boundary failed, then v2 boundary passed, state what evidence is still needed and write a concise release note.",
+        "answer": "8 marks: 2 version distinction, 2 rerun relevant normal/regression test, 2 traceable evidence, 2 honest release qualification.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 3",
+        "title": "Ethical technology and data governance",
+        "question": "A team plans to publish a spreadsheet with no names but precise dates and small-group details. Identify risks and propose a safer publication method and approval process.",
+        "answer": "8 marks: 2 residual identification risk, 2 aggregation/minimization, 2 approval/roles, 2 retention or incident response.",
+        "marks": 8
+      },
+      {
+        "term": 3,
+        "grade": "SS 3",
+        "title": "Present a reviewed capstone prototype",
+        "question": "Design and present a fictional service prototype with requirements, dataflow, two tests including a negative case, accessibility choice and limitations. Provide a review note.",
+        "answer": "8 marks: 2 problem/criteria, 2 design, 2 test evidence, 1 accessibility/privacy, 1 honest limitation and next action.",
+        "marks": 8
+      }
+    ]
+  },
+  "contentVersion": "1.0"
+}

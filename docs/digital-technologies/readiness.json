@@ -1,0 +1,22 @@
+{
+  "course": {
+    "ready": true,
+    "reasons": [],
+    "wordCount": 11069,
+    "minimumWords": 5000,
+    "kind": "internal-course"
+  },
+  "book": {
+    "ready": true,
+    "reasons": [],
+    "wordCount": 5971,
+    "minimumWords": 2500,
+    "kind": "book"
+  },
+  "courseLessonWords": 7848,
+  "bookChapterWords": 5971,
+  "lessons": 45,
+  "chapters": 9,
+  "assessmentQuestions": 45,
+  "publicationAllowed": false
+}
