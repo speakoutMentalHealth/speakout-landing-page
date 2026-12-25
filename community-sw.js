@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v20'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v21'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -17,7 +17,33 @@ const LEARNING_PATHS = Object.freeze([
   'primary-science-home-learning-packs.html','secondary-science-home-learning-packs.html','social-civic-home-learning-packs.html',
   'css/pages/community-access.css','js/community-access.js','js/community-access-packs.js',
   'css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js','js/community-core-practice-data.js','js/community-subject-bank.js','js/community-course-data.js','js/community-course-expansion-data.js','js/community-practice-store.js',
-  'css/learning-shared-theme.css','css/pages/community-surface-system.css','css/pages/education-campus-v3.css','css/pages/education-experience-v2.css','css/pages/education-studio.css','css/pages/education-page-navigation.css','css/pages/virtual-labs.css',
+  'js/community-course-accounting-data.js','js/community-course-agriculture-ss-1-3-data.js','js/community-course-arabic-language-jss-1-3-data.js',
+  'js/community-course-arabic-language-primary-1-3-data.js','js/community-course-arabic-language-primary-4-6-data.js','js/community-course-arabic-ss-1-3-data.js',
+  'js/community-course-basic-science-primary-1-3-assessments-data.js','js/community-course-basic-science-technology-primary-4-6-assessments-data.js','js/community-course-beauty-cosmetology-jss-1-3-data.js',
+  'js/community-course-beauty-cosmetology-ss-1-3-data.js','js/community-course-biology-ss-1-3-assessments-data.js','js/community-course-catering-craft-ss-1-3-data.js',
+  'js/community-course-chemistry-ss-1-3-assessments-data.js','js/community-course-christian-religious-studies-ss-1-3-data.js','js/community-course-citizenship-heritage-data.js',
+  'js/community-course-commerce-data.js','js/community-course-computer-hardware-jss-1-3-data.js','js/community-course-computer-hardware-ss-1-3-data.js',
+  'js/community-course-creative-arts-jss-1-3-data.js','js/community-course-creative-arts-primary-1-3-data.js','js/community-course-creative-arts-primary-4-6-data.js',
+  'js/community-course-economics-data.js','js/community-course-fashion-design-jss-1-3-data.js','js/community-course-fashion-design-ss-1-3-data.js',
+  'js/community-course-foods-nutrition-ss-1-3-data.js','js/community-course-french-jss-1-3-data.js','js/community-course-french-primary-4-6-data.js',
+  'js/community-course-french-ss-1-3-data.js','js/community-course-geography-data.js','js/community-course-government-data.js',
+  'js/community-course-health-education-ss-1-3-data.js','js/community-course-home-management-ss-1-3-data.js','js/community-course-horticulture-jss-1-3-data.js',
+  'js/community-course-horticulture-ss-1-3-data.js','js/community-course-intermediate-science-jss-1-3-assessments-data.js','js/community-course-islamic-studies-ss-1-3-data.js',
+  'js/community-course-literature-in-english-data.js','js/community-course-livestock-jss-1-3-data.js','js/community-course-livestock-ss-1-3-data.js',
+  'js/community-course-marketing-data.js','js/community-course-music-ss-1-3-data.js','js/community-course-nigerian-history-jss-1-3-data.js',
+  'js/community-course-nigerian-history-primary-1-3-data.js','js/community-course-nigerian-history-primary-4-6-data.js','js/community-course-nigerian-history-ss-1-3-data.js',
+  'js/community-course-pathway-christian-religious-studies-jss-1-3-data.js','js/community-course-pathway-christian-religious-studies-primary-1-3-data.js','js/community-course-pathway-christian-religious-studies-primary-4-6-data.js',
+  'js/community-course-pathway-data.js','js/community-course-pathway-hausa-jss-1-3-data.js','js/community-course-pathway-hausa-primary-1-3-data.js',
+  'js/community-course-pathway-hausa-primary-4-6-data.js','js/community-course-pathway-hausa-ss-1-3-data.js','js/community-course-pathway-igbo-jss-1-3-data.js',
+  'js/community-course-pathway-igbo-primary-1-3-data.js','js/community-course-pathway-igbo-primary-4-6-data.js','js/community-course-pathway-igbo-ss-1-3-data.js',
+  'js/community-course-pathway-islamic-studies-jss-1-3-data.js','js/community-course-pathway-islamic-studies-primary-1-3-data.js','js/community-course-pathway-islamic-studies-primary-4-6-data.js',
+  'js/community-course-pathway-yoruba-jss-1-3-data.js','js/community-course-pathway-yoruba-primary-1-3-data.js','js/community-course-pathway-yoruba-primary-4-6-data.js',
+  'js/community-course-pathway-yoruba-ss-1-3-data.js','js/community-course-physical-education-ss-1-3-data.js','js/community-course-physical-health-education-jss-1-3-data.js',
+  'js/community-course-physical-health-education-primary-1-3-data.js','js/community-course-physical-health-education-primary-4-6-data.js','js/community-course-physics-ss-1-3-assessments-data.js',
+  'js/community-course-social-citizenship-jss-1-3-data.js','js/community-course-social-citizenship-primary-1-3-data.js','js/community-course-social-citizenship-primary-4-6-data.js',
+  'js/community-course-solar-photovoltaic-jss-1-3-data.js','js/community-course-solar-photovoltaic-ss-1-3-data.js','js/community-course-technical-drawing-data.js',
+  'js/community-course-visual-arts-data.js',
+  'css/pages/learning-continuity.css','css/learning-shared-theme.css','css/pages/community-surface-system.css','css/pages/education-campus-v3.css','css/pages/education-experience-v2.css','css/pages/education-studio.css','css/pages/education-page-navigation.css','css/pages/virtual-labs.css',
   'js/guided-study-studio.js','js/guided-study-model.js','js/virtual-labs.js','js/virtual-labs-model.js','js/community-planner.js','js/community-planner-model.js'
 ]);
 const shellUrls = new Set(SHELL_PATHS.map(path=>new URL(path,SCOPE).href));
@@ -26,20 +52,24 @@ const communityUrl = new URL('community.html',SCOPE).href;
 const offlineUrl = new URL('community-offline.html',SCOPE).href;
 const labActivityUrl = new URL('virtual-lab-activity.html',SCOPE).href;
 const LAB_QUERIES = new Set(['?lab=fractions','?lab=balance','?lab=circuit','?lab=logic']);
+const CONTINUITY_CSS = new URL('css/pages/learning-continuity.css',SCOPE).href;
 const RELEASE_QUERY = '?v=20261223-course6';
 const releaseUrls = new Set([
   'css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-weekly-data.js','js/community-teaching-visuals.js','js/community-core-practice-data.js','js/community-subject-bank.js','js/community-course-data.js','js/community-course-expansion-data.js','js/community-practice-store.js'
 ].map(path=>new URL(path,SCOPE).href));
+const PATHWAY_RELEASE_QUERY = '?v=20261225-pathways1';
+const pathwayReleaseUrls = new Set(['css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-course-pathway-data.js'].map(path=>new URL(path,SCOPE).href));
 function cacheFor(request){
   if(request.method!=='GET'||request.headers.has('Authorization')||request.headers.has('Range'))return null;
   const url=new URL(request.url);
-  // Allow only the four public lab selectors and the exact release query on eleven static assets.
+  if(url.search==='?v=20261225' && url.href.split('?')[0]===CONTINUITY_CSS)return {name:LEARNING,url:CONTINUITY_CSS};
+  // Allow only the four public lab selectors and the exact approved release queries on listed static assets.
   // Normalize these to their explicitly downloaded public files. All other queries,
   // authentication routes, APIs and external requests pass through untouched.
   if(url.origin!==SCOPE.origin)return null;
   if(url.search){
     const clean=url.origin+url.pathname;
-    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean)))return null;
+    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean)))return null;
     url.search='';
   }
   if(shellUrls.has(url.href))return {name:SHELL,url:url.href};

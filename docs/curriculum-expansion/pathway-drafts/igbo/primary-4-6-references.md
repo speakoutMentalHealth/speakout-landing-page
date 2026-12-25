@@ -1,0 +1,11 @@
+# Igbo pathway, Primary 4–6
+
+Original standard Igbo classroom draft. A fluent qualified educator must check tones, vowel harmony, lexical choices, grammar, dialect alternatives, safeguarding and assessment delivery. General syllabus compatibility and independent professional review are pending.
+
+- Harvard ELIAS, [introductions and pronouns](https://elias.fas.harvard.edu/node/274), [sounds and tones](https://elias.fas.harvard.edu/node/277) and [nouns and modifiers in context](https://elias.fas.harvard.edu/languages/igbo/beginning/20/buying-and-selling), for source checks on pronoun roles, orthography and noun frames.
+- Harvard ELIAS, [future and other verb frames](https://elias.fas.harvard.edu/index.php/languages/igbo/beginning/15/making-plans-future) and [location, time and questions](https://elias.fas.harvard.edu/languages/igbo/beginning/21/giving-and-asking-directions). Confirm each worked example separately with a fluent reviewer. Do not use the pages as an unconditional authority for every locally used form.
+- Kay Williamson's [Dictionary of Ònìchà Igbo](https://www.columbia.edu/itc/mealac/pritchett/00fwp/igbo/IGBO%20Dictionary.pdf), for comparative lexical and tone evidence. Use teacher-selected entries and distinguish this variety from other classroom usage.
+- Royal Anthropological Institute [catalogue entry for Northcote Thomas's 1913–1914 report](https://fagg.therai.org.uk/catalogue.php?action=showpublication&publication_id=1304), identifying the proverbs and narratives part. The lesson teaches attribution from the catalogue and compares an original story exercise, without reconstructing a collected narrative.
+- Damian Ugwutikiri Opata, University of Nigeria, [Delay and Justice in the Lore and Literature of Igbo Extraction](https://www.unn.edu.ng/wp-content/uploads/2015/09/28th-Lecture.pdf#page=45), for the traditional abbreviated proverb's mutual-perching image and evidence of variants. The classroom case and analysis are original.
+
+Provide accessible visual or verbal stimuli for assessments, teacher-checked listening models and fictional data where a tally is required. Interview exercises are consent-based role-play and do not collect names, recordings or personal information.

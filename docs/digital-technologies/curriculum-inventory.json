@@ -1,0 +1,1980 @@
+{
+  "status": "educator-review-pending",
+  "scope": "non-core class-subject outlines only; core maths and language excluded",
+  "total": 219,
+  "detailedDrafts": 45,
+  "outlineOnly": 174,
+  "items": [
+    {
+      "grade": "Nursery 1",
+      "subject": "Health and social habits",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Nursery 2",
+      "subject": "Health and social habits",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Nursery 3",
+      "subject": "Health and social habits",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Nursery 1",
+      "subject": "Creative and physical development",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Nursery 2",
+      "subject": "Creative and physical development",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Nursery 3",
+      "subject": "Creative and physical development",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Nursery 1",
+      "subject": "Nature and observation",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Nursery 2",
+      "subject": "Nature and observation",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Nursery 3",
+      "subject": "Nature and observation",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Primary 1",
+      "subject": "Basic Science",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 2",
+      "subject": "Basic Science",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 3",
+      "subject": "Basic Science",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Basic Science and Technology",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Basic Science and Technology",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Basic Science and Technology",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Intermediate Science",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Intermediate Science",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Intermediate Science",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 1",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 2",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 3",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "One Nigerian language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 1",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 2",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 3",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Physical & Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 1",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 2",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 3",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Christian Religious Studies or Islamic Studies (as applicable)",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 1",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 2",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 3",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Nigerian History",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 1",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 2",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 3",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Social and Citizenship Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 1",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 2",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 3",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Cultural & Creative Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 1",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 2",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 3",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Arabic Language",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Arabic",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Arabic",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Arabic",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "French",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Basic Digital Literacy",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Basic Digital Literacy",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Basic Digital Literacy",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Primary 4",
+      "subject": "Pre-vocational Studies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Primary 5",
+      "subject": "Pre-vocational Studies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "Primary 6",
+      "subject": "Pre-vocational Studies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Digital Technologies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Digital Technologies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Digital Technologies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Digital Technologies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Digital Technologies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Digital Technologies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Business Studies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Business Studies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Business Studies",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Solar photovoltaic installation and maintenance",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Solar photovoltaic installation and maintenance",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Solar photovoltaic installation and maintenance",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Solar photovoltaic installation and maintenance",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Solar photovoltaic installation and maintenance",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Solar photovoltaic installation and maintenance",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Fashion design and garment making",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Fashion design and garment making",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Fashion design and garment making",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Fashion design and garment making",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Fashion design and garment making",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Fashion design and garment making",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Livestock farming",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Livestock farming",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Livestock farming",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Livestock farming",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Livestock farming",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Livestock farming",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Beauty and cosmetology",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Beauty and cosmetology",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Beauty and cosmetology",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Beauty and cosmetology",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Beauty and cosmetology",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Beauty and cosmetology",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Computer hardware and GSM repairs",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Computer hardware and GSM repairs",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Computer hardware and GSM repairs",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Computer hardware and GSM repairs",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Computer hardware and GSM repairs",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Computer hardware and GSM repairs",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 1",
+      "subject": "Horticulture and crop production",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 2",
+      "subject": "Horticulture and crop production",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "JSS 3",
+      "subject": "Horticulture and crop production",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Horticulture and crop production",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Horticulture and crop production",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Horticulture and crop production",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Citizenship and Heritage Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Citizenship and Heritage Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Citizenship and Heritage Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Biology",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Biology",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Biology",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Chemistry",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Chemistry",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Chemistry",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Physics",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Physics",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Physics",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Agriculture",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Agriculture",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Agriculture",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Further Mathematics",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Further Mathematics",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Further Mathematics",
+      "status": "detailed-draft",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 15,
+      "independentQuestions": 15
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Physical Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Physical Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Physical Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Health Education",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Foods & Nutrition",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Foods & Nutrition",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Foods & Nutrition",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Geography",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Geography",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Geography",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Technical Drawing",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Technical Drawing",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Technical Drawing",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Government",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Government",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Government",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Christian Religious Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Christian Religious Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Christian Religious Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Islamic Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Islamic Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Islamic Studies",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Visual Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Visual Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Visual Arts",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Music",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Music",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Music",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Literature in English",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Literature in English",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Literature in English",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Home Management",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Home Management",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Home Management",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Catering craft",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Catering craft",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Catering craft",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Accounting",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Accounting",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Accounting",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Commerce",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Commerce",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Commerce",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Marketing",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Marketing",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Marketing",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 1",
+      "subject": "Economics",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 2",
+      "subject": "Economics",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    },
+    {
+      "grade": "SS 3",
+      "subject": "Economics",
+      "status": "outline-only",
+      "expectedTeachingClusters": 15,
+      "expectedWeeklyLessons": 30,
+      "authoredTeachingClusters": 0,
+      "independentQuestions": 0
+    }
+  ]
+}

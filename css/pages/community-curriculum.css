@@ -98,3 +98,6 @@ body[data-learning-stage="senior"]{--learn-accent:#4d387b;--learn-tint:#f1ecfa}
 .member-toolbar>div{flex:1 1 230px;min-width:0}.member-toolbar strong,.member-toolbar span{display:block}.member-toolbar strong{color:#16365e}.member-toolbar span{font-size:.85rem;color:#475a70}
 #member-clear-confirm{padding:12px;margin-top:12px;background:#fff6ed;border:1px solid #f0cba9;border-radius:10px}
 @media(max-width:620px){.member-gate{margin:24px 12px}.member-gate .assessment-actions>*{width:100%;text-align:center}.member-toolbar>.secondary-button{flex:1 1 auto;text-align:center}}
+
+/* Pathway controls are absent from the layout and keyboard order until applicable. */
+#plan-pathway-label[hidden],#subject-pathway-label[hidden]{display:none!important}

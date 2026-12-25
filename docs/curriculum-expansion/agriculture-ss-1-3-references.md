@@ -1,0 +1,13 @@
+# Agriculture, SS 1–3
+
+Original 45 class-specific teaching clusters, 90 linked weekly units and nine independent five-question, 40-mark term papers. The platform outline is a subject framework, not evidence of official NERDC alignment. Independent Nigerian agriculture educators, qualified agricultural specialists and veterinary reviewers must review the draft.
+
+- [USDA NRCS: Soil Facts](https://www.nrcs.usda.gov/resources/education-and-teaching-materials/soil-facts) and [What Is Soil?](https://www.nrcs.usda.gov/resources/education-and-teaching-materials/what-is-soil): soil formation and properties, concept-level only. No sampling, amendment or site recommendations.
+- [WOAH: Animal Welfare](https://www.woah.org/en/what-we-do/animal-health-and-welfare/animal-welfare/) and [Terrestrial Animal Health Code glossary](https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/glossaire.pdf#page=2): welfare and biosecurity vocabulary. No actual procedures, contact with animals, treatment or diagnosis.
+- [FAO: Sustainable Agricultural Mechanization](https://www.fao.org/sustainable-agricultural-mechanization/overview/en): conceptual purposes and trade-offs of mechanization. No operational instructions.
+- [FAO: Sustainable Food Value Chains](https://www.fao.org/sustainable-food-value-chains/framework/sustainable-food-systems-and-value-chains/en): economic, social and environmental dimensions of agricultural value chains. No actual market forecasts or commercial advice.
+- [OpenStax Biology 2e: Evolution of Populations, summary](https://openstax.org/books/biology-2e/pages/19-chapter-summary): inherited variation and environmental context. Classroom allele models are simplified, not breeding or genetic intervention advice.
+- [FAOLEX: Nigerian agricultural extension policy context](https://faolex.fao.org/docs/pdf/nig235831.pdf#page=14) and [Nigerian agricultural policy context](https://faolex.fao.org/docs/pdf/nig214137.pdf#page=27): historical context only; no assertion about current law, policy or access to services.
+- The companion [senior secondary horticulture references](horticulture-ss-1-3-references.md) support broad soil, plant biology, crop quality, resource and integrated pest management concepts.
+
+All farm data, scenarios, quantities, costs, prices, outputs and records are fictional. Simplified calculations are explicit classroom models rather than real estimates or operational advice. No live handling of animals, actual cultivation, disease diagnosis, agricultural chemical use, machine operation, food handling, unsafe site visits, weather forecasts or professional decisions. Educator review, formal alignment, original or licensed illustrations and assessment moderation remain pending. 

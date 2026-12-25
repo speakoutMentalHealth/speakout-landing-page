@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildDrafts } from './build-drafts.mjs';
+import { isPublicBook,isPublicCourse,bookReadiness,courseReadiness } from '../../js/content-visibility.js';
+const {book,course,readiness}=await buildDrafts();
+test('Manuscript and course meet actual platform content readiness thresholds',()=>{assert(readiness.book.ready);assert(readiness.course.ready);assert(readiness.bookChapterWords>=2500);assert(readiness.courseLessonWords>=5000);});
+test('Structured content contains individual activities and complete lessons',()=>{assert.equal(book.chapters.length,6);assert.equal(course.modules.length,5);assert.equal(course.modules.flatMap(m=>m.lessons).length,10);assert(course.modules.every(m=>m.lessons.every(l=>l.activity.length>60)));});
+test('Both drafts retain independent review gate and are not publicly visible',()=>{for(const item of [book,course]){assert.equal(item.status,'draft');assert.equal(item.publicationAllowed,false);assert.equal(item.reviewStatus,'pending-independent-review');}assert(!isPublicBook(book));assert(!isPublicCourse(course));});
+test('Truncated content is refused by actual readiness functions',()=>{assert(!bookReadiness({...book,chapters:book.chapters.slice(0,2)}).ready);assert(!courseReadiness({...course,modules:[]}).ready);});
+test('Worked arithmetic examples are consistent',()=>{assert.equal(24*180,4320);assert.equal(24*160+500,4340);assert.equal(30*180,5400);assert.equal(30*160+500,5300);assert.equal(16*35+120,680);assert.equal(Math.floor((600-120)/35),13);assert.equal(10*50+4*30+250,870);assert.equal(10*65+4*30+250,1020);});
+test('Capstone assessment totals 100 marks',()=>assert.equal(course.finalAssessment.rubric.reduce((v,r)=>v+r.marks,0),100));

@@ -1,0 +1,10 @@
+# Hausa pathway, SS 1–3
+
+Original Modern Nigerian Hausa/Boko teaching material and separate assessments. The draft is for qualified fluent educator review. Check local vocabulary, derivatives and aspect forms, register, consent and data minimisation in oral work, and approved source selection for cultural or literary material. Exact official syllabus alignment requires independent verification.
+
+- Paul Newman, Cambridge University Press, [The Hausa Language](https://www.cambridge.org/core/books/abs/history-of-the-hausa-language/hausa-language/429242C221AFBA1D927AF6DA2B677CD9), for linguistic and writing-system context.
+- UCLA African Languages, [Hausa writing](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/pronunciation-writing/hausa-writing/), [subject pronouns](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/pronouns/), [verb tense](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/verb-tense/), [noun modifiers](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-online-grammar/noun-modifiers/) and [variation](https://aflang.humanities.ucla.edu/language-materials/chadic-languages/hausa/hausa-language-variation-dialects/), for checking forms, sounds, agreement and usage.
+- [Hausa Folk-Lore, Clarendon Press edition, 1913](https://theology101.org/afr/hausa/index.htm), documents a historical collection and the three-youths tale heading. The classroom mapping scene is original and the historical record must be read in context.
+- Ahmadu Bello University [Hausa politeness discussion](https://journals.abu.edu.ng/index.php/zajola/article/download/1017/464/998), for checking cultural and interaction context when explaining greetings and functional translation.
+
+Use fictional data and non-identifying role cards. Where an assessment depends on an oral stimulus, give the supplied text in teacher-modelled or accessible equivalent form. Timed practice supports strategy and should accommodate learner needs.

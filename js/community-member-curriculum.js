@@ -1,5 +1,5 @@
 // Private online controller. The public curriculum module never imports this file.
-import {startCurriculum} from './community-curriculum.js?v=20261223-course6';
+import {startCurriculum} from './community-curriculum.js?v=20261225-pathways1';
 import {PLAN_INDEX,LESSON_SLOT,studyPlanKey} from './community-study-progress-model.js?v=20261223-course6';
 import {observeAccount,approved,readAccountMarkers,changeMarker,clearPlan,leaveAccount} from './community-member-practice-backend.js?v=20261223-course6';
 const q=id=>document.getElementById(id),gate=q('member-gate'),main=q('main'),status=q('member-access-status'),start=q('member-start');
