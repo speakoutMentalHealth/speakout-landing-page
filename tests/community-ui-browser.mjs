@@ -49,9 +49,10 @@ try{
   await page.waitForURL('**/entrances/wellbeing.html');
   await page.goto(base+'/community-departments.html',{waitUntil:'networkidle'});
   const department=page.locator('#department-wellbeing');
+  await department.locator('summary').click();
+  assert.ok(await department.locator('.service-link').isVisible());
   assert.equal(await department.locator('.service-link').getAttribute('href'),'https://mindcheck.speakoutmentalhealth.org/');
   assert.match(await department.locator('.service-link').innerText(),/Visit MindCheck/);
-  await department.locator('summary').click();
   await department.screenshot({path:`${out}/department-card-${width}.png`});
   await department.locator('a[href="entrances/welfare.html"]').click();
   await page.waitForURL('**/entrances/welfare.html');
