@@ -1,0 +1,10 @@
+# Yorùbá pathway, JSS 1–3
+
+Original candidate teaching and independent assessment drafts. A fluent qualified Nigerian Yorùbá educator must independently verify standard tone, contractions, underdots, phrase boundaries, verb and question forms, local alternatives, register, age suitability and placement. No official alignment or independent approval is claimed.
+
+- University of Georgia Yoruba Online, [grammar](https://africa.uga.edu/Yoruba/grammar.html), [tones](https://africa.uga.edu/Yoruba/tones.html), [situational greetings](https://africa.uga.edu/Yoruba/unit_08/lesson4category1.html) and [honorifics](https://africa.uga.edu/Yoruba/unit_01/cultureunit.html). Legacy pages can render some Unicode incorrectly. Confirm individual models with fluent educator guidance and accessible modern text or approved audio.
+- A. B. Ellis, [1894 folklore collection page scan](https://en.wikisource.org/wiki/Page:THE_YORUBA_SPEAKING_PEOPLE_OF_THE_SLAVE_COAST_OF_WEST_AFRICA_by_A._B_Ellis.pdf/268), a historical reference to the Tortoise figure only. Do not treat a colonial-era collection as a definitive account of living communities or invent the teller of an item.
+- Oyeronke Oyewumi, [discussion of the market-routes proverb in The Invention of Women](https://aiaangola.org/wp-content/uploads/2024/05/The-Invention-of-Women-Making-INGLES_-Oyeronke_Oyew.pdf#page=92), and [modern dictionary record](https://en.wiktionary.org/wiki/%E1%BB%8Dna_kan_o_w%E1%BB%8Dja), as corroborating evidence for the traditional multiple-routes-to-market image. Locally used tone and spacing still require confirmation.
+- Oyekan Owomoyela, [Yoruba Proverbs companion collection](https://yoruba.unl.edu/yoruba.php-text%3D1b%26view%3D0%26uni%3D0%26l%3D2.htm), for a traditional weeping-and-seeing image. The exercises use original explanations and cases rather than any anthology's translation.
+
+All class texts and fictional assessment stimuli are original. A fluent educator should verify the spoken or written versions and preserve equivalent access. Do not record children, require gestures or personal disclosures, or attach real contact details to correspondence examples.
