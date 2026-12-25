@@ -9,6 +9,7 @@ import { getIndependentAssessment, getSubjectWeeklyLesson } from '../js/communit
 const batches=[
  ['Basic Science','basic-science-primary-1-3','BASIC_SCIENCE_PRIMARY_1_3_HISTORIC',['Primary 1','Primary 2','Primary 3']],
  ['Basic Science and Technology','basic-science-technology-primary-4-6','BASIC_SCIENCE_TECHNOLOGY_PRIMARY_4_6_HISTORIC',['Primary 4','Primary 5','Primary 6']],
+ ['Intermediate Science','intermediate-science-jss-1-3','INTERMEDIATE_SCIENCE_JSS_1_3_HISTORIC',['JSS 1','JSS 2','JSS 3']],
 ];
 const key=r=>r.slice(0,4).join('|');
 for(const [subject,slug,prefix,grades] of batches){
@@ -63,4 +64,18 @@ test('primary science and technology arithmetic matches answers',()=>{
  assert.equal(72-24,48);assert.equal(((72-24)/72*100).toFixed(1),'66.7');assert.match(q(6,1,4),/66.7%/);
  assert.equal((15-6)/(5-1),2.25);assert.match(q(6,2,5),/2.25 cm/);
  assert.equal(14-9,5);assert.match(q(6,3,3),/5 N/);
+});
+test('intermediate science calculations agree with paper marking',()=>{
+ const q=(grade,term,cluster)=>EXPANSION_ASSESSMENT_ROWS.find(r=>r[0]==='JSS '+grade&&r[1]==='Intermediate Science'&&r[2]===term&&r[3]===cluster)[5];
+ assert.equal(960/8000*100,12);assert.match(q(1,2,3),/12%/);
+ assert.equal(4*10,40);assert.equal(4*4,16);assert.match(q(1,3,2),/40 N.*16 N/);
+ assert.equal((150+90)/(25+15+20),4);assert.match(q(2,3,1),/4 m\/s/);
+ assert.equal(15*4/3,20);assert.match(q(2,3,2),/20 W/);
+ assert.equal(1/(1/4+1/12),3);assert.match(q(2,3,5),/3 ohms/);
+ assert.equal(37-17,20);assert.match(q(3,2,1),/20 neutrons/);
+ assert.equal(3*(1+1+3),15);assert.equal(2*(1+3),8);assert.match(q(3,2,3),/15 and 8/);
+ assert.equal((20-8)/3,4);assert.match(q(3,3,1),/4 m\/s²/);
+ assert.equal(18/9,2);assert.match(q(3,3,2),/2 m/);
+ assert.equal(6*2*10,120);assert.match(q(3,3,3),/120 J/);
+ assert.equal((9.8+10+10.2+10)/4,10);assert.match(q(3,3,5),/10.0 cm/);
 });
