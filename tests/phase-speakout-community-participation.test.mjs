@@ -24,7 +24,7 @@ test('public endpoint rejects query, private authentication or non-GET requests;
 test('web and native model match exactly; routes and visible directory cards are canonical; no new forms or private record handling',()=>{
  assert.equal(read('js/community-participation-model.js'),read('apps/community-mobile/src/participation-model.js'));
  for(const mode of ['events','contribution','welfare']){
-  const page=read('community-'+mode+'.html');assert.match(read('community.html'),new RegExp('href="community-'+mode+'\\.html"'));assert.match(page,/<header[^>]*data-no-sign-in-metrics/);assert.match(page,/src="js\/account-controls\.js"/);assert.doesNotMatch(page,/<form|<iframe|<video|type="password"/);
+  const page=read('community-'+mode+'.html');assert.match(read('community-departments.html'),new RegExp('href="community-'+mode+'\\.html"'));assert.match(page,/<header[^>]*data-no-sign-in-metrics/);assert.match(page,/src="js\/account-controls\.js"/);assert.doesNotMatch(page,/<form|<iframe|<video|type="password"/);
   for(const [,key,href] of page.matchAll(/data-participation-link="([^"]+)" href="([^"]+)"/g)){assert.equal(new URL(href,site).href,participationURL(key));}
   if(mode!=='events'){assert.doesNotMatch(page,/<input\b|community-events-web\.js|\/v1\/community\/news/);const cards=mode==='welfare'?WELFARE_PATHS:CONTRIBUTION_PATHS;for(const item of cards)assert.match(page,new RegExp('class="path-card" data-participation-link="'+item.key+'"'));}
   assert(!read('community-sw.js').includes("'community-"+mode+".html'"));

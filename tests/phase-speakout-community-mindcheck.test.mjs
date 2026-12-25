@@ -62,7 +62,7 @@ test('web status reads only the fixed staging route with no body identity or sup
  await assert.rejects(requestMindCheckStatus(null,fake));await assert.rejects(requestMindCheckStatus({getIdToken:async()=> 'bad\ntoken'},fake));assert.equal(count,1);
 });
 test('Worker isolates status before support context; app clears native session before fixed handoff; PWA does not cache hub, external service or status',()=>{
- const worker=read('workers/platform-api/src/index.js'),app=read('apps/community-mobile/App.tsx'),sw=read('community-sw.js'),page=read('community.html'),web=read('js/mindcheck-community-web.js');
+ const worker=read('workers/platform-api/src/index.js'),app=read('apps/community-mobile/App.tsx'),sw=read('community-sw.js'),page=read('community-departments.html'),web=read('js/mindcheck-community-web.js');
  const route=worker.slice(worker.indexOf('if(path==="/v1/mindcheck/community-status")'),worker.indexOf('if(path==="/v1/library/native")'));
  assert.match(route,/FIREBASE_PROJECT_ID!=="speakout-portal-staging"/);assert.match(route,/await authenticatedUser\(request,env\)/);assert.match(route,/communityMindCheckStatus/);assert.doesNotMatch(route,/applySuperAdminSchoolContext|token|transaction/);
  assert.match(worker,/if\(path==="\/v1\/mindcheck\/community-status"\)Object.assign\(headers,\{"cache-control":"private, no-store"\}\)/);

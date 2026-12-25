@@ -6,10 +6,10 @@ import {ORIGINAL_UNITS} from '../js/community-curriculum-data.js';
 const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8');
 const departments=['reception','academy','library','children','wellbeing','welfare','media','events','contribution','recreation'];
 test('ten differentiated static public entrances and preserved directory service journeys',()=>{
- const home=read('community.html'),titles=new Set(),images=new Set();
+ const home=read('community.html'),directory=read('community-departments.html'),titles=new Set(),images=new Set();
  for(const slug of departments){
   const path='entrances/'+slug+'.html',html=read(path);
-  assert.ok(home.includes('href="'+path+'"'),slug);
+  assert.ok(directory.includes('href="'+path+'"'),slug);
   assert.match(html,new RegExp('data-department="'+slug+'"'));
   const headline=html.match(/<h1 id="entrance-title">([^<]+)<\/h1>/)?.[1],image=html.match(/class="hero-art"><img src="([^"]+)"/)?.[1];
   assert.ok(headline&&image,slug);titles.add(headline);images.add(image);
@@ -19,13 +19,17 @@ test('ten differentiated static public entrances and preserved directory service
    assert.ok(existsSync(new URL(href[1],new URL(path,root))),slug+': '+href[1]);
   }
   assert.match(html,/Skip to main content/);assert.match(html,/aria-label="Breadcrumb"/);
-  assert.equal([...html.matchAll(/class="door"/g)].length,3);assert.equal([...html.matchAll(/class="resource-card"/g)].length,6);assert.match(html,/id="department-toolkit"/);assert.equal([...html.matchAll(/class="station-card"/g)].length,3);assert.equal([...html.matchAll(/class="related-card"/g)].length,3);
+  const resource=read('entrances/'+slug+'-resources.html'),activity=read('entrances/'+slug+'-activity.html'),related=read('entrances/'+slug+'-related.html');
+  assert.equal([...html.matchAll(/class="door"/g)].length,3);
+  for(const suffix of ['resources','activity','related'])assert.ok(html.includes('href="'+slug+'-'+suffix+'.html"'));
+  assert.equal([...resource.matchAll(/class="resource-card"/g)].length,6);assert.match(resource,/id="department-toolkit"/);
+  assert.equal([...activity.matchAll(/class="station-card"/g)].length,3);assert.equal([...related.matchAll(/class="related-card"/g)].length,3);
   assert.match(html,/<script type="module" src="\.\.\/js\/account-controls\.js"><\/script>/);
   assert.match(html,/data-no-sign-in-metrics/);assert.match(html,/data-account-slot/);assert.doesNotMatch(html,/<form|<iframe/);
  }
  assert.equal(titles.size,10);assert.equal(images.size,10);
- assert.equal((home.match(/data-department="/g)||[]).length,10);
- assert.match(home,/href="community-curriculum.html"/);
+ assert.equal((directory.match(/data-department="/g)||[]).length,10);
+ assert.match(home,/href="community-departments.html"/);assert.match(home,/href="community-curriculum.html"/);
  assert.match(read('school-without-walls.html'),/href="community-curriculum.html"/);
 });
 test('original content and public supplementary packs have valid, nonduplicate IDs, no approval claims and meaningful independent practice',()=>{
@@ -87,7 +91,7 @@ test('45 proposed core term plans are complete as plans, with explicit extended 
 test('visual aids map to real lessons, and service pages provide direct practical resource routes',async()=>{
  const {VISUAL_IDS}=await import('../js/community-teaching-visuals.js');assert.equal(VISUAL_IDS.length,173);assert.equal(new Set(VISUAL_IDS).size,173);
  for(const id of VISUAL_IDS)assert.ok(getLesson(id)?.checks?.length,id);
- for(const [slug,page] of [['library','library-welcome.html'],['children','community-kiddies.html'],['wellbeing','mindcheck-community.html'],['welfare','community-welfare.html'],['media','community-media.html'],['events','community-events.html'],['contribution','community-contribution.html']]) assert.ok(read(page).includes('entrances/'+slug+'.html#department-toolkit'));
+ for(const [slug,page] of [['library','library-welcome.html'],['children','community-kiddies.html'],['wellbeing','mindcheck-community.html'],['welfare','community-welfare.html'],['media','community-media.html'],['events','community-events.html'],['contribution','community-contribution.html']]) assert.ok(read(page).includes('entrances/'+slug+'-resources.html'));
 });
 
 test('release assets are explicitly versioned together and revalidated without broad caching',()=>{
@@ -121,5 +125,5 @@ test('public practice interaction has no durable or account state and entries us
  const js=read('js/community-entrance-activity.js');
  assert.doesNotMatch(js,/fetch\(|localStorage|sessionStorage|indexedDB|document\.cookie|firebase|innerHTML/);
  assert.match(js,/aria-pressed/);
- for(const slug of departments){const html=read('entrances/'+slug+'.html');assert.equal([...html.matchAll(/data-correct="true"/g)].length,3);assert.match(html,/js\/community-entrance-activity\.js\?v=20261223-course6/);}
+ for(const slug of departments){const html=read('entrances/'+slug+'-activity.html');assert.equal([...html.matchAll(/data-correct="true"/g)].length,3);assert.match(html,/js\/community-entrance-activity\.js\?v=20261223-course6/);}
 });

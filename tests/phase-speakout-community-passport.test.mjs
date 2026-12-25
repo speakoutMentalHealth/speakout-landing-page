@@ -38,7 +38,7 @@ test('clears prior records and refuses stale responses after sign-out, role chan
 });
 test('page retains original protected destinations and opts out of public offline cache',()=>{
  const page=read('community-passport.html'),home=read('community.html'),web=read('js/community-passport-web.js'),worker=read('workers/platform-api/src/index.js'),sw=read('community-sw.js');
- assert.match(home,/href="community-passport\.html"/);assert.match(home,/href="credential-passport\.html"/);assert.match(page,/id="passport-records" hidden/);assert.match(page,/data-no-sign-in-metrics/);
+ assert.match(home,/href="community-passport\.html"/);assert.match(page,/href="credential-passport\.html"/);assert.match(page,/id="passport-records" hidden/);assert.match(page,/data-no-sign-in-metrics/);
  for(const path of ['my-courses.html','certificates.html','credential-passport.html'])assert(page.includes('href="'+path+'"'));
  assert.doesNotMatch(sw,/community-passport\.html|community-passport-(model|web|controller)\.js/);assert.doesNotMatch(web,/innerHTML|localStorage|sessionStorage|indexedDB/);
  assert.match(web,/getDocFromServer/);assert.match(web,/document\.visibilityState/);assert.match(worker,/path==="\/v1\/learning\/dashboard"\)Object.assign\(headers,\{"cache-control":"private, no-store"\}/);

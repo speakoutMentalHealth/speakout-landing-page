@@ -46,3 +46,16 @@ test('The account shell remains private and legacy links are fixed-list only',()
  assert.match(legacy,/Object\.hasOwn/);
  assert.match(legacy,/location\.replace\(new URL\(target,location\.href\)\)/);
 });
+
+// Old bookmarks and same-document hash changes must both reach real pages.
+test('legacy bookmarks redirect on initial load and hash changes without redirecting ordinary anchors',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const {readFileSync}=await import('node:fs');
+ const script=readFileSync(new URL('../js/legacy-page-links.js',import.meta.url),'utf8');
+ let result=null,listener=null;
+ const location={pathname:'/entrances/academy.html',hash:'#department-toolkit',href:'https://example.com/entrances/academy.html#department-toolkit',replace:url=>{result=url.href}};
+ runInNewContext(script,{URL,location,addEventListener:(event,fn)=>{if(event==='hashchange')listener=fn}});
+ assert.equal(result,'https://example.com/entrances/academy-resources.html');
+ location.hash='#department-activity';listener();assert.equal(result,'https://example.com/entrances/academy-activity.html');
+ result=null;location.hash='#main';listener();assert.equal(result,null);
+});

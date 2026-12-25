@@ -22,7 +22,7 @@ test('family entrance is separate and preserves existing approved age-filtered b
  for(const page of [media,kids]){assert.match(page,/<script type="module" src="js\/account-controls\.js"><\/script>/);assert.match(page,/<header[^>]*data-no-sign-in-metrics/);assert.doesNotMatch(page,/<iframe|<video|autoplay=/);}
 });
 test('public browse uses explicit read, safe rendering, no browser cache or private session handoff; existing service URLs remain intact',()=>{
- const web=read('js/community-media-web.js'),community=read('community.html'),model=read('js/community-media-model.js');
+ const web=read('js/community-media-web.js'),community=read('community-departments.html'),model=read('js/community-media-model.js');
  assert.match(web,/load\.addEventListener\('click'/);assert.match(web,/textContent/);assert.doesNotMatch(web,/\.innerHTML|localStorage|sessionStorage|indexedDB/);
  assert.match(model,/credentials:'omit'/);assert.match(model,/cache:'no-store'/);assert.match(model,/redirect:'error'/);
  assert.match(app,/const openMediaWeb=useCallback/);const handoff=app.slice(app.indexOf('const openMediaWeb='),app.indexOf('const load = useCallback'));
