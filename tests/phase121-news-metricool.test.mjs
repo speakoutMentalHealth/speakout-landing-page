@@ -67,7 +67,7 @@ test('Metricool public news tag cannot run on account or assessment pages', () =
 test('News publisher and API retain draft-first and published-only behavior', () => {
   const rules = read('firebase/firestore.rules');
   const worker = read('workers/platform-api/src/index.js');
-  const news = read('pages/news.html');
+  const news = read('pages/news-stories.html');
   const editor = read('admin-news.html');
   const feed = read('js/news-public-feed.js');
   assert.match(worker, /newsEvents: \["title"/);

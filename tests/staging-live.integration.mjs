@@ -342,8 +342,19 @@ try {
     assert.ok(Array.isArray(traffic.mindcheck.pages));
     assert.ok(!JSON.stringify(traffic).includes(admin.localId));
   }
-  const deniedTraffic = await worker("/v1/admin/traffic/summary", learner.idToken, { period: "day" });
-  assert.equal(deniedTraffic.response.status, 403);
+  // This POST is a read-only summary request. Retry temporary throttling only;
+  // a 429 is never accepted as proof of authorization denial.
+  let deniedTraffic = await worker("/v1/admin/traffic/summary", learner.idToken, { period: "day" });
+  for (const delay of [6000, 15000]) {
+    if (deniedTraffic.response.status !== 429) break;
+    const retryAfter = deniedTraffic.response.headers.get("retry-after");
+    const wait = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000
+      : retryAfter ? Math.max(0, Date.parse(retryAfter) - Date.now()) : delay;
+    if (!Number.isFinite(wait) || wait > 30000) break;
+    await new Promise(resolve => setTimeout(resolve, Math.max(delay, wait)));
+    deniedTraffic = await worker("/v1/admin/traffic/summary", learner.idToken, { period: "day" });
+  }
+  assert.equal(deniedTraffic.response.status, 403, "traffic summary requires a real authorization denial; rate limiting is not a pass");
   const browserReceipt = await firestore(`trafficSignIns/${receiptId}`, { token: admin.idToken });
   assert.equal(browserReceipt.response.status, 403);
   console.log("Authenticated traffic receipts, deduplication, three reporting periods, CORS and admin isolation passed.");
@@ -585,3 +596,4 @@ try {
     await fetch(authUrl("delete"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idToken: user.idToken }) }).catch(() => null);
   }
 }
+

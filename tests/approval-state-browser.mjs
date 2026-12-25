@@ -251,7 +251,8 @@ try {
     { label: "super-admin-suspended", role: "super_admin", status: "suspended", legacyApproved: true, allowed: false }
   ];
 
-  const cases = [];
+  // Validate each journey before allocating the next synthetic identity. A browser
+  // regression must not spend the write quota for unrelated remaining scenarios.
   for (const definition of definitions) {
     const user = await signup(definition.label);
     await seedProfile(user, {
@@ -288,11 +289,9 @@ try {
       const academyDenied=await fetch(workerBase+"/v1/academy-workspace/page",{method:"POST",headers:{authorization:"Bearer "+user.idToken,"content-type":"application/json"},body:JSON.stringify({path:"/pages/academy-native-lessons.html"})});
       assert.equal(academyDenied.status,403);assert.equal((await academyDenied.json()).html,undefined);
     }
-    cases.push(testCase);
-  }
-
-  browser = await chromium.launch({ headless: true });
-  for (const testCase of cases) {
+    // Launch only after the first real approval probe succeeds; reuse the
+    // process, while browserLogin creates a fresh context for every account.
+    browser ??= await chromium.launch({ headless: true });
     await browserLogin(browser, testCase);
   }
 

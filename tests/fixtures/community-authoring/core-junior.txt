@@ -1,0 +1,198 @@
+J1|1|M
+Integers include negative whole numbers, zero and positive whole numbers. They increase to the right. / −4 is four units left of 0. / Which is larger, −7 or −3? / −3.
+Subtracting a negative equals adding its opposite. / −3 + 8=5; 5−(−2)=7. / Evaluate −8+3−(−4). / −1.
+Products and quotients of same signs are positive; different signs negative. / (−6)×(−4)=24; 18÷(−3)=−6. / Evaluate (−8)×3 and (−35)÷(−5). / −24 and 7.
+-
+Prime factorisation gives HCF by common lowest powers and LCM by all greatest powers. / 18=2×3², 24=2³×3: HCF 6, LCM 72. / HCF and LCM of 20 and 30? / 10 and 60.
+Compute brackets; powers; multiplication/division; addition/subtraction, with equal priority left to right. / 18÷3×2−4=8. / Evaluate 3²+4×(7−2). / 29.
+Simplify fractions by dividing numerator and denominator by their HCF. / 42/56=3/4. / Simplify 45/60. / 3/4.
+Divide the numerator by denominator; recurring decimals may need notation. / 7/8=0.875. / Convert 13/20 to decimal. / 0.65.
+Significant figures begin at first nonzero digit; round next digit. / 0.004683 to 2 sig figs is 0.0047. / Round 18,652 to three significant figures. / 18,700.
+Represent changes with signs and add to starting value. / Temperature −2°C rises 7°C, falls 3°C →2°C. / A score starts −12, increases 17, decreases 4. Final? / 1.
+J1|1|L
+Phrases contain a head word and function as a unit. / The tall boy is noun phrase; very quickly adverb phrase. / Identify the phrase type of extremely bright in The light was extremely bright. / Adjective phrase.
+Concord requires the finite verb to agree with its subject. / The list of books is long, because list is singular. / Choose: The boxes on the table is/are empty. / Are.
+An antecedent is the noun a pronoun refers to. / Ada gave the book to Musa because he asked for it: he=Musa, it=book. / Identify it in The bird built a nest and occupied it. / The nest.
+-
+A clause contains a predicate and normally a subject; conjunctions link units. / We stayed inside because it rained; because introduces dependent clause. / Identify the dependent clause in Although it was late, she read. / Although it was late.
+Context clues can include synonyms, contrast, examples and definitions. / The path was narrow, unlike the wide road. / Infer abundant in Food was abundant; there was plenty for all. / Plentiful.
+Summarise central claims and essential supporting details in your own words. / Recycling separates recoverable material from other waste; sorting matters. / Summarise: A timetable lists events and times. It helps participants plan. / Timetables support planning by showing scheduled events and times.
+Main claims are general statements; examples illustrate or support them. / Many materials are recyclable; paper and metal are examples of recyclables in suitable systems. / Identify claim: Reading exposes learners to vocabulary. Stories and reports contain different words. / Reading exposes learners to vocabulary.
+Infer purpose from what the text asks, explains or describes. / An article recommending labels for every shelf aims to persuade. / Purpose of a notice listing opening hours? / Inform.
+A paragraph includes topic, development and conclusion or link. / Clear shelf labels help readers retrieve books; subject and author labels guide selection. / Draft an explanation of why timetables help. / Model states planning benefit, explains times/activities and links them.
+J1|2|M
+Substitute values before evaluating operations. / For x=3, 2x+5=11. / Evaluate 4a−2 when a=5. / 18.
+Terms with the same variable powers can be combined. / 4x+3x−2=7x−2. / Simplify 7a−2a+3b. / 5a+3b.
+Distribute the outside factor to each term inside the bracket. / 3(2x−5)=6x−15. / Expand −2(4y+3). / −8y−6.
+Represent unknowns with variables; translate operations carefully. / Five less than twice n is 2n−5. / Express three more than four times x. / 4x+3.
+Undo one operation with its inverse on both sides. / x+7=12 gives x=5. / Solve 6x=42. / x=7.
+-
+Maintain inequality direction unless multiplying/dividing by negative; graph endpoint inclusivity. / x+3<7 → x<4, open endpoint at 4. / Solve 2x≥10. / x≥5, closed 5 and shade right.
+Equivalent ratios scale both parts equally. / 2:3 scales to 8:12. / If 4 books cost ₦600, what do 7 cost at same rate? / ₦1050.
+A discount is subtracted from the original; calculate percentage first. / 20% of 1500=300, price 1200. / 12% discount on hypothetical ₦2500 price? / Discount ₦300, price ₦2200.
+Let the unknown represent a quantity, build equation and check. / Twice a number plus 3 equals 15: 2x+3=15, x=6. / Three times a number minus 4 equals 17. / 3x−4=17, x=7.
+J1|2|L
+Plot is a sequence of events; setting is time and place. / A child loses a book at school in the morning, searches and finds it. / Identify setting in The bird landed by the river at dawn. / River at dawn.
+A trait should be supported by a character's action or speech. / A learner returns a lost wallet; suggests honesty. / Tola waits patiently while another pupil finishes. Suggested trait? / Patience, supported by waiting.
+Literal language means what it states; figurative language draws associations. / He has a heavy bag is literal; a heavy heart figurative sadness. / Is The classroom was a furnace likely literal or figurative? / Figurative; suggests extreme heat.
+-
+Direct speech uses quotation marks, appropriate punctuation and reporting clauses. / “Are you ready?” Musa asked. / Punctuate Ada said I am ready. / Ada said, “I am ready.”
+Reported speech changes pronouns and, where context requires, tense and time references. / He said, “I am waiting” becomes He said he was waiting. / Report She said, “I know the answer.” / She said she knew the answer.
+Keep the main narrative time consistent; shift tense only for a reason. / She arrived and looked around, not arrives and looked. / Correct He ran and stops. / He ran and stopped.
+A turning point changes the direction of a story. / A lost map is found, allowing the characters to choose a route. / Outline a turning point in a story about a missing notebook. / E.g. character notices the notebook on a shelf and can finish work.
+Specific sensory details build a setting without overloading it. / Instead of nice room, write sunlight fell across two wooden desks. / Add two specific details to a fictional rainy courtyard. / E.g. water collected by steps; drops tapped the roof.
+Cohesion links events using consistent references and time signals. / The door opened. Then the group entered. / Revise The team starts. They finished yesterday to consistent completed events. / The team started. They finished yesterday.
+J1|3|M
+Angles measure turns in degrees; use a protractor and classify by size. / 30° acute, 90° right, 150° obtuse, 180° straight. / Classify 210°. / Reflex.
+Angles around a point total 360°; on a straight line total 180°. / 70° + 110° is straight. / Find missing angle around point with 145°, 95° and x. / 120°.
+Triangle interior angles sum to 180° in plane geometry. / 45° and 65° leave 70°. / Find third angle of 38° and 92°. / 50°.
+Perimeter uses length units; area uses squared units. / Rectangle 7×4: perimeter 22, area 28. / Triangle base 10 cm height 6 cm: area? / 30 cm².
+Cuboid volume is length×width×height. / 5×4×3 cm gives 60 cm³. / Volume 8 m×3 m×2 m? / 48 m³.
+A scale relates drawing length to actual length in consistent units. / At 1:100, 3 cm represents 3 m. / At 1:200, 4 cm represents? / 8 m.
+A frequency table counts how often categories or values occur. / 2,3,2,4,2 gives f(2)=3,f(3)=1,f(4)=1. / Tabulate 1,2,2,3,3,3. / 1:1, 2:2, 3:3.
+A bar chart uses equally spaced categories and consistent vertical scale. / Frequencies A=4, B=7, C=2; B tallest. / Which value is twice C? / A (4).
+-
+For equally likely outcomes, probability is favourable count divided by total. / Fair die probability of 2 or 4 is 2/6=1/3. / Fair die probability of greater than 4? / 2/6=1/3.
+J1|3|L
+Register adapts language to circumstance, audience and purpose. / Could you please clarify is more formal than What do you mean? / Which suits an official request: Hey, send info or Please provide details? / Please provide details.
+A formal letter states recipient and reason with organised details. / Dear Librarian, I request information about the lending policy. / Write a clear request for a hypothetical workshop schedule. / Model includes formal greeting, specific schedule request, courteous closing.
+Purpose can often be inferred from structure, tone and call to action. / An article reporting survey findings primarily informs if evidence is neutrally presented. / Purpose of article urging better library use? / Persuade.
+Facts are verifiable claims, opinions evaluations, unsupported claims lack evidence. / 50 books counted is checkable; best library is opinion. / Classify Every reader agrees, with no cited data. / Unsupported generalisation.
+-
+A transition signals relationships between paragraphs. / First introduces reasons; however signals contrast; consequently result. / Choose transition for a contrasting second argument. / However, nevertheless or on the other hand.
+Notes shorten text while preserving main claims, units and source. / 12 readers selected fiction, 8 nonfiction → fiction 12, nonfiction 8. / Note: The library opens Monday to Friday from 9 to 4. / Mon–Fri, 9:00–16:00.
+An oral outline has opening, two or three key points and closing. / Topic library search: introduce, keywords, check authors, conclusion. / Outline a talk on safe online research. / Purpose; use credible sources; verify claims; protect private data; close.
+A report conveys supplied facts accurately using a clear structure. / Fictional survey 9 chose stories, 5 science; stories led by 4. / Report data 12 chose reading, 8 drawing. / 20 surveyed; 12 reading and 8 drawing, a difference of 4.
+Proofread facts first, then organisation, grammar and punctuation. / Correct The pupils was ready to The pupils were ready. / Edit The team have completed the report (team treated as singular). / The team has completed the report.
+J2|1|M
+A rational number is a ratio of integers with nonzero denominator. / −0.75=−3/4. / Express 0.125 as a fraction. / 1/8.
+Use common denominators for addition and multiply by reciprocal for division. / −1/2+3/4=1/4. / Evaluate −2/3 × 9/4. / −3/2.
+For same base, add indices in products, subtract in quotients, multiply for powers of powers. / 2³×2⁴=2⁷=128. / Simplify x⁵/x² with x≠0. / x³.
+-
+Square root means nonnegative number whose square equals the given nonnegative quantity. / √81=9 because 9²=81. / Find √196. / 14.
+Start counting significant digits at first nonzero digit and round next. / 0.007863 to 2 sig figs =0.0079. / Round 53,486 to 3 significant figures. / 53,500.
+Direct proportion has y=kx with constant ratio. / 3 notebooks cost ₦900; k=300, 5 cost ₦1500. / If y=18 for x=6, find y at x=11. / 33.
+Unit rates divide one quantity by another in standard units. / 240 km in 4 h=60 km/h. / Compare 350 m/50 s and 240 m/40 s. / 7 m/s versus 6 m/s; first faster.
+Percentage change is change divided by original ×100%. / From 80 to 100 increases 25%. / Decrease 240 to 180. Percent decrease? / 25%.
+Break a rate problem into units and check dimensions. / ₦900 for 6 books means ₦150 each; 9 cost ₦1350. / 3 printers produce 90 pages in same time at equal rate; 5 produce? / 150 pages.
+J2|1|L
+Finite verbs show tense or agreement; nonfinite forms include infinitives and participles. / She likes to read: likes finite, to read nonfinite. / Identify finite verb in They were waiting. / Were (waiting participle).
+Phrase has no independent subject-predicate structure; clause has a predicate and usually subject. / After lunch phrase; after we ate clause. / Classify because the door shut. / Dependent clause.
+Compound subjects joined by and generally take plural verbs. / Ada and Tayo are ready. / Correct The pen and pencil is on the desk. / The pen and pencil are on the desk.
+Perfect links events to reference time; progressive shows ongoing action. / She has finished; she is finishing. / Change They read to past progressive. / They were reading.
+-
+A modal expresses possibility, ability, obligation or other stance. / It might rain expresses possibility, not certainty. / Choose may or must to express possible arrival without certainty. / May.
+Implicit meaning follows clues but should remain appropriately qualified. / The room fell silent when the speaker entered suggests attention. / What may be implied by a character checking a closed door repeatedly? / Possibly concern or waiting; exact motive not stated.
+A summary condenses main ideas with original wording while retaining meaning. / Source: gardens can provide shade and space for observation. Summary: gardens support observation and shade. / Summarise Visitors may borrow books under library rules and use reading areas. / The library offers borrowing subject to rules and space to read.
+Tone is the attitude suggested by word choice. / Thankfully suggests relief; regrettably suggests disappointment. / Tone of We are delighted to welcome you. / Welcoming, pleased.
+A structured explanation progresses from concept to mechanisms and examples. / Define evaporation, note liquid to gas, illustrate drying clothes. / Outline explanation of why labels aid organisation. / Define labels, explain categorisation and retrieval, give example.
+J2|2|M
+Multiply each term in first bracket by each in second and collect like terms. / (x+2)(x+3)=x²+5x+6. / Expand (x−4)(x+2). / x²−2x−8.
+Find greatest common factor and divide each term by it. / 6x²+9x=3x(2x+3). / Factor 12a²−8a. / 4a(3a−2).
+Cancel common nonzero factors, not terms joined by plus. / (6x²+3x)/(3x)=2x+1, x≠0. / Simplify (8y²−4y)/(4y), y≠0. / 2y−1.
+Expand brackets, collect, undo operations on both sides. / 2(x+3)=14 →2x=8→x=4. / Solve 3(2x−1)=15. / x=3.
+Move variable terms together and constants to other side using equal operations. / 5x+2=2x+14 →3x=12→x=4. / Solve 7x−5=3x+11. / x=4.
+Solve inequalities like equations but reverse when dividing/multiplying negative. / −2x<8 becomes x>−4. / Solve −3x≥12. / x≤−4.
+A linear relation has a constant rate; substitute inputs. / y=2x+1: x=0,1,2 gives y=1,3,5. / Make table for y=3x−2 at x=−1,0,1. / −5, −2, 1.
+-
+Gradient is change in y divided by change in x. / From (1,3) to (4,9), slope=6/3=2. / Gradient from (2,5) to (6,1)? / −1.
+Model input-output with an equation and interpret units. / A hypothetical service costs ₦200 plus ₦50 per item: C=200+50n. / Find C for n=6 and n when C=600. / ₦500; n=8.
+J2|2|L
+Conflict creates a problem; resolution responds to it. / The characters lose a map, search and find a route. / Identify conflict in Ada wanted to read but the library was closed. / Ada cannot access the library as planned.
+Narrative perspective shapes which experiences and information readers receive. / I waited gives first-person viewpoint; She waited gives third-person. / Identify perspective: We watched the clouds. / First-person plural.
+-
+Imagery evokes sensory experience. / The rain tapped the tin roof suggests sound. / Which sense is evoked by The scent of wet earth filled the air? / Smell.
+Compare how characters act under the same circumstances using evidence. / One searches calmly, another gives up after a setback. / A and B both lose pens; A asks for help, B borrows quietly. Compare. / Both solve problem; A asks explicitly, B borrows.
+Reported speech may shift tense and time relative to reporting moment. / “I will come tomorrow,” she said becomes She said she would come the next day. / Report He said, “I am working now.” / He said he was working then.
+In multi-speaker dialogue, new speakers typically start new paragraphs. / “Ready?” Ada asked. New line: “Yes,” Musa replied. / Explain why new paragraph for Musa. / To make speaker changes clear.
+Pacing controls how quickly story time moves through detail and sentence length. / Short sentences can speed a tense moment; descriptive detail slows it. / Rewrite They ran to show urgency. / E.g. They ran. The gate was closing.
+Choose concrete objects, verbs and sensory details. / The empty hall echoed with footsteps creates a more precise image than The hall was nice. / Describe a fictional dusty shelf with two details. / E.g. dust coated its edge; old paper smelled faintly musty.
+Voice is the narrator's style; paragraph transitions keep ideas readable. / Keep viewpoint consistent and use a new paragraph for time shift. / Revise I saw the bird. She saw it fly (same narrator). / I saw the bird. I saw it fly.
+J2|3|M
+Parallel lines cut by a transversal have equal corresponding/alternate angles and supplementary co-interior angles. / Corresponding angle to 65° is 65°. / Co-interior pair 110° and x? / 70°.
+Sum of interior angles of n-sided polygon is (n−2)×180°. / Pentagon sum=540°. / Find sum for hexagon. / 720°.
+Congruence means same shape and size; similarity same shape with proportional sides. / Triangles 3,4,5 and 6,8,10 are similar. / Rectangles 2×3 and 4×6: congruent or similar? / Similar, not congruent.
+-
+Circumference is the boundary length 2πr; area is the enclosed region πr². / r=7 cm: circumference 14π cm, area 49π cm². / For r=5 m, give exact circumference and area. / 10π m, 25π m².
+Cuboid surface area=2(lw+lh+wh). / 4×3×2 →2(12+8+6)=52 square units. / Find SA of 5×4×3 cm. / 94 cm².
+Scale compares diagram to real length; bearings measured clockwise from north. / A bearing 090° is east; 1 cm=2 km means 3 cm=6 km. / Give the bearing due south and the distance represented by 4 cm at a scale of 1 cm = 2 km. / 180°, 8 km.
+Grouped frequencies count observations per non-overlapping interval. / 0≤x<10 count 4, 10≤x<20 count 6. / Total observations and more frequent interval? / 10, second interval.
+Probability values lie between 0 and 1; equally likely outcomes allow counting. / Bag of 3 blue and 2 red counters, one randomly selected: P(red)=2/5. / A bag contains 3 blue and 2 red counters. One is selected at random. Find P(blue). / 3/5.
+Select a relevant property and check units. / A rectangular field 12 m by 5 m has diagonal √(144+25)=13 m. / Find diagonal of 8 m by 15 m rectangle. / 17 m.
+J2|3|L
+A persuasive claim needs reasons or reliable evidence relevant to it. / Labelled shelves improve retrieval; a timed trial could test the claim. / Identify claim and evidence: 8 of 10 testers found books faster with labels, so labels improved retrieval in this trial. / Claim labels improved retrieval in trial; evidence 8 of 10.
+Rhetorical questions suggest an answer rather than seeking information; repetition reinforces ideas. / Who wants to lose time searching? Label clearly, label consistently. / Identify technique in We need access, access for every reader. / Repetition.
+Represent each viewpoint fairly and use shared comparison criteria. / One text favours quiet zones, another group discussion. / Compare priorities without choosing a winner. / One prioritises quiet; other collaboration.
+Credibility depends on source, relevance, method and corroboration. / A dated observed count is stronger for attendance than an anonymous guess. / Which better supports attendance: sign-in total or someone's untested impression? / Verified sign-in total, with privacy preserved.
+A formal request states who, what, why and timing if relevant. / Dear Coordinator, please confirm the materials required for the workshop. / Draft request to a fictional library organiser for opening times. / Model includes clear request and respectful closing.
+-
+Debate speech needs clear claim, reasons, counterview and conclusion. / Quiet study areas help focused work; discussion areas also matter. / Outline a speech supporting both quiet and group areas. / State claim, explain different study needs, acknowledge space limits, propose balanced provision.
+Factual reports avoid unverified adjectives and motive claims. / 14 of 20 attended a fictional workshop. / Rewrite Everyone loved it; data only show 14 attended. / Fourteen of twenty attended; satisfaction not measured.
+Move through a diagram in logical order and describe relationships. / Flow chart seed→sprout→plant can be described in sequence. / Explain water→vapour→condensation (when vapour cools). / Liquid evaporates to vapour, then cooling can cause condensation.
+Check claim order, evidence and whether conclusions exceed the evidence. / A small sample supports sample findings, not universal claims. / Revise Five readers liked it so everyone likes it. / Five surveyed readers liked it; broader preference is unknown.
+J3|1|M
+Use consistent denominators and rules for signed arithmetic. / −3/4+1/2=−1/4. / Evaluate −5/6−(−1/3). / −1/2.
+Negative powers denote reciprocals for nonzero bases. / 2⁻³=1/2³=1/8. / Simplify 5⁻². / 1/25.
+Multiply coefficients and add powers when using scientific notation; normalise. / (3×10⁴)(2×10⁻²)=6×10². / Multiply (4×10³)(5×10²). / 2×10⁶.
+Principal square roots are nonnegative. / √225=15; −√225=−15. / Find √324. / 18.
+-
+Simple interest I=Prt for rate as decimal and time in consistent periods. / ₦5000 at hypothetical 4% yearly for 2 years gives ₦400. / Find simple interest on 8000 at 5% for 3 years. / 1200.
+Use supplied hypothetical rates, not market estimates; multiply or divide according to units. / If 1 token costs ₦100, 5 tokens cost ₦500. / At hypothetical ₦250 per unit, how many units for ₦2000 ignoring fees? / 8.
+Direct proportion y=kx; inverse proportion xy=k. / If 4 equal-rate workers finish in 6 h, 8 take 3 h under ideal assumptions. / If y inversely proportional to x, y=12 at x=2; y at x=8? / 3.
+Estimate by rounding or compatible numbers before exact calculation. / 198×31≈200×30=6000; exact=6138. / Estimate then calculate 49×21. / About 1000; exact 1029.
+Break into operations and verify assumptions. / 12 books cost 150 each, 10% reduction gives 1800−180=1620. / 8 items at ₦250 each, 15% reduction. Total? / ₦1700.
+J3|1|L
+Complex sentence includes independent and dependent clauses; compound-complex includes at least two independent and one dependent. / Because it rained, Ada stayed, and Musa left. / Classify Although it was late, we read. / Complex.
+A relative clause modifies a noun and may be defining or non-defining. / The book that I borrowed is new. / Identify relative clause: The teacher who arrived early opened the room. / Who arrived early.
+Indefinite pronoun concord depends on form; everyone, someone and each generally singular. / Everyone is ready. / Choose Each of the books has/have a label. / Has.
+Modals express shades of possibility, necessity or permission. / Might suggests uncertainty; must can express obligation or strong inference. / Choose a modal for tentative possibility in It __ rain later. / Might, may or could.
+Transform voice by changing grammatical subject while preserving tense and meaning. / They repaired the shelf → The shelf was repaired by them. / Change The librarian catalogues books to passive. / Books are catalogued by the librarian.
+-
+A paragraph's topic sentence introduces its focus; evidence and analysis develop it. / Clear labels aid search; examples of subjects and authors explain how. / Identify function of the second sentence in Labels help readers. They show where books belong. / Supporting explanation.
+Summarise multiple views using neutral phrases and avoid adding motives. / One group favours more quiet spaces; another favours discussion rooms. / Summarise both sides of a fictional decision to extend or maintain hours. / One supports extension for access; another supports current hours; specify reasons only if supplied.
+Inferential claims must be supported and uncertainty acknowledged. / A late arrival alone does not prove carelessness. / Tola missed a deadline; can we conclude laziness? / No; reasons not provided.
+Analytical paragraphs make a claim, cite evidence and interpret its relevance. / The notice is formal: Please submit uses courteous direct wording. / Analyse tone of We regret the delay. / Regret conveys apology or concern; does not alone establish cause.
+J3|2|M
+To factor x²+bx+c, find integers with product c and sum b when possible. / x²+5x+6=(x+2)(x+3). / Factor x²−x−12. / (x−4)(x+3).
+Use zero-product rule after factoring and setting equation to zero. / (x−2)(x+5)=0 gives 2,−5. / Solve x²−9=0. / x=3 or −3.
+-
+Substitute one equation into the other when a variable is isolated. / y=2x, x+y=12 →3x=12→x=4,y=8. / y=x+1, 2x+y=10. / x=3, y=4.
+Isolate target variable by equal algebraic operations, noting restrictions. / v=u+at → a=(v−u)/t with t≠0. / Rearrange A=lw for w. / w=A/l, l≠0.
+Calculate coordinate pairs and plot them; quadratics generally curve. / y=x²−1: x=−1,0,1 gives 0,−1,0. / Values for y=2x+3 at x=−1,0,2? / 1,3,7.
+In y=mx+b, m is gradient and b y-intercept. / y=−3x+5: slope −3, intercept (0,5). / Find m and b for y=4x−7. / 4 and −7.
+Isolate variable, reversing sign after multiplying/dividing negative; show interval. / −2x>6 → x<−3, open boundary. / Solve 3x−2≤10. / x≤4, interval (−∞,4].
+Arithmetic sequences increase by constant difference d; nth term a+(n−1)d. / 4,7,10 has nth term 3n+1. / nth term of 7,11,15? / 4n+3.
+Represent relationships using variables and check feasible solutions. / Sum 15 and difference 3: x+y=15,x−y=3 gives x=9,y=6. / Sum 20, difference 4. / 12 and 8.
+J3|2|L
+A theme is an underlying idea inferred from repeated events and consequences. / A story of friends sharing work may suggest cooperation. / Theme supported by repeated acts of returning lost items? / Honesty or responsibility.
+First-person narration uses I/we; third-person uses he/she/they and may reveal different information. / I heard the knock versus She heard the knock. / What can first person limit? / Access to other characters' thoughts unless conveyed.
+Figurative language invites comparison beyond literal meaning. / The moon was a silver coin is metaphor suggesting shape and brightness. / Interpret The wind whispered. / Personification evokes a soft sound.
+Setting is time/place; mood is atmosphere created by details. / A dim empty room may feel quiet or uneasy. / Contrast sunlit festive square with dark empty street. / First lively or cheerful; second lonely or uneasy, supported by details.
+Dramatic tension arises from conflict, uncertainty, pauses or contrasting speech. / “Did you find it?” “Not yet.” creates uncertainty. / What causes tension in “Hurry!” “The gate is locked”? / Urgency meets an obstacle.
+-
+A literary response makes an interpretation and supports it with brief evidence. / The phrase the door creaked suggests unease through sound. / Analyse original sentence: The room swallowed the last ray of light. / Metaphor suggests darkness closing in; may create ominous mood.
+Plan narrator, setting, central problem and resolution. / First-person story of a missing library card can restrict knowledge to narrator. / Outline a third-person story about a misplaced map. / Establish character and setting, search obstacle, resolution from third-person perspective.
+Vary sentence length to control rhythm and focus. / The room was silent. Then the door opened. Short first sentence increases emphasis. / Revise The rain fell and fell and we waited and waited. / E.g. Rain fell steadily. We waited.
+An oral interpretation states a claim, gives textual evidence and explains connection. / The phrase quiet footsteps creates a restrained mood. / Give a 30-second interpretation of Birds gathered before dawn. / A suitable claim about anticipation/time supported by before dawn and gathered.
+J3|3|M
+Apply Pythagoras to right triangles within a compound diagram; identify hypotenuse. / A rectangle diagonal 13 and side 5 gives other side √(169−25)=12. / Diagonal of rectangle 9 by 12? / 15.
+Triangle area=bh/2; sector area=(angle/360)πr². / r=6, angle 90° gives 9π. / Sector area for r=8, angle 45°? / 8π square units.
+Use SOH CAH TOA with reference angle in right triangle. / sin θ=3/5 for opposite 3, hypotenuse 5. / If opposite=6, adjacent=8, find tan θ. / 3/4.
+A length scale factor multiplies each corresponding linear dimension. / Scale factor 3 maps 4 cm to 12 cm. / Scale factor 1/2 maps 18 cm to? / 9 cm.
+Cylinder volume=πr²h with perpendicular height. / r=3 cm,h=10 gives 90π cm³. / r=5 cm,h=4? / 100π cm³.
+Translate coordinates by adding horizontal and vertical components. / (2,−1)+(3,4)=(5,3). / Translate (−3,5) by (4,−2). / (1,3).
+-
+Frequency mean equals Σfx divided by Σf; multiply each value by its frequency before adding. / x=1,2,3; f=2,3,1 gives (2+6+3)/6=11/6. / x=4,6; f=3,2. Mean? / (12+12)/5=4.8.
+Complement probability is 1−P(event). / If P(rain)=0.3 in a hypothetical model, P(no rain)=0.7. / P(not rolling 6) on fair die? / 5/6.
+Choose a model, compute and explain relevance. / A hypothetical class survey 12 of 30 chose fiction gives 0.4. / A rectangular plot 5 by 12, find diagonal then area. / 13 length units and 60 square units.
+J3|3|L
+Persuasion uses claims, evidence, rhetorical techniques and sometimes biased selection. / Only mentioning positive survey results may omit contrary evidence. / What concern arises from Everyone loves this without data? / Unsupported generalisation or possible bias.
+Evidence is relevant when it directly bears on a claim. / Test speed before/after labels supports search efficiency more than shelf colour. / Choose evidence for demand for library hours: attendance by hour or wall colour. / Attendance by hour.
+-
+A formal complaint describes verified facts, effect and requested resolution without accusations beyond evidence. / Dear Coordinator, the fictional timetable listed 10, but room opened at 11; please clarify. / Draft two sentences requesting clarification of hypothetical schedule discrepancy. / Clear facts and polite requested action.
+An article introduces issue, develops supported points and concludes. / Topic school reading: access, time, choice, recommendation. / Outline article about book care. / Introduction; why care matters; practical methods; conclusion.
+Balanced argument fairly represents contrasting reasons before justified conclusion. / Extend hours improves access but may increase staffing needs; assess evidence. / Outline both sides of hypothetical longer reading periods. / More practice versus less time for other subjects; weigh evidence before recommendation.
+Debate notes should include claim, evidence, counterview and response. / Claim labels aid navigation; trial data; concern cost; simple signs possible. / Prepare notes for supporting shared quiet and discussion spaces. / Claim distinct needs, evidence/examples, counterview space limits, balanced solution.
+Preserve numerical units, totals and limits. / 12 of 30 chose fiction=40%; not a majority. / Summarise 18 of 24 completed a fictional task. / 75% completed, 6 did not.
+Check register suits audience and sentences are precise. / Change You got this wrong to The date appears inconsistent; please confirm. / Revise Send it now for formal request. / Please send it as soon as practicable.
+Timed practice requires planning, answering from evidence and reviewing. / Read a short passage, identify question type, draft response, proofread. / Passage: 8 of 20 readers chose poetry. State proportion and one limitation. / 40%; only surveyed readers represented.

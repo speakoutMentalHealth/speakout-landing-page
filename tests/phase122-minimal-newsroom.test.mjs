@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const news = read('pages/news.html');
+const stories = read('pages/news-stories.html');
+const instagram = read('pages/news-instagram.html');
 const admin = read('admin-news.html');
 const worker = read('workers/platform-api/src/index.js');
 const feed = read('js/news-public-feed.js');
@@ -13,16 +15,19 @@ const css = read('css/news-extra.css');
 
 test('Minimal newsroom prioritizes published stories and Instagram without repeated marketing sections', () => {
   assert.match(news, /Stories from the field\./);
-  assert.match(news, /id="news-updates"/);
-  assert.match(news, /id="news-live-grid"/);
-  assert.match(news, /id="instagram"/);
-  assert.match(news, /instagram\.com\/speaaakout\//);
-  assert.match(news, /Images from the SpeakOut website; visit Instagram for actual posts/);
-  assert.doesNotMatch(news, /class="news-stats"/);
-  assert.doesNotMatch(news, /class="upcoming-section"/);
-  assert.doesNotMatch(news, /class="news-category-grid"/);
-  assert.doesNotMatch(news, /instagram\.com\/embed\.js/);
-  assert.match(news, /news-metricool\.js/);
+  assert.match(news, /href="news-stories.html"/);
+  assert.match(news, /href="news-instagram.html"/);
+  assert.match(stories, /id="news-updates"/);
+  assert.match(stories, /id="news-live-grid"/);
+  assert.match(instagram, /id="instagram"/);
+  assert.match(instagram, /instagram\.com\/speaaakout\//);
+  assert.match(instagram, /Images from the SpeakOut website; visit Instagram for actual posts/);
+  assert.doesNotMatch(news+stories+instagram, /class="news-stats"/);
+  assert.doesNotMatch(news+stories+instagram, /class="upcoming-section"/);
+  assert.doesNotMatch(news+stories+instagram, /class="news-category-grid"/);
+  assert.doesNotMatch(news+stories+instagram, /instagram\.com\/embed\.js/);
+  for(const page of [news,stories,instagram])assert.match(page, /news-metricool\.js/);
+  assert.doesNotMatch(news+instagram,/news-public-feed\.js/);assert.match(stories,/news-public-feed\.js/);
   assert.match(css, /newsroom-instagram-inner/);
   assert.match(css, /max-width:640px/);
 });

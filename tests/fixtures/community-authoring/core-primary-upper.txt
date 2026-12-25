@@ -1,0 +1,198 @@
+P4|1|M
+Each position from ones to millions is ten times the place to its right. / 602,039 = 600,000 + 2,000 + 30 + 9. / Write 703,205 in expanded form. / 700,000 + 3,000 + 200 + 5.
+Round by comparing neighbouring multiples at the specified place. / 37,682 rounds to 38,000 to nearest thousand. / Round 456,248 to nearest ten thousand. / 460,000.
+Multiply each place and combine products. / 326 × 4 = 1200 + 80 + 24 = 1304. / Calculate 218 × 6. / 1308.
+Partition one factor and distribute. / 24 × 13 = 24 × 10 + 24 × 3 = 312. / Calculate 36 × 14. / 504.
+Division returns quotient plus a remainder smaller than divisor. / 85 ÷ 6 = 14 r1. Check 6 × 14 + 1. / Calculate 95 ÷ 7. / 13 r4.
+Evaluate brackets, then multiplication/division, then addition/subtraction. / 3 + 4 × 5 = 23. / Calculate 20 − 3 × 4. / 8.
+A factor divides exactly; multiples are products of a number and integers. / 3 is a factor of 15, and 15 is a multiple of 3. / List the positive factors of 18. / 1, 2, 3, 6, 9, 18.
+-
+Common factors divide both numbers exactly. / Factors common to 12 and 18 are 1, 2, 3, 6. / Find common factors of 8 and 12. / 1, 2, 4.
+Plan operations in the order the situation requires. / 5 packs of 12 books, 7 given away: 5 × 12 − 7 = 53. / Six boxes of 15, then 8 removed. Remaining? / 82.
+P4|1|L
+Nouns name things, ideas or groups. / Desk is common, kindness abstract, team collective. / Identify the type of noun in honesty and flock. / Honesty abstract; flock collective.
+Subject pronouns do the action; object pronouns receive it. / She helped him; she subject, him object. / Choose I or me: Ada called __. / Me.
+A singular present subject generally takes an s-form verb; plural subjects do not. / The boy runs; the boys run. / Choose: The birds sing or sings. / The birds sing.
+Choose tense to match when an action happens. / I wrote yesterday, write today, will write tomorrow. / Change We play to future with will. / We will play.
+Prepositions describe relationships including position and time. / The book rests under the shelf; under describes position. / Identify preposition: We meet after lunch. / After.
+Compare two using comparative, and three or more using superlative as appropriate. / Cold, colder, coldest. / Complete: this path is __ than that one (long). / Longer.
+Surrounding words give clues about unfamiliar vocabulary. / The arid land had little rain and dry soil, so arid means dry. / Infer spacious: The spacious room held many desks comfortably. / Large, with plenty of space.
+-
+Direct details are stated; an inference follows evidence. / The text says Tayo checked the clock repeatedly; perhaps he was waiting. / What is stated in Ada tucked a letter into her bag? / Ada put the letter in her bag.
+One descriptive paragraph develops a main image with connected details. / Our garden is quiet. Tall trees shade the path. Birds gather near the flowers. / Write three sentences describing a classroom. / Model: The classroom is bright. Desks face the board. A shelf holds books.
+P4|2|M
+Multiply numerator and denominator by the same nonzero number to preserve value. / 2/3 = 4/6 by multiplying both by 2. / Complete 3/5 = __/20. / 12.
+Divide numerator and denominator by a common factor. / 12/18 = 2/3 by dividing both by 6. / Simplify 15/25. / 3/5.
+An improper fraction can be divided into whole units and a remainder. / 11/4 = 2 3/4. / Convert 17/5 to a mixed number. / 3 2/5.
+Use equal denominators before comparing. / 2/3 = 8/12, 3/4 = 9/12; 3/4 is larger. / Compare 3/5 and 2/3. / 3/5 < 2/3 (9/15 < 10/15).
+Add numerators of equal-sized parts; denominator stays. / 2/11 + 5/11 = 7/11. / Calculate 3/8 + 2/8. / 5/8.
+-
+Find a common denominator then subtract numerators. / 3/4 − 1/6 = 9/12 − 2/12 = 7/12. / Calculate 5/6 − 1/4. / 7/12.
+The first decimal place is tenths, second hundredths. / 0.47 is 4 tenths and 7 hundredths. / Write 3 tenths and 5 hundredths. / 0.35.
+Convert fractions by division or equivalent denominator 10 or 100. / 3/4 = 75/100 = 0.75. / Write 2/5 as a decimal. / 0.4.
+Choose a common unit before adding fractions or decimals. / 0.5 m plus 1/4 m = 0.75 m. / A 1 m ribbon loses 0.35 m. Remaining? / 0.65 m.
+P4|2|L
+A topic sentence introduces the paragraph's main idea; details explain it. / Reading helps vocabulary. New words appear in different texts. / Identify the topic sentence: Plants need care. Water and suitable light help growth. / Plants need care.
+Chronological signals indicate time order. / First, next, later and finally link actions. / Which word signals the last step: first or finally? / Finally.
+A narrative summary retains main events in order without unnecessary detail. / A child lost a book, searched, and found it becomes one sentence. / Summarise: A bird built a nest, rain damaged it, then it rebuilt. / The bird rebuilt its nest after rain damaged it.
+-
+Precise verbs express the way an action occurred. / Crept suggests quiet movement more clearly than went. / Replace went quickly in The runner went quickly past us. / Raced, sprinted or another suitable verb.
+Because gives a reason; although and but show contrast. / Although it rained, we read indoors. / Join I studied. I wanted to learn using because. / I studied because I wanted to learn.
+A singular possessor usually takes apostrophe s; regular plural possessors ending in s take apostrophe. / The girl's book, the girls' books. / Write the bags of two boys. / The boys' bags.
+Reporting clauses identify the speaker, with speech marks enclosing exact words. / “We are ready,” Ada said. / Punctuate Musa asked Where is my book? / Musa asked, “Where is my book?”
+A three-scene narrative establishes a situation, develops a difficulty and resolves it. / Lost book, search, discovery under a desk. / Outline a story about a lost drawing in three scenes. / E.g. finish drawing, search when lost, recover it or make a new one.
+Check that past events consistently use past verbs unless time changes deliberately. / She opens the door and walked in becomes She opened the door and walked in. / Correct They arrived and start the game. / They arrived and started the game.
+P4|3|M
+Convert metres to centimetres by multiplying by 100, reverse by dividing. / 2.5 m = 250 cm. / Convert 360 cm to metres. / 3.6 m.
+Perimeter is total boundary length; rectangle P=2(l+w). / For 8 m by 3 m, perimeter=22 m. / Find perimeter of 7 cm by 5 cm. / 24 cm.
+-
+Acute angles are smaller than 90°, right 90°, obtuse between 90° and 180°. / 45° acute, 90° right, 120° obtuse. / Classify 155°. / Obtuse.
+Reflect a point at the same perpendicular distance across a symmetry line. / On squared paper reflect a triangle across a vertical line by counting squares. / Point 3 squares left of line: where is its reflection? / 3 squares right at same height.
+Elapsed time is the difference between start and finish. / 9:15 to 10:00 takes 45 minutes. / 11:20 to 12:05? / 45 minutes.
+Add prices and subtract from the amount paid. / ₦250 + ₦180 = ₦430; ₦500 − ₦430 = ₦70. / Pay ₦1000 for ₦650 and ₦230. Change? / ₦120.
+Read the axis scale before interpreting bar heights. / Axis marked 0, 5, 10, 15; a bar at 15 shows 15. / Difference between bars at 25 and 10? / 15.
+Mode is the most frequent value, not necessarily the largest. / 2, 3, 3, 5 has mode 3. / Mode of 4, 7, 4, 2, 7, 4? / 4.
+Choose the relevant formula and include units. / A garden 5 m by 4 m has area 20 m². / Two separate 3 m by 2 m plots. Total area? / 12 m².
+P4|3|L
+Purpose is why a text is written; audience is who it addresses. / A school timetable informs pupils and staff. / Who is the audience of classroom instructions? / Pupils or participants; purpose is to guide.
+A factual claim can be checked; opinion presents a personal judgement. / A book has 50 pages versus It is the best book. / Classify: The hall seats twenty people; the hall is lovely. / First checkable claim, second opinion.
+An explanatory paragraph names a process and explains its cause or steps. / Water evaporates when liquid molecules escape into vapour; warming often increases evaporation. / Explain why a wet cloth may dry. / Water gradually evaporates into the air.
+An informal letter may use friendly greeting, message and closing. / Dear Ada, I enjoyed our reading session. See you soon, Musa. / Draft a short invitation to a fictional reading session. / Model includes addressee, event and friendly closing; no real contact details.
+-
+Notes retain keywords, meaning and source instead of copying every line. / Plants use light energy to make sugars becomes Plants: light energy → sugars. / Take notes: A timetable shows when classes begin and end. / Timetable: class start and end times.
+Read titles, headings, units and cells before drawing conclusions. / A table lists Tuesday 3 books and Wednesday 5; Wednesday is 2 more. / Explain a table showing Monday 4, Friday 7. / Friday shows 3 more than Monday.
+An oral summary needs opening, key points and brief ending. / A story about lost and found books can be retold by event order. / Summarise a three-step planting story aloud. / Key points: seed planted, watered, sprouted.
+A report records what was observed, including purpose and findings. / Class survey: 8 preferred stories and 4 facts; stories were more selected. / Report fictional data: 6 choose red, 9 blue. / In the survey, 9 chose blue and 6 chose red; blue was chosen by 3 more.
+Check agreement, capitals and punctuation. / the birds flies becomes The birds fly. / Correct she read two book yesterday. / She read two books yesterday.
+P5|1|M
+Compare place values from leftmost differing digit after checking digit count. / 583,240 > 580,999. / Order 702,105 and 720,015. / 702,105 < 720,015.
+Round to a useful place to estimate results. / 49,800 + 21,100 is about 50,000 + 20,000 = 70,000. / Round 367,500 to nearest ten thousand. / 370,000.
+HCF is greatest shared positive factor. / Factors of 12 and 16 share 1,2,4; HCF 4. / HCF of 18 and 24? / 6.
+-
+Use partial products and place values. / 237 × 34 = 7110 + 948 = 8058. / Calculate 126 × 24. / 3024.
+Division finds how often the divisor fits, checking quotient and remainder. / 456 ÷ 19 = 24. / Find 725 ÷ 25. / 29.
+Estimate quotient using nearby compatible numbers and compare exact result. / 623 ÷ 31 ≈ 620 ÷ 31 = 20. / Estimate 398 ÷ 21. / About 20 (e.g. 400 ÷ 20).
+Negative numbers are left of zero on a number line. / −3 is smaller than −1; adding 5 to −3 reaches 2. / Which is greater, −6 or −2? / −2.
+Evaluate inside brackets first, then multiplication/division and addition/subtraction. / 5 × (7 − 3) + 2 = 22. / Calculate 18 ÷ (2 + 4) + 5. / 8.
+Model steps and check magnitude. / 14 crates × 25 items − 43 = 307. / Nine groups of 42, then 56 removed. Remaining? / 322.
+P5|1|L
+A dictionary may list several meanings; select the one fitting context. / Bank in river bank means land beside a river, not a financial institution. / Explain light in This bag is light. / Not heavy.
+A root carries meaning; prefixes and suffixes add or change meaning. / Un-help-ful contains prefix un, root help, suffix ful. / Identify prefix, root and suffix in replayed. / re, play, ed.
+An idiom is a conventional phrase whose meaning may not be literal. / Spill the beans means reveal a secret. / What does break the ice mean in a group introduction? / Make people feel more comfortable and start interaction.
+-
+A pronoun must refer clearly and agree with its antecedent. / The pupils took their books, not his books. / Complete The girls finished __ work. / Their.
+Progressive aspect presents an ongoing action using be plus ing. / She is reading; she was reading yesterday. / Rewrite They play as present progressive. / They are playing.
+Present perfect links past events to present using have/has plus participle. / I have finished my work. / Complete She __ completed her task. / Has.
+Key claims are central statements the writer wants readers to understand. / A paragraph saying reading regularly builds familiarity with words supports that claim with examples. / Find claim: Libraries provide access to books, including fiction and reference works. / Libraries provide access to books.
+Inference uses a detail to support a possible conclusion. / Wet umbrellas suggest rain may have occurred. / A student carries a packed bag and checks a timetable. What might they be preparing for? / A scheduled class or journey; evidence is bag and timetable.
+An explanation introduces a topic, develops cause or steps, and concludes. / Explain how sorting books by subject helps retrieval. / Write a brief explanation of a recycling bin label. / Model: It tells users what belongs in the bin, making separation easier.
+P5|2|M
+Convert to common denominator before operating. / 3/4 − 1/6 = 7/12; 1/3 + 1/2 = 5/6. / Find 2/3 + 1/4. / 11/12.
+Multiply numerator by the whole number and simplify. / 3 × 2/5 = 6/5 = 1 1/5. / Calculate 4 × 3/8. / 3/2 or 1 1/2.
+Divide quantity by denominator then multiply by numerator. / 3/5 of 30 = 18. / Find 2/7 of 35. / 10.
+Compare decimals place by place, adding zeroes as needed. / 0.503 < 0.53 = 0.530. / Compare 2.08 and 2.081. / 2.08 < 2.081.
+Align decimal points before adding or subtracting. / 3.65 + 1.8 = 5.45. / Find 8.2 − 3.45. / 4.75.
+Multiply as whole numbers, then restore decimal place. / 2.35 × 4 = 9.40. / Calculate 1.28 × 6. / 7.68.
+Percent means per hundred; express a decimal as an equivalent fraction over 100. / 0.3 = 30/100 = 30%; 0.07 = 7%. / Convert 0.85 to a percentage. / 85%.
+-
+Compare rates using equivalent ratios with same unit. / ₦300 for 3 means ₦100 each; ₦360 for 4 means ₦90 each. / Which is cheaper per book: 3 for ₦450 or 5 for ₦700? / 5 for ₦700, ₦140 each vs ₦150.
+Translate a percentage into a fraction of the amount. / 20% of ₦500 is ₦100; reduced price ₦400. / A ₦800 example price decreases 25%. New price? / ₦600.
+P5|2|L
+The author may inform, entertain or persuade; infer from text features. / A notice listing library hours mainly informs. / Purpose of a text urging people to keep books clean? / Persuade or instruct, depending on wording.
+Explicit information is stated; implied information is supported by clues. / She shivered; the text states shivering, suggests cold. / Ada smiled and thanked Musa. What is implied? / She may be pleased or grateful.
+A summary keeps key events, avoiding judgement or personal additions. / The team met, planned and completed its poster. / Summarise: A bird left its nest, found food, returned. / The bird left to find food and returned.
+A simile compares with like/as; a metaphor describes one thing as another. / The path was like a ribbon versus The path was a ribbon. / Identify type in Her voice was like music. / Simile.
+-
+Direct speech quotes exact words; reported speech conveys meaning, changing pronouns/time when needed. / “I am ready,” Ada said becomes Ada said she was ready. / Report Musa said, “I like books.” / Musa said that he liked books.
+Conjunctions connect dependent ideas and main clauses. / We read indoors because it rained, although we wanted to play. / Combine He waited. The door was locked using because. / He waited because the door was locked.
+Conflict gives a story a problem, resolution shows what follows. / A lost key delays entry; friends search; key found. / Plan a conflict and resolution about a missing sketch. / E.g. sketch lost before display, search and recover it.
+Speech marks enclose exact speech and punctuation marks the speaker's sentence. / “Shall we read?” Ada asked. / Punctuate Musa replied Yes I am ready. / Musa replied, “Yes, I am ready.”
+Paragraph links show relations like cause, order or contrast. / The path flooded. Therefore, we chose another route. / Join First the team planned. __, they made a poster. / Next or then.
+P5|3|M
+For compound perimeter, count only the outside boundary, not shared sides. / Two 3 by 2 rectangles joined along 2-unit side form 6 by 2; perimeter 16. / Two 4 by 3 rectangles joined on 3-unit sides. Perimeter? / 22 units.
+Split a non-overlapping compound shape into rectangles and add areas. / 5 × 3 + 2 × 4 = 23 square units. / Areas of two non-overlapping rectangles 6 × 2 and 4 × 3? / 24 square units.
+Convert kilograms to grams and litres to millilitres by multiplying by 1000. / 2.4 kg=2400 g. / Convert 1250 mL to litres and 3500 g to kg. / 1.25 L and 3.5 kg.
+Align protractor centre at vertex and zero baseline with one ray; read the correct scale. / A ray crossing 60° from the baseline forms an acute angle. / Is 135° acute or obtuse? / Obtuse.
+Classify by side lengths: equilateral three equal, isosceles at least two equal, scalene no equal. / 5,5,7 is isosceles. / Classify sides 4,5,6. / Scalene.
+Reflective symmetry maps each point across a line at equal perpendicular distance. / A dot two squares from axis mirrors two squares on other side. / How many reflective axes does a non-square rectangle have? / Two.
+Compute time to next hour and then remaining minutes. / 9:45 to 11:10 = 15+60+10=85 min. / 2:35 pm to 4:05 pm? / 90 minutes.
+-
+A line graph shows change across ordered values, often time. / Temperatures 20, 24, 22 at three times show a rise then fall. / From 15 to 21 to 18, greatest increase? / 6 between first and second.
+Check whether length, area, capacity or time is being measured. / A 4 m by 3 m rectangle needs 12 m² coverage. / Border length around 5 m by 8 m? / 26 m.
+P5|3|L
+Formal writing uses appropriate professional register; informal can be conversational. / Dear Sir or Madam versus Hi Tola. / Which suits a letter to an unknown head teacher? / A respectful formal greeting.
+A request letter states recipient, purpose, specific enquiry and courteous closing. / Dear Librarian, please could you confirm opening hours? Yours faithfully... / Draft a two-sentence request about borrowing rules. / Model states clear request and polite purpose.
+A notice conveys essential details to its intended audience. / Library closes at 2 pm Friday informs library users. / What action should readers take after seeing Return books by Monday? / Return books by Monday.
+-
+Evidence supports a claim; a statement without support is not verified merely because it sounds confident. / A survey with a stated sample supports what respondents said, not everyone. / Is All pupils like this because I say so supported? / No; relevant evidence is needed.
+Procedural instructions follow an actionable sequence. / Gather paper, draw a grid, label axes, plot data. / Order plot points, label axes, draw axes. / Draw axes, label axes, plot points.
+Presentation notes use keywords and a clear opening/body/close. / For a talk on reading: purpose, choose book, practise, reflect. / Outline three points for a talk on caring for books. / E.g. handle gently, store safely, return on time.
+A news report should clearly separate supplied facts from unknown details. / Given 12 pupils visited a library Tuesday, report only that fact. / Write a headline for a fictional class of 18 visiting a museum. / E.g. Eighteen pupils visit museum; no additional claims.
+Check verb agreement with the actual subject. / The books on the shelf are new. / Correct The group of girls were here (treat group as singular). / The group of girls was here.
+Editing for audience makes wording clear without changing evidence. / Replace Please deliver your document posthaste with Please send the document soon. / Rewrite Kindly remit your work at your earliest convenience for pupils. / Please submit your work as soon as you can.
+P6|1|M
+Compare whole parts then decimal parts with equal place widths. / 7.05 < 7.5 because 7.050 < 7.500. / Compare 10.099 and 10.1. / 10.099 < 10.1.
+Identify the rounding place, inspect next digit, and round using the place-value rule. / 3.746 to two decimal places is 3.75. / Round 8.394 to one decimal place. / 8.4.
+Choose the operation based on the problem and verify with an inverse. / 144 ÷ 12 =12; 12 × 12 =144. / Calculate 768 + 245 − 119. / 894.
+-
+HCF is greatest common divisor; LCM is least positive shared multiple. / 12 and 18 have HCF 6, LCM 36. / Find HCF and LCM of 8 and 12. / HCF 4, LCM 24.
+Brackets control which operation is done first. / (12 − 4) × 3 + 5 = 29. / Evaluate 36 ÷ (9 − 3) + 7. / 13.
+Adding a negative number moves left, adding a positive moves right. / −4 + 7 =3; 2 − 5 =−3. / Evaluate −6 − 3 + 10. / 1.
+Rounding supplies a rough check of magnitude, not an exact answer. / 49 × 21 ≈50 × 20=1000; exact 1029 seems reasonable. / Estimate 198 × 31. / About 6000.
+Solve missing numbers with inverse operation. / 5 × __ =45; divide 45 by 5 to get 9. / Complete 3 × __ + 4 =25. / 7.
+Write intermediate steps and check final unit. / 8 crates of 24 − 17 = 192−17=175. / 15 packets of 12, then 25 used. Explain. / 180 total, 180−25=155.
+P6|1|L
+Word class depends on a word's role in a sentence. / In The light shines, light is a noun; in light bag, adjective. / Identify dance in We dance daily and the dance ended. / Verb, noun.
+-
+Pronoun references should identify one clear antecedent. / Ada gave Musa her own book makes ownership explicit. / Rewrite Amina told Tola she won if Tola won. / Amina told Tola that Tola had won.
+Perfect aspect uses have/has or had plus past participle. / I have read it; I had read it before class. / Complete By noon she __ finished before lunch began. / Had.
+Active voice puts actor as subject; passive puts receiver as subject. / The pupils wrote the report. The report was written by the pupils. / Identify voice: The window was opened by Tayo. / Passive.
+Look for definition, example, contrast or nearby clues. / The fragile glass cracked easily; fragile means easily broken. / Infer scarce: Water was scarce, so people used it carefully. / In short supply.
+An argument states a position and gives reasons relevant to it. / We should organise books by subject because it makes them easier to find. / State claim and reason: Keep paths clear so people can move safely. / Claim keep paths clear; reason easier/safer movement.
+An assertion needs evidence; examples can support but not always prove it. / Everyone likes reading is an assertion without evidence. / Identify evidence in 8 of 10 surveyed pupils chose stories. / The survey result 8 of 10, limited to surveyed pupils.
+An objective summary preserves facts and viewpoint without unsupported commentary. / 12 pupils chose fiction, 8 nonfiction becomes Fiction was selected by four more. / Summarise: Two teams presented work; each answered one question. / Both teams presented and answered one question each.
+Check central topic, sequence, clarity and mechanics. / Remove repeated ideas and correct agreement before finalising. / Revise The children was ready. They reads books. / The children were ready. They read books.
+P6|2|M
+Multiply numerators and denominators, then simplify. / 2/3 × 3/5 =6/15=2/5. / Find 3/4 × 2/9. / 1/6.
+Divide by a nonzero fraction by multiplying by its reciprocal. / 2/3 ÷ 4/5 = 2/3 × 5/4=5/6. / Find 3/5 ÷ 2/3. / 9/10.
+Multiply whole-number digits, then use the total decimal places. / 1.2 × 0.3 =0.36. / Calculate 2.4 × 1.5. / 3.6.
+Align decimal point in quotient and divide by whole divisor. / 6.48 ÷ 3 =2.16. / Calculate 8.4 ÷ 7. / 1.2.
+Fractions, decimals, percentages represent the same quantities in different forms. / 3/8=0.375=37.5%. / Convert 7/20 to decimal and percentage. / 0.35, 35%.
+Discount amount is percent of original price; subtract it. / 10% off ₦1200 means ₦120 discount and ₦1080 price. / Find price after 15% off ₦2000. / ₦1700.
+-
+Proportional quantities scale by the same multiplier. / 3 books cost ₦450 at fixed rate; 5 cost ₦750. / 4 pencils cost ₦200. Cost of 7? / ₦350.
+Average speed is distance divided by elapsed time in consistent units. / 120 km in 3 h =40 km/h. / 150 m in 30 s? / 5 m/s.
+Identify proportional relationship and solve for one unit first. / 5 notebooks cost ₦750; each ₦150; 8 cost ₦1200. / 3 m of cloth cost ₦900 at same rate; cost of 5.5 m? / ₦1650.
+P6|2|L
+Narrative point of view concerns who tells the story. / I opened the gate is first person; She opened it is third person. / Identify perspective: We waited for the bus. / First person plural.
+A theme is a broader insight supported by repeated events or images. / A story of shared tasks and success may suggest cooperation. / What theme fits a character repeatedly helping others? / Generosity or cooperation, supported by repeated help.
+Figures of speech use language imaginatively for effect. / The wind whispered is personification; quiet as a mouse is simile. / Identify The classroom was a zoo. / Metaphor; suggests noise/disorder.
+Compare texts by purpose, evidence and language. / A notice gives facts; a story describes experiences. / How differs Library closes at 3 from I waited sadly by the closed library? / Notice informs; second narrates emotions.
+Word choice creates associations beyond simple meaning. / Cautious suggests care, fearful suggests stronger worry. / What effect does crept have compared with walked? / Suggests quiet or careful movement.
+Direct speech preserves exact wording; indirect reports meaning. / “I have finished,” she said becomes She said she had finished. / Report Tayo said, “I am tired.” / Tayo said that he was tired.
+-
+Paragraphs mark scene, time, speaker or focus changes. / Begin with arrival, then discovery, finally resolution in separate paragraphs. / Outline a narrative of finding a missing notebook with three paragraphs. / Setting, search, resolution.
+A supported opinion links judgement to evidence. / We should label shelves because readers can find books faster. / Give a supported opinion on school reading time. / E.g. regular time helps practise reading; include relevant evidence or clearly state proposed reason.
+An ending should resolve the central issue or leave a purposeful question. / A story about a missing book ends with its return, not an unrelated event. / Revise an ending where a lost drawing suddenly changes topic. / Return to the drawing: character finds it or makes a replacement.
+P6|3|M
+Classify quadrilaterals by parallel sides, lengths and angles. / A parallelogram has two pairs of parallel opposite sides; a rectangle has four right angles. / Is every square a rectangle? / Yes; four right angles.
+Triangle area is half base times perpendicular height. / Base 8 cm, height 5 cm gives 20 cm². / Base 12 m, perpendicular height 7 m. Area? / 42 m².
+-
+Area conversion squares the length conversion factor. / 1 m²=10,000 cm². / Convert 3 m² to cm². / 30,000 cm².
+Angles on a straight line sum to 180°. / 125° leaves 55°. / A straight angle is split into 73° and x. Find x. / 107°.
+A coordinate pair (x,y) reads horizontal then vertical position. / (3,2) is 3 right and 2 up from origin. / Describe (5,1). / 5 right, 1 up.
+Pie chart sectors show shares of a whole. / A 90° sector is 1/4 because 90/360=1/4. / A 180° sector represents what fraction? / 1/2.
+Mean is sum divided by count, median middle sorted value, mode most frequent. / 2,4,4,8 mean 4.5, median 4, mode 4. / Find all three for 1,3,3,5. / Mean 3, median 3, mode 3.
+Probability of an equally likely event is favourable outcomes divided by total outcomes. / A fair die has P(6)=1/6. / Probability of an even number on a fair die? / 3/6=1/2.
+Use a geometry model and interpret the data with correct units. / Three rectangles each 2 m × 4 m cover 24 m². / A plot 6 m by 5 m: four equal beds. Area per bed? / 30/4=7.5 m².
+P6|3|L
+A formal letter has a clear recipient, purpose, formal greeting and closing. / Dear Sir or Madam, I am writing to request... Yours faithfully. / Which suits a school administrator: Hey or Dear Head Teacher? / Dear Head Teacher.
+An enquiry letter asks specific questions politely. / Please confirm the borrowing period and whether renewal is possible. / Draft two sentences asking about a fictional workshop. / Model: Please confirm the date and eligibility. I would appreciate details of any materials needed.
+Timetables have headers for activities and times; read the right row. / Reading 9:00, maths 10:00, break 11:00. / What follows maths? / Break at 11:00.
+Organise notes by key heading and evidence. / Topic plant growth; conditions: appropriate light, water and temperature. / Note main points from A library lends books and provides reading space. / Library: lending; reading space.
+Sequence connectives show order; causal ones show cause/result. / First draw axes; then plot. It rained; therefore we stayed inside. / Choose a causal connective: We left early, __ we arrived on time. / So or therefore with appropriate punctuation.
+Instructions use concise verbs, ordered steps and necessary details. / Draw a 5 cm line. Mark both ends. Label it AB. / Write instructions for comparing two bar heights. / Read common scale, identify values, subtract smaller from larger.
+-
+A spoken explanation introduces topic, explains steps in logical order and closes. / Explaining perimeter: boundary, add sides, example, unit. / Give a brief explanation of 3/4 of 20. / Divide by 4 for 5, multiply by 3 for 15.
+Check tense, subject-verb agreement and punctuation in context. / Yesterday the pupils were ready. They read aloud. / Correct Yesterday we was visiting and read a book. / Yesterday we visited and read a book; or Yesterday we were visiting and read a book.
+Read the source, select key details and respond in your own sentences. / Passage: Six pupils chose storybooks, four chose reference books. / Write a two-sentence summary and supported comparison. / Ten pupils chose books. Storybooks were chosen by two more pupils than reference books.

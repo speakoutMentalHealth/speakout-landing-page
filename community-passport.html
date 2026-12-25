@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172a4c"><meta name="referrer" content="no-referrer">
+<title>SpeakOut Passport | SpeakOut Community</title>
+<meta name="description" content="Your existing learning progress, certificates and provider credentials in one private, account-owned view.">
+<link rel="icon" href="images/logo.png"><link rel="stylesheet" href="css/pages/community-app.css"><link rel="stylesheet" href="css/pages/community-participation.css"><link rel="stylesheet" href="css/pages/community-passport.css">
+<script type="module" src="js/community-passport-web.js"></script>
+<script type="module" src="js/account-controls.js"></script>
+</head>
+<body class="participation passport">
+<a href="#main" class="skip-link">Skip to content</a>
+<header class="participation-header" data-no-sign-in-metrics><a class="brand" href="community.html"><img src="images/logo.png" width="46" height="46" alt=""><span><strong>Speak<span>Out</span></strong><small>COMMUNITY</small></span></a><div class="participation-nav"><a href="community.html">← Community</a><div data-account-slot></div></div></header>
+<main id="main" class="participation-main passport-main">
+<section class="passport-hero" aria-labelledby="passport-title">
+<div class="passport-copy"><p class="passport-overline">SPEAKOUT PASSPORT</p><h1 id="passport-title">Every step counts.</h1><p>Discover your existing learning record, certificates and provider credentials under the same SpeakOut identity.</p></div>
+<div class="passport-art" aria-hidden="true"><div class="passport-cover"><div class="cover-top"><img src="images/logo.png" alt="" width="54" height="54"><span>SpeakOut<span class="cover-community">COMMUNITY</span></span></div><div class="cover-bottom"><span>My learning journey</span><strong>Passport</strong><div class="cover-lines"><i></i><i></i><i></i></div></div></div></div>
+</section>
+<section class="participation-panel" aria-labelledby="records-title">
+<div class="passport-record-header"><div><h2 id="records-title">Your private records</h2><p id="passport-state" class="passport-state" role="status" aria-live="polite">Checking secure access…</p></div><button id="passport-refresh" class="secondary-action" type="button" hidden>Refresh records</button></div>
+<div id="passport-guest" hidden><a class="primary-action" href="auth/auth.html#login">Sign in to SpeakOut ↗</a><p>Your account and approval are verified before any learning record is loaded.</p></div>
+<div id="passport-other-role" hidden><a class="primary-action" href="community-account.html">Open my approved workspace ↗</a><p>The shared student view is not an additional role or permission. Other members should use their existing approved workspace.</p></div>
+<div id="passport-records" hidden>
+<div class="passport-stats"><div><strong id="passport-course-count">—</strong><span>Courses</span></div><div><strong id="passport-certificate-count">—</strong><span>Certificates</span></div><div><strong id="passport-credential-count">—</strong><span>Credentials</span></div></div>
+<p id="passport-truncated" class="passport-caution" hidden>Only the first records returned by the service are shown.</p>
+<div class="passport-sections">
+<section aria-labelledby="progress-title"><h3 id="progress-title">Learning progress</h3><div id="passport-courses" class="passport-record-list"></div></section>
+<section aria-labelledby="certificate-title"><h3 id="certificate-title">Certificates</h3><div id="passport-certificates" class="passport-record-list"></div></section>
+<section aria-labelledby="credential-title"><h3 id="credential-title">Provider credentials</h3><div id="passport-credentials" class="passport-record-list"></div></section>
+</div>
+<p class="passport-caution">The status of each record is preserved. A pending record is not verified, and SpeakHub verification does not grant professional licensure.</p>
+</div>
+<noscript><p>JavaScript and a secure connection are required to load private records. Use the existing member portal to sign in.</p></noscript>
+</section>
+<section class="participation-section" aria-labelledby="manage-title"><h2 id="manage-title">Manage your learning journey</h2><div class="path-grid">
+<a class="path-card" href="my-courses.html"><div><h3>My courses</h3><p>Open the established course and learning progress service.</p><span class="path-link">Continue learning ↗</span></div></a>
+<a class="path-card" href="certificates.html"><div><h3>Certificate Centre</h3><p>View eligible certificates through the existing protected service.</p><span class="path-link">View certificates ↗</span></div></a>
+<a class="path-card" href="credential-passport.html"><div><h3>Provider credential review</h3><p>Submit and manage provider-issued credentials for existing verification.</p><span class="path-link">Manage credentials ↗</span></div></a>
+</div></section>
+<section class="participation-notice passport-privacy"><h2>Your records stay private</h2><p>This read-only view does not create new achievements, share records publicly or store them for offline use. It clears displayed records when you leave the page, switch accounts or lose access. Existing service permissions still apply.</p></section>
+<footer class="participation-footer"><a href="community.html">← Back to Community</a><a href="pages/privacy.html">SpeakOut privacy</a></footer>
+</main></body></html>

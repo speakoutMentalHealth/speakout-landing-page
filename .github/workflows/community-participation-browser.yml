@@ -1,0 +1,47 @@
+name: SpeakOut Community Participation browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'community-events.html'
+      - 'community-contribution.html'
+      - 'community-welfare.html'
+      - 'community.html'
+      - 'css/pages/community-participation.css'
+      - 'js/community-participation-model.js'
+      - 'js/community-events-web.js'
+      - 'js/account-controls.js'
+      - 'apps/community-mobile/src/participation-model.js'
+      - 'workers/platform-api/src/community-news.js'
+      - 'workers/platform-api/src/index.js'
+      - 'tests/community-participation-browser.mjs'
+      - 'tests/phase-speakout-community-participation.test.mjs'
+      - '.github/workflows/community-participation-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: speakout-community-participation-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/phase-speakout-community-participation.test.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/community-participation-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speakout-community-participation-screens
+          path: artifacts/community-participation-browser/
+          if-no-files-found: ignore
+          retention-days: 14

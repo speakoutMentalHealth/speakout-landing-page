@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F6FA"><title>SpeakOut Community</title>
+<meta name="description" content="Discover SpeakOut's education, wellbeing, library, media and community services.">
+<link rel="icon" href="images/logo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="images/pwa/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SpeakOut"><link rel="stylesheet" href="css/pages/community-app.css"><link rel="stylesheet" href="css/pages/community-pwa.css">
+<script src="js/community-app.js" defer></script>
+<script src="js/community-pwa.js" defer></script>
+<script type="module" src="js/account-controls.js"></script>
+
+<script src="js/legacy-page-links.js"></script></head>
+<body data-community-page="home">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" href="community.html"><img src="images/logo.png" alt="" width="48" height="48"><span><strong>Speak<span>Out</span></strong><small>COMMUNITY</small></span></a>
+    <nav class="side-nav" aria-label="Community navigation"><a href="community.html" data-nav="home" aria-current="page"><span class="nav-icon icon-home" aria-hidden="true"><i></i></span><span>Home</span></a><a href="community-departments.html" data-nav="departments"><span class="nav-icon icon-compass" aria-hidden="true"><i></i></span><span>Explore</span></a><a href="community-passport.html" data-nav="passport"><span class="nav-icon icon-passport" aria-hidden="true"><i></i></span><span>Passport</span></a><a href="community-account.html" data-nav="account"><span class="nav-icon icon-account" aria-hidden="true"><i></i></span><span>Account</span></a></nav>
+    <div class="side-footer"><a href="community-campus.html">Future campus <span aria-hidden="true">↗</span></a><a href="index.html">SpeakOut website <span aria-hidden="true">↗</span></a><small>Listen · Support · Empower</small></div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar">
+      <a class="brand mobile-brand" href="community.html"><img src="images/logo.png" alt="" width="44" height="44"><span><strong>Speak<span>Out</span></strong><small>COMMUNITY</small></span></a>
+      <a class="desktop-home" href="index.html">SpeakOut Mental Health Outreach <span aria-hidden="true">/</span> <strong>Community</strong></a>
+      <div class="top-actions"><button type="button" id="low-data" class="quiet-button" aria-pressed="false" title="Show or hide decorative imagery"><span class="data-dot" aria-hidden="true"></span><span>Low data</span></button><div data-account-slot><a class="sign-in account-fallback" href="auth/auth.html#login">Sign in <span aria-hidden="true">↗</span></a></div></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="home" class="home-section" aria-labelledby="home-title">
+        <div class="section-top"><div><p class="overline">WELCOME TO SPEAKOUT</p><h1 id="home-title">Your community<span class="period">.</span></h1></div><a href="community-departments.html" class="search-shortcut" aria-label="Find a department"><span class="search-symbol" aria-hidden="true"></span><span>Find a department</span></a></div>
+        <div class="hero">
+          <div class="hero-copy"><p class="hero-kicker">LISTEN · SUPPORT · EMPOWER</p><h2>A place to belong, learn and thrive.</h2><p>Discover learning, wellbeing, resources and opportunities for your next step.</p><a class="hero-button" href="community-departments.html">Explore the community <span aria-hidden="true">→</span></a></div>
+          <div class="hero-visual"><img src="images/community.webp" alt="SpeakOut community outreach illustration" width="1536" height="1024" fetchpriority="high"></div>
+        </div>
+        <section class="pwa-panel" id="web-app" aria-labelledby="web-app-title" hidden>
+          <div class="pwa-heading"><span class="pwa-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 17h6M12 6v7m-3-3 3 3 3-3"/></svg></span><div><h2 id="web-app-title">SpeakOut web app</h2><p id="pwa-description">Open from your home screen and save public learning tools for offline use.</p></div></div>
+          <div class="pwa-controls"><button class="pwa-btn" id="pwa-install" type="button" aria-controls="pwa-install-help" aria-expanded="false">Install app</button><a class="pwa-btn secondary" href="community-offline.html">Learning tools</a><a class="pwa-btn secondary" href="community-access.html">Community Access Mode</a></div>
+          <div class="pwa-help" id="pwa-install-help" hidden><h3>Install from your browser</h3><ol><li>On iPhone or iPad, open in Safari, tap Share, then Add to Home Screen.</li><li>On Android, open the browser menu and look for Install app or Add to Home Screen.</li><li>On a computer, look for Install in your browser address bar or menu.</li></ol><p>Availability depends on your browser; you can always continue here without installing.</p></div>
+          <p class="pwa-network" id="pwa-network" hidden>Connection appears offline. Account services require internet access.</p>
+          <details id="pwa-offline-options"><summary>Manage offline learning</summary><div class="pwa-detail-copy"><p>Save the public guided study, virtual laboratories, capacity planner, curriculum studio, eight draft learning pages and the public classroom presentation view. The offline collection does not save sign-in credentials, private records or payments.</p><div class="pwa-controls"><button class="pwa-btn" id="pwa-save" type="button" disabled>Save offline collection</button><button class="pwa-btn secondary" id="pwa-remove" type="button" hidden>Remove download</button></div><p id="pwa-offline-status" role="status" aria-live="polite">Checking offline availability…</p></div></details>
+          <p class="pwa-status" id="pwa-status" role="status" aria-live="polite" hidden></p>
+        </section>
+        <div class="section-top feature-heading"><div><h2>Explore departments</h2><p>Find the support or opportunity you need.</p></div><a class="inline-link" href="community-departments.html">View all <span aria-hidden="true">→</span></a></div>
+        <div class="feature-grid"><a class="feature" href="entrances/academy.html">
+<div class="feature-image"><img src="images/teen-learning.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-learning">A</span></div>
+<div class="feature-copy"><h3>SpeakOut Academy</h3><p>Learn and grow</p><span class="feature-link">Explore <span aria-hidden="true">↗</span></span></div></a><a class="feature" href="entrances/library.html">
+<div class="feature-image"><img src="images/student-resources.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-learning">B</span></div>
+<div class="feature-copy"><h3>SpeakOut Library</h3><p>Books and research</p><span class="feature-link">Explore <span aria-hidden="true">↗</span></span></div></a><a class="feature" href="entrances/wellbeing.html">
+<div class="feature-image"><img src="images/school-club.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-care">♡</span></div>
+<div class="feature-copy"><h3>Mental health &amp; support</h3><p>Resources and guidance</p><span class="feature-link">Explore <span aria-hidden="true">↗</span></span></div></a><a class="feature" href="entrances/media.html">
+<div class="feature-image"><img src="images/radio-interview.webp" alt="" loading="lazy" width="1536" height="1024"><span class="tile tile-community">▶</span></div>
+<div class="feature-copy"><h3>SpeakOut Media</h3><p>Watch, listen and discover</p><span class="feature-link">Explore <span aria-hidden="true">↗</span></span></div></a></div>
+        <section class="curriculum-highlight" aria-labelledby="curriculum-highlight-title"><div><h2 id="curriculum-highlight-title">A learning path for every class.</h2><p>Browse the Nursery–SS3 learning studio, original lessons and public practice materials.</p></div><a href="community-curriculum.html">Explore the curriculum <span aria-hidden="true">→</span></a></section><div class="journey-grid">
+          <a class="journey passport-teaser" href="community-passport.html"><span class="journey-icon"><span class="nav-icon icon-passport" aria-hidden="true"><i></i></span></span><div><p class="overline">SPEAKOUT PASSPORT</p><h3>Your learning journey</h3><p>Approved progress, certificates and achievements.</p></div><span aria-hidden="true" class="journey-arrow">›</span></a>
+          <a class="journey campus-teaser" href="community-campus.html"><span class="journey-icon campus-arrow" aria-hidden="true">↗</span><div><p class="overline">FUTURE CAMPUS</p><h3>A community in the making</h3><p>Discover the physical campus vision.</p></div><span aria-hidden="true" class="journey-arrow">›</span></a>
+        </div>
+      </section>
+      <footer class="foot"><span>SpeakOut Mental Health Outreach</span><a href="pages/contact.html">Contact</a><a href="index.html">Main website</a></footer>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" aria-label="Community navigation on small screens"><a href="community.html" data-nav="home" aria-current="page"><span class="nav-icon icon-home" aria-hidden="true"><i></i></span><span>Home</span></a><a href="community-departments.html" data-nav="departments"><span class="nav-icon icon-compass" aria-hidden="true"><i></i></span><span>Explore</span></a><a href="community-passport.html" data-nav="passport"><span class="nav-icon icon-passport" aria-hidden="true"><i></i></span><span>Passport</span></a><a href="community-account.html" data-nav="account"><span class="nav-icon icon-account" aria-hidden="true"><i></i></span><span>Account</span></a></nav>
+</body>
+</html>

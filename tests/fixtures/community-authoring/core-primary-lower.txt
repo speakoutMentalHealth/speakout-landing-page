@@ -1,0 +1,198 @@
+P1|1|M
+Count each item exactly once; the final number is the total. / Count one row of ten dots and another of seven to get 17. / How many are two rows of ten dots? / 20.
+A numeral is a written number representing quantity. / A group of 13 dots matches the numeral 13. / Which numeral labels 18 stars, 8 or 18? / 18.
+-
+Compare the tens first, then the ones if tens match. / 24 is larger than 19 because two tens exceed one ten. / Compare 17 and 15. / 17 > 15.
+Order numbers from less to greater by comparing their values. / 12, 17, 9 become 9, 12, 17. / Order 16, 11, 19 from smallest. / 11, 16, 19.
+The number before is one fewer; after is one more. / 12 comes between 11 and 13. / What comes before 15 and after 15? / 14 and 16.
+Counting in twos adds two at each step. / 2, 4, 6, 8, 10. / Continue 12, 14, 16, __, __. / 18, 20.
+Combining small groups makes a larger number. / 10 and 5 make 15; 5 and 3 make 8. / Make 18 using 10 and another number. / 8.
+Ordinal numbers describe position, not quantity. / In a five-item row, the item after second is third. / Which position is between third and fifth? / Fourth.
+A picture can represent a group; count systematically. / Three rows of five dots total 15. / Draw two rows of six stars and count. / 12.
+P1|1|L
+The initial sound is heard at the beginning of a word. / Fish starts with the sound /f/. / Which starts like fish, fan or ball? / Fan.
+Letters represent sounds in many familiar words. / The letter t starts tap; s starts sun. / Which letter begins map? / m.
+-
+Segment means break a spoken word into separate sounds. / Say sun slowly: s-u-n. / Say the three sounds in map. / m-a-p.
+Familiar words become easier to read with repeated meaningful reading. / Read I see the sun, noticing I and the. / Which word appears twice in The dog and the cat? / The.
+English print is read from left to right with spaces between words. / Trace A bird flies starting at A. / Which word is last in The dog runs? / Runs.
+A greeting starts a friendly interaction. / Good morning is suitable at the start of a school day. / How might you greet your teacher in the morning? / Good morning, or another respectful appropriate greeting.
+A noun can name a person, place, thing or animal. / In Ada has a book, Ada and book are nouns. / Find the nouns in Musa sees a bird. / Musa and bird.
+Follow instructions in the sequence given. / Read draw a circle, then colour it. / Write 5, then draw a star beside it. / 5 followed by a star.
+A patterned sentence has familiar repeated wording. / I see a tree. I see a bird. The second sentence names a bird. / What does I see a kite tell us? / Someone sees a kite.
+P1|2|M
+Addition combines groups into one total. / 11 counters and 4 more give 15. / What is 12 + 6? / 18.
+Subtraction finds what remains when an amount is removed. / 17 − 5 = 12. / Find 19 − 7. / 12.
+A missing addend is the part needed to reach a total. / 4 + __ = 9, so 9 − 4 = 5. / Complete 3 + __ = 10. / 7.
+Number bonds show pairs that make a whole. / 6 + 4 and 7 + 3 make 10. / Complete 2 + __ = 10. / 8.
+-
+On a number line subtraction moves left by the amount removed. / Start at 9 and take three jumps left to 6. / Start at 15, subtract 4. / 11.
+Switching the order of two addends does not change their sum. / 3 + 5 = 5 + 3 = 8. / Is 7 + 2 equal to 2 + 7? / Yes, both equal 9.
+A subtraction story starts with a total and removes a part. / Six birds sit; two fly away; four remain. / Nine pencils, three taken away. How many remain? / Six.
+Calculate each sum before comparing values. / 4 + 3 = 7 and 2 + 6 = 8, so the second is larger. / Compare 5 + 4 and 6 + 2. / 9 > 8.
+Identify whether a story joins or removes items. / If a child has 7 stickers and receives 4, add to get 11. / Tola has 15 cards and gives away 6. How many remain? / 9.
+P1|2|L
+Read the words, then think about the whole idea. / The bird is on the tree tells where a bird is. / What does The cup is on the table mean? / The cup is on the table, not elsewhere.
+Who asks about a person or character; what asks about a thing or action. / Ada drew a star: who? Ada; what? a star. / In Musa reads a book, who and what? / Musa; a book.
+A pronoun can replace a noun to avoid repeating it. / Amina draws a picture. She colours it. / Replace the dog in The dog runs with a pronoun. / It runs.
+-
+A singular noun names one; a plural noun names more than one. / One book, two books. / Change one pencil to two __. / Pencils.
+Dialogue is a conversation between speakers. / Ada: Hello. Tayo: Good morning. / Who says Good morning? / Tayo.
+A verb may describe an action. / The bird flies; flies is the verb. / Identify the action in The girl reads. / Reads.
+A spoken sentence can match the same idea in print. / Say The bus stops and locate those exact words. / Match spoken A cat sleeps to A cat sleeps or A dog runs. / A cat sleeps.
+The main event is the central thing that happens. / A girl forgot a pencil, borrowed one, and finished drawing. The main event is borrowing a pencil to draw. / A boy planted a seed and watered it. What happened? / He planted and watered a seed.
+A sentence communicates a complete idea. / The bird sings has a subject and an action. / Write one complete sentence about a tree. / E.g. The tree grows.
+P1|3|M
+Identify shapes by outlines and features. / Triangle has three sides, circle is round, square has four equal sides. / Which shape most resembles a round plate viewed from above? / Circle.
+Sides are straight edges and corners are meeting points. / A rectangle has four sides and four corners. / How many sides and corners does a triangle have? / Three of each.
+Place lengths at the same starting edge to compare. / A strip ending at the fifth mark is longer than one ending at the third. / Which is shorter: four-unit or six-unit strip? / Four-unit strip.
+-
+Mass indicates the amount of matter; pictures support rough comparisons. / A full school bag usually has greater mass than a single pencil. / Which usually has greater mass: an empty paper sheet or a book? / Book.
+Morning and evening are different times in a daily cycle. / Morning often follows waking; evening often precedes night. / Which usually comes earlier, morning or evening? / Morning.
+The seven days recur in the same order. / Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday. / Which comes after Friday? / Saturday.
+On the hour, the minute hand points at 12 and the hour hand indicates the hour. / Hour hand at 3 and minute hand at 12 shows 3 o'clock. / Hour hand at 7 and minute hand at 12? / 7 o'clock.
+Naira values can be added by their written denomination. / Two ₦10 amounts add to ₦20. / Which is greater, ₦20 or ₦50? / ₦50.
+A tally records one mark for each observation. / Three stars and two hearts can be recorded as ||| and ||. / A picture shows four circles and one square. How many circle tallies? / Four.
+P1|3|L
+The first word of a written statement begins with a capital. / a bird flies becomes A bird flies. / Correct the first word in the sun shines. / The sun shines.
+A question mark ends a direct question. / Where is the cup? / Add the right ending mark to What is your name. / What is your name?
+A proper name begins with a capital in English. / ada becomes Ada. / Correct musa reads. / Musa reads.
+A statement ends with a full stop. / The cat sleeps. / End the statement I see a kite. / I see a kite.
+-
+Linked sentences stay on the same topic. / My book is blue. I read it after school. / Write two sentences about a ball. / E.g. The ball is round. It rolls.
+Describe a place with concrete features. / Our classroom has desks and a board. / Describe a pictured garden with two flowers. / E.g. Two flowers grow in the garden.
+Pauses at punctuation help a listener understand. / Read A bird flies. It lands, pausing at the stop. / Where should you pause in I ran. I stopped? / After ran.
+Retell the key events in their original order. / A girl found a book, read it and closed it. / Retell in order: a girl found a book, read it and closed it. / Found, read, closed.
+Read a sentence back to check meaning, capital and punctuation. / the dog runs becomes The dog runs. / Correct ada jumps without changing the idea. / Ada jumps.
+P2|1|M
+Read two-digit numbers by tens and ones, and 100 as one hundred. / 68 is sixty-eight, six tens and eight ones. / Write ninety-four in digits. / 94.
+Each digit's place determines its value. / 105 = 100 + 0 + 5. / Partition 87 into tens and ones. / 80 + 7.
+The greater-than symbol opens toward the greater quantity. / 73 > 37; 12 < 21. / Insert <, > or = between 58 and 65. / <.
+Order by comparing tens first and then ones. / 42, 24, 39 become 24, 39, 42. / Order 63, 36, 66 from least to greatest. / 36, 63, 66.
+Skip counting adds the same amount each time. / 5, 10, 15, 20 increases by five. / Continue 20, 30, 40, __, __. / 50, 60.
+Add ones and tens separately when no column reaches ten. / 24 + 35 = 59. / Work out 43 + 26. / 69.
+-
+Subtract each place when the top digit is large enough. / 86 − 42 = 44. / Work out 75 − 32. / 43.
+Exchange one ten for ten ones when needed. / 52 − 18 = 4 tens and 12 ones minus 1 ten and 8 ones = 34. / Work out 61 − 27. / 34.
+Explain using place values and a check. / 48 + 21 = 69 because 40 + 20 = 60, 8 + 1 = 9. / Explain 52 + 16. / 50 + 10 = 60, 2 + 6 = 8, so 68.
+P2|1|L
+-
+The two letters sh or ch often form one sound. / Ship starts sh; chair starts ch. / Which word starts with ch, shop or chat? / Chat.
+Read in meaningful phrases and notice stops. / The bird built a nest. The chicks rested there. / What did the bird build? / A nest; pause between the two sentences when reading.
+A common noun names a type; a proper noun names a particular person or place. / town is common; Kano is proper. / Identify the proper noun in Ada has a book. / Ada.
+Many regular plurals are formed by adding s or es. / book becomes books; box becomes boxes. / Write the plural of brush. / Brushes.
+Present tense describes habitual or current states and actions. / I walk; she walks. / Complete He __ every day using read. / Reads.
+Simple past describes a completed action; some verbs are irregular. / Walk becomes walked; go becomes went. / Yesterday we __ home using walk. / Walked.
+Who, where and when identify people, place and time. / On Monday Ada read at home. / Extract who, where and when from On Friday Musa studied at school. / Musa, school, Friday.
+An adjective describes a noun. / A careful child checks their work; careful describes child. / Find the adjective in The bright kite flew. / Bright.
+Connected sentences stay on one topic, with each adding a detail. / I planted a seed. I watered it. A sprout grew. I watched it. / Write four linked sentences about reading a book. / E.g. I chose a book. I opened it. I read a page. I told a friend about it.
+P2|2|M
+An array has rows with the same number of objects. / 3 rows of 4 = 4 + 4 + 4 = 12. / How many are in 2 rows of 5? / 10.
+Multiplication facts for twos and fives are repeated equal groups. / 4 × 5 = 20; 6 × 2 = 12. / Find 7 × 2 and 3 × 5. / 14 and 15.
+Each additional group of ten increases a tens multiple by ten. / 6 × 10 = 60. / Find 8 × 10. / 80.
+-
+A remainder is the number of items left after equal whole groups are made. / Share seven pictures equally between two: three each and one left. / Share 9 between 4 in equal whole groups. / 2 each, remainder 1.
+Multiplication and division are related inverse operations. / 3 × 4 = 12 means 12 ÷ 3 = 4. / If 5 × 2 = 10, what is 10 ÷ 5? / 2.
+One half is one of two equal parts of a whole. / Fold a rectangular paper drawing into two equal parts. / How many halves make one whole? / Two.
+One quarter is one of four equal parts. / Divide a rectangle into four equal strips and shade one. / How many quarters make half of the rectangle? / Two.
+When wholes are equal, one half covers more than one quarter. / Shade two of four equal squares to show half; one shows quarter. / Which is larger, 1/2 or 1/4? / 1/2.
+Repeated addition counts equal groups, sharing divides a total equally. / Three groups of 5 give 15. / Share 12 drawings between 3 equal groups. / 4 each.
+P2|2|L
+The main idea is the message that the details support. / Trees offer shade. Their leaves shelter us from the sun. Main idea: trees give shade. / Find the main idea: Books help us learn. We can find stories and facts in them. / Books help us learn.
+Pronouns replace names or nouns; use the pronoun that agrees. / Ada and Musa read. They read. / Replace The ball in The ball rolls. / It rolls.
+Descriptions give features that match a picture. / A red round object in a picture may match a red ball. / Which picture fits A tall green tree: tree or shoe? / Tree.
+A verb agrees with its subject in the simple present. / A bird flies; birds fly. / Complete The children __ outside using play. / Play.
+And joins related ideas; but shows contrast. / I drew a star and a moon. I wanted to go, but it rained. / Choose and or but: I was tired, __ I finished the page. / But.
+-
+Informational writing explains a topic using relevant facts. / Bees visit flowers to collect nectar and pollen. / What do bees collect according to the sentence? / Nectar and pollen.
+Rhymes repeat a similar sound at the end of words. / Bright light shines at night. / Which words rhyme in A cat sat on a mat? / Cat, sat, mat.
+Read all steps and follow them in order. / 1 Draw a square. 2 Add a roof. 3 Colour the picture. / Which step comes after drawing the square? / Add a roof.
+An account describes an event in sequence, usually using past tense. / We visited the library. We chose books. We read quietly. / Write three sentences about a fictional class activity. / E.g. We drew shapes. We counted sides. We compared our pictures.
+P2|3|M
+Read a ruler from the zero mark, not its physical edge. / A line from 0 to 7 cm measures 7 cm. / A line runs from 2 cm to 9 cm. Length? / 7 cm.
+Capacity compares how much space a container holds. / Using equal cups, a jug holding four cups has greater capacity than one holding two. / Which holds more, 5 equal cups or 3? / 5 cups.
+Half past means thirty minutes after the hour. / 4:30 is half past four; long hand at 6. / Write half past eight digitally. / 8:30.
+Change is money paid minus cost. / Pay ₦100 for a ₦70 item; change ₦30. / Pay ₦200 for a ₦120 example item. Change? / ₦80.
+Flat shapes can be compared by straight sides and corners. / Triangle has three sides; rectangle has four. / What feature distinguishes a circle from a square? / Circle has no straight sides or corners.
+A cube has six square faces; a cylinder has circular ends; a sphere is rounded. / A box, a can and a ball illustrate these shapes. / Which solid best represents a ball? / Sphere.
+A symmetric figure's two halves match when reflected across its line. / Draw a vertical line and copy a triangle at the same distance on the opposite side. / Draw the reflection of one square across the line. / Congruent square equally far on the other side.
+Use one tally per occurrence and total the marks. / Three red, two blue becomes red 3, blue 2. / Tally a list A, B, A, A, B. / A 3, B 2.
+-
+Identify the unit and operation required by the story. / Two equal 3 m ribbons total 6 m. / A path measures 10 m; another is 4 m shorter. Length? / 6 m.
+P2|3|L
+-
+Use commas to separate items in a list. / I packed a book, a pencil and a ruler. / Add commas: I see a dog a cat and a bird. / I see a dog, a cat and a bird.
+Who asks about people, what about things or actions, where about places. / Where is the library? / Form a question asking the location of a classroom. / Where is the classroom?
+Dialogue identifies who says what through names or reporting clauses. / Ada said, “I am ready.” / Who speaks in Musa said, “Hello”? / Musa.
+Use past-tense verbs consistently for completed actions. / We walked, stopped and watched. / Correct Yesterday we walk and played. / Yesterday we walked and played.
+Sensory words describe what can be seen, heard or otherwise noticed. / The bright orange fruit smelled sweet. / Describe a fictional drum using two sensory details. / E.g. It was round and made a deep sound.
+Stories typically have an opening, events and an ending. / A bird left its nest, flew to a tree, and returned. / Identify the ending. / The bird returned.
+A title sums up the text's subject or central event. / A paragraph about caring for books could be called Caring for books. / Choose a title for a passage about planting seeds. / Planting seeds or a suitable equivalent.
+A friendly note includes greeting, message and closing. / Dear Tola, thank you for the book. From, Ada. / Write a brief note thanking a friend for a pencil. / E.g. Dear Musa, thank you for lending me a pencil. From, Ada.
+Proofread by checking sentence capitals, end marks and spelling from a reliable example. / the cat runz becomes The cat runs. / Correct the bird fliez. / The bird flies.
+P3|1|M
+Use hundreds, tens and ones to read up to 1000. / 407 is four hundred and seven. / Write eight hundred and six in digits. / 806.
+Partition a three-digit number by the value of each digit. / 574 = 500 + 70 + 4. / Expand 328. / 300 + 20 + 8.
+Nearest ten is the closer multiple of ten; halfway rounds up in this convention. / 47 is closer to 50 than 40. / Round 83 to nearest ten. / 80.
+Align place values; regroup ten ones into a ten and ten tens into a hundred. / 268 + 174 = 442. / Calculate 347 + 285. / 632.
+Exchange a higher place when needed to subtract a larger digit. / 402 − 167 = 235. / Calculate 513 − 286. / 227.
+-
+Equal groups build multiplication tables. / 4 × 5 = 20. / Find 3 × 4 and 5 × 5. / 12 and 25.
+Six facts add six per group; ten facts add ten. / 6 × 4 = 24; 10 × 3 = 30. / Find 6 × 7 and 10 × 8. / 42, 80.
+Rows and columns model multiplication. / 4 rows of 6 total 24. / Draw 3 rows of 7 dots. Total? / 21.
+A remainder is left after forming equal groups. / 14 ÷ 4 = 3 remainder 2 because 4 × 3 + 2 = 14. / Divide 19 by 5 using whole groups. / 3 remainder 4.
+P3|1|L
+Break longer words into syllables and use context to understand. / In The animal moved, animal can be heard as an-i-mal. / Say the syllables in banana. / ba-na-na.
+-
+Suffixes ed and ing often add action-time meaning and may require spelling changes. / Play becomes played and playing. / Change jump to past and ongoing forms. / Jumped, jumping.
+Phrasing groups words by meaning; pauses follow punctuation. / On the hill, two birds rested. Pause after hill. / Where is a natural pause in After school, we read? / After school.
+Key details directly support the topic. / Plants need water and light to grow; water and light are key details. / Find two facts: A library stores books. Readers may borrow them under library rules. / Stores books; readers may borrow them under rules.
+Countable nouns can be counted; uncountable nouns describe a mass or concept in that use. / Three pencils, some water. / Choose many or much for water. / Much.
+Use er for comparisons and est for the highest degree with suitable short adjectives. / Tall, taller, tallest. / Complete small, __, __. / Smaller, smallest.
+Present verbs describe habitual/current actions; past verbs describe completed actions. / She walks today; she walked yesterday. / Change We play to simple past. / We played.
+An adverb of manner tells how an action happens. / She spoke softly; softly tells how. / Find the adverb in The child ran quickly. / Quickly.
+A summary keeps the central idea and key detail, omitting repetition. / A text about planting and watering seeds becomes The class planted seeds. They watered them each day. / Summarise: The library has storybooks. It has reference books. Readers use both to learn. / The library has different kinds of books. Readers use them to learn.
+P3|2|M
+A unit fraction has numerator one and a positive denominator. / 1/5 is one of five equal parts. / Which is a unit fraction: 2/5 or 1/8? / 1/8.
+Divide a whole into equal parts and count chosen parts. / Three shaded of four equal panels represents 3/4. / Shade two of six equal panels. Fraction? / 2/6 or 1/3.
+For equal wholes with equal denominator, larger numerator means larger fraction. / 4/7 > 2/7. / Compare 3/8 and 5/8. / 3/8 < 5/8.
+A number line partitions one unit into equal steps. / 1/2 sits midway, 1/4 one of four steps. / Which is nearer to 1: 1/4 or 3/4? / 3/4.
+Equivalent fractions show the same portion. / 1/2 = 2/4 because two quarters fill half. / Complete 1/4 = __/8. / 2.
+When denominators match, add numerators and keep the denominator. / 2/9 + 3/9 = 5/9. / Find 1/7 + 4/7. / 5/7.
+-
+Divide the set by the denominator for one equal part, then multiply if needed. / One third of 12 is 4. / Find 1/4 of 20. / 5.
+Equal sharing gives each member an equal part. / Twelve drawn apples shared equally with three children means four each. / Share 16 equally among four. / 4 each.
+Equal fractions require equal-sized parts of the same whole. / Four uneven pieces of paper do not automatically represent quarters. / Does shading one of three unequal pieces always give 1/3? / No, they must be equal in size.
+P3|2|L
+Direct information is stated; indirect information can be inferred from clues. / Musa took an umbrella; we may infer he expected rain but rain is not stated. / Ada put on a coat. What is directly stated? / She put on a coat.
+A title can suggest what a reader may discover, but predictions are not facts. / The Lost Key suggests someone may look for a key. / Predict a possible event from A Rainy Walk. / Someone walks in rain; other title-supported ideas accepted.
+A prediction needs a clue, and may be revised as new evidence appears. / A dark cloud suggests possible rain. / A character hears a knock; what might happen next, and why? / E.g. They open the door because someone knocked.
+-
+A contraction omits letters and uses an apostrophe. / Do not becomes don't; I am becomes I'm. / Contract is not. / Isn't.
+For singular possession, usually add apostrophe s. / The pencil belonging to Ada is Ada's pencil. / Write the bag belonging to Musa. / Musa's bag.
+Because introduces a cause; so introduces a result. / We stayed inside because it rained. It rained, so we stayed inside. / Join I was thirsty. I drank water using so. / I was thirsty, so I drank water.
+A topic sentence states what the paragraph is about. / Our school library helps pupils learn. / Write a topic sentence about keeping books clean. / E.g. We can take care of our books in several ways.
+Instructions tell steps in the order needed. / First open a book, next turn to the page, then read. / Write three steps for drawing a triangle. / E.g. Draw one side, add two connected sides to close the shape, check three corners.
+A paragraph develops one topic and ends with a closing idea. / Seeds need water. They also need suitable soil. Care helps them grow. / Add a closing sentence to a paragraph about looking after books. / E.g. Caring for books helps everyone enjoy them.
+P3|3|M
+Metres suit longer objects; centimetres suit shorter lengths. / A door height may be about 2 m; a pencil may be 15 cm. / Which unit suits a classroom width, m or cm? / m.
+One metre equals 100 centimetres. / 3 m = 300 cm. / Convert 5 m to centimetres. / 500 cm.
+Kilograms measure mass; read the number and unit. / A labelled 4 kg bag and a 2 kg bag have total 6 kg. / Compare 3 kg and 7 kg. / 7 kg has greater mass.
+One litre equals 1000 millilitres. / Half a litre equals 500 mL. / Compare 750 mL and 1 L. / 1 L is greater.
+Elapsed days count the number of date changes. / From May 5 to May 8 is 3 days. / How many days from May 10 to May 14? / 4.
+-
+A right angle measures 90 degrees like a square corner. / Compare a book corner with a drawn 90-degree angle. / Is a half-turn a right angle? / No, it is 180 degrees.
+A line of symmetry divides a figure into matching reflected halves. / A square has vertical, horizontal and diagonal symmetry lines. / Does a non-square rectangle have a vertical centre line of symmetry? / Yes.
+A bar chart uses equal unit marks on its scale. / Bars at 3 and 5 show values 3 and 5. / How many more does the bar at 7 show than the bar at 4? / 3.
+Calculate total cost first, then change. / Two ₦40 items cost ₦80; pay ₦100, get ₦20. / Buy ₦50 and ₦30 items with ₦200. Change? / ₦120.
+P3|3|L
+A poem conveys ideas through words, rhythm and imagery. / Little drops tap on the roof. The poem describes rain sounds. / What is described by Leaves dance in the wind? / Leaves moving in wind.
+A simile compares using like or as. / The cloud was like cotton. / Identify what is compared in The moon shone like a lamp. / Moon and lamp.
+Support character descriptions with an event or words. / Ada returned a lost book; this suggests responsibility. / Musa shared his pencil; which trait might that suggest? / Helpful or generous, supported by sharing.
+An opinion is a judgement; a reason explains why it is held. / I like the library because it is quiet. / Find opinion and reason in I prefer this story because it has funny characters. / Opinion: prefer story; reason: funny characters.
+Speech marks surround the exact words a speaker says. / Ada said, “I am ready.” / Punctuate Musa said I am here. / Musa said, “I am here.”
+Commas separate items in a list. / I packed bread, fruit and water. / Correct We saw trees birds and flowers. / We saw trees, birds and flowers.
+-
+A recount relates completed events in clear sequence. / On Saturday I drew a map. Next I labelled it. Finally I showed it. / Write a three-event fictional recount. / E.g. We opened books, read stories, then discussed them in order.
+Precise words describe a specific action or feature. / The bird moved becomes The bird hopped. / Replace went in The child went slowly to the door with a precise verb. / E.g. walked.
+Proofread capitals, full stops, agreement and spelling without changing meaning. / the birds sings becomes The birds sing. / Correct yesterday we walkd home. / Yesterday we walked home.

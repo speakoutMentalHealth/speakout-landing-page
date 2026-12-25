@@ -46,6 +46,9 @@ for (const page of publicPages) {
 
 test("homepage volunteer card has an explanation-first destination", () => {
   const source = readFileSync(resolve(root, "index.html"), "utf8");
-  assert.ok(source.includes('<a class="reveal" href="pages/volunteer.html">'));
+  assert.ok(source.includes('href="ecosystem.html"'));
+  assert.ok(source.includes('href="pages/volunteer.html"'));
+  const directory = readFileSync(resolve(root, "ecosystem.html"), "utf8");
+  assert.ok(directory.includes('href="pages/volunteer.html"'));
   assert.ok(!source.includes('src="js/speakout-platform-switcher.js"'));
 });

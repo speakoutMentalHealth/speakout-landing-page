@@ -6,7 +6,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment
 } from "@firebase/rules-unit-testing";
-import { doc, getDoc, getDocs, collection, query, where, limit, setDoc, updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, query, where, limit, setDoc, updateDoc, deleteDoc, serverTimestamp, runTransaction } from "firebase/firestore";
 
 const PROJECT_ID = "demo-speakout-rules";
 const rules = readFileSync(new URL("../firebase/firestore.rules", import.meta.url), "utf8");
@@ -1127,4 +1127,47 @@ test("reserved library metadata is visible while manuscripts require current app
  await seed("books/reserved-book",{...listing,contentVersion:"v2"});await assertFails(getDoc(doc(member,"memberLibraryContent/reserved-book")));
  await seed("books/reserved-book",{...listing,status:"draft"});await assertFails(getDoc(doc(member,"memberLibraryContent/reserved-book")));
  await seed("books/reserved-book",listing);await seed("users/member-a",{...profile("member-a","student"),status:"suspended"});await assertFails(getDoc(doc(member,"memberLibraryContent/reserved-book")));
+});
+
+test("personal community study masks are owner-only, bounded, transactional and not grades", async () => {
+  await seed("users/student-a", profile("student-a", "student"));
+  await seed("users/student-b", profile("student-b", "student"));
+  await seed("users/admin-a", profile("admin-a", "admin"));
+  await seed("users/pending-a", {...profile("pending-a", "student"),status:"pending",approved:false});
+  const db = testEnv.authenticatedContext("student-a").firestore();
+  const second = testEnv.authenticatedContext("student-a").firestore();
+  const id = "jss-2-digital-technologies-t1";
+  const path = "communityStudyProgress/student-a/plans/"+id;
+  const value = mask => ({kind:"unreviewed-study-markers-v1",mask});
+  const ref=doc(db,path);
+  await assertSucceeds(setDoc(ref,value(1)));
+  await assertSucceeds(Promise.all([db,second].map((client,i)=>runTransaction(client,async tx=>{
+    const d=doc(client,path),snap=await tx.get(d);
+    tx.set(d,value(snap.data().mask | (1 << (i+1))));
+  }))));
+  assert.equal((await assertSucceeds(getDoc(doc(second,path)))).data().mask,7);
+  await assertSucceeds(getDocs(query(collection(second,"communityStudyProgress/student-a/plans"),limit(702))));
+  await assertFails(getDocs(collection(second,"communityStudyProgress/student-a/plans")));
+  await assertFails(getDocs(query(collection(second,"communityStudyProgress/student-a/plans"),limit(703))));
+  for(const context of [testEnv.unauthenticatedContext(),testEnv.authenticatedContext("student-b"),testEnv.authenticatedContext("admin-a"),testEnv.authenticatedContext("pending-a")]){
+    const other=context.firestore();
+    await assertFails(getDoc(doc(other,path)));
+    await assertFails(setDoc(doc(other,path),value(4)));
+    await assertFails(deleteDoc(doc(other,path)));
+  }
+  const pending=testEnv.authenticatedContext("pending-a").firestore();
+  await assertFails(setDoc(doc(pending,"communityStudyProgress/pending-a/plans/"+id),value(1)));
+  for(const mask of [0,1024,-1,1.5,"1"])await assertFails(setDoc(ref,value(mask)));
+  await assertFails(setDoc(ref,{...value(1),score:100}));
+  await assertFails(setDoc(ref,{...value(1),kind:"official-grade"}));
+  await assertFails(setDoc(doc(db,"communityStudyProgress/student-a/plans/jss-2-fake-subject-t1"),value(1)));
+  await assertFails(setDoc(doc(db,"communityStudyProgress/student-a/plans/nursery-1-physics-t1"),value(1)));
+  await assertFails(setDoc(doc(db,"communityStudyProgress/student-a/plans/primary-1-core-t4"),value(1)));
+  const core=doc(db,"communityStudyProgress/student-a/plans/primary-1-core-t1");
+  await assertSucceeds(setDoc(core,value(1048575)));
+  await assertFails(setDoc(core,value(1048576)));
+  await assertSucceeds(deleteDoc(ref));
+  assert.equal((await assertSucceeds(getDoc(doc(second,path)))).exists(),false);
+  await seed("users/student-a",{...profile("student-a","student"),status:"suspended",approved:false});
+  await assertFails(getDoc(core));await assertFails(setDoc(core,value(1)));await assertFails(deleteDoc(core));
 });

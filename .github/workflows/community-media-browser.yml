@@ -1,0 +1,44 @@
+name: SpeakOut Community Media browser acceptance
+on:
+  pull_request:
+    paths:
+      - 'community-media.html'
+      - 'community-kiddies.html'
+      - 'community.html'
+      - 'css/pages/community-media.css'
+      - 'js/community-media-*.js'
+      - 'js/account-controls.js'
+      - 'images/community-kiddies.webp'
+      - 'apps/community-mobile/src/media-model.js'
+      - 'tests/community-media-browser.mjs'
+      - 'tests/phase-speakout-community-media.test.mjs'
+      - '.github/workflows/community-media-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: speakout-community-media-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/phase-speakout-community-media.test.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/community-media-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speakout-community-media-screens
+          path: artifacts/community-media-browser/
+          if-no-files-found: ignore
+          retention-days: 14

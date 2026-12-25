@@ -26,6 +26,7 @@
       "package-lock.json",
       "functions/**",
       "workers/**",
+      "apps/community-mobile/**",
       "tests/**",
       "artifacts/**",
       "demo/**",
@@ -88,6 +89,127 @@
       }
     ],
     "headers": [
+      {
+        "source": "/community-sw.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "no-cache"}
+        ]
+      },
+      {
+        "source": "/manifest.webmanifest",
+        "headers": [
+          {"key": "Content-Type", "value": "application/manifest+json"},
+          {"key": "Cache-Control", "value": "no-cache"}
+        ]
+      },
+      {
+        "source": "/community-account.html",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/community-member-curriculum.html",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/community-member-curriculum.js",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/community-member-practice-backend.js",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/community-study-progress-model.js",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/academy-return.js",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/community-curriculum.html",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/entrances/**",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/css/pages/community-entrance.css",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/css/pages/community-curriculum.css",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-curriculum.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-curriculum-model.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-weekly-data.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-teaching-visuals.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-core-practice-data.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-subject-bank.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-course-data.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-course-expansion-data.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-practice-store.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/js/community-entrance-activity.js",
+        "headers": [
+          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+        ]
+      },
       {
         "source": "**",
         "headers": [

@@ -8,6 +8,9 @@ import {studentWorkspacePage} from "./student-workspace-access.js";
 import {canEnterStudentWorkspace} from "../../../js/student-workspace-policy.js";
 import {canEnterAcademyWorkspace} from "../../../js/academy-workspace-policy.js";
 import {academyWorkspacePage} from "./academy-workspace-access.js";
+import {academyNativeWorkspace} from "./academy-native-access.js";
+import {createNativeLibraryService} from "./library-native-access.js";
+const nativeLibraryService=createNativeLibraryService();
 import { requestStudentAffiliation, reviewStudentAffiliation } from "./student-affiliation.js";
 import { academicSummaryPilotRoute } from "./academic-summary-pilot.js";
 import { communityEnrolmentRoute } from "./community-enrolment-route.js";
@@ -15,6 +18,8 @@ import { parentMembershipPilotRoute, requireLegacyParentApprovalAllowed } from "
 import { isTalentSetupAction, talentRoute } from "./talent.js";
 import { examsRoute } from "./exams.js";
 import {pilotRoute} from './mindcheck-pilot.js';
+import {communityMindCheckStatus} from './mindcheck-community-status.js';
+import {communityNewsQuery,communityNewsProjection,isCommunityNewsRequest} from './community-news.js';
 import { firestoreFailure } from "./firestore-error.js";
 import { createPublicMediaCache } from "./public-media-cache.js";
 import { notifyAccount, sendAccountEmail } from "./account-email.js";
@@ -4477,6 +4482,26 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if(path==="/v1/mindcheck/community-status"){
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return communityMindCheckStatus({enabled:false,data});
+    const user=await authenticatedUser(request,env);
+    return communityMindCheckStatus({enabled:true,user,data,get:p=>getDocument(env,p)});
+  }
+  if(path==="/v1/library/native"){
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return nativeLibraryService({enabled:false,data});
+    const user=request.headers.has("Authorization")?await authenticatedUser(request,env):null;
+    return nativeLibraryService({enabled:true,user,data,get:p=>getDocument(env,p),
+      listBooks:()=>listDocuments(env,"books",500),listPersonal:uid=>listDocuments(env,"libraryPersonal/"+uid+"/books",200),
+      listHistory:uid=>queryDocumentsByField(env,"readingProgress","userId",uid,200),transaction:operation=>runTransaction(env,operation)});
+  }
+  if(path==="/v1/academy-workspace/native"){
+    // Native structured preview pilot is staging-only and uses the existing Academy approval policy.
+    if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return academyNativeWorkspace(null,data,null,false);
+    const user=await authenticatedUser(request,env);
+    if(!canEnterAcademyWorkspace(user.profile))return academyNativeWorkspace(user,data,null,true);
+    const {academyNativeData}=await import("./academy-workspace-pages.js");
+    return academyNativeWorkspace(user,data,academyNativeData,true);
+  }
   if(path==="/v1/academy-workspace/page"){
     const user=await authenticatedUser(request,env);
     if(!canEnterAcademyWorkspace(user.profile))return academyWorkspacePage(user,data,{},null);
@@ -5902,8 +5927,23 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
-    if(path==="/v1/student-workspace/page"||path==="/v1/academy-workspace/page")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/student-workspace/page"||path==="/v1/academy-workspace/page"||path==="/v1/academy-workspace/native")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/learning/dashboard")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/mindcheck/community-status")Object.assign(headers,{"cache-control":"private, no-store"});
     if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if(path==="/v1/community/news"){
+      Object.assign(headers,{"cache-control":"no-store","x-content-type-options":"nosniff"});
+      if(!isCommunityNewsRequest(request))return json({error:"Only an anonymous GET without parameters is supported."},request.method==="GET"?400:405,headers);
+      if(request.headers.has("origin")&&!headers["access-control-allow-origin"])return json({error:"Origin not allowed."},403,headers);
+      try{
+        const rows=await firestoreRequest(env,`${databaseUrl(env)}/documents:runQuery`,{method:"POST",body:JSON.stringify({structuredQuery:communityNewsQuery()})});
+        return json(communityNewsProjection(rows,env.FIREBASE_PROJECT_ID),200,headers);
+      }catch(error){
+        const limited=error.firestoreStatus==="RESOURCE_EXHAUSTED"||error.providerFailure?.status==="RESOURCE_EXHAUSTED";
+        return json({error:"Community news temporarily unavailable."},limited?429:503,limited?{...headers,"retry-after":"300"}:headers);
+      }
+    }
     const publicGetPaths = new Set(["/v1/public/assessment-availability","/v1/catalog/courses","/v1/media/tv","/v1/media/audio"]);
     const isPublicGet = request.method === "GET" && publicGetPaths.has(path);
     if (request.method !== "POST" && !isPublicGet) return json({ error: "Method not allowed." }, 405, headers);
@@ -5953,7 +5993,15 @@ export default {
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
       }
-      if(path==="/v1/academy-workspace/page"){
+      if(path==="/v1/mindcheck/community-status"){
+        const status=[401,403,429].includes(error.status)?error.status:503;
+        return json({error:status===401?"Authentication required.":status===403?"Approved account required.":"MindCheck status unavailable."},status,headers);
+      }
+      if(path==="/v1/library/native"){
+        const status=[401,403,404,429].includes(error.status)?error.status:503;
+        return json({error:status===401?"Authentication required.":status===403?"Approved access required.":"Library service unavailable."},status,headers);
+      }
+      if(path==="/v1/academy-workspace/page"||path==="/v1/academy-workspace/native"){
         const status=[401,403,404].includes(error.status)?error.status:503;
         return json({error:status===401?"Authentication required.":status===403?"Approved learning account required.":"Workspace unavailable."},status,headers);
       }

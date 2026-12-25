@@ -1,0 +1,44 @@
+name: SpeakOut Community staging Hosting permissions
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/community-staging-hosting-permissions.yml'
+      - 'tests/staging-hosting-permissions.mjs'
+      - 'tests/phase-staging-hosting-permissions.test.mjs'
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: community-staging-hosting-permissions
+  cancel-in-progress: true
+jobs:
+  audit:
+    if: github.event.pull_request.number == 620 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/community-app-first-native-foundation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/phase-staging-hosting-permissions.test.mjs
+      - name: Verify current trusted PR before staging access
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node tests/staging-pr-head-guard.mjs
+      - name: Read-only Firebase project and Hosting IAM preflight
+        env:
+          STAGING_FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.STAGING_FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          umask 077
+          staging_key="$(mktemp)"
+          trap 'rm -f "$staging_key"' EXIT
+          printf '%s' "$STAGING_FIREBASE_SERVICE_ACCOUNT_JSON" > "$staging_key"
+          FIREBASE_SERVICE_ACCOUNT_FILE="$staging_key" node tests/staging-hosting-permissions.mjs

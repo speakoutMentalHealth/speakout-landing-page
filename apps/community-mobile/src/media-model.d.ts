@@ -1,0 +1,16 @@
+export type MediaLink='tv'|'watch'|'live'|'radio'|'stories'|'search'|'news'|'kids'|'guide'|'learning';
+export type FamilyAge='3-5'|'6-9'|'10-12'|'13-17'|'0-2';
+export type MediaFilter='All'|'Episodes'|'Shorts';
+export type MediaEntry={id:string;title:string;show:string;description:string;format:Exclude<MediaFilter,'All'>;date:string};
+export type MediaCatalogue={items:MediaEntry[];truncated:boolean};
+export const TV_MAX:number;
+export const TV_FILTERS:readonly MediaFilter[];
+export const FAMILY_AGES:readonly Readonly<{id:FamilyAge;title:string;description:string;mark:string}>[];
+export const MEDIA_LINKS:Readonly<Record<MediaLink,string>>;
+export function isMediaStage(host:unknown):boolean;
+export function mediaURL(key:unknown,stage?:boolean):string|null;
+export function familyURL(age:unknown,stage?:boolean):string|null;
+export function episodeURL(id:unknown,stage?:boolean):string|null;
+export function projectMediaCatalogue(raw:unknown):MediaCatalogue;
+export function filterMedia(items:MediaEntry[],query:unknown,format:MediaFilter):MediaEntry[];
+export function readMediaCatalogue(stage?:boolean,signal?:AbortSignal,fetcher?:typeof fetch):Promise<MediaCatalogue>;
