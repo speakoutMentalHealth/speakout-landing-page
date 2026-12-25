@@ -15,13 +15,15 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const slug of slugs){
    await page.goto(base+'/entrances/'+slug+'.html',{waitUntil:'networkidle'});
-   assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('.action').isVisible());assert.equal(await page.locator('.door').count(),3);assert.equal(await page.locator('.resource-card').count(),6);
+   assert.equal(await page.locator('h1').count(),1);assert.ok(await page.locator('.action').isVisible());assert.equal(await page.locator('.door').count(),3);assert.equal(await page.locator('.resource-card').count(),0);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' '+width+' overflow');
    assert.ok(await page.locator('.hero-art img').evaluate(img=>img.complete&&img.naturalWidth>0),slug+' broken photo');
-   assert.equal(await page.locator('.station-card').count(),3);assert.equal(await page.locator('.related-card').count(),3);
+   await page.locator('.entrance-jumps a[href="'+slug+'-resources.html"]').click();await page.waitForURL('**/'+slug+'-resources.html');assert.equal(await page.locator('.resource-card').count(),6);
+   await page.locator('.entrance-jumps a[href="'+slug+'-activity.html"]').click();await page.waitForURL('**/'+slug+'-activity.html');assert.equal(await page.locator('.station-card').count(),3);
    const first=page.locator('.station-card').first();await first.locator('[data-correct=false]').click();assert.match(await first.locator('.station-feedback').innerText(),/Try another/);
    await first.locator('[data-correct=true]').click();assert.match(await first.locator('.station-feedback').innerText(),/Good choice/);assert.match(await page.locator('.station-status').innerText(),/1 of 3/);
    await page.locator('.reset-station').click();assert.match(await page.locator('.station-status').innerText(),/0 of 3/);
+   await page.locator('.entrance-jumps a[href="'+slug+'-related.html"]').click();await page.waitForURL('**/'+slug+'-related.html');assert.equal(await page.locator('.related-card').count(),3);
    await page.evaluate(()=>window.scrollTo(0,0));
    if(width===390||width===1440)await page.screenshot({path:out+'/entrance-'+slug+'-'+width+'.png',fullPage:true});
   }

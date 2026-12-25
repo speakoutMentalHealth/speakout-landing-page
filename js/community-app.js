@@ -25,32 +25,19 @@
     empty.hidden=visible!==0;
   }
   function reset(){active='all';search.value='';render();}
-  function changeNav(){
-    const hash=location.hash.slice(1);
-    const target=hash.startsWith('department-')||hash==='campus'?'departments':hash||'home';
-    for(const anchor of document.querySelectorAll('[data-nav]')){
-      if(anchor.dataset.nav===target)anchor.setAttribute('aria-current','location');
-      else anchor.removeAttribute('aria-current');
-    }
-    if(hash.startsWith('department-')){
-      const item=document.getElementById(hash);
-      if(item){
-        if(item.hidden)reset();
-        const details=item.querySelector('details');
-        if(details)details.open=true;
-        requestAnimationFrame(()=>item.scrollIntoView({block:'start'}));
-      }
-    }
+  if(controls&&search&&count&&empty){
+    controls.hidden=false;
+    search.addEventListener('input',render);
+    filters.forEach(button=>button.addEventListener('click',()=>{active=button.dataset.filter;render();}));
+    document.getElementById('reset-filters')?.addEventListener('click',()=>{reset();search.focus();});
+    render();
   }
-  controls.hidden=false;
-  search.addEventListener('input',render);
-  filters.forEach(button=>button.addEventListener('click',()=>{active=button.dataset.filter;render();}));
-  document.getElementById('reset-filters').addEventListener('click',()=>{reset();search.focus();});
-  lowData.addEventListener('click',()=>{
-    const enabled=!document.body.classList.contains('low-data');
+  const applyLowData=enabled=>{
     document.body.classList.toggle('low-data',enabled);
-    lowData.setAttribute('aria-pressed',String(enabled));
+    lowData?.setAttribute('aria-pressed',String(enabled));
+  };
+  lowData?.addEventListener('click',()=>{
+    const enabled=!document.body.classList.contains('low-data');
+    applyLowData(enabled);
   });
-  window.addEventListener('hashchange',changeNav);
-  render();changeNav();
 })();

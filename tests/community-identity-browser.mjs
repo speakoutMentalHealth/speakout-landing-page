@@ -50,7 +50,7 @@ try{
     if(url.origin==='https://www.gstatic.com' && body)return route.fulfill({status:200,contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body});
     return route.abort();
   });
-  const page=await context.newPage();await page.goto(origin+'/community.html#account');
+  const page=await context.newPage();await page.goto(origin+'/community-account.html');
   await page.waitForFunction(()=>!!window.__roleFixture);
   const panel=page.locator('[data-community-workspace]'), title=page.locator('[data-workspace-title]'), action=page.locator('[data-workspace-open]');
   const expected=async(el,value)=>{await el.waitFor({state:'visible'});await page.waitForFunction(text=>document.querySelector('[data-workspace-title]')?.textContent===text,value);};
@@ -65,9 +65,10 @@ try{
   }
   await set('fixture-a',{uid:'fixture-a',status:'approved',role:'teacher'});
   await expected(title,'Teacher workspace');
-  await page.locator('[data-workspace-departments] a[href="#department-academy"]').click();
-  await page.waitForURL(origin+'/community.html#department-academy');
-  await page.locator('[data-nav="account"]').last().click();
+  await page.locator('[data-workspace-departments] a[href="entrances/academy.html"]').click();
+  await page.waitForURL(origin+'/entrances/academy.html');
+  await page.goBack();await page.waitForFunction(()=>!!window.__roleFixture);
+  await set('fixture-a',{uid:'fixture-a',status:'approved',role:'teacher'});await expected(title,'Teacher workspace');
   await action.scrollIntoViewIfNeeded();
   const buttonBox=await action.boundingBox(), shortcutsBox=await page.locator('[data-workspace-shortcuts]').boundingBox();
   assert.ok(buttonBox.y+buttonBox.height<=shortcutsBox.y,'Primary dashboard action precedes department shortcuts on mobile');
@@ -75,9 +76,9 @@ try{
   await page.setViewportSize({width:1440,height:900});await panel.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(out,'synthetic-teacher-desktop.png')});
   // Change role behind the rendered card. First click must re-render, not navigate.
   await page.evaluate(()=>window.__roleFixture.profile={uid:'fixture-a',status:'approved',role:'parent'});
-  await action.click();await expected(title,'Parent workspace');assert.equal(new URL(page.url()).pathname,'/community.html');
+  await action.click();await expected(title,'Parent workspace');assert.equal(new URL(page.url()).pathname,'/community-account.html');
   await action.click();await page.waitForURL(origin+'/parent-dashboard.html');
-  await page.goto(origin+'/community.html#account');await page.waitForFunction(()=>!!window.__roleFixture);
+  await page.goto(origin+'/community-account.html');await page.waitForFunction(()=>!!window.__roleFixture);
   for(const profile of [{status:'suspended',role:'admin'}, {status:'approved',role:'unknown'}, {status:'approved',role:'admin',uid:'different'}, {status:'approved',role:'admin',hasPendingWrites:true}, {status:'approved',role:'admin',fromCache:true}, {failure:true}]){
     await set('fixture-a',profile);
     await page.waitForFunction(()=>!document.querySelector('[data-workspace-retry]').hidden);

@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { DEPARTMENTS, DEPARTMENT_EXPERIENCE } from '../apps/community-mobile/src/community.ts';
 import { colors } from '../apps/community-mobile/src/design.ts';
 
-const html=readFileSync(new URL('../community.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../community-departments.html',import.meta.url),'utf8');
+const campus=readFileSync(new URL('../community-campus.html',import.meta.url),'utf8');
+const passport=readFileSync(new URL('../community-passport.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../css/pages/community-app.css',import.meta.url),'utf8');
 const js=readFileSync(new URL('../js/community-app.js',import.meta.url),'utf8');
 const home=readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -15,15 +17,15 @@ test('the public web community has the same stable department IDs and destinatio
     const match=cards.find(card=>card[1]===department.id);
     assert.ok(match,`missing ${department.id}`);
     assert.equal(match[1],match[2]);
-    const target=department.web?.replace('https://speakoutmentalhealth.org/','')??'#campus';
+    const target=department.web?.replace('https://speakoutmentalhealth.org/','')??'community-campus.html';
     assert.ok(match[3].includes(`href="${target}"`),`incorrect destination ${department.id}`);
   }
   assert.match(home,/href="community\.html"/);
   assert.match(html,/href="auth\/auth\.html#login"/);
   assert.match(html,/<script type="module" src="js\/account-controls\.js"><\/script>/);
   assert.match(html,/data-account-slot/);
-  assert.match(html,/href="credential-passport\.html"/);
-  assert.match(html,/not an existing venue or construction-ready plan/);
+  assert.match(passport,/href="credential-passport\.html"/);
+  assert.match(campus,/not an existing venue or construction-ready plan/);
 });
 test('public directory uses the shared semantic colors and has no separate authentication or persistent storage',()=>{
   for(const key of ['navy','deep','blue','ink','paper','muted','line','gold','green'])assert.ok(css.toLowerCase().includes(colors[key].toLowerCase()),key);
@@ -40,7 +42,7 @@ test('web department journeys mirror native action labels and related destinatio
     const experience=DEPARTMENT_EXPERIENCE[department.id];
     const action=experience.action.replaceAll('&','&amp;');
     assert.ok(card.includes('>'+action+' <span'),department.id);
-    for(const id of experience.related)assert.ok(card.includes('href="#department-'+id+'"'),department.id+' '+id);
+    for(const id of experience.related)assert.ok(card.includes('href="entrances/'+id+'.html"'),department.id+' '+id);
     assert.ok(card.includes('Conceptual facility, not an existing venue.'));
   }
 });

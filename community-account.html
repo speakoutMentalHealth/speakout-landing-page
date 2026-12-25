@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#F2F6FA"><title>My account | SpeakOut Community</title>
+<meta name="description" content="Discover SpeakOut's education, wellbeing, library, media and community services.">
+<link rel="icon" href="images/logo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="images/pwa/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SpeakOut"><link rel="stylesheet" href="css/pages/community-app.css"><link rel="stylesheet" href="css/pages/community-pwa.css">
+<script src="js/community-app.js" defer></script>
+
+<script type="module" src="js/account-controls.js"></script>
+<script type="module" src="js/community-identity.js"></script>
+</head>
+<body data-community-page="account">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app-layout">
+  <aside class="sidebar">
+    <a class="brand" href="community.html"><img src="images/logo.png" alt="" width="48" height="48"><span><strong>Speak<span>Out</span></strong><small>COMMUNITY</small></span></a>
+    <nav class="side-nav" aria-label="Community navigation"><a href="community.html" data-nav="home"><span class="nav-icon icon-home" aria-hidden="true"><i></i></span><span>Home</span></a><a href="community-departments.html" data-nav="departments"><span class="nav-icon icon-compass" aria-hidden="true"><i></i></span><span>Explore</span></a><a href="community-passport.html" data-nav="passport"><span class="nav-icon icon-passport" aria-hidden="true"><i></i></span><span>Passport</span></a><a href="community-account.html" data-nav="account" aria-current="page"><span class="nav-icon icon-account" aria-hidden="true"><i></i></span><span>Account</span></a></nav>
+    <div class="side-footer"><a href="community-campus.html">Future campus <span aria-hidden="true">↗</span></a><a href="index.html">SpeakOut website <span aria-hidden="true">↗</span></a><small>Listen · Support · Empower</small></div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar">
+      <a class="brand mobile-brand" href="community.html"><img src="images/logo.png" alt="" width="44" height="44"><span><strong>Speak<span>Out</span></strong><small>COMMUNITY</small></span></a>
+      <a class="desktop-home" href="index.html">SpeakOut Mental Health Outreach <span aria-hidden="true">/</span> <strong>Community</strong></a>
+      <div class="top-actions"><button type="button" id="low-data" class="quiet-button" aria-pressed="false" title="Show or hide decorative imagery"><span class="data-dot" aria-hidden="true"></span><span>Low data</span></button><div data-account-slot><a class="sign-in account-fallback" href="auth/auth.html#login">Sign in <span aria-hidden="true">↗</span></a></div></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section id="account" class="section" aria-labelledby="account-title">
+        <div class="account-panel"><div><h1 id="account-title">Your SpeakOut account</h1><p>Use the existing SpeakOut member portal. Access depends on your approved account and role; your workspace opens only after current approval is verified.</p></div><div class="account-actions"><a class="sign-in" data-account-login href="auth/auth.html#login">Sign in</a><a class="quiet-button" data-account-login href="auth/auth.html#join">Create an account</a></div></div>
+        <div class="role-workspace" data-community-workspace hidden>
+          <div class="role-workspace-copy"><p class="role-workspace-status" data-workspace-status role="status" aria-live="polite"></p><h3 data-workspace-title></h3><p data-workspace-description></p></div>
+          <div class="account-actions"><button type="button" class="sign-in" data-workspace-open hidden></button><button type="button" class="quiet-button" data-workspace-retry hidden>Check access again</button></div>
+          <div data-workspace-shortcuts class="role-shortcuts" hidden><h4>Explore relevant departments</h4><ul data-workspace-departments></ul></div>
+        </div>
+      </section>
+      <footer class="foot"><span>SpeakOut Mental Health Outreach</span><a href="pages/contact.html">Contact</a><a href="index.html">Main website</a></footer>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" aria-label="Community navigation on small screens"><a href="community.html" data-nav="home"><span class="nav-icon icon-home" aria-hidden="true"><i></i></span><span>Home</span></a><a href="community-departments.html" data-nav="departments"><span class="nav-icon icon-compass" aria-hidden="true"><i></i></span><span>Explore</span></a><a href="community-passport.html" data-nav="passport"><span class="nav-icon icon-passport" aria-hidden="true"><i></i></span><span>Passport</span></a><a href="community-account.html" data-nav="account" aria-current="page"><span class="nav-icon icon-account" aria-hidden="true"><i></i></span><span>Account</span></a></nav>
+</body>
+</html>

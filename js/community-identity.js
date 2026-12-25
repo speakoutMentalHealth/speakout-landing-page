@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.14.0/f
 import { doc, getDocFromServer } from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js';
 import { createWorkspaceController } from './community-role-workspaces.js';
 
+const departmentLabels = Object.freeze({"reception": "Welcome Centre", "academy": "SpeakOut Academy", "library": "SpeakOut Library", "children": "Children’s Centre", "wellbeing": "Mental health & support", "welfare": "Welfare & social support", "media": "SpeakOut Media", "events": "Community Events", "contribution": "Contribution Centre", "recreation": "Recreation & outdoors"});
 const panel = document.querySelector('[data-community-workspace]');
 if (panel) {
   const status = panel.querySelector('[data-workspace-status]');
@@ -33,10 +34,9 @@ if (panel) {
       action.hidden = false;
       // All suggested destinations are already-public Community departments.
       for (const id of result.workspace.departments) {
-        const card = document.getElementById('department-'+id);
-        const label = card?.querySelector('.department-top h3')?.textContent?.trim();
+        const label = Object.hasOwn(departmentLabels,id) ? departmentLabels[id] : null;
         if (!label) continue;
-        const link = document.createElement('a'); link.href = '#department-'+id; link.textContent = label;
+        const link = document.createElement('a'); link.href = 'entrances/'+id+'.html'; link.textContent = label;
         const item = document.createElement('li'); item.append(link); departments.append(item);
       }
       shortcuts.hidden = !departments.childElementCount;

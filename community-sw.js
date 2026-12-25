@@ -2,12 +2,12 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v19'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v20'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
-  'community.html','community-offline.html','manifest.webmanifest',
-  'css/pages/community-app.css','css/pages/community-pwa.css','js/community-app.js','js/community-pwa.js',
+  'community.html','community-departments.html','community-campus.html','community-offline.html','manifest.webmanifest',
+  'css/pages/community-app.css','css/pages/community-pwa.css','js/community-app.js','js/community-pwa.js','js/legacy-page-links.js',
   'images/logo.png','images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp',
   'images/pwa/icon-192.png','images/pwa/icon-512.png','images/pwa/icon-maskable-512.png','images/pwa/apple-touch-icon.png'
 ]);

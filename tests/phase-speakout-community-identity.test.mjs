@@ -11,7 +11,7 @@ test('web and native exact role maps match existing auth destinations, not new r
   const mapping=auth.match(/const ROLE_DASHBOARDS\s*=\s*\{([\s\S]*?)\};/)[1];
   const routes=Object.fromEntries([...mapping.matchAll(/(\w+)\s*:\s*["']([^"']+)["']/g)].map(m=>[m[1],m[2]]));
   assert.deepEqual(Object.fromEntries(Object.entries(ROLE_WORKSPACES).map(([k,v])=>[k,v.path])),routes);
-  const page=read('community.html');
+  const page=read('community-departments.html');
   for(const workspace of Object.values(ROLE_WORKSPACES)){
     assert.ok(existsSync(new URL('../'+workspace.path,import.meta.url)),workspace.path);
     assert.equal(new Set(workspace.departments).size,3);
@@ -53,9 +53,9 @@ test('offline and unavailable profiles remove all prior role UI and never naviga
   assert.deepEqual(f.states.at(-1),{state:'unavailable'});assert.deepEqual(f.routes,[]);
 });
 test('protected identity modules and destinations stay outside the public PWA cache',()=>{
-  const worker=read('community-sw.js');const page=read('community.html');const client=read('js/community-identity.js');
+  const worker=read('community-sw.js');const page=read('community-account.html');const client=read('js/community-identity.js');
   assert.match(page,/data-community-workspace hidden/);assert.match(page,/js\/community-identity\.js/);
-  assert.doesNotMatch(worker,/community-identity\.js|community-role-workspaces\.js|firebase-config\.js/);
+  assert.doesNotMatch(worker,/community-account\.html|community-passport\.html|community-identity\.js|community-role-workspaces\.js|firebase-config\.js/);
   assert.match(client,/getDocFromServer/);assert.match(client,/!snapshot\.metadata\.hasPendingWrites/);
   assert.match(client,/onAuthStateChanged\(auth/);assert.match(client,/visibilitychange/);
   assert.doesNotMatch(client,/localStorage|sessionStorage|indexedDB|innerHTML|document\.cookie/);
