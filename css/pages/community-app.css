@@ -49,3 +49,20 @@ body.low-data .hero-visual,body.low-data .feature-image img,body.low-data .passp
 .department[data-zone="care"] .department-entrance{background:#166650}.department[data-zone="community"] .department-entrance{background:#5c478d}.department .department-entrance:hover{filter:brightness(1.1)}
 .curriculum-highlight{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;background:#0b2545;color:white;padding:clamp(18px,3vw,28px);border-radius:20px;margin:20px 0}.curriculum-highlight h2{font-size:clamp(1.25rem,3vw,1.9rem)}.curriculum-highlight p{color:#e3edfb;margin-top:7px;max-width:53ch}.curriculum-highlight a{min-height:48px;padding:12px 16px;display:flex;align-items:center;gap:12px;background:white;border-radius:12px;font-weight:750;color:#0b2545}.curriculum-highlight a:hover{text-decoration:underline}
 @media(max-width:480px){.curriculum-highlight a{width:100%;justify-content:space-between}}
+
+/* Community home and directory are practical wayfinding surfaces.
+   Keep detailed service links available, but subordinate to the route itself. */
+.journey-community-home .feature-image .tile{display:none}
+.journey-community-home .hero-visual img{object-position:center}
+.journey-community-home .pwa-panel{margin-top:20px}
+.journey-community-home .feature-heading{margin-top:22px}
+.journey-department-grid .department{gap:9px;align-self:stretch}
+.journey-department-grid .department-visual{height:clamp(75px,9vw,112px)}
+.journey-department-grid .department-top p{font-size:.88rem;line-height:1.45}
+.journey-department-grid .department .department-entrance{margin-top:auto;min-height:48px;padding:11px 14px}
+.journey-department-grid .department-about{border-top:1px solid var(--line);margin:0;padding-top:3px}
+.journey-department-grid .department-about summary{min-height:44px;display:list-item}
+.journey-service-options{display:grid;gap:6px;margin-top:8px}
+.journey-department-grid .journey-service-options .service-link{background:white;color:var(--blue);border:1px solid var(--line);padding:8px 10px;min-height:44px}
+.journey-department-grid .journey-service-options .service-link:hover{background:var(--soft-blue);color:var(--ink)}
+@media(max-width:490px){.journey-department-grid .department{padding:14px}.journey-department-grid .department-visual{height:100px}.journey-community-home .hero-visual{height:142px}}
