@@ -1,0 +1,5 @@
+# Basic Science and Technology — Primary 4–6
+
+Nine original, independent five-item papers for intact existing courses, with explicit marking allocations. All scenarios, drawings and measurements are hypothetical. Use paper/diagram or accessible oral alternatives; no real electrical, hot-material, cutting, water-treatment or biological experiment required. Accept scientifically equivalent correct wording and adapt timing to the pupils. No claim of national curriculum endorsement. Review grade placement, marking and scientific accuracy with qualified local science educators.
+
+Concept verification: OpenStax Biology 2e, https://openstax.org/books/biology-2e/pages/1-2-themes-and-concepts-of-biology and https://openstax.org/books/biology-2e/pages/30-introduction ; USGS Water Science School, https://www.usgs.gov/special-topics/water-science-school/water-cycle and https://www.usgs.gov/water-science-school/properties-water . Other concepts use standard introductory physics and chemistry; see subject references supplied in the existing lessons. No external assessment items are reproduced.
