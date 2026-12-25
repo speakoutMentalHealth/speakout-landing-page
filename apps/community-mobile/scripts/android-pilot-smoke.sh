@@ -5,14 +5,34 @@ apk="${1:?usage: bash scripts/android-pilot-smoke.sh <apk> <evidence-directory>}
 out="${2:?evidence directory required}"
 package=org.speakoutmentalhealth.community.dev
 mkdir -p "$out"
-adb wait-for-device
+timeout 30 adb wait-for-device
 # The CI emulator may retain an Ethernet/NAT route after wifi and cellular are disabled.
 # Never change firewall settings on a physical or member device.
 case "$(adb get-serialno)" in emulator-*) ;; *) echo 'Refusing to run offline firewall test on a non-emulator' >&2; exit 1;; esac
 adb shell getprop ro.kernel.qemu | tr -d '\r' | grep -Fxq 1
-adb root
-adb wait-for-device
-test "$(adb shell id -u | tr -d '\r')" = 0
+# A freshly booted adbd can briefly disconnect while restarting as root.
+# Retry only this connection transition, with an explicit deadline, then
+# require root before applying the per-UID dual-stack isolation below.
+root_ready=0
+for attempt in 1 2 3 4 5 6; do
+  if timeout 15 adb wait-for-device && timeout 10 adb shell getprop ro.kernel.qemu | tr -d '\r' | grep -Fxq 1; then
+    timeout 15 adb root || true
+    if timeout 20 adb wait-for-device &&
+       [ "$(timeout 5 adb shell id -u 2>/dev/null | tr -d '\r' || true)" = 0 ]; then
+      root_ready=1
+      break
+    fi
+  fi
+  echo "ADB root transition not ready (attempt $attempt); waiting for emulator reconnect."
+  sleep 3
+done
+test "$root_ready" = 1
+# SDK emulator launcher ignores the obsolete -dpi-device flag; set the
+# effective compact-phone logical viewport explicitly after the boot.
+adb shell wm size 1080x1920
+adb shell wm density 420
+adb shell wm size | tee "$out/display-size.txt"
+adb shell wm density | tee "$out/display-density.txt"
 adb shell input keyevent 82
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0

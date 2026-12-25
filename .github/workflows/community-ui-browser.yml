@@ -3,6 +3,14 @@ on:
   pull_request:
     paths:
       - 'community.html'
+      - 'community-departments.html'
+      - 'community-campus.html'
+      - 'community-account.html'
+      - 'ecosystem.html'
+      - 'pages/**'
+      - 'js/legacy-page-links.js'
+      - 'css/pages/independent-navigation.css'
+      - 'tests/independent-navigation-browser.mjs'
       - 'entrances/**'
       - 'community-curriculum.html'
       - 'css/pages/community-entrance.css'
@@ -55,6 +63,7 @@ jobs:
             if curl --fail --silent http://127.0.0.1:8176/community.html > /dev/null; then break; fi
             sleep 1
           done
+          node tests/independent-navigation-browser.mjs
           node tests/community-ui-browser.mjs
           node tests/community-department-surface-browser.mjs
           node tests/community-entrance-curriculum-browser.mjs

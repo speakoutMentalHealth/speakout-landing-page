@@ -160,7 +160,7 @@ jobs:
           expected="$(tr -d '\r\n' < pilot-android/apk-sha256.txt)"
           printf '%s  %s\n' "$expected" "$apk" | sha256sum -c -
           adb start-server
-          emulator -avd speakout-pilot -port 5554 -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -skin 1080x1920 -dpi-device 390 -memory 3072 > smoke-evidence/emulator-startup.txt 2>&1 &
+          emulator -avd speakout-pilot -port 5554 -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -skin 1080x1920 -memory 3072 > smoke-evidence/emulator-startup.txt 2>&1 &
           emulator_pid=$!
           export ANDROID_SERIAL=emulator-5554
           cleanup() {
