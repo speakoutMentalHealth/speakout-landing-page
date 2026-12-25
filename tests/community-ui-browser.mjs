@@ -83,6 +83,8 @@ try{
  const fallback=await noJS.newPage();
  await fallback.goto(base+'/community-departments.html');
  assert.equal(await fallback.locator('[data-department]:visible').count(),10);
+ assert.ok(await fallback.locator('#department-academy .department-entrance').isVisible());
+ await fallback.locator('#department-academy summary').click();
  assert.ok(await fallback.locator('#department-academy .service-link').isVisible());
  assert.equal(await fallback.locator('#department-academy .service-link').getAttribute('href'),'school-without-walls.html');
  assert.ok(await fallback.locator('#department-academy a[href="pages/academy-native-catalogue.html"]').isVisible());

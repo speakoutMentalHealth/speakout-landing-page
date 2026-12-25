@@ -74,7 +74,7 @@ try{
     await page.waitForURL('**/pages/program-school-clubs.html');
     for(const path of ['index.html','community-departments.html','entrances/academy-resources.html','pages/programs.html','ecosystem.html']){
       await visit(path);
-      await page.locator('img:visible').evaluateAll(images=>Promise.all(images.map(img=>img.decode().catch(()=>{}))));
+      await page.locator('img:visible').evaluateAll(images=>Promise.all(images.filter(img=>img.getBoundingClientRect().top<innerHeight).map(img=>{img.loading='eager';return img.decode().catch(()=>{});})));
       await page.screenshot({path:out+'/'+path.replaceAll('/','-').replace('.html','')+'-'+width+'.png'});
     }
     await context.close();
