@@ -66,3 +66,6 @@ body.low-data .hero-visual,body.low-data .feature-image img,body.low-data .passp
 .journey-department-grid .journey-service-options .service-link{background:white;color:var(--blue);border:1px solid var(--line);padding:8px 10px;min-height:44px}
 .journey-department-grid .journey-service-options .service-link:hover{background:var(--soft-blue);color:var(--ink)}
 @media(max-width:490px){.journey-department-grid .department{padding:14px}.journey-department-grid .department-visual{height:100px}.journey-community-home .hero-visual{height:142px}}
+
+.journey-department-grid .department-visual+.department-top .tile{display:none}
+.journey-department-grid .department-about summary{display:flex;justify-content:space-between;gap:8px}

@@ -21,3 +21,5 @@
 .journey-onward-grid a:hover{border-color:var(--accent,#0752a5)}
 .journey-onward a:focus-visible{outline:3px solid #0864bc;outline-offset:3px}
 @media(max-width:620px){.journey-onward-grid{grid-template-columns:1fr}.journey-onward-grid a{min-height:64px}.journey-onward{padding:14px}.journey-onward>div:first-child{margin-bottom:6px}}
+
+.department-page-heading .department-label{color:var(--accent,#164f99);font-weight:750}

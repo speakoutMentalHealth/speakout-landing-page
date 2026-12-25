@@ -26,6 +26,9 @@ try{
     }
     await visit('index.html');
     assert.equal(await page.locator('.journey-path-card').count(),6);
+    await page.locator('.journey-hero-art img').evaluate(img=>img.decode());
+    assert.ok(await page.locator('.journey-hero-art img').evaluate(img=>img.naturalWidth>0));
+    assert.equal(await page.locator('.so-mobile-actions').isVisible(),false);
     assert.match(await page.locator('.journey-home .hero-copy').innerText(),/SpeakOut Mental Health Outreach/);
     await page.locator('.journey-home .pilot-primary').click();
     await page.waitForURL('**/ecosystem.html');
@@ -71,6 +74,7 @@ try{
     await page.waitForURL('**/pages/program-school-clubs.html');
     for(const path of ['index.html','community-departments.html','entrances/academy-resources.html','pages/programs.html','ecosystem.html']){
       await visit(path);
+      await page.locator('img:visible').evaluateAll(images=>Promise.all(images.map(img=>img.decode().catch(()=>{}))));
       await page.screenshot({path:out+'/'+path.replaceAll('/','-').replace('.html','')+'-'+width+'.png'});
     }
     await context.close();
