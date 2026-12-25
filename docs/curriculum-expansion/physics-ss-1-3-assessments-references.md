@@ -1,0 +1,5 @@
+# SS 1–3 Physics — historical assessment gap
+
+Nine original written/diagram-only papers use the existing topic framework and fictional model data. No live circuits, lasers, projectiles, magnetic apparatus, motors, heated vessels, radioactive sources or physical construction are required. Nuclear and photoelectric questions are purely conceptual or mathematical simulations, not operational instructions. All values and simplified assumptions are educational. Educator review pending; use equivalent correct scientific units/rounding and adapt time/accessibility. No official alignment or examination endorsement.
+
+Conceptual references checked: OpenStax Physics, mechanics https://openstax.org/books/physics/pages/4-introduction ; quantum/photoelectric concepts https://openstax.org/books/physics/pages/21-section-summary ; OpenStax Chemistry 2e, ideal gas context https://openstax.org/books/chemistry-2e/pages/9-summary . All exam items newly authored. Qualified physics educators should review age placement, mathematical conventions, terminology and safety boundaries.
