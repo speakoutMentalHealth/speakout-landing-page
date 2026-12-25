@@ -139,7 +139,7 @@ try{
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
   await page.locator('a[href="community-curriculum.html"]').click();
-  await waitText('#lesson-count','3032');
+  await waitText('#lesson-count','9422');
   await page.locator('#grade-select').selectOption('SS 3');
   await page.locator('#subject-filter').selectOption('General Mathematics');
   await page.locator('#term-filter').selectOption('1');
@@ -166,6 +166,11 @@ try{
   await page.locator('#return-to-list').click();await page.locator('#grade-select').selectOption('Primary 4');await page.locator('#plan-subject').selectOption('Basic Digital Literacy');
   await page.locator('#open-exam').click();assert.equal(await page.locator('.assessment-list li').count(),5);await page.locator('.paper-mode').click();assert.equal(await page.locator('.paper-answer').count(),5);
 
+  // Independently authored language pathway is present in the saved public release.
+  await page.locator('#return-to-list').click();await page.locator('#grade-select').selectOption('Primary 1');
+  await page.locator('#plan-subject').selectOption('One Nigerian language');await page.locator('#plan-pathway').selectOption('yoruba');
+  assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons · 0 planned only/);
+  await page.locator('#continue-plan').click();assert.match(await page.locator('#reader-meta').innerText(),/Yoruba/i);
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
     await page.locator('a[href="guided-study-studio.html"]').click();
   await waitText('#lesson-title','Equivalent fractions');
