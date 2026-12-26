@@ -7,6 +7,7 @@ on:
       - '.github/workflows/institutional-signature-hosted-staging.yml'
       - 'tests/community-staging-live.mjs'
       - 'tests/community-staging-hosting.mjs'
+      - 'tests/controlled-cbt-staging.mjs'
 permissions:
   contents: read
   pull-requests: read
@@ -83,12 +84,23 @@ jobs:
           mkdir -p artifacts/community-staging
           git rev-parse HEAD > artifacts/community-staging/checkout.txt
           node tests/community-staging-live.mjs
+      - name: Run real controlled staging CBT acceptance
+        env:
+          SPEAKOUT_CONTROLLED_CBT_STAGING: '1'
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node tests/staging-pr-head-guard.mjs
+          node tests/controlled-cbt-staging.mjs
       - name: Upload synthetic staging evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: institutional-signature-staging-${{ github.event.pull_request.head.sha }}
-          path: artifacts/community-staging/
+          path: |
+            artifacts/community-staging/
+            artifacts/controlled-cbt-staging/
           retention-days: 14
           if-no-files-found: warn
       - name: Remove temporary staging credentials
