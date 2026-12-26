@@ -1,0 +1,213 @@
+name: Native production candidate packaging
+on:
+  pull_request:
+    branches: [test/native-production-auth-candidate]
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'apps/community-mobile/**'
+      - '.github/workflows/community-mobile-candidate-packaging.yml'
+permissions:
+  contents: read
+concurrency:
+  group: speakout-production-candidate-package-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/native-production-packaging-2027'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/community-mobile
+    env:
+      CI: '1'
+      EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH: '0'
+      EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH: '1'
+      SPEAKOUT_BUILD_PROFILE: production-candidate
+      PILOT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/community-mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install locked dependencies and test contracts
+        run: |
+          npm ci
+          npm run check
+          npx expo install --check
+      - name: Install exact Android toolchain
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager"
+          ( set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null )
+          # API 37 uses the major.minor SDK package name (37.0), not android-37.
+          "$sdkmanager" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+          test -s "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          test -x "$ANDROID_HOME/build-tools/37.0.0/apksigner"
+      - name: Generate isolated unsigned candidate Android project
+        run: |
+          npx expo prebuild --platform android --no-install --clean
+          grep -Fq "applicationId 'org.speakoutmentalhealth.community.candidate'" android/app/build.gradle
+          # Expo's template signs Release with the debug keystore. Remove that
+          # generated assignment rather than call a debug-signed bundle production.
+          grep -Fq "signingConfig signingConfigs.debug" android/app/build.gradle
+          python3 -c 'from pathlib import Path; p=Path("android/app/build.gradle"); t=p.read_text(); p.write_text("\n".join(line for line in t.splitlines() if "signingConfig signingConfigs.debug" not in line)+"\n")'
+          if grep -Fq "signingConfig signingConfigs.debug" android/app/build.gradle; then exit 1; fi
+      - name: Build unsigned Android App Bundle (not for distribution)
+        working-directory: apps/community-mobile/android
+        run: |
+          set -euo pipefail
+          # The last successful native APK used this exact toolchain. Retry only
+          # dependency-repository resolution failures, not source/build errors.
+          for attempt in 1 2 3; do
+            log="$RUNNER_TEMP/speakout-gradle-$attempt.log"
+            if ./gradlew :app:bundleRelease --no-daemon --max-workers=2 \
+              -PreactNativeArchitectures=arm64-v8a,x86_64 \
+              -Pandroid.enableMinifyInReleaseBuilds=false \
+              -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
+              '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m' 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -Eqi 'could not resolve plugin artifact|could not GET|read timed out|connection reset|HTTP[^0-9]*(502|503|504)' "$log"; then exit 1; fi
+            echo "Dependency repository resolution failed; retrying without changing the build."
+            sleep $((attempt * 15))
+          done
+      - name: Verify unsigned AAB and produce evidence
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/android
+          cp android/app/build/outputs/bundle/release/app-release.aab artifacts/android/SpeakOut-Community-Candidate-Unsigned.aab
+          bundle=artifacts/android/SpeakOut-Community-Candidate-Unsigned.aab
+          unzip -t "$bundle" >/dev/null
+          unzip -Z1 "$bundle" > artifacts/android/bundle-entries.txt
+          grep -Fxq 'base/manifest/AndroidManifest.xml' artifacts/android/bundle-entries.txt
+          grep -Fxq 'base/assets/index.android.bundle' artifacts/android/bundle-entries.txt
+          if grep -Ei '^META-INF/[^/]+\.(SF|RSA|DSA|EC)$' artifacts/android/bundle-entries.txt; then echo 'Unexpected signature'; exit 1; fi
+          sha256sum "$bundle" > artifacts/android/aab-sha256.txt
+          printf 'Unsigned unpublished candidate; not eligible for store upload.\nCommit: %s\n' "$PILOT_COMMIT" > artifacts/android/BUILD-INFO.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speakout-community-android-candidate-unsigned
+          path: apps/community-mobile/artifacts/android/
+          if-no-files-found: error
+          retention-days: 14
+
+  ios-simulator:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/native-production-packaging-2027'
+    runs-on: macos-26
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: apps/community-mobile
+    env:
+      CI: '1'
+      EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH: '0'
+      EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH: '1'
+      SPEAKOUT_BUILD_PROFILE: production-candidate
+      PILOT_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/community-mobile/package-lock.json
+      - name: Check Xcode and dependencies
+        run: |
+          xcodebuild -version
+          pod --version
+          npm ci
+          npm run check
+      - name: Generate iOS simulator project
+        run: |
+          npx expo prebuild --platform ios --no-install --clean
+          cd ios
+          pod install
+      - name: Compile unsigned iOS simulator app
+        run: |
+          workspace="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          test -n "$workspace"
+          scheme="$(basename "$workspace" .xcworkspace)"
+          xcodebuild -workspace "$workspace" \
+            -scheme "$scheme" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/speakout-ios" \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Validate and archive simulator build
+        run: |
+          mkdir -p artifacts/ios
+          app="$(find "$RUNNER_TEMP/speakout-ios/Build/Products/Release-iphonesimulator" -maxdepth 1 -type d -name '*.app' -print -quit)"
+          test -n "$app"
+          test -d "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = org.speakoutmentalhealth.community.candidate
+          test -s "$app/main.jsbundle"
+          ditto -c -k --keepParent "$app" artifacts/ios/SpeakOut-Community-Candidate-iOS-Simulator.zip
+          shasum -a 256 artifacts/ios/SpeakOut-Community-Candidate-iOS-Simulator.zip > artifacts/ios/simulator-sha256.txt
+          printf 'Unpublished candidate iOS Simulator only; no device provisioning, TestFlight or App Store signing.\nCommit: %s\n' "$PILOT_COMMIT" > artifacts/ios/BUILD-INFO.txt
+      - name: Launch the iPhone simulator and capture public design evidence
+        run: |
+          set -euo pipefail
+          # No authentication, member data, or signing credentials are used.
+          device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; dev=[x for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for x in v if x["name"].startswith("iPhone") and x.get("isAvailable",True)]; print(dev[-1]["udid"] if dev else "")')"
+          test -n "$device"
+          trap 'xcrun simctl shutdown "$device" || true' EXIT
+          xcrun simctl bootstatus "$device" -b
+          app="$(find "$RUNNER_TEMP/speakout-ios/Build/Products/Release-iphonesimulator" -maxdepth 1 -type d -name '*.app' -print -quit)"
+          xcrun simctl install "$device" "$app"
+          xcrun simctl status_bar "$device" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100 || echo "Simulator status bar override unavailable; capturing real status bar."
+          xcrun simctl launch "$device" org.speakoutmentalhealth.community.candidate | tee artifacts/ios/launch.txt
+          sleep 4
+          xcrun simctl io "$device" screenshot artifacts/ios/home.png
+          xcrun simctl openurl "$device" 'speakout-community-candidate://department/academy'
+          sleep 3
+          xcrun simctl io "$device" screenshot artifacts/ios/academy.png
+          test -s artifacts/ios/home.png
+          test -s artifacts/ios/academy.png
+          for journey in academy/guided-study academy/virtual-labs library/learning-catalog children/learning-catalog recreation/community-planner; do
+            department="${journey%/*}"
+            activity="${journey#*/}"
+            xcrun simctl openurl "$device" "speakout-community-candidate://department/$department/activity/$activity"
+            sleep 3
+            file="artifacts/ios/$department-$activity.png"
+            xcrun simctl io "$device" screenshot "$file"
+            test -s "$file"
+          done
+          xcrun simctl openurl "$device" 'speakout-community-candidate://department/library/activity/learning-catalog/pack/primary-home-learning-packs-1-math'
+          sleep 3
+          xcrun simctl io "$device" screenshot artifacts/ios/offline-learning-reader.png
+          test -s artifacts/ios/offline-learning-reader.png
+          xcrun simctl openurl "$device" 'speakout-community-candidate://department/media/channels'
+          sleep 3
+          xcrun simctl io "$device" screenshot artifacts/ios/media-centre.png
+          test -s artifacts/ios/media-centre.png
+          xcrun simctl openurl "$device" 'speakout-community-candidate://department/children/family-media'
+          sleep 3
+          xcrun simctl io "$device" screenshot artifacts/ios/kiddies-centre.png
+          test -s artifacts/ios/kiddies-centre.png
+          for department in events contribution welfare; do
+            xcrun simctl openurl "$device" "speakout-community-candidate://department/$department/participate"
+            sleep 3
+            xcrun simctl io "$device" screenshot "artifacts/ios/$department.png"
+            test -s "artifacts/ios/$department.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speakout-community-candidate-ios-simulator
+          path: apps/community-mobile/artifacts/ios/
+          if-no-files-found: error
+          retention-days: 14

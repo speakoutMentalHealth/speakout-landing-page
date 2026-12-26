@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {nativeAuthEnvironment,dashboardOrigin,PRODUCTION_API,STAGING_API_ORIGIN,PRODUCTION_FIREBASE_CONFIG} from '../src/native-environment.ts';
 import {productionWorkspaceURL,ROLE_WORKSPACES,type Role} from '../src/role-workspaces.ts';
+import {parseDepartmentLink} from '../src/community.ts';
 import {readDashboard,LEARNING_DASHBOARD_PATH} from '../src/platform.ts';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
@@ -48,4 +49,12 @@ test('candidate config cannot target development identifiers with production aut
     process.env.EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH='1';
     assert.throws(()=>configure({config:app}),/may not coexist/);
   }finally{keys.forEach((key,i)=>{const value=saved[i];if(value===undefined)delete process.env[key];else process.env[key]=value;});}
+});
+
+test("candidate public deep links never admit development or private routes",()=>{
+  assert.deepEqual(parseDepartmentLink("speakout-community-candidate://department/academy/activity/guided-study","speakout-community-candidate"),{tab:"explore",department:"academy",activity:"guided-study"});
+  assert.deepEqual(parseDepartmentLink("speakout-community-candidate://department/welfare/participate","speakout-community-candidate"),{tab:"explore",department:"welfare",participation:"welfare"});
+  assert.equal(parseDepartmentLink("speakout-community-candidate://department/academy"),null);
+  assert.equal(parseDepartmentLink("speakout-community-dev://department/academy","speakout-community-candidate"),null);
+  for(const route of ["account","department/academy?token=sample","department/academy#private","department/mindcheck/records","department/academy/activity/private"]) assert.equal(parseDepartmentLink("speakout-community-candidate://"+route,"speakout-community-candidate"),null);
 });

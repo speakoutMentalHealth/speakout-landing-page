@@ -438,7 +438,7 @@ function CommunityApp() {
   },[generation,logout,signedIn,foreground,workspace]);
 
   useEffect(()=>{
-    const handle=(url:string)=>{const next=parseDepartmentLink(url);if(next)setRoute(next);};
+    const handle=(url:string)=>{const next=parseDepartmentLink(url,PRODUCTION_CANDIDATE?'speakout-community-candidate':'speakout-community-dev');if(next)setRoute(next);};
     Linking.getInitialURL().then(url=>{if(url)handle(url);}).catch(()=>{});
     const links=Linking.addEventListener('url',({url})=>handle(url));
     const app=AppState.addEventListener('change',state=>{

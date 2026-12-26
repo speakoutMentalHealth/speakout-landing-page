@@ -69,8 +69,12 @@ export function departmentById(id: string): Department | undefined {
   return DEPARTMENTS.find(item => item.id === id);
 }
 
-/** Development custom-scheme links are public departments and approved offline activities only. No private IDs, query strings or tokens. */
-export function parseDepartmentLink(url: string): Route | null {
+/** Environment-bound custom schemes expose only public department and offline-activity routes. No private IDs, query strings or tokens. */
+export function parseDepartmentLink(url: string, scheme: "speakout-community-dev"|"speakout-community-candidate" = "speakout-community-dev"): Route | null {
+  if(scheme!=="speakout-community-dev"&&scheme!=="speakout-community-candidate")return null;
+  const prefix=scheme+"://";
+  if(!url.startsWith(prefix))return null;
+  url="speakout-community-dev://"+url.slice(prefix.length);
   for(const department of ['events','contribution','welfare'] as const){
     if(url==='speakout-community-dev://department/'+department+'/participate')return {tab:'explore',department,participation:department};
   }
