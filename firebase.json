@@ -143,6 +143,18 @@
         "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
       },
       {
+        "source": "/education-pathways.html",
+        "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+      },
+      {
+        "source": "/digital-school.html",
+        "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+      },
+      {
+        "source": "/school-without-walls.html",
+        "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+      },
+      {
         "source": "/community-curriculum.html",
         "headers": [
           {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
