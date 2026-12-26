@@ -141,7 +141,9 @@ try{
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
   await page.locator('a[href="community-curriculum.html"]').click();
-  await waitText('#guided-heading',"Let's learn something new.");
+  await waitText('#guided-heading','Welcome to your school.');
+  await page.getByRole('link',{name:'Primary',exact:true}).click();
+  await waitText('.school-section-heading h2','Choose your classroom');
   await page.getByRole('link',{name:'Primary 1',exact:true}).click();
   try{await waitText('#classroom-heading','Welcome to Primary 1!');}
   catch(error){console.error('Offline classroom diagnostics',page.url(),await page.locator('body').innerText());throw error;}

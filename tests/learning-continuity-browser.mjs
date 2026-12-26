@@ -12,7 +12,7 @@ try{
   await nav().getByRole('link',{name:'Curriculum',exact:true}).click();
   await page.waitForURL('**/community-curriculum.html');
   await page.locator('#guided-entry').waitFor({state:'visible'});
-  assert.equal(await page.locator('.learner-grade-group a').count(),15);
+  assert.equal(await page.locator('.school-wing-grid a').count(),4);
   assert.equal(await page.locator('#catalogue').isVisible(),false);
   assert.equal(await nav().getByRole('link',{name:'Curriculum',exact:true}).getAttribute('aria-current'),'page');
   await nav().getByRole('link',{name:'Virtual labs',exact:true}).click();

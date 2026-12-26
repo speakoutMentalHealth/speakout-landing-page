@@ -15,6 +15,7 @@ const historyViews=new Map();
 const canSpeak=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance==='function';
 let utterance=null;
 const core=grade?.startsWith('Nursery')?['Early numeracy','Language and communication']:grade?.startsWith('SS ')?['General Mathematics','English Language']:['Mathematics','English Studies'];
+const wing=grade?.startsWith('Nursery')?'nursery':grade?.startsWith('Primary')?'primary':grade?.startsWith('JSS ')?'junior':'senior';
 function action(text,handler,cls='learner-primary'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',handler);return b;}
 function link(text,href,cls='learner-secondary'){const a=el('a',text,cls);a.href=href;return a;}
 function heading(text,sub){const p=el('div','','learner-heading');const h=el('h1',text);h.tabIndex=-1;h.id='classroom-heading';p.append(h);if(sub)p.append(el('p',sub));return p;}
@@ -42,10 +43,10 @@ function progress(items,label){const n=items.filter(hasPractised).length;const w
 function fullCatalogue(){return link('Full resource catalogue & teacher tools','community-curriculum.html#'+gradeSlug(grade));}
 function home(){
   const initial={subject:core[0],pathway:null,term:1},units=getUnits(initial),next=units[nextIndex(initial)];
-  const hero=el('section','','learner-class-hero');const copy=el('div');copy.append(el('p','YOUR CLASSROOM','learner-kicker'),heading('Welcome to '+grade+'!','Take your time. Every small step counts.'));
+  const hero=el('section','','learner-class-hero school-classroom-hero');const copy=el('div');copy.append(el('p','YOUR CLASSROOM','learner-kicker'),heading('Welcome to '+grade+'!','Take your time. Every small step counts.'));
   if(grade.startsWith('Nursery'))copy.append(el('p','Learn together with a parent, caregiver or teacher.','learner-adult'));
-  const tiles=el('div','','learner-type-art');tiles.setAttribute('aria-hidden','true');tiles.append(el('span','A'),el('span','1 + 2'),el('span','★'));
-  hero.append(copy,tiles);view.append(hero);
+  const room=el('div','','school-room-photo');room.dataset.wing=wing;room.setAttribute('aria-hidden','true');
+  hero.append(copy,room);view.append(hero);
   if(next){const nextCard=el('section','','learner-start');const text=el('div');text.append(el('p',units.some(hasPractised)?'KEEP GOING':'START HERE','learner-kicker'),el('h2',next.title),el('p',next.subject+' · Term 1 · Week '+next.week));nextCard.append(text,action(units.some(hasPractised)?'Continue learning →':'Start my first lesson →',()=>go('lesson',{...initial,index:nextIndex(initial),step:0})));view.append(nextCard,progress(units,'Your first-term practice'));}
   const grid=el('div','','learner-card-grid');grid.append(card('Choose a subject','Explore maths, language, science and other subjects for your class.',action('Choose a subject →',()=>go('subjects',{subject:null,pathway:null,term:1,step:0}))),card('Explore all resources','Find worksheets, term reviews, practice papers and teacher guides.',fullCatalogue()));view.append(grid);
 }
@@ -140,7 +141,8 @@ function markLesson(item){
 }
 function syncPrivacy(message=''){q('classroom-remember').checked=remember;q('classroom-storage').textContent=message|| (remember?'Remembering public practice on this device.':'Practice is only for this visit.');}
 function render(){
- stopSpeaking();view.replaceChildren();q('classroom-crumb').textContent=grade;
+ stopSpeaking();view.replaceChildren();document.body.dataset.schoolWing=wing;document.body.dataset.classroomScreen=state.screen;q('classroom-crumb').textContent=grade;
+ const returnLink=q('classroom-wing-return');returnLink.href='community-school-'+wing+'.html';returnLink.hidden=false;
  q('classroom-settings').hidden=false;q('classroom-status').hidden=true;
  ({home,subjects,pathways,term,lesson}[state.screen]||home)();
 }

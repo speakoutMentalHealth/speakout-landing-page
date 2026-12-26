@@ -30,7 +30,7 @@ test('cache policy is an explicit complete public-only inventory with anonymous 
   assert.doesNotMatch(client,/localStorage|sessionStorage|indexedDB|document\.cookie|firebase/);
 });
 test('offline collection lists every offline learning page and excludes private account routes',()=>{
-  const htmlFiles=learning.filter(x=>x.endsWith('.html'));assert.equal(htmlFiles.length,15);
+  const htmlFiles=learning.filter(x=>x.endsWith('.html'));assert.equal(htmlFiles.length,19);
   for(const route of htmlFiles.filter(x=>x!=='virtual-lab-activity.html'))assert.ok(offline.includes('href="'+route+(route==='community-classroom.html'?'#primary-1':'')+'"'),route);
   assert.match(worker,/LAB_QUERIES = new Set\(\['\?lab=fractions','\?lab=balance','\?lab=circuit','\?lab=logic'\]\)/);
   assert.match(offline,/not yet educator-approved or curriculum-certified/);
@@ -92,6 +92,16 @@ test('service-worker execution rejects protected and arbitrary query requests an
   for(const path of ['css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js']){
     assert.equal(run('cacheFor(input)',new Request(scope+path+learnerVersion)).url,scope+path);
     assert.equal(run('cacheFor(input)',new Request(scope+path+learnerVersion+'&token=x')),null);
+  }
+  const schoolVersion='?v=20261226-school1';
+  for(const path of ['css/pages/community-classroom.css','js/community-classroom.js']){
+    assert.equal(run('cacheFor(input)',new Request(scope+path+schoolVersion)).url,scope+path);
+    assert.equal(run('cacheFor(input)',new Request(scope+path+schoolVersion+'&token=x')),null);
+  }
+  for(const wing of ['nursery','primary','junior','senior']){
+    const path='community-school-'+wing+'.html';
+    assert.equal(run('cacheFor(input)',new Request(scope+path)).url,scope+path);
+    assert.equal(run('cacheFor(input)',new Request(scope+path+'?student=123')),null);
   }
   assert.equal(run('cacheFor(input)',new Request(scope+'community-classroom.html')).url,scope+'community-classroom.html');
   assert.equal(run('cacheFor(input)',new Request(scope+'community-classroom.html#primary-1')).url,scope+'community-classroom.html');
