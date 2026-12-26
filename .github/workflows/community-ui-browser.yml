@@ -2,6 +2,14 @@ name: SpeakOut Community browser design
 on:
   pull_request:
     paths:
+      - 'index.html'
+      - 'school-without-walls.html'
+      - 'campus-tertiary.html'
+      - 'community-skills.html'
+      - 'community-digital-inclusion.html'
+      - 'css/pages/campus-journey.css'
+      - 'tests/community-signature-browser.mjs'
+      - 'tests/phase-community-signature.test.mjs'
       - 'community.html'
       - 'community-departments.html'
       - 'community-campus.html'
@@ -54,7 +62,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify browser/native directory contract
-        run: node --test tests/phase-speakout-community-design.test.mjs tests/phase-speakout-community-surfaces.test.mjs
+        run: node --test tests/phase-speakout-community-design.test.mjs tests/phase-speakout-community-surfaces.test.mjs tests/phase-community-signature.test.mjs
       - name: Install browser test tooling
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
@@ -77,6 +85,7 @@ jobs:
           node tests/community-pathway-browser.mjs
           node tests/learning-continuity-browser.mjs
           node tests/community-guided-learning-browser.mjs
+          node tests/community-signature-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
