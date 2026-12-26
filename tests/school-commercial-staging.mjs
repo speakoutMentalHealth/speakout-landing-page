@@ -116,6 +116,7 @@ async function signup(label) {
 async function worker(path, user, data = {}) {
   const response = await fetch(`${workerBase}${path}`, {
     method: "POST",
+    cache: "no-store",
     headers: { authorization: `Bearer ${user.idToken}`, "content-type": "application/json" },
     body: JSON.stringify(data)
   });
@@ -136,7 +137,7 @@ let browser=null;
 async function call(user,action,data={},status=200){
  const result=await worker("/v1/school-commercial",user,{action,...data});
  assert.equal(result.response.status,status,action+" unexpected HTTP "+result.response.status);
- assert.match(result.response.headers.get("cache-control")||"",/no-store/);
+ assert.match(result.response.headers.get("cache-control")||"",/no-store/,action+" response must explicitly prohibit caching");
  events.push(action+":"+status);return result.body;
 }
 function plan(schoolId,reference){const path="schoolCommercial/v1/schools/"+schoolId;cleanupPaths.add(path);for(let n=1;n<=5;n++)cleanupPaths.add(path+"/audits/"+n);cleanupPaths.add("schoolCommercial/v1/evidence/"+createHash("sha256").update(reference.toUpperCase().replace(/[^A-Z0-9]/g,"")).digest("hex"));}

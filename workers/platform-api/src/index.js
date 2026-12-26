@@ -4489,7 +4489,8 @@ async function route(request, env, path, data) {
     const enabled=env.FIREBASE_PROJECT_ID==="speakout-portal-staging"||env.SCHOOL_COMMERCIAL_ENABLED==="true";
     if(!enabled)return schoolCommercialRoute({enabled:false,data});
     const user=await authenticatedUser(request,env);
-    return schoolCommercialRoute({enabled,user,data,transaction:operation=>runTransaction(env,operation),digest:sha256Key});
+    const result=await schoolCommercialRoute({enabled,user,data,transaction:operation=>runTransaction(env,operation),digest:sha256Key});
+    return json(result,200,{"cache-control":"private, no-store, no-cache, max-age=0, must-revalidate","pragma":"no-cache","expires":"0","vary":"Authorization, Origin"});
   }
   if(path==="/v1/mindcheck/community-status"){
     if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return communityMindCheckStatus({enabled:false,data});
@@ -5937,7 +5938,8 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
     if(path==="/v1/student-workspace/page"||path==="/v1/academy-workspace/page"||path==="/v1/academy-workspace/native")Object.assign(headers,{"cache-control":"private, no-store"});
-    if(path==="/v1/library/native"||path==="/v1/school-commercial")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/school-commercial")Object.assign(headers,{"cache-control":"private, no-store, no-cache, max-age=0, must-revalidate","pragma":"no-cache","expires":"0","vary":"Authorization, Origin"});
     if(path==="/v1/learning/dashboard")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/mindcheck/community-status")Object.assign(headers,{"cache-control":"private, no-store"});
     if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });

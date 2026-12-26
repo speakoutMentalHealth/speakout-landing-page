@@ -58,7 +58,8 @@ export async function platformRequest(path, payload = {}) {
       "Content-Type": "application/json"
     },
     body: JSON.stringify(withSupportContext(payload)),
-    credentials: "omit"
+    credentials: "omit",
+    cache: "no-store"
   });
   return parseResponse(response);
 }
