@@ -16,6 +16,9 @@ const assert=(value,message)=>{if(!value)throw Error(message);};
 assert(process.env.FIREBASE_SERVICE_ACCOUNT_FILE,'Staging credentials must come from the existing protected workflow.');
 const service=JSON.parse(await readFile(process.env.FIREBASE_SERVICE_ACCOUNT_FILE,'utf8'));
 assert(service.project_id===PROJECT&&STAGING_API===WORKER&&passportAPI(new URL(HOST).hostname)===WORKER+'/v1/learning/dashboard','Refusing a non-staging environment.');
+const signatureStaging=process.env.SPEAKOUT_SIGNATURE_STAGING==='1';
+// Fail before creating any fixtures if the exact candidate shell is not staged.
+if(signatureStaging)await import('./community-staging-hosting.mjs');
 const tag='community-uat-'+Date.now()+'-'+randomBytes(5).toString('hex');
 const emails=['a','b'].map(x=>tag+'-'+x+'@example.test');
 const password='Stage-'+randomBytes(24).toString('base64url')+'!9a';
@@ -83,7 +86,8 @@ async function removePracticeFixture(path,uid){
  // No arbitrary prefix deletion: this exact plan was created by the synthetic UI.
  // Verify the owner profile still belongs to this run, then compare the exact record
  // schema and delete conditionally at its observed version.
- if(path!=='communityStudyProgress/'+uid+'/plans/jss-2-digital-technologies-t1'||!safeId(uid)||!docs.has('users/'+uid))return false;
+ const exactPlans=new Map([['communityStudyProgress/'+uid+'/plans/jss-2-digital-technologies-t1',1023],['communityStudyProgress/'+uid+'/plans/primary-1-core-t1',1]]);
+ if(!safeId(uid)||!docs.has('users/'+uid)||!exactPlans.has(path))return false;
  for(let attempt=0;attempt<3;attempt++){
   try{
    const owner=await jsonRequest(firestore+'/users/'+uid,'GET',undefined,adminToken);
@@ -91,7 +95,7 @@ async function removePracticeFixture(path,uid){
    const existing=await jsonRequest(firestore+'/'+path,'GET',undefined,adminToken);
    if(existing.status===404)return true;
    const f=existing.data?.fields;
-   if(existing.status!==200||Object.keys(f||{}).length!==2||f.kind?.stringValue!=='unreviewed-study-markers-v1'||!/^\d+$/.test(f.mask?.integerValue||'')||Number(f.mask.integerValue)<1||Number(f.mask.integerValue)>1023)return false;
+   if(existing.status!==200||Object.keys(f||{}).length!==2||f.kind?.stringValue!=='unreviewed-study-markers-v1'||!/^\d+$/.test(f.mask?.integerValue||'')||Number(f.mask.integerValue)<1||Number(f.mask.integerValue)>exactPlans.get(path))return false;
    const version=existing.data.updateTime;if(typeof version!=='string'||!version)return false;
    const response=await fetchSafe(firestore+'/'+path+'?currentDocument.updateTime='+encodeURIComponent(version),{method:'DELETE',headers:{authorization:'Bearer '+adminToken}});
    if(response.ok||response.status===404)return true;
@@ -258,6 +262,83 @@ try{
   await two.page.locator('#member-signout').click();await two.page.waitForURL(HOST+'/community-curriculum.html',{timeout:30000});
   await one.context.close();await two.context.close();
   assert(!productionAttempt,'Production request attempted during private practice test.');
+  await browser.close();browser=null;
+ });
+
+ if(signatureStaging)await check('hosted signature classroom and Passport share real approved-owner practice across independent sessions',async()=>{
+  const path='communityStudyProgress/'+b.uid+'/plans/primary-1-core-t1';
+  practiceDocs.set(path,b.uid);
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  const origins=new Set([HOST,'https://speakout-portal-staging.firebaseapp.com',WORKER,'https://www.gstatic.com','https://identitytoolkit.googleapis.com','https://securetoken.googleapis.com','https://firestore.googleapis.com','https://firebaseinstallations.googleapis.com']);
+  let productionAttempt=false;
+  const routePath=HOST+'/community-member-classroom.html#primary-1';
+  async function openClassroom(page){
+   await page.goto(routePath,{waitUntil:'domcontentloaded'});
+   await page.locator('#member-enter').waitFor({state:'visible',timeout:30000});
+   await page.locator('#member-enter').click();
+   await page.getByRole('heading',{name:'Welcome to Primary 1!'}).waitFor({timeout:30000});
+  }
+  async function newDevice(width,email){
+   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'});
+   await context.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    if(!origins.has(url.origin)){if(/speakoutmentalhealth\.org|speaakout-portal|speakout-platform-api\.speakout-platform-api/.test(url.hostname))productionAttempt=true;await route.abort();return;}
+    if(/speaakout-portal|AIzaSyARxKEaNvQhl4ZPKj4ZRxA0boiZJGqNOQ4/.test(url.href+(route.request().postData()||''))){productionAttempt=true;await route.abort();return;}
+    await route.continue();
+   });
+   const page=await context.newPage();
+   await page.goto(routePath,{waitUntil:'domcontentloaded'});
+   await page.locator('#member-login').waitFor({state:'visible',timeout:30000});
+   assert(await page.locator('#classroom-view').innerText()==='','Signed-out classroom exposed a private view.');
+   await page.evaluate(async({email,password})=>{
+    const {auth}=await import('/js/firebase-config.js');
+    if(auth.app.options.projectId!=='speakout-portal-staging')throw Error('Wrong Firebase environment.');
+    const api=await import('https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js');
+    await api.signInWithEmailAndPassword(auth,email,password);
+   },{email,password});
+   await page.locator('#member-enter').waitFor({state:'visible',timeout:30000});
+   assert(await page.locator('#classroom-view').innerText()==='','Practice loaded without explicit learner action.');
+   await page.locator('#member-enter').click();
+   await page.getByRole('heading',{name:'Welcome to Primary 1!'}).waitFor({timeout:30000});
+   return {page,context};
+  }
+  const progress=async(page,n)=>assert((await page.locator('.learner-progress-label').first().innerText()).includes(n+' of 10 practised'),'Unexpected signature classroom progress.');
+  const passport=async(page,count)=>{
+   await page.goto(HOST+'/community-passport.html',{waitUntil:'domcontentloaded'});
+   await page.locator('#passport-records').waitFor({state:'visible',timeout:30000});
+   await page.locator('#passport-practice-load').click();
+   await page.getByText(count+' eligible weekly lessons practised.',{exact:true}).waitFor({timeout:30000});
+  };
+  const one=await newDevice(390,b.email);
+  await progress(one.page,0);
+  await one.page.getByRole('button',{name:'Start my first lesson →'}).click();
+  await one.page.getByRole('button',{name:'Finish',exact:true}).click();
+  await one.page.getByRole('button',{name:'I have practised this lesson'}).click();
+  await one.page.getByRole('button',{name:'Practised ✓ · Undo'}).waitFor({timeout:30000});
+  const saved=await jsonRequest(firestore+'/'+path,'GET',undefined,b.token);
+  const f=saved.data?.fields;
+  assert(saved.status===200&&Object.keys(f||{}).length===2&&f.kind?.stringValue==='unreviewed-study-markers-v1'&&f.mask?.integerValue==='1','The signature player did not save the exact approved-owner marker.');
+  assert((await jsonRequest(firestore+'/'+path,'GET',undefined,a.token)).status===403,'Cross-account marker read was not denied.');
+  await one.context.close();
+  const two=await newDevice(768,b.email);
+  await progress(two.page,1);
+  await passport(two.page,1);
+  // Do not rely on retained page state: reopen the exact first lesson from the
+  // bookshelf and undo the confirmed marker on the independent device.
+  await openClassroom(two.page);
+  await two.page.locator('.signature-book').filter({has:two.page.getByText('Mathematics',{exact:true})}).click();
+  await two.page.locator('.learner-week').first().click();
+  await two.page.getByRole('button',{name:'Finish',exact:true}).click();
+  await two.page.getByRole('button',{name:'Practised ✓ · Undo'}).click();
+  await two.page.getByRole('button',{name:'I have practised this lesson'}).waitFor({timeout:30000});
+  assert((await jsonRequest(firestore+'/'+path,'GET',undefined,b.token)).status===404,'Undo did not delete the last server marker.');
+  await passport(two.page,0);
+  await changeStatus(b.uid,'pending');
+  await two.page.locator('#passport-refresh').click();
+  await two.page.getByText('Your account is not currently approved. Contact SpeakOut support.',{exact:true}).waitFor({timeout:30000});
+  assert(await two.page.locator('#passport-records').isHidden(),'Revocation left private Passport records visible.');
+  await two.context.close();
+  assert(!productionAttempt,'Production request attempted during signature staging acceptance.');
   await browser.close();browser=null;
  });
 
