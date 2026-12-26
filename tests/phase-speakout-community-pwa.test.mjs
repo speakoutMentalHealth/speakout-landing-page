@@ -88,6 +88,13 @@ test('service-worker execution rejects protected and arbitrary query requests an
     assert.equal(run('cacheFor(input)',new Request(scope+path+pathwayVersion)).url,scope+path);
     assert.equal(run('cacheFor(input)',new Request(scope+path+pathwayVersion+'&token=x')),null);
   }
+  const learnerVersion='?v=20261226-learner1';
+  for(const path of ['css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js']){
+    assert.equal(run('cacheFor(input)',new Request(scope+path+learnerVersion)).url,scope+path);
+    assert.equal(run('cacheFor(input)',new Request(scope+path+learnerVersion+'&token=x')),null);
+  }
+  assert.equal(run('cacheFor(input)',new Request(scope+'community-classroom.html')).url,scope+'community-classroom.html');
+  assert.equal(run('cacheFor(input)',new Request(scope+'community-classroom.html?student=123')),null);
   const {PATHWAY_DATA}=await import('../js/community-course-pathway-data.js');
   assert.equal(PATHWAY_DATA.length,5);
   const generated=[...read('js/community-course-pathway-data.js').matchAll(/from "\.\/([^"]+)"/g)].map(m=>'js/'+m[1]);

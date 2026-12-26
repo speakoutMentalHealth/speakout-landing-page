@@ -11,8 +11,9 @@ try{
   const nav=()=>page.getByRole('navigation',{name:'Learning department navigation'});
   await nav().getByRole('link',{name:'Curriculum',exact:true}).click();
   await page.waitForURL('**/community-curriculum.html');
-  await page.locator('#studio').waitFor({state:'visible'});
-  assert.equal(await page.locator('#lesson-count').innerText(),'9422');
+  await page.locator('#guided-entry').waitFor({state:'visible'});
+  assert.equal(await page.locator('.learner-grade-group a').count(),15);
+  assert.equal(await page.locator('#catalogue').isVisible(),false);
   assert.equal(await nav().getByRole('link',{name:'Curriculum',exact:true}).getAttribute('aria-current'),'page');
   await nav().getByRole('link',{name:'Virtual labs',exact:true}).click();
   await page.waitForURL('**/virtual-labs.html');

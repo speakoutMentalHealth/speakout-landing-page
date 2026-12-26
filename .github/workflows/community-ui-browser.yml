@@ -13,6 +13,10 @@ on:
       - 'tests/independent-navigation-browser.mjs'
       - 'entrances/**'
       - 'community-curriculum.html'
+      - 'community-classroom.html'
+      - 'css/pages/community-classroom.css'
+      - 'js/community-classroom*.js'
+      - 'tests/community-guided-learning-browser.mjs'
       - 'css/pages/community-entrance.css'
       - 'css/pages/community-curriculum.css'
       - 'js/community-curriculum*.js'
@@ -69,6 +73,7 @@ jobs:
           node tests/community-entrance-curriculum-browser.mjs
           node tests/community-pathway-browser.mjs
           node tests/learning-continuity-browser.mjs
+          node tests/community-guided-learning-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
