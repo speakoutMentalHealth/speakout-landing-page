@@ -1,3 +1,4 @@
+import { schoolCommercialRoute } from "./school-commercial.js";
 import { signedBookstoreWebhook, reconcileTestRefund } from "./bookstore-reconciliation.js";
 import { playgroundPilotRoute } from "./playground-pilot-route.js";
 import { authorRoute, requireAuthorPilot } from "./bookstore-authors.js";
@@ -4484,6 +4485,12 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if(path==="/v1/school-commercial"){
+    const enabled=env.FIREBASE_PROJECT_ID==="speakout-portal-staging"||env.SCHOOL_COMMERCIAL_ENABLED==="true";
+    if(!enabled)return schoolCommercialRoute({enabled:false,data});
+    const user=await authenticatedUser(request,env);
+    return schoolCommercialRoute({enabled,user,data,transaction:operation=>runTransaction(env,operation),digest:sha256Key});
+  }
   if(path==="/v1/mindcheck/community-status"){
     if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return communityMindCheckStatus({enabled:false,data});
     const user=await authenticatedUser(request,env);

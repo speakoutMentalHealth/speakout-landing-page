@@ -357,3 +357,5 @@ export async function downloadBookstoreTestEdition(bookId,format){
   if(!blob.size||blob.size>10*1024*1024)throw new Error("Invalid edition size.");
   return blob;
 }
+
+export const schoolCommercialApi={request:payload=>platformRequest("/v1/school-commercial",payload)};
