@@ -94,6 +94,7 @@ test('service-worker execution rejects protected and arbitrary query requests an
     assert.equal(run('cacheFor(input)',new Request(scope+path+learnerVersion+'&token=x')),null);
   }
   assert.equal(run('cacheFor(input)',new Request(scope+'community-classroom.html')).url,scope+'community-classroom.html');
+  assert.equal(run('cacheFor(input)',new Request(scope+'community-classroom.html#primary-1')).url,scope+'community-classroom.html');
   assert.equal(run('cacheFor(input)',new Request(scope+'community-classroom.html?student=123')),null);
   const {PATHWAY_DATA}=await import('../js/community-course-pathway-data.js');
   assert.equal(PATHWAY_DATA.length,5);

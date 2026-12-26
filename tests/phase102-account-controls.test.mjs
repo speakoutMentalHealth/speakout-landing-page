@@ -68,7 +68,7 @@ test("every maintained page with a header loads account controls at the right de
     const source=readFileSync(path,'utf8');if(!source.includes('<header'))continue;
     // The explicitly public classroom/projector and curriculum preview are isolated from
     // accounts by design. All other maintained pages retain the shared controls.
-    if(name==='community-access.html'||name==='community-curriculum.html'){
+    if(name==='community-access.html'||name==='community-curriculum.html'||name==='community-classroom.html'){
       assert.doesNotMatch(source,/account-controls\.js|firebase-config\.js|data-account-slot|type="password"/);
       assert.match(source,/does not sign you out of other SpeakOut pages/);
       continue;

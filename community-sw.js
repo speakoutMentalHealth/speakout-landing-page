@@ -64,6 +64,8 @@ const learnerUrls=new Set(['css/pages/community-classroom.css','js/community-cla
 function cacheFor(request){
   if(request.method!=='GET'||request.headers.has('Authorization')||request.headers.has('Range'))return null;
   const url=new URL(request.url);
+  // Fragments are browser-only navigation state, not network or cache identity.
+  url.hash='';
   if(url.search==='?v=20261225' && url.href.split('?')[0]===CONTINUITY_CSS)return {name:LEARNING,url:CONTINUITY_CSS};
   // Allow only the four public lab selectors and the exact approved release queries on listed static assets.
   // Normalize these to their explicitly downloaded public files. All other queries,
