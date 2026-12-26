@@ -62,3 +62,12 @@ body[data-campus-flow] .campus-further a{display:grid;gap:5px;padding:15px;borde
  .campus-further{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.campus-destination{transition:none}}
+/* Higher education is a campus destination, not a duplicate course catalogue. */
+.campus-tertiary-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:18px 20px;border:1px solid #b8cbbf;background:#e5efe8;color:#173d3a;border-radius:15px;text-decoration:none;min-height:76px}
+.campus-tertiary-entry h2{font-size:1.23rem;line-height:1.25;color:inherit;margin:0 0 4px}
+.campus-tertiary-entry p{color:#405d52;font-size:.88rem;line-height:1.45;margin:0}
+.campus-tertiary-entry>span{font-weight:750;color:#1c6659;flex:none}
+.campus-tertiary-entry:hover,.campus-tertiary-entry:focus-visible{border-color:#4f8676}
+.campus-tertiary-welcome a:not(.campus-primary){color:inherit;text-decoration:underline;text-underline-offset:3px}
+.campus-tertiary-caution{color:#526760;font-size:.9rem;line-height:1.55;margin:24px 0}
+@media(max-width:600px){.campus-tertiary-entry{align-items:flex-start;flex-direction:column;gap:8px;padding:14px}.campus-tertiary-entry>span{font-size:.87rem}}

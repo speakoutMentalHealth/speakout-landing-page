@@ -9,6 +9,8 @@ const grade=GRADES.find(g=>gradeSlug(g)===location.hash.slice(1).split('/')[0]);
 const privateDeviceStore=browserPracticeStore(new Set(LESSONS.filter(item=>!item.pathway).map(item=>item.id)));
 let saved=privateDeviceStore.read(),remember=saved.enabled,practised=new Set(saved.ids);
 const visitPathways=new Set();
+// Notes are deliberately in memory only; no notes, answers or pathway choices are persisted.
+const visitNotes=new Map();
 const hasPractised=item=>(item.pathway?visitPathways:practised).has(item.id);
 let state={screen:'home',subject:null,pathway:null,term:1,index:0,step:0},sequence=0;
 const historyViews=new Map();
@@ -49,23 +51,49 @@ function home(){
   hero.append(copy,room);view.append(hero);
   if(next){const nextCard=el('section','','learner-start');const text=el('div');text.append(el('p',units.some(hasPractised)?'KEEP GOING':'START HERE','learner-kicker'),el('h2',next.title),el('p',next.subject+' · Term 1 · Week '+next.week));nextCard.append(text,action(units.some(hasPractised)?'Continue learning →':'Start my first lesson →',()=>go('lesson',{...initial,index:nextIndex(initial),step:0})));view.append(nextCard,progress(units,'Your first-term practice'));}
   const grid=el('div','','learner-card-grid');grid.append(card('Choose a subject','Explore maths, language, science and other subjects for your class.',action('Choose a subject →',()=>go('subjects',{subject:null,pathway:null,term:1,step:0}))),card('Explore all resources','Find worksheets, term reviews, practice papers and teacher guides.',fullCatalogue()));view.append(grid);
+  const groups=subjectGroups();
+  if(groups[0])view.append(subjectShelf(groups[0]));
+  for(const group of groups.slice(1)){
+    const shelf=el('details','','signature-shelf-group');shelf.append(el('summary',group.name+' · '+group.subjects.length+' subjects'),subjectShelf(group,false));view.append(shelf);
+  }
 }
-function subjects(){
-  view.append(backButton('Classroom','home'),heading('What would you like to learn?','Tap a subject. You can change it whenever you like.'));
-  const seen=new Set();
-  const groups=[{name:'Start with the basics',subjects:core},...offerings(grade)];
-  for(const group of groups){
-    const section=el('section','','learner-subject-group'),grid=el('div','','learner-subject-grid');
+function subjectGroups(){
+  const seen=new Set(),groups=[];
+  for(const group of [{name:'Start with the basics',subjects:core},...offerings(grade)]){
+    const subjects=[];
     for(const subject of group.subjects){
       if(subject==='One trade subject'||seen.has(subject))continue;seen.add(subject);
-      const choices=getSubjectPathways(grade,subject),hasUnits=choices.length||getUnits({subject,term:1,pathway:null}).length;
-      if(!hasUnits)continue;
-      const b=action('',()=>go(choices.length?'pathways':'term',{subject,pathway:null,term:1,index:0,step:0}),'learner-subject');
-      const symbol=el('span',subject===core[0]?'123':subject===core[1]?'ABC':subject.includes('Science')?'✦':'▤','learner-symbol');symbol.setAttribute('aria-hidden','true');
-      b.append(symbol,el('span',subject),el('span','→','learner-arrow'));grid.append(b);
+      const choices=getSubjectPathways(grade,subject);
+      const total=[1,2,3].reduce((n,term)=>n+getUnits({subject,term,pathway:null}).length,0);
+      if(choices.length||total)subjects.push({subject,choices,total});
     }
-    if(grid.children.length){section.append(el('h2',group.name==='Core subject framework'?'More subjects':group.name),grid);view.append(section);}
+    if(subjects.length)groups.push({name:group.name==='Core subject framework'?'More subjects':group.name,subjects});
   }
+  return groups;
+}
+function subjectType(subject){
+  if(/math|numeracy|account|econom|commerce|business|marketing/i.test(subject))return ['numbers','123'];
+  if(/english|language|literature|communication|french|arabic/i.test(subject))return ['language','ABC'];
+  if(/science|physics|chemistry|biology|agric|horticulture|livestock|health|nutrition/i.test(subject))return ['science','✦'];
+  if(/digital|computer|solar|technical/i.test(subject))return ['technology','⌘'];
+  if(/art|music|fashion|beauty|creative|design/i.test(subject))return ['creative','✎'];
+  return ['society','▤'];
+}
+function subjectShelf(group,showHeading=true){
+  const section=el('section','','learner-subject-group signature-shelf'),grid=el('div','','learner-subject-grid signature-books');
+  for(const {subject,choices,total} of group.subjects){
+    const b=action('',()=>go(choices.length?'pathways':'term',{subject,pathway:null,term:1,index:0,step:0}),'learner-subject signature-book');
+    const [type,mark]=subjectType(subject);b.dataset.subjectType=type;
+    const cover=el('span','','signature-book-cover');cover.setAttribute('aria-hidden','true');
+    cover.append(el('span',grade,'signature-book-grade'),el('span',mark,'learner-symbol'),el('span','SpeakOut','signature-book-imprint'));
+    const info=el('span','','signature-book-info');info.append(el('span',subject,'signature-book-title'),el('small',choices.length?choices.length+' pathway choices':total+' weekly lessons · 3 terms'));
+    b.append(cover,info,el('span','→','learner-arrow'));grid.append(b);
+  }
+  if(showHeading)section.append(el('h2',group.name));section.append(grid);return section;
+}
+function subjects(){
+  view.append(backButton('Classroom','home'),heading('What would you like to learn?','Choose a subject from your classroom bookshelf.'));
+  for(const group of subjectGroups())view.append(subjectShelf(group));
   view.append(fullCatalogue());
 }
 function pathways(){
@@ -77,7 +105,7 @@ function pathways(){
 function term(){
   view.append(backButton('Subjects','subjects'),heading(labelOf(state),'Choose a term, then a lesson. Start anywhere you feel comfortable.'));
   const tabs=el('div','','learner-term-tabs');tabs.setAttribute('aria-label','Select school term');
-  for(const value of [1,2,3]){const b=action('Term '+value,()=>go('term',{term:value,index:0,step:0}),'learner-term');b.setAttribute('aria-pressed',String(state.term===value));tabs.append(b);}
+  for(const value of [1,2,3]){const count=getUnits({...state,term:value}).length;const b=action('Term '+value,()=>go('term',{term:value,index:0,step:0}),'learner-term');b.title=count+' available weekly lessons';b.setAttribute('aria-pressed',String(state.term===value));tabs.append(b);}
   view.append(tabs);
   const units=getUnits(state);
   if(!units.length){view.append(el('p','No linked weekly lessons for this selection.'),fullCatalogue());return;}
@@ -117,20 +145,40 @@ function renderCheck(check,i){
 function lesson(){
  const units=getUnits(state),item=units[state.index];if(!item){term();return;}
  const names=['Learn','Example','Try it','Finish'];
- view.append(backButton('Lessons','term'),heading(item.title,item.grade+' · '+labelOf(state)+' · Term '+state.term+' · Week '+item.week));
- const steps=el('ol','','learner-steps');names.forEach((name,i)=>{const li=el('li',name);if(i===state.step)li.setAttribute('aria-current','step');if(i<state.step)li.dataset.done='true';steps.append(li);});steps.setAttribute('aria-label','Lesson steps');view.append(steps);
+ const top=el('div','','signature-player-top');top.append(backButton('Lessons','term'),el('span','Term '+state.term+' · Week '+item.week+' of '+units.length,'signature-location'));view.append(top);
+ const layout=el('div','','signature-layout');
+ const workspace=el('section','','signature-workspace');
+ workspace.setAttribute('aria-label','Lesson player');
+ workspace.append(heading(item.title,item.grade+' · '+labelOf(state)+' · Term '+state.term+' · Week '+item.week));
+ const outline=el('details','','signature-outline');outline.open=window.matchMedia('(min-width: 950px)').matches;
+ outline.append(el('summary','Course outline · '+units.length+' lessons'));
+ const outlineContent=el('div','','signature-outline-content');
+ outlineContent.append(el('h2',labelOf(state)),el('p',item.grade+' · Term '+state.term));
+ const outlineList=el('ol','','signature-outline-list');
+ units.forEach((u,i)=>{const li=el('li'),b=action('Week '+u.week+': '+u.title,()=>go('lesson',{index:i,step:0}),'signature-outline-button');if(i===state.index)b.setAttribute('aria-current','step');if(hasPractised(u))b.append(el('span',' ✓','signature-outline-done'));li.append(b);outlineList.append(li);});
+ outlineContent.append(outlineList,el('p',units.filter(hasPractised).length+' of '+units.length+' practised · informal practice','signature-progress-caption'));
+ outline.append(outlineContent);layout.append(outline,workspace);view.append(layout);
+ const steps=el('ol','','learner-steps');names.forEach((name,i)=>{const li=el('li');const b=action(name,()=>go('lesson',{step:i}),'signature-step');li.append(b);if(i===state.step)li.setAttribute('aria-current','step');if(i<state.step)li.dataset.done='true';steps.append(li);});steps.setAttribute('aria-label','Lesson steps');workspace.append(steps);
  const panel=el('section','','learner-lesson');
- if(state.step===0){panel.append(el('h2','Let’s understand'),el('p',item.explanation));if(item.objective)panel.append(el('p',item.objective,'learner-small'));listenControl(panel);}
+ if(state.step===0){panel.append(el('h2','Let’s understand'));if(item.objective){const objective=el('div','','signature-objective');objective.append(el('strong','Learning goal'),el('p',item.objective));panel.append(objective);}panel.append(el('p',item.explanation));listenControl(panel);}
  else if(state.step===1){panel.append(el('h2','See how it works'),el('p',item.example));const visual=renderTeachingVisual(item.id,el)||(item.relatedLesson?renderTeachingVisual(item.relatedLesson,el):null);if(visual)panel.append(visual);listenControl(panel);}
  else if(state.step===2){panel.append(el('h2','Your turn'),el('p',grade.startsWith('Nursery')?'Try it together with an adult. You can point, draw, speak or simply observe.':'Try on paper or say your answer. Then check the worked answer. No answer is submitted.'));if(item.id==='weekly-p1-t1-m-w1')panel.append(countingPractice());(item.checks?.length?item.checks:[{question:item.practice,answer:item.answer}]).forEach((check,i)=>panel.append(renderCheck(check,i)));}
  else {panel.append(el('h2',hasPractised(item)?'Lesson practised!':'Nice work getting here.'),el('p',item.activity||'Explain what you learned in your own words.'),el('p','Mark this lesson when you have practised it. This is not a score.'));const mark=action(hasPractised(item)?'Practised ✓ · Undo':'I have practised this lesson',()=>{markLesson(item);render();focusView();});mark.setAttribute('aria-pressed',String(hasPractised(item)));panel.append(mark);if(item.teacherNote){const guide=el('details');guide.append(el('summary','For teachers and caregivers'),el('p',item.teacherNote));panel.append(guide);}panel.append(progress(units,'Your term practice'));}
- view.append(panel);
+ workspace.append(panel);
  const controls=el('div','','learner-lesson-controls');
  if(state.step>0)controls.append(action('← Previous step',()=>go('lesson',{step:state.step-1}),'learner-secondary'));
  if(state.step<3)controls.append(action(['Next: see an example →','Next: try it yourself →','Next: finish lesson →'][state.step],()=>go('lesson',{step:state.step+1})));
  else if(state.index+1<units.length)controls.append(action('Next lesson →',()=>go('lesson',{index:state.index+1,step:0})));
  else controls.append(action('Back to my lessons →',()=>go('term')));
- view.append(controls);
+ workspace.append(controls);
+ if(wing==='junior'||wing==='senior'){
+  const notes=el('details','','signature-notes');
+  notes.append(el('summary','My notes (this visit only)'),el('p','Use this space for study notes. Do not enter names or private information. Notes disappear when you reload or leave this page.','learner-small'));
+  const input=el('textarea');input.setAttribute('aria-label','Study notes for this lesson');input.maxLength=2000;input.rows=4;input.value=visitNotes.get(item.id)||'';
+  input.addEventListener('input',()=>{if(input.value)visitNotes.set(item.id,input.value);else visitNotes.delete(item.id);});
+  notes.append(input,action('Clear these notes',()=>{input.value='';visitNotes.delete(item.id);input.focus();},'learner-secondary'));workspace.append(notes);
+ }
+
 }
 function markLesson(item){
  const target=item.pathway?visitPathways:practised;
@@ -162,7 +210,7 @@ if(!grade){
    if(e.target.checked){remember=privateDeviceStore.write(practised);syncPrivacy(remember?'Public practice will be remembered on this device.':'Device memory is unavailable.');}
    else{remember=false;syncPrivacy(privateDeviceStore.clear()?'Device memory cleared. Current visit remains.':'Could not clear device memory. Clear browser site data.');}
  });
- q('classroom-clear').addEventListener('click',()=>{remember=false;practised.clear();visitPathways.clear();syncPrivacy(privateDeviceStore.clear()?'All practice markers cleared.':'Could not clear device memory. Clear browser site data.');render();});
+ q('classroom-clear').addEventListener('click',()=>{remember=false;practised.clear();visitPathways.clear();visitNotes.clear();syncPrivacy(privateDeviceStore.clear()?'All practice markers cleared.':'Could not clear device memory. Clear browser site data.');render();});
  window.addEventListener('storage',e=>{if(remember&&(e.key===PRACTICE_KEY||e.key===null)){saved=privateDeviceStore.read();remember=saved.enabled;practised=new Set(saved.ids);syncPrivacy();render();}});
- window.addEventListener('pagehide',stopSpeaking);
+ window.addEventListener('pagehide',()=>{stopSpeaking();visitNotes.clear();const note=view.querySelector('.signature-notes textarea');if(note)note.value='';});
 }

@@ -31,6 +31,8 @@ try{
     assert.equal(await page.locator('.so-mobile-actions').isVisible(),false);
     assert.match(await page.locator('.journey-home .hero-copy').innerText(),/SpeakOut Mental Health Outreach/);
     await page.locator('.journey-home .pilot-primary').click();
+    await page.waitForURL('**/community.html');
+    await page.locator('.foot a[href="ecosystem.html"]').click();
     await page.waitForURL('**/ecosystem.html');
     assert.equal(await page.locator('.journey-directory-group').count(),5);
     await page.locator('.journey-directory-next a[href="community-departments.html"]').click();

@@ -152,3 +152,71 @@ body[data-school-release][data-classroom-screen="lesson"] .learner-main .learner
  .learner-main .school-classroom-hero>div:first-child{padding:16px}
 }
 @media print{body[data-school-release][data-classroom-screen="lesson"] .learner-main .learner-heading{background:white;border:0;box-shadow:none;padding:0;color:#17363c}body[data-school-release][data-classroom-screen="lesson"] .learner-main .learner-heading h1,body[data-school-release][data-classroom-screen="lesson"] .learner-main .learner-heading p{color:#17363c}}
+
+/* SpeakOut signature classroom: book-cover subjects and focused, responsive course player. */
+body[data-signature-player] .learner-main{max-width:1220px}
+body[data-signature-player] .signature-shelf{margin:20px 0}
+body[data-signature-player] .signature-shelf h2{margin:0 0 11px;color:#173c39;font:400 clamp(1.25rem,2.5vw,1.8rem)/1.25 Georgia,serif}
+body[data-signature-player] .signature-books{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body[data-signature-player] .signature-book{position:relative;display:flex;flex-direction:column;gap:0;align-items:stretch;justify-content:flex-start;min-width:0;min-height:0;padding:0;border-color:#d9e0d5;border-radius:14px;overflow:hidden;box-shadow:0 5px 12px #183f3910;color:#183f39;font-weight:750;text-align:left}
+.signature-book-cover{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;padding:13px 16px;min-height:114px;background:#254f49;color:#fff6e8;border-left:7px solid #173b37}
+.signature-book[data-subject-type="language"] .signature-book-cover{background:#344e70;border-color:#203c5e}
+.signature-book[data-subject-type="science"] .signature-book-cover{background:#446646;border-color:#294d32}
+.signature-book[data-subject-type="technology"] .signature-book-cover{background:#4c536c;border-color:#343b53}
+.signature-book[data-subject-type="creative"] .signature-book-cover{background:#784e48;border-color:#573732}
+.signature-book[data-subject-type="society"] .signature-book-cover{background:#725a3e;border-color:#50432e}
+.signature-book-grade,.signature-book-imprint{font-size:.74rem;font-weight:650;color:#f6e6c6;line-height:1.25}
+body[data-signature-player] .signature-book .learner-symbol{background:transparent;color:#fff1c8;font:400 1.8rem/1 Georgia,serif;height:auto;min-width:0;border-radius:0}
+.signature-book-info{display:flex;flex-direction:column;gap:5px;padding:12px 30px 13px 13px;flex:1;overflow-wrap:anywhere}
+.signature-book-title{font-size:1rem;line-height:1.22}
+.signature-book-info small{font-size:.76rem;line-height:1.32;color:#4f675f;font-weight:550}
+body[data-signature-player] .signature-book .learner-arrow{position:absolute;right:12px;bottom:14px;color:#216557}
+.signature-player-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px}
+.signature-location{font-size:.85rem;font-weight:700;color:#456258;text-align:right}
+.signature-layout{display:grid;grid-template-columns:minmax(225px,285px) minmax(0,1fr);gap:20px;align-items:start}
+.signature-workspace{min-width:0}
+.signature-outline{border:1px solid #d1dfd4;background:#fffdf7;border-radius:15px;color:#173e39;min-width:0}
+.signature-outline>summary{padding:14px;font-size:.93rem;font-weight:750;cursor:pointer;min-height:48px}
+.signature-outline-content{padding:0 10px 12px}
+.signature-outline-content h2{font-size:1.12rem;line-height:1.3;margin:2px 4px 5px;overflow-wrap:anywhere}
+.signature-outline-content p{font-size:.82rem;color:#486258;margin:0 4px 10px;line-height:1.4}
+.signature-outline-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.signature-outline-button{display:block;width:100%;padding:11px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#274e47;text-align:left;line-height:1.35;font-size:.86rem;min-height:44px;overflow-wrap:anywhere;cursor:pointer}
+.signature-outline-button[aria-current="step"]{background:#dcece3;border-color:#a3c4b7;font-weight:750;box-shadow:inset 3px 0 #367868}
+.signature-outline-button:hover{background:#eef3ed}
+.signature-outline-done{color:#176049;font-weight:750}
+.signature-outline-content .signature-progress-caption{padding-top:12px;margin-bottom:0;font-weight:650}
+body[data-signature-player][data-classroom-screen="lesson"] .learner-main .signature-workspace .learner-heading{margin:0 0 12px;padding:clamp(16px,3.2vw,28px);background:#1c4942;border:0;border-bottom:5px solid #c6a370;border-radius:16px;box-shadow:0 6px 12px #183e3710}
+body[data-signature-player][data-classroom-screen="lesson"] .signature-workspace .learner-heading h1{font-family:Georgia,serif;font-weight:400;color:#fffdf1;line-height:1.12;font-size:clamp(1.7rem,3.6vw,3rem);letter-spacing:-.02em}
+body[data-signature-player] .learner-steps{margin:12px 0;gap:5px}
+body[data-signature-player] .learner-steps li{padding:0;min-width:0;background:#e9eee6;border-radius:9px;display:flex}
+.signature-step{display:block;width:100%;min-height:44px;background:transparent;border:0;border-radius:9px;padding:7px 4px;color:inherit;font:inherit;cursor:pointer}
+body[data-signature-player] .learner-steps li[aria-current="step"]{background:#265c4f;color:#fff}
+body[data-signature-player] .learner-steps li[data-done="true"]{background:#deece2;color:#164d38}
+body[data-signature-player] .learner-lesson{border:1px solid #d5e0d7;border-top:1px solid #d5e0d7;border-radius:16px;min-height:205px;padding:clamp(18px,3.5vw,32px)}
+body[data-signature-player] .learner-lesson p{font-size:1.04rem;line-height:1.7}
+.signature-objective{border-left:4px solid #a78a55;background:#f5f1e5;border-radius:0 9px 9px 0;padding:12px 15px;margin:12px 0 17px;color:#294d44}
+.signature-objective strong{font-size:.82rem}
+body[data-signature-player] .signature-objective p{margin:5px 0 0;font-size:.95rem;line-height:1.5;color:#3b554c}
+body[data-signature-player] .learner-lesson-controls{gap:8px;flex-wrap:wrap;margin:12px 0}
+.signature-notes{margin:12px 0;padding:14px;border:1px solid #d5e0d7;border-radius:12px;background:#fff}
+.signature-notes summary{font-weight:750;cursor:pointer;min-height:44px;display:list-item;align-content:center}
+.signature-notes textarea{box-sizing:border-box;width:100%;min-height:95px;border:1px solid #bbccc0;border-radius:8px;padding:10px;font:inherit;color:#173e39;background:#fff;resize:vertical;margin-bottom:10px}
+body[data-signature-player][data-school-wing="nursery"] .signature-book-cover{min-height:135px}
+body[data-signature-player][data-school-wing="nursery"] .signature-book-title{font-size:1.1rem}
+body[data-signature-player][data-school-wing="nursery"] .learner-lesson p{font-size:1.18rem}
+body[data-signature-player] :is(.signature-outline-button,.signature-step,.signature-notes textarea):focus-visible{outline:3px solid #a77b31;outline-offset:2px}
+@media(max-width:949px){.signature-layout{grid-template-columns:minmax(0,1fr);gap:10px}.signature-outline-content{max-height:45vh;overflow:auto}.signature-outline>summary{min-height:44px;padding:12px}.signature-outline-content h2{font-size:1rem}}
+@media(max-width:600px){
+ body[data-signature-player] .signature-books{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .signature-book-cover{min-height:102px;padding:10px 12px;border-left-width:5px}
+ .signature-book-info{padding:10px 22px 11px 10px}.signature-book-title{font-size:.92rem}.signature-book-info small{font-size:.72rem}
+ body[data-signature-player] .signature-book .learner-arrow{right:8px;bottom:10px}
+ .signature-player-top{margin:0 0 7px}.signature-location{font-size:.78rem}
+ body[data-signature-player] .learner-lesson-controls{display:grid;grid-template-columns:1fr}
+ body[data-signature-player] .learner-lesson-controls .learner-primary{grid-row:1}
+}
+@media print{.signature-outline,.signature-player-top,.signature-notes,.signature-step{display:none!important}.signature-layout{display:block}}
+.signature-shelf-group{margin:12px 0;padding:0 14px;background:#fffdf7;border:1px solid #d8e0d5;border-radius:13px}
+.signature-shelf-group>summary{min-height:52px;align-content:center;font-weight:750;color:#214d42;cursor:pointer}
+body[data-signature-player] .signature-shelf-group .signature-shelf{margin:0 0 12px}

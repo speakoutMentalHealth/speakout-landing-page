@@ -7,10 +7,10 @@ const links=s=>[...s.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
 test('The public home explains the organisation before exposing six direct visitor pathways',()=>{
  const s=read('index.html'),h=s.match(/<div class="hero-copy">[\s\S]*?<\/div>\s*<\/div>/)[0];
  assert.match(h,/SpeakOut Mental Health Outreach brings mental wellbeing, education and opportunity together/);
- assert.match(h,/class="pilot-action pilot-primary" href="ecosystem.html"/);
+ assert.match(h,/class="pilot-action pilot-primary" href="community.html"/);
  assert.doesNotMatch(h,/auth\.html/);
  const cards=[...s.matchAll(/class="journey-path-card" href="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(cards,['entrances/wellbeing.html','entrances/academy.html','pages/schools.html','entrances/library.html','entrances/media.html','community.html']);
+ assert.deepEqual(cards,['entrances/wellbeing.html','school-without-walls.html','community-school-partners.html','entrances/library.html','entrances/media.html','community.html']);
  for(const path of cards)assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);
 });
 test('Service directory groups 15 distinct direct destinations into five visitor needs',()=>{

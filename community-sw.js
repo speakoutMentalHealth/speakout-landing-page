@@ -2,11 +2,11 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v24'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v25'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
-  'community.html','community-departments.html','community-campus.html','community-offline.html','manifest.webmanifest',
+  'community.html','community-departments.html','community-campus.html','community-offline.html','community-skills.html','community-school-partners.html','community-digital-inclusion.html','manifest.webmanifest',
   'css/pages/community-app.css','css/pages/community-pwa.css','js/community-app.js','js/community-pwa.js','js/legacy-page-links.js',
   'images/logo.png','images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp',
   'images/pwa/icon-192.png','images/pwa/icon-512.png','images/pwa/icon-maskable-512.png','images/pwa/apple-touch-icon.png'
@@ -61,6 +61,8 @@ const PATHWAY_RELEASE_QUERY = '?v=20261225-pathways1';
 const pathwayReleaseUrls = new Set(['css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-course-pathway-data.js'].map(path=>new URL(path,SCOPE).href));
 const LEARNER_QUERY='?v=20261226-learner1';
 const SCHOOL_QUERY='?v=20261226-school1';
+const PLAYER_QUERY='?v=20261226-player1';
+const playerUrls=new Set(['css/pages/community-classroom.css','js/community-classroom.js'].map(path=>new URL(path,SCOPE).href));
 const learnerUrls=new Set(['css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js'].map(path=>new URL(path,SCOPE).href));
 function cacheFor(request){
   if(request.method!=='GET'||request.headers.has('Authorization')||request.headers.has('Range'))return null;
@@ -74,7 +76,7 @@ function cacheFor(request){
   if(url.origin!==SCOPE.origin)return null;
   if(url.search){
     const clean=url.origin+url.pathname;
-    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean))&&!((url.search===LEARNER_QUERY||url.search===SCHOOL_QUERY)&&learnerUrls.has(clean)))return null;
+    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean))&&!((url.search===LEARNER_QUERY||url.search===SCHOOL_QUERY)&&learnerUrls.has(clean))&&!(url.search===PLAYER_QUERY&&playerUrls.has(clean)))return null;
     url.search='';
   }
   if(shellUrls.has(url.href))return {name:SHELL,url:url.href};
