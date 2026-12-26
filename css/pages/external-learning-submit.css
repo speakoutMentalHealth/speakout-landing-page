@@ -28,7 +28,7 @@ main,.external-learning-main{width:100%}
 .check li{
   position:relative;
   padding:7px 0 7px 26px;
-  color:#46556a;
+  color:var(--lp-muted);
 }
 .check li::before{
   content:"✓";

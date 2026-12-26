@@ -7,7 +7,7 @@
   justify-content:center;
   gap:12px;
   padding:8px 16px;
-  background:var(--lp-navy);
+  background:var(--lp-banner-navy);
   color:rgba(255,255,255,.86);
   font-size:.82rem;
   font-weight:750;
@@ -32,7 +32,7 @@
   background:
     radial-gradient(circle at 85% 25%,rgba(244,162,28,.22),transparent 28%),
     radial-gradient(circle at 10% 95%,rgba(91,175,255,.16),transparent 30%),
-    linear-gradient(135deg,var(--lp-navy),var(--lp-blue));
+    linear-gradient(135deg,var(--lp-banner-navy),var(--lp-banner-blue));
   color:#fff;
 }
 .certificate-hero-upgraded::after{
@@ -119,7 +119,8 @@
 .side-panel-upgraded,
 .how-card{
   border:1px solid var(--lp-line);
-  background:#fff;
+  background:var(--lp-surface);
+  color:var(--lp-ink);
   box-shadow:var(--lp-shadow);
 }
 .cert-card{
@@ -129,7 +130,7 @@
 .cert-card h2,.cert-card h3{margin-top:0}
 .search-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .search-tab.active{
-  background:var(--lp-navy)!important;
+  background:var(--lp-banner-navy)!important;
   color:#fff!important;
 }
 .cert-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
@@ -141,10 +142,10 @@
   border:1px solid var(--lp-line);
   border-radius:18px;
 }
-.status-box.loading{display:block;background:var(--lp-sky);color:#16416c}
-.status-box.success{display:block;background:var(--lp-green-soft);border-color:#bde8db;color:#075e49}
-.status-box.error{display:block;background:var(--lp-red-soft);border-color:#fecaca;color:#7f1d1d}
-.status-box.warning{display:block;background:var(--lp-gold-soft);border-color:#f8d79d;color:#684000}
+.status-box.loading{display:block;background:var(--lp-sky);color:var(--lp-blue)}
+.status-box.success{display:block;background:var(--lp-green-soft)!important;border-color:var(--lp-green);color:var(--lp-success-ink)!important}
+.status-box.error{display:block;background:var(--lp-red-soft);border-color:var(--lp-red);color:var(--lp-red)}
+.status-box.warning{display:block;background:var(--lp-warning-bg);border-color:var(--lp-warning-line);color:var(--lp-warning-ink)}
 
 .result-card{
   display:none;
@@ -160,11 +161,11 @@
   justify-content:space-between;
   gap:16px;
   padding:20px;
-  background:linear-gradient(135deg,var(--lp-navy),var(--lp-blue));
+  background:linear-gradient(135deg,var(--lp-banner-navy),var(--lp-banner-blue));
   color:#fff;
 }
 .result-top h3{margin:0 0 5px;color:#fff}
-.result-body{padding:20px;background:#fff}
+.result-body{padding:20px;background:var(--lp-surface);color:var(--lp-ink)}
 .result-meta{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -196,10 +197,10 @@
 .external-note{
   margin-top:16px;
   padding:14px 16px;
-  border:1px solid #f8d79d;
+  border:1px solid var(--lp-warning-line);
   border-radius:14px;
-  background:var(--lp-gold-soft);
-  color:#684000;
+  background:var(--lp-warning-bg);
+  color:var(--lp-warning-ink);
   line-height:1.55;
 }
 
@@ -213,7 +214,7 @@
 .check-list li{
   position:relative;
   padding:9px 0 9px 28px;
-  color:#39475b;
+  color:var(--lp-muted);
   line-height:1.45;
 }
 .check-list li::before{
@@ -233,10 +234,11 @@
 }
 .provider-list{display:flex;flex-wrap:wrap;gap:8px}
 .portal-box{
-  border-color:#f7dfae;
-  background:linear-gradient(135deg,#fff8e8,#fff);
+  border-color:var(--lp-warning-line);
+  background:var(--lp-warning-bg);
+  color:var(--lp-warning-ink);
 }
-.portal-box p{color:#66522d!important}
+.portal-box :is(h2,h3,p){color:var(--lp-warning-ink)!important}
 
 .how-section{margin-top:26px}
 .how-grid{
@@ -252,7 +254,7 @@
   place-items:center;
   margin-bottom:12px;
   border-radius:50%;
-  background:var(--lp-navy);
+  background:var(--lp-banner-navy);
   color:#fff;
   font-weight:900;
 }
@@ -308,3 +310,7 @@
 @media(max-width:620px){
   .result-meta{grid-template-columns:1fr}
 }
+
+@media screen{html[data-learner-appearance="dark"] .float{color:#102033}html[data-learner-appearance="dark"] .search-tab.active{color:#fff!important;background:var(--lp-banner-blue)!important}.status-box :is(p,strong){color:inherit!important}}
+
+@media screen{html[data-learner-appearance="dark"] .status-box.success{background:var(--lp-green-soft)!important;color:var(--lp-success-ink)!important}}

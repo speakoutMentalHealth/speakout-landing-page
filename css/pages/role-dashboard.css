@@ -23,7 +23,7 @@
 }
 .quick-card:hover::after{
   transform:translateX(2px);
-  background:#dceeff;
+  background:var(--lp-sky);
 }
 
 .profile-row{
@@ -90,7 +90,7 @@
  .student-native-dashboard .nav {padding-top:env(safe-area-inset-top,0px);}
 }
 @media(prefers-reduced-motion:reduce){.student-native-dashboard *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
-@media(prefers-reduced-transparency:reduce){.student-native-dashboard .nav{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;}}
+@media(prefers-reduced-transparency:reduce){.student-native-dashboard .nav{background:var(--lp-surface);backdrop-filter:none;-webkit-backdrop-filter:none;}}
 
 /* Student-only glass navigation and discovery. */
 .student-native-dashboard .student-discovery{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -106,7 +106,7 @@
 @supports(backdrop-filter:blur(20px)){.student-native-dashboard .student-dock{background:var(--so-glass,#ffffffdf);backdrop-filter:blur(16px) saturate(135%);}}
 @media(hover:hover){.student-native-dashboard .student-discovery a:hover{transform:translateY(-3px);box-shadow:0 10px 26px #14274418;}}
 @media(max-width:760px){.student-native-dashboard .student-discovery{grid-template-columns:repeat(2,minmax(0,1fr));}.student-native-dashboard .student-dock{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);margin:0;}.student-native-dashboard{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));}.student-native-dashboard :is([id],input,textarea,button,a){scroll-margin-bottom:100px;scroll-margin-top:90px;}}
-@media(prefers-reduced-transparency:reduce){.student-native-dashboard .student-dock{background:#fff;backdrop-filter:none;}}
+@media(prefers-reduced-transparency:reduce){.student-native-dashboard .student-dock{background:var(--lp-surface);backdrop-filter:none;}}
 @media(prefers-reduced-motion:reduce){.student-native-dashboard .student-dock a,.student-native-dashboard .student-discovery a{transition:none;transform:none;}}
 
 html[data-learner-appearance="dark"] .student-native-dashboard{--lp-bg:#111b2b;--lp-shadow:0 6px 24px #0002;background:var(--lp-bg);}
