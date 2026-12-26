@@ -127,6 +127,22 @@
         "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
       },
       {
+        "source": "/community-classroom.html",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/css/pages/community-classroom.css",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/js/community-classroom.js",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/js/community-classroom-entry.js",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
         "source": "/community-curriculum.html",
         "headers": [
           {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}

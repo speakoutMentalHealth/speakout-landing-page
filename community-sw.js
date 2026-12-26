@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v21'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v22'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -12,7 +12,7 @@ const SHELL_PATHS = Object.freeze([
   'images/pwa/icon-192.png','images/pwa/icon-512.png','images/pwa/icon-maskable-512.png','images/pwa/apple-touch-icon.png'
 ]);
 const LEARNING_PATHS = Object.freeze([
-  'community-curriculum.html','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
+  'community-curriculum.html','community-classroom.html','css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
   'early-years-counting-pack.html','primary-home-learning-packs.html','upper-primary-home-learning-packs.html','junior-secondary-home-learning-packs.html','senior-secondary-home-learning-packs.html',
   'primary-science-home-learning-packs.html','secondary-science-home-learning-packs.html','social-civic-home-learning-packs.html',
   'css/pages/community-access.css','js/community-access.js','js/community-access-packs.js',
@@ -59,9 +59,13 @@ const releaseUrls = new Set([
 ].map(path=>new URL(path,SCOPE).href));
 const PATHWAY_RELEASE_QUERY = '?v=20261225-pathways1';
 const pathwayReleaseUrls = new Set(['css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-course-pathway-data.js'].map(path=>new URL(path,SCOPE).href));
+const LEARNER_QUERY='?v=20261226-learner1';
+const learnerUrls=new Set(['css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js'].map(path=>new URL(path,SCOPE).href));
 function cacheFor(request){
   if(request.method!=='GET'||request.headers.has('Authorization')||request.headers.has('Range'))return null;
   const url=new URL(request.url);
+  // Fragments are browser-only navigation state, not network or cache identity.
+  url.hash='';
   if(url.search==='?v=20261225' && url.href.split('?')[0]===CONTINUITY_CSS)return {name:LEARNING,url:CONTINUITY_CSS};
   // Allow only the four public lab selectors and the exact approved release queries on listed static assets.
   // Normalize these to their explicitly downloaded public files. All other queries,
@@ -69,7 +73,7 @@ function cacheFor(request){
   if(url.origin!==SCOPE.origin)return null;
   if(url.search){
     const clean=url.origin+url.pathname;
-    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean)))return null;
+    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean))&&!(url.search===LEARNER_QUERY&&learnerUrls.has(clean)))return null;
     url.search='';
   }
   if(shellUrls.has(url.href))return {name:SHELL,url:url.href};

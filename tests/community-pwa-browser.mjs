@@ -46,6 +46,8 @@ try{
   await context.addCookies([{name:'synthetic_session',value:'test-only',url:origin}]);
   await context.route(url=>url.origin!==origin,route=>route.abort());
   const page=await context.newPage();
+  page.on('pageerror',e=>console.error('Browser error:',e.message));
+  page.on('requestfailed',r=>{if(r.url().includes('community-classroom')||r.url().includes('community-curriculum-model'))console.error('Classroom request failed:',r.url(),r.failure());});
   const waitText=(selector,text,timeout=25000)=>page.waitForFunction(([sel,expected])=>(document.querySelector(sel)?.textContent||'').includes(expected),[selector,text],{timeout});
   await page.goto(base+'community.html',{waitUntil:'domcontentloaded'});
   await waitText('#pwa-offline-status','Not saved.');
@@ -139,6 +141,18 @@ try{
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
   await page.locator('a[href="community-curriculum.html"]').click();
+  await waitText('#guided-heading',"Let's learn something new.");
+  await page.getByRole('link',{name:'Primary 1',exact:true}).click();
+  try{await waitText('#classroom-heading','Welcome to Primary 1!');}
+  catch(error){console.error('Offline classroom diagnostics',page.url(),await page.locator('body').innerText());throw error;}
+  await page.getByRole('button',{name:'Start my first lesson →',exact:true}).click();
+  await waitText('#classroom-heading','Count sets to twenty');
+  await page.getByRole('button',{name:'Next: see an example →',exact:true}).click();
+  await page.getByRole('button',{name:'Next: try it yourself →',exact:true}).click();
+  await page.getByRole('button',{name:'20',exact:true}).click();
+  await waitText('.learner-feedback','Well done!');
+  await page.getByRole('navigation',{name:'Classroom navigation'}).getByRole('link',{name:/All classes/}).click();
+  await page.getByRole('link',{name:'Browse all resources',exact:true}).click();
   await waitText('#lesson-count','9422');
   await page.locator('#grade-select').selectOption('SS 3');
   await page.locator('#subject-filter').selectOption('General Mathematics');
