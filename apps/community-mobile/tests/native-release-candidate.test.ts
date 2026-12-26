@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {nativeAuthEnvironment,dashboardOrigin,PRODUCTION_API,STAGING_API_ORIGIN,PRODUCTION_FIREBASE_CONFIG} from '../src/native-environment.ts';
+import {productionWorkspaceURL,ROLE_WORKSPACES,type Role} from '../src/role-workspaces.ts';
+import {readDashboard,LEARNING_DASHBOARD_PATH} from '../src/platform.ts';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+test('native environment selection fails closed and uses exact distinct origins',()=>{
+  assert.equal(nativeAuthEnvironment(undefined,undefined),'visitor');
+  assert.equal(nativeAuthEnvironment('1',undefined),'staging');
+  assert.equal(nativeAuthEnvironment(undefined,'1'),'production-candidate');
+  assert.throws(()=>nativeAuthEnvironment('1','1'),/mutually exclusive/);
+  assert.equal(dashboardOrigin('staging'),STAGING_API_ORIGIN);
+  assert.equal(dashboardOrigin('production-candidate'),PRODUCTION_API);
+  assert.equal(PRODUCTION_FIREBASE_CONFIG.projectId,'speaakout-portal');
+  assert.throws(()=>dashboardOrigin('https://evil.example' as 'staging'),/Unsupported/);
+});
+test('read-only production candidate uses only the existing authenticated dashboard path',async()=>{
+  const request:typeof fetch=async(input,init)=>{
+    assert.equal(input,PRODUCTION_API+LEARNING_DASHBOARD_PATH);
+    assert.equal(init?.body,'{}');
+    assert.equal(init?.redirect,'error');
+    assert.deepEqual(init?.headers,{Authorization:'Bearer synthetic-token','Content-Type':'application/json'});
+    return Response.json({progress:[],certificates:[],externalCredentials:[],externalLearning:[],truncated:false});
+  };
+  const dashboard=await readDashboard(async()=> 'synthetic-token','synthetic-user',request,'production-candidate');
+  assert.equal(dashboard.courses.length,0);
+  for(const role of Object.keys(ROLE_WORKSPACES) as Role[]){
+    const url=new URL(productionWorkspaceURL(role));
+    assert.equal(url.origin,'https://speakoutmentalhealth.org');
+    assert.equal(url.search,'');assert.equal(url.hash,'');
+  }
+});
+test('candidate config cannot target development identifiers with production auth',()=>{
+  const app=require('../app.json').expo;
+  const configure=require('../app.config.js');
+  const keys=['EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH','EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH','SPEAKOUT_BUILD_PROFILE'];
+  const saved=keys.map(k=>process.env[k]);
+  try{
+    for(const key of keys)delete process.env[key];
+    assert.equal(configure({config:app}).android.package,app.android.package);
+    process.env.EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH='1';
+    assert.throws(()=>configure({config:app}),/explicit unpublished/);
+    process.env.SPEAKOUT_BUILD_PROFILE='production-candidate';
+    const candidate=configure({config:app});
+    assert.equal(candidate.android.package,'org.speakoutmentalhealth.community.candidate');
+    assert.equal(candidate.ios.bundleIdentifier,'org.speakoutmentalhealth.community.candidate');
+    process.env.EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH='1';
+    assert.throws(()=>configure({config:app}),/may not coexist/);
+  }finally{keys.forEach((key,i)=>{const value=saved[i];if(value===undefined)delete process.env[key];else process.env[key]=value;});}
+});

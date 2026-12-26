@@ -8,15 +8,20 @@ import { readAcademy, type AcademyRequest, type AcademyResult } from './academy-
 import { readMindCheckStatus } from './mindcheck-api';
 import type { MindCheckStatus } from './mindcheck-model';
 import { STAGING_FIREBASE_CONFIG } from './staging-config';
+import { nativeAuthEnvironment, PRODUCTION_FIREBASE_CONFIG } from './native-environment';
 
-// Native device pilot is explicitly enabled during a synthetic staging test only.
-export const STAGING_AUTH_ENABLED = process.env.EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH === '1';
-const app = STAGING_AUTH_ENABLED ? initializeApp(STAGING_FIREBASE_CONFIG, 'speakout-community-staging') : null;
+// Explicit compile-time environments. Default visitor build has no authenticated Firebase client.
+export const NATIVE_ENVIRONMENT = nativeAuthEnvironment(process.env.EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH,process.env.EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH);
+export const STAGING_AUTH_ENABLED = NATIVE_ENVIRONMENT === 'staging';
+export const PRODUCTION_CANDIDATE = NATIVE_ENVIRONMENT === 'production-candidate';
+export const NATIVE_AUTH_ENABLED = STAGING_AUTH_ENABLED || PRODUCTION_CANDIDATE;
+const app = STAGING_AUTH_ENABLED ? initializeApp(STAGING_FIREBASE_CONFIG, 'speakout-community-staging') :
+  PRODUCTION_CANDIDATE ? initializeApp(PRODUCTION_FIREBASE_CONFIG,'speakout-community-production-candidate') : null;
 const auth = app ? initializeAuth(app, { persistence: inMemoryPersistence }) : null;
 const db = app ? getFirestore(app) : null;
 
 export async function openStageSession(email: string, password: string): Promise<User> {
-  if (!auth) throw new Error('Staging sign-in is not enabled in this build.');
+  if (!auth) throw new Error('Account sign-in is not enabled in this build.');
   return (await signInWithEmailAndPassword(auth, email.trim(), password)).user;
 }
 
@@ -32,11 +37,12 @@ export async function loadStageRole(user: User): Promise<Workspace> {
 }
 
 export function loadStageWorkspace(user: User): Promise<{workspace: Workspace; dashboard: Dashboard|null}> {
-  return resolveStageWorkspace(() => loadStageRole(user), () => readDashboard(() => user.getIdToken(), user.uid));
+  return resolveStageWorkspace(() => loadStageRole(user), () => readDashboard(() => user.getIdToken(),user.uid,fetch,PRODUCTION_CANDIDATE?'production-candidate':'staging'));
 }
 
 /** Revalidate the approved account before and after each protected Academy read. */
 export async function loadStageAcademy(user: User, request: AcademyRequest): Promise<AcademyResult> {
+  if(!STAGING_AUTH_ENABLED)throw new PlatformError('Use the approved web Academy for this service.',403);
   const previous = await loadStageRole(user);
   const result = await readAcademy(() => user.getIdToken(),request);
   const current = await loadStageRole(user);
@@ -54,11 +60,12 @@ export function friendlyAuthError(error: unknown): string {
   if (code === 'auth/network-request-failed' || code === 'unavailable') return 'Check your connection, then try again.';
   if (code === 'auth/too-many-requests') return 'Please wait before trying to sign in again.';
   if (code === 'permission-denied') return 'This account is not permitted to access the service.';
-  return 'Could not sign in or load your account. Check your synthetic staging credentials and try again.';
+  return STAGING_AUTH_ENABLED?'Could not sign in or load your account. Check your synthetic staging credentials and try again.':'Could not sign in or load your approved account. Check your credentials and try again.';
 }
 
 /** Protected Library calls revalidate the currently approved profile before and after reading. */
 export async function loadStageLibrary(user: User, request: LibraryRequest): Promise<LibraryResult> {
+  if(!STAGING_AUTH_ENABLED)throw new PlatformError('Use the approved web library for this service.',403);
   const verify=async()=>{try{return await loadStageRole(user);}catch(error){if(error instanceof PlatformError&&error.status===403)throw new PlatformError(error.message,401);throw error;}};
   const previous=await verify();
   const result=await readLibrary(()=>user.getIdToken(),request);
@@ -69,6 +76,7 @@ export async function loadStageLibrary(user: User, request: LibraryRequest): Pro
 
 /** Read only the approved current member's synthetic staging status. */
 export async function loadStageMindCheckStatus(user:User):Promise<MindCheckStatus>{
+  if(!STAGING_AUTH_ENABLED)throw new PlatformError('Use MindCheck’s own web safeguards for this service.',403);
   const previous=await loadStageRole(user);
   const result=await readMindCheckStatus(()=>user.getIdToken());
   const current=await loadStageRole(user);

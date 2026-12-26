@@ -26,3 +26,7 @@ Release gates:
 - Submit only after all acceptance gates and publisher/store authorization. Distinguish unsigned/simulator/development builds from signed AAB and iOS archive. Do not report app-store availability before review and publication.
 
 Until the above gates are verified, production mobile applications and paid commercial onboarding remain open.
+
+## Unpublished authentication candidate
+
+A separate explicit production-candidate Expo profile uses .candidate identifiers and mutual exclusion of stage and production auth. It uses the existing production Firebase configuration, existing approved user role and read-only Passport endpoint. Existing staging-only native Academy, Library and MindCheck service calls reject use in this candidate; browser handoff clears the native session and retains the existing website's permissions. The production-candidate build is not a store binary or authorized for broad distribution; do not use real member credentials in CI. Only deterministic contract checks and bundle compilation are performed automatically. A separately authorized synthetic release fixture, physical-device testing, confirmed store identifiers and release signing are required. No production endpoint, database rule or feature flag is changed.
