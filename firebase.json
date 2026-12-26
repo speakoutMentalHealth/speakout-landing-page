@@ -89,6 +89,13 @@
       }
     ],
     "headers": [
+      {"source":"/css/learner-portal.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
+      {"source":"/css/pages/course-details.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
+      {"source":"/css/pages/certificate-center.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
+      {"source":"/css/pages/learning-portfolio.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
+      {"source":"/css/pages/external-learning-submit.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
+      {"source":"/css/pages/my-learning.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
+      {"source":"/css/pages/role-dashboard.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
       {
         "source": "/community.html",
         "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
