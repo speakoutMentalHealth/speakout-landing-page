@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   hosted:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'release/school-commercial-models-2027' && github.event.pull_request.base.ref == 'main'
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'release/school-commercial-models-2027' || github.event.pull_request.head.ref == 'test/school-commercial-renewal-2027') && github.event.pull_request.base.ref == 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:

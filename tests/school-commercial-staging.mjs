@@ -174,6 +174,46 @@ try{
   assert.equal(directSeller.response.status,403);
   const unchanged=await firestore("schools/"+schoolId);assert.equal(unchanged.data.status,"approved");
  }
+ // Exercise renewal against a single synthetic agreement. An early quote must
+ // be refused; only the test-owned staging fixture is backdated to enter the
+ // 60-day window. Production time and controls are never overridden.
+ const renewalRef="SYNTHETIC-RENEWAL-"+suffix.toUpperCase();
+ const recordPath="schoolCommercial/v1/schools/"+schoolAId;
+ const quoteInput={schoolId:schoolAId,revision:5,model:"cloud",amountKobo:2345600,scope:"Synthetic renewal, no payment or delivery performed.",termsRef:"SYNTHETIC-RENEW-TERMS-"+suffix,validDays:1};
+ await call(seller,"quote",quoteInput,409);
+ const current=await firestore(recordPath);
+ assert.equal(current.response.status,200);
+ assert.equal(current.data.revision,5);
+ assert.equal(current.data.agreement.model,"cloud");
+ const fixtureSchool=await firestore("schools/"+schoolAId);
+ assert.equal(fixtureSchool.data.syntheticFixture,suffix);
+ assert.equal(serviceAccount.project_id,"speakout-portal-staging");
+ const priorEnd=new Date(Date.now()+30*86400000).toISOString();
+ const priorStart=new Date(priorEnd);
+ priorStart.setUTCFullYear(priorStart.getUTCFullYear()-1);
+ const fixture={...current.data,agreement:{...current.data.agreement,coverageStartsAt:priorStart.toISOString(),periodStartsAt:priorStart.toISOString(),coverageEndsAt:priorEnd}};
+ await seed(recordPath,fixture);
+ for(let n=6;n<=10;n++)cleanupPaths.add(recordPath+"/audits/"+n);
+ cleanupPaths.add("schoolCommercial/v1/evidence/"+createHash("sha256").update(renewalRef.replace(/[^A-Z0-9]/g,"")).digest("hex"));
+ const offer=await call(seller,"quote",quoteInput);
+ assert.equal(offer.pending.state,"offered");
+ assert.equal(offer.agreement.coverageEndsAt,priorEnd);
+ assert.equal(offer.agreement.coverageStatus,"active");
+ await call(a,"accept",{revision:6,termsRef:offer.pending.termsRef,confirmed:true});
+ await call(a,"evidence",{revision:7,paymentReference:referenceA},409);
+ await call(a,"evidence",{revision:7,paymentReference:renewalRef});
+ await call(reviewer,"reconcile",{schoolId:schoolAId,revision:8,decision:"verify",amountKobo:2345600,paymentReference:renewalRef,confirmed:true,reconciliationRef:"SYNTHETIC-RENEW-REVIEW-"+suffix});
+ const beforeRenewal=await call(a,"status");
+ assert.equal(beforeRenewal.agreement.coverageEndsAt,priorEnd);
+ assert.equal(beforeRenewal.agreement.coverageStatus,"active");
+ const renewed=await call(seller,"activate",{schoolId:schoolAId,revision:9,deliveryRef:"SYNTHETIC-RENEW-DELIVERY-"+suffix,confirmed:true});
+ const nextEnd=new Date(priorEnd);nextEnd.setUTCFullYear(nextEnd.getUTCFullYear()+1);
+ assert.equal(renewed.agreement.coverageStartsAt,priorStart.toISOString());
+ assert.equal(renewed.agreement.periodStartsAt,priorEnd);
+ assert.equal(renewed.agreement.coverageEndsAt,nextEnd.toISOString());
+ assert.equal(renewed.agreement.coverageStatus,"active");
+ assert.equal(renewed.revision,10);
+ await call(seller,"quote",{...quoteInput,revision:10},409);
  browser=await chromium.launch();
  const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:"dark"});
  const origins=new Set([HOST,workerBase,"https://www.gstatic.com","https://identitytoolkit.googleapis.com","https://securetoken.googleapis.com","https://firestore.googleapis.com","https://firebaseinstallations.googleapis.com"]);
@@ -188,8 +228,8 @@ try{
  await page.screenshot({path:artifactsDir+"/synthetic-cloud-agreement.png",fullPage:true});
  await page.evaluate(async()=>{const {auth}=await import("/js/firebase-config.js");const {signOut}=await import("https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js");await signOut(auth);});
  await page.locator("#agreement").waitFor({state:"hidden",timeout:15000});
- await writeFile(artifactsDir+"/summary.json",JSON.stringify({ok:true,synthetic:true,events,models:["cloud","enterprise"],hostedUI:true},null,2));
- console.log("Commercial hosted acceptance passed: two models, independent reviewer, duplicate evidence rejection, school isolation, direct rule denial, responsive school agreement and sign-out.");
+ await writeFile(artifactsDir+"/summary.json",JSON.stringify({ok:true,synthetic:true,events,models:["cloud","enterprise"],hostedRenewal:true,hostedUI:true},null,2));
+ console.log("Commercial hosted acceptance passed: two models, annual renewal continuity, independent reviewer, duplicate evidence rejection, school isolation, direct rule denial, responsive school agreement and sign-out.");
 }finally{
  await browser?.close();
  const tasks=[];
