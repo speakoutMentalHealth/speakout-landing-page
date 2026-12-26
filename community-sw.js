@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v23'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v24'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -12,7 +12,7 @@ const SHELL_PATHS = Object.freeze([
   'images/pwa/icon-192.png','images/pwa/icon-512.png','images/pwa/icon-maskable-512.png','images/pwa/apple-touch-icon.png'
 ]);
 const LEARNING_PATHS = Object.freeze([
-  'community-curriculum.html','community-classroom.html','community-school-nursery.html','community-school-primary.html','community-school-junior.html','community-school-senior.html','images/speakout-school-corridor.webp','images/speakout-classroom-interiors.webp','css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
+  'community-curriculum.html','community-classroom.html','community-school-nursery.html','community-school-primary.html','community-school-junior.html','community-school-senior.html','images/speakout-school-corridor.webp','images/speakout-classroom-interiors.webp','css/pages/campus-journey.css','css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
   'early-years-counting-pack.html','primary-home-learning-packs.html','upper-primary-home-learning-packs.html','junior-secondary-home-learning-packs.html','senior-secondary-home-learning-packs.html',
   'primary-science-home-learning-packs.html','secondary-science-home-learning-packs.html','social-civic-home-learning-packs.html',
   'css/pages/community-access.css','js/community-access.js','js/community-access-packs.js',

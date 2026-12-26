@@ -34,16 +34,16 @@ try {
     try{
       await context.route("**/js/account-controls.js",route=>route.fulfill({contentType:"application/javascript",body:""}));
       const page=await context.newPage();
-      for(const file of ["school-without-walls.html","digital-school.html","virtual-labs.html","guided-study-studio.html","community-learning-centre.html","used-books-sharing.html"]){
+      for(const file of ["school-without-walls.html","community-curriculum.html","virtual-labs.html","guided-study-studio.html","community-learning-centre.html","used-books-sharing.html","education-pathways.html"]){
         await page.goto(base+"/"+file);
-        assert.equal(await page.locator(".edu-navigation [aria-current=page]").count(),1,file);
+        assert.equal(await page.locator(".so-campus-global [aria-current=page], .so-campus-local [aria-current=page]").count(),1,file);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,file+" horizontal overflow at "+width);
         await page.screenshot({path:evidence+"/education-v2-"+file.replace(".html","")+"-"+width+".png",fullPage:true});
       }
       await page.goto(base+"/school-without-walls.html");
-      assert.equal(await page.locator(".edu-feature").count(),6);
+      assert.equal(await page.locator(".campus-destination").count(),6);
       assert.equal(await page.locator(".department").count(),0);
-      await page.getByRole("link",{name:"All departments",exact:true}).click();
+      await page.locator(".campus-further a[href=\"education-departments.html\"]").click();
       await page.waitForURL("**/education-departments.html");
       assert.equal(await page.locator(".edu-department-detail").count(),15);
       assert.equal(await page.locator(".department:visible").count(),15);
@@ -56,11 +56,11 @@ try {
       assert.equal(await page.locator("#departmentEmpty").isVisible(),true);
       await page.getByRole("button",{name:"Clear",exact:true}).click();
       assert.equal(await page.locator(".department:visible").count(),15);
-      assert.equal(await page.locator(".edu-navigation [aria-current=page]").count(),1);
+      assert.equal(await page.locator(".so-campus-global [aria-current=page], .so-campus-local [aria-current=page]").count(),1);
       await page.screenshot({path:evidence+"/campus-v3-"+width+".png",fullPage:false});
       await page.locator("#digital-school summary").click();
       assert.equal(await page.locator("#digital-school details").getAttribute("open"),"");
-      await page.goto(base+"/digital-school.html");
+      await page.goto(base+"/education-pathways.html");
       await page.getByRole("link",{name:"Primary Primary 1–6",exact:true}).click();
       await page.waitForURL("**/digital-classroom.html?framework=ng&stage=ng-primary");
       await page.getByRole("link",{name:"Primary 1 Explore subjects and resource structure",exact:true}).click();

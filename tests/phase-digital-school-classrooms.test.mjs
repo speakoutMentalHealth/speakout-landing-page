@@ -38,7 +38,7 @@ test("resource list excludes unsafe URLs, retired resources and duplicates; know
 });
 test("page uses accessible selectors, static catalogue and existing public navigation",()=>{
  const page=read("digital-subject.html"),js=read("js/digital-school.js");
- for(const id of ["subjectTitle","subjectBack","topicSearch","resourceStatus"])assert.match(page,new RegExp('id="'+id+'"'));assert.match(read("digital-school.html"),/digital-classroom.html\?framework=ng&amp;stage=ng-primary/);
+ for(const id of ["subjectTitle","subjectBack","topicSearch","resourceStatus"])assert.match(page,new RegExp('id="'+id+'"'));assert.match(read("education-pathways.html"),/digital-classroom.html\?framework=ng&amp;stage=ng-primary/);assert.match(read("digital-school.html"),/href="community-curriculum.html"/);assert.match(read("js/education-classroom-landing.js"),/location.replace\(new URL\("community-curriculum.html"/);
  assert.match(page,/role="status" aria-live="polite"/);
  assert.match(js,/fetch\("data\/home-learning-catalog.json"\)/);
  assert.doesNotMatch(js,/firebase|innerHTML|localStorage/);
