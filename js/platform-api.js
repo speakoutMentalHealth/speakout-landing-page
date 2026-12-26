@@ -58,7 +58,8 @@ export async function platformRequest(path, payload = {}) {
       "Content-Type": "application/json"
     },
     body: JSON.stringify(withSupportContext(payload)),
-    credentials: "omit"
+    credentials: "omit",
+    cache: "no-store"
   });
   return parseResponse(response);
 }
@@ -357,3 +358,5 @@ export async function downloadBookstoreTestEdition(bookId,format){
   if(!blob.size||blob.size>10*1024*1024)throw new Error("Invalid edition size.");
   return blob;
 }
+
+export const schoolCommercialApi={request:payload=>platformRequest("/v1/school-commercial",payload)};

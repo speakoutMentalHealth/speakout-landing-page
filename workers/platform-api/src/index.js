@@ -1,3 +1,4 @@
+import { schoolCommercialRoute } from "./school-commercial.js";
 import { signedBookstoreWebhook, reconcileTestRefund } from "./bookstore-reconciliation.js";
 import { playgroundPilotRoute } from "./playground-pilot-route.js";
 import { authorRoute, requireAuthorPilot } from "./bookstore-authors.js";
@@ -4484,6 +4485,13 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data) {
+  if(path==="/v1/school-commercial"){
+    const enabled=env.FIREBASE_PROJECT_ID==="speakout-portal-staging"||env.SCHOOL_COMMERCIAL_ENABLED==="true";
+    if(!enabled)return schoolCommercialRoute({enabled:false,data});
+    const user=await authenticatedUser(request,env);
+    const result=await schoolCommercialRoute({enabled,user,data,transaction:operation=>runTransaction(env,operation),digest:sha256Key});
+    return json(result,200,{"cache-control":"private, no-store, no-cache, max-age=0, must-revalidate","pragma":"no-cache","expires":"0","vary":"Authorization, Origin"});
+  }
   if(path==="/v1/mindcheck/community-status"){
     if(env.FIREBASE_PROJECT_ID!=="speakout-portal-staging")return communityMindCheckStatus({enabled:false,data});
     const user=await authenticatedUser(request,env);
@@ -5931,6 +5939,7 @@ export default {
     const path = new URL(request.url).pathname;
     if(path==="/v1/student-workspace/page"||path==="/v1/academy-workspace/page"||path==="/v1/academy-workspace/native")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/school-commercial")Object.assign(headers,{"cache-control":"private, no-store, no-cache, max-age=0, must-revalidate","pragma":"no-cache","expires":"0","vary":"Authorization, Origin"});
     if(path==="/v1/learning/dashboard")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/mindcheck/community-status")Object.assign(headers,{"cache-control":"private, no-store"});
     if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
@@ -5994,6 +6003,10 @@ export default {
           429,
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
+      }
+      if(path==="/v1/school-commercial"){
+        const status=[400,401,403,404,409,429,503].includes(error.status)?error.status:503;
+        return json({error:status>=500?"Commercial agreement service unavailable. No change confirmed; reload before retrying.":error.message},status,headers);
       }
       if(path==="/v1/mindcheck/community-status"){
         const status=[401,403,429].includes(error.status)?error.status:503;
