@@ -90,6 +90,38 @@
     ],
     "headers": [
       {
+        "source": "/community.html",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/community-departments.html",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/community-skills.html",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/community-school-partners.html",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/community-digital-inclusion.html",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/campus-tertiary.html",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/css/pages/community-app.css",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
+        "source": "/css/pages/campus-journey.css",
+        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+      },
+      {
         "source": "/community-sw.js",
         "headers": [
           {"key": "Cache-Control", "value": "no-cache"}

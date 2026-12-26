@@ -38,6 +38,7 @@ test('Community, campus, and classroom use the canonical public routes',()=>{
   const h=read(p);assert.match(h,/href="community.html"/);assert.match(h,/data-account-slot/);assert.doesNotMatch(h,/<form\b|<iframe\b|fetch\(/);
  }
  assert.match(read('community-school-partners.html'),/href="school-register.html"/);
+ assert.match(read('community-school-partners.html'),/href="auth.html#login"/);
 });
 test('The course player keeps pathway choices and notes in memory',()=>{
  const h=read('community-classroom.html'),js=read('js/community-classroom.js'),worker=read('community-sw.js');
