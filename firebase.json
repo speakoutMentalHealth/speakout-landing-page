@@ -89,200 +89,476 @@
       }
     ],
     "headers": [
-      {"source":"/css/learner-portal.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
-      {"source":"/css/pages/course-details.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
-      {"source":"/css/pages/certificate-center.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
-      {"source":"/css/pages/learning-portfolio.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
-      {"source":"/css/pages/external-learning-submit.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
-      {"source":"/css/pages/my-learning.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
-      {"source":"/css/pages/role-dashboard.css","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},
+      {
+        "source": "/school-dashboard.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
+      },
+      {
+        "source": "/admin.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
+      },
+      {
+        "source": "/school-commercial.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
+      },
+      {
+        "source": "/js/school-commercial.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/js/platform-api.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/css/pages/school-commercial.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/css/learner-portal.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/css/pages/course-details.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/css/pages/certificate-center.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/css/pages/learning-portfolio.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/css/pages/external-learning-submit.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/css/pages/my-learning.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/css/pages/role-dashboard.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
       {
         "source": "/community.html",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/community-departments.html",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/community-skills.html",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/community-school-partners.html",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/community-digital-inclusion.html",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/campus-tertiary.html",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/css/pages/community-app.css",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/css/pages/campus-journey.css",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/community-sw.js",
         "headers": [
-          {"key": "Cache-Control", "value": "no-cache"}
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
         ]
       },
       {
         "source": "/manifest.webmanifest",
         "headers": [
-          {"key": "Content-Type", "value": "application/manifest+json"},
-          {"key": "Cache-Control", "value": "no-cache"}
+          {
+            "key": "Content-Type",
+            "value": "application/manifest+json"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
         ]
       },
       {
         "source": "/community-account.html",
-        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
       },
       {
         "source": "/community-member-classroom.html",
-        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
       },
       {
         "source": "/js/community-member-classroom.js",
-        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
       },
       {
         "source": "/community-member-curriculum.html",
-        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
       },
       {
         "source": "/js/community-member-curriculum.js",
-        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
       },
       {
         "source": "/js/community-member-practice-backend.js",
-        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
       },
       {
         "source": "/js/community-study-progress-model.js",
-        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
       },
       {
         "source": "/js/academy-return.js",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/community-classroom.html",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/css/pages/community-classroom.css",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/js/community-classroom.js",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/js/community-classroom-entry.js",
-        "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
       },
       {
         "source": "/education-pathways.html",
-        "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       },
       {
         "source": "/digital-school.html",
-        "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       },
       {
         "source": "/school-without-walls.html",
-        "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       },
       {
         "source": "/community-curriculum.html",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/entrances/**",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/css/pages/community-entrance.css",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/css/pages/community-curriculum.css",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-curriculum.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-curriculum-model.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-weekly-data.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-teaching-visuals.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-core-practice-data.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-subject-bank.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-course-data.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-course-expansion-data.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-practice-store.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
         "source": "/js/community-entrance-activity.js",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
         ]
       },
       {
