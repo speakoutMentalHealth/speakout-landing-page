@@ -1,9 +1,15 @@
 
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const base="http://127.0.0.1:5000";
+const base=process.env.LEARNER_APPEARANCE_LIVE==="1"?"https://speakoutmentalhealth.org":"http://127.0.0.1:5000";
+const live=base.startsWith("https:");
+if(live){
+ const assets=["css/learner-portal.css","css/pages/course-details.css","css/pages/certificate-center.css","css/pages/learning-portfolio.css","css/pages/external-learning-submit.css","css/pages/my-learning.css","css/pages/role-dashboard.css","course-details.html","certificate-center.html","learning-portfolio.html","external-learning-submit.html","my-learning.html","student-profile.html","student-dashboard.html","my-courses.html","certificates.html","teacher-dashboard.html","parent-dashboard.html"];
+ for(const file of assets){const response=await fetch(base+"/"+file+"?appearance-verification="+Date.now(),{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});assert.equal(response.status,200,file);assert.deepEqual(Buffer.from(await response.arrayBuffer()),await readFile(file),"Deployed asset differs from tested checkout: "+file);}
+ console.log("Verified exact official-domain assets: "+assets.length);
+}
 const output="artifacts/learner-appearance";
 await mkdir(output,{recursive:true});
 const internal={id:"theme-internal",title:"Synthetic digital foundations",category:"digital",courseType:"internal",status:"active",free:true,certificateEligible:true,certificate:{available:true,issuer:"SpeakHub Academy"},description:"Synthetic appearance test; no real school or learner records.",outcomes:["Understand computer basics"],audience:["secondary","university","teachers"],modules:[
@@ -96,7 +102,7 @@ async function showFixture(page,path){
 try{
  for(const [width,height] of [[390,844],[768,1024],[1440,1000]]){
   for(const theme of ["light","dark"]){
-   const ctx=await browser.newContext({viewport:{width,height},colorScheme:theme});
+   const ctx=await browser.newContext({serviceWorkers:"block",viewport:{width,height},colorScheme:theme});
    await routeContext(ctx);
    const page=await ctx.newPage();
    for(const id of ["theme-internal","ibm-data-fundamentals"]){
@@ -143,7 +149,7 @@ try{
   }
  }
  // Verify persisted appearance and OS-following mode on actual course page.
- const ctx=await browser.newContext({viewport:{width:390,height:844},colorScheme:"dark"});
+ const ctx=await browser.newContext({serviceWorkers:"block",viewport:{width:390,height:844},colorScheme:"dark"});
  await routeContext(ctx);const page=await ctx.newPage();
  await page.goto(base+"/course-details.html?id=theme-internal");await page.locator("#courseArea").waitFor({state:"visible"});
  await page.getByRole("combobox",{name:"Appearance",exact:true}).selectOption("system");

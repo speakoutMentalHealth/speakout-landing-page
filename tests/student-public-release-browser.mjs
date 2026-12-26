@@ -567,7 +567,7 @@ try{
 }finally{await context?.close();await browser.close();}
 if(live)await check("published opportunity API inventory",async()=>{
  const endpoint="https://speakout-platform-api.speakout-platform-api.workers.dev/v1/public/student-opportunities";
- let cursor="";const cursors=new Set(),ids=new Set();
+ let cursor="";const cursors=new Set(),ids=new Set(),publicSources=[];
  for(let page=0;page<10;page++){
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://speakoutmentalhealth.org"},body:JSON.stringify({cursor,category:""}),signal:AbortSignal.timeout(20000),redirect:"error"});
   assert.equal(response.status,200,"Public API");
@@ -578,9 +578,10 @@ if(live)await check("published opportunity API inventory",async()=>{
    assert.ok(Number.isFinite(row.verifiedAt)&&row.verifiedAt>0,"Missing verification time");
    for(const key of ["sourceUrl","applicationUrl"]){const url=new URL(row[key]);assert.equal(url.protocol,"https:");assert.ok(!url.username&&!url.password);}
    ids.add(row.id);
+   publicSources.push({id:row.id,title:row.title,organisation:row.organisation,sourceUrl:row.sourceUrl,deadlineAt:row.deadlineAt});
   }
   cursor=data.nextCursor||"";
-  if(!cursor){report.opportunityInventory={activePublished:ids.size,target:20,complete:true,providerReverification:false};assert.ok(ids.size>=20,"Only "+ids.size+" active published opportunities; target 20");return report.opportunityInventory;}
+  if(!cursor){report.opportunityInventory={activePublished:ids.size,target:20,complete:true,providerReverification:false,publicSources};console.log("Public opportunity inventory (already published; provider sources not reverified): "+JSON.stringify(publicSources));assert.ok(ids.size>=20,"Only "+ids.size+" active published opportunities; target 20");return report.opportunityInventory;}
   assert.ok(!cursors.has(cursor),"Repeated pagination cursor");cursors.add(cursor);
  }
  report.opportunityInventory={activePublishedAtLeast:ids.size,target:20,complete:false};throw Error("Pagination exceeded bounded 10-page audit; inventory incomplete");
