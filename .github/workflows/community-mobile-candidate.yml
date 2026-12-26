@@ -1,0 +1,39 @@
+name: Native production candidate bundle acceptance
+on:
+  pull_request:
+    paths:
+      - 'apps/community-mobile/**'
+      - '.github/workflows/community-mobile-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/community-mobile
+    env:
+      CI: '1'
+      SPEAKOUT_BUILD_PROFILE: production-candidate
+      EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH: '1'
+      EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/community-mobile/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - name: Verify unpublished release candidate identifiers
+        run: |
+          npx expo config --type public --json > /tmp/speakout-candidate.json
+          node -e 'const c=require("/tmp/speakout-candidate.json");const a=require("node:assert/strict");a.equal(c.android.package,"org.speakoutmentalhealth.community.candidate");a.equal(c.ios.bundleIdentifier,"org.speakoutmentalhealth.community.candidate");a.equal(c.android.allowBackup,false);'
+      - name: Compile both native bundles without signing or accessing member records
+        run: npm run bundle:check

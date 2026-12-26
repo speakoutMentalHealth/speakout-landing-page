@@ -5,9 +5,9 @@ import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import type { User } from 'firebase/auth';
 import { DEPARTMENTS, DEPARTMENT_EXPERIENCE, departmentById, DIRECTORY_VERSION, parseDepartmentLink, isActivityAllowed, type ActivityId, type Department, type DepartmentId, type Route, type Tab } from './src/community';
-import { closeStageSession, friendlyAuthError, loadStageRole, loadStageWorkspace, loadStageAcademy, loadStageLibrary, loadStageMindCheckStatus, openStageSession, STAGING_AUTH_ENABLED } from './src/firebase-client';
+import { closeStageSession, friendlyAuthError, loadStageRole, loadStageWorkspace, loadStageAcademy, loadStageLibrary, loadStageMindCheckStatus, openStageSession, STAGING_AUTH_ENABLED, NATIVE_AUTH_ENABLED, PRODUCTION_CANDIDATE } from './src/firebase-client';
 import { PlatformError, type Dashboard } from './src/platform';
-import { stagingWorkspaceURL, type Workspace } from './src/role-workspaces';
+import { productionWorkspaceURL, stagingWorkspaceURL, type Workspace } from './src/role-workspaces';
 import { createSessionGeneration } from './src/session-generation';
 import { colors, layoutFor, zoneTheme } from './src/design';
 import { DepartmentWorkspace } from './src/DepartmentWorkspace';
@@ -111,7 +111,7 @@ function Home({ route, lowData, workspace, onAccessMode, accessBusy }: { route: 
   </>;
 }
 
-type CampusLink = "campus" | "classroom" | "tertiary" | "schools" | "passport";
+type CampusLink = "campus" | "classroom" | "tertiary" | "schools" | "passport" | "account";
 
 function Explore({ open, selected, back, lowData, campus, setCampus, activity, pack, openPack, closePack, openActivity, backActivity, openAcademy, openLibrary, openMindCheck, openMedia, openKids, openParticipation, openCampusWeb }: { open: (id: DepartmentId) => void; selected?: DepartmentId; back: () => void;lowData:boolean;campus:boolean;setCampus:(value:boolean)=>void;activity?:ActivityId;pack?:string;openPack:(id:string)=>void;closePack:()=>void;openActivity:(id:ActivityId)=>void;backActivity:()=>void;openAcademy:()=>void;openLibrary:()=>void;openMindCheck:()=>void;openMedia:()=>void;openKids:()=>void;openParticipation:(mode:ParticipationMode)=>void;openCampusWeb:(target:CampusLink)=>void }) {
   const [query, setQuery] = useState('');
@@ -178,7 +178,7 @@ function Passport({ dashboard, workspace, busy, message, goAccount, onRefresh, o
     <Heading title="SpeakOut Passport" subtitle="Your learning progress and provider credentials stay connected to your approved SpeakOut identity."/>
     <View style={s.passportBanner}><View style={s.passportIcon}><NavIcon type="passport" active/></View><View style={s.flexCopy}><Text style={s.eyebrow}>YOUR PASSPORT</Text><Text style={s.bannerTitle}>Every step counts.</Text><Text style={s.heroBody}>Your verified learning journey in one place.</Text></View></View>
     <View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Classroom practice</Text><Text style={s.body}>Continue eligible weekly practice in the private web classroom. Sign in separately in your browser; no native session or token is transferred.</Text><Action title="Open private classroom" onPress={openClassroom} secondary/></View>
-    {!dashboard && busy ? <View style={s.panel}><ActivityIndicator color={colors.blue}/><Text style={s.body}>Loading shared learning records…</Text></View> : !dashboard ? <View style={s.panel}><Text style={s.h2}>{workspace ? "Your role workspace" : "Your records are private"}</Text><Text style={s.body}>{workspace ? "Native learning records are currently limited to the student pilot. Open your approved workspace from Account for other services." : "Sign in using an authorized synthetic staging account. Student learning records are supported in this pilot."}</Text>
+    {!dashboard && busy ? <View style={s.panel}><ActivityIndicator color={colors.blue}/><Text style={s.body}>Loading shared learning records…</Text></View> : !dashboard ? <View style={s.panel}><Text style={s.h2}>{workspace ? "Your role workspace" : "Your records are private"}</Text><Text style={s.body}>{workspace ? "Native learning records are currently limited to the student pilot. Open your approved workspace from Account for other services." : (PRODUCTION_CANDIDATE?"Sign in to your approved student account to view eligible records.":"Sign in using an authorized synthetic staging account. Student learning records are supported in this pilot.")}</Text>
       <Action title="Go to account" onPress={goAccount}/>
       {!!message && <Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text>}
     </View> : <>
@@ -203,32 +203,33 @@ function Passport({ dashboard, workspace, busy, message, goAccount, onRefresh, o
   </>;
 }
 
-function Account({ busy, signedIn, workspace, login, logout, openWorkspace, openDepartment, openPassport, message, lowData, setLowData, onAccessMode, accessBusy }: {
-  busy: boolean; signedIn: boolean; workspace: Workspace|null; openWorkspace: ()=>void; openDepartment:(id:DepartmentId)=>void; openPassport:()=>void; login: (email:string,password:string)=>void; logout:()=>void; message:string; lowData:boolean; setLowData:(b:boolean)=>void;onAccessMode:()=>void;accessBusy:boolean;
+function Account({ busy, signedIn, workspace, login, logout, openWorkspace, openDepartment, openPassport, openAccountWeb, message, lowData, setLowData, onAccessMode, accessBusy }: {
+  busy: boolean; signedIn: boolean; workspace: Workspace|null; openWorkspace: ()=>void; openDepartment:(id:DepartmentId)=>void; openPassport:()=>void; openAccountWeb:()=>void; login: (email:string,password:string)=>void; logout:()=>void; message:string; lowData:boolean; setLowData:(b:boolean)=>void;onAccessMode:()=>void;accessBusy:boolean;
 }) {
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
   const [consent,setConsent]=useState(false);
   useEffect(()=>{ if(signedIn){setEmail(''); setPassword('');setConsent(false);} },[signedIn]);
-  const canLogin = !busy && consent && email.trim().includes('@') && password.length > 0;
+  const canLogin = !busy && (!STAGING_AUTH_ENABLED || consent) && email.trim().includes('@') && password.length > 0;
   return <>
     <Heading title="Account" subtitle="Your SpeakOut identity and approved workspace."/>
     <View style={s.panel}>
-      <Text style={s.eyebrowDark}>DEVELOPMENT BUILD · STAGING ONLY</Text>
+      <Text style={s.eyebrowDark}>{PRODUCTION_CANDIDATE?'PRODUCTION RELEASE CANDIDATE':'DEVELOPMENT BUILD · STAGING ONLY'}</Text>
       {signedIn ? <>
         <Text style={s.h2}>{workspace ? workspace.label+' workspace' : 'Verifying your workspace…'}</Text>
-        {workspace && <><Text style={s.body}>{workspace.description}</Text><Text style={s.caption}>Approved staging account · No private records are stored on this device.</Text>
+        {workspace && <><Text style={s.body}>{workspace.description}</Text><Text style={s.caption}>{STAGING_AUTH_ENABLED?'Approved staging account':'Approved SpeakOut account'} · No private records are stored on this device.</Text>
         <Action title={'Open '+workspace.label.toLowerCase()+' dashboard'} onPress={openWorkspace} disabled={busy}/>
-        <Text style={s.caption}>Opens the protected staging web dashboard. Your mobile session clears before opening; sign in separately in the browser with the same authorized account.</Text></>}
+        <Text style={s.caption}>Opens the protected web dashboard. Your mobile session clears before opening; sign in separately in the browser with the same authorized account.</Text></>}
         <Action title="Sign out" onPress={logout} secondary disabled={busy}/></> :
-      STAGING_AUTH_ENABLED ? <>
+      NATIVE_AUTH_ENABLED ? <>
         <Text style={s.h2}>SpeakOut account sign-in</Text>
-        <Text style={s.body}>Only authorized synthetic staging credentials. Do not enter a real member account.</Text>
-        <Text style={s.fieldLabel}>Email address</Text><TextInput accessibilityLabel="Staging email address" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={s.input} editable={!busy}/>
-        <Text style={s.fieldLabel}>Password</Text><TextInput accessibilityLabel="Staging password" autoCapitalize="none" autoCorrect={false} secureTextEntry value={password} onChangeText={setPassword} style={s.input} editable={!busy}/>
-        <View style={s.setting}><Text style={[s.body,{flex:1}]}>I am using an authorized synthetic test account.</Text><Switch accessibilityLabel="Confirm synthetic staging account" value={consent} onValueChange={setConsent} disabled={busy}/></View>
-        <Action title={busy ? 'Connecting…' : 'Sign in to staging'} disabled={!canLogin} onPress={()=>{const submitted=password;setPassword('');login(email,submitted);}}/>
+        <Text style={s.body}>{STAGING_AUTH_ENABLED?'Only authorized synthetic staging credentials. Do not enter a real member account.':'Sign in to your existing approved SpeakOut account. This unpublished release candidate uses session-only access.'}</Text>
+        <Text style={s.fieldLabel}>Email address</Text><TextInput accessibilityLabel={STAGING_AUTH_ENABLED?"Staging email address":"Email address"} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={s.input} editable={!busy}/>
+        <Text style={s.fieldLabel}>Password</Text><TextInput accessibilityLabel={STAGING_AUTH_ENABLED?"Staging password":"Password"} autoCapitalize="none" autoCorrect={false} secureTextEntry value={password} onChangeText={setPassword} style={s.input} editable={!busy}/>
+        {STAGING_AUTH_ENABLED&&<View style={s.setting}><Text style={[s.body,{flex:1}]}>I am using an authorized synthetic test account.</Text><Switch accessibilityLabel="Confirm synthetic staging account" value={consent} onValueChange={setConsent} disabled={busy}/></View>}
+        <Action title={busy ? 'Connecting…' : STAGING_AUTH_ENABLED?'Sign in to staging':'Sign in'} disabled={!canLogin} onPress={()=>{const submitted=password;setPassword('');login(email,submitted);}}/>
       </> : <><Text style={s.h2}>Browse as a visitor</Text><Text style={s.body}>Staging sign-in is disabled in this build. The native directory is available offline.</Text></>}
+      {PRODUCTION_CANDIDATE&&<Action title="Manage account in browser" onPress={openAccountWeb} secondary disabled={busy}/>}
       {busy && <ActivityIndicator color={colors.blue}/>}
       {!!message && <Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text>}
     </View>
@@ -242,7 +243,7 @@ function Account({ busy, signedIn, workspace, login, logout, openWorkspace, open
       <Text style={s.caption}>A public learning view for shared tablets and projectors. Entering it closes the native account session.</Text>
       <Text style={s.body}>Shared-device mode is always on. When you background the app, it clears the private session. It never persists tokens or learning records to disk.</Text>
     </View>
-    <Text style={s.caption}>Directory {DIRECTORY_VERSION} · Native development prototype. Production access, registration, recovery and account deletion are not enabled.</Text>
+    <Text style={s.caption}>Directory {DIRECTORY_VERSION} · {PRODUCTION_CANDIDATE?'Unpublished release candidate. Account management uses the authorized web service.':'Native development prototype. Production access, registration, recovery and account deletion are not enabled.'}</Text>
   </>;
 }
 
@@ -360,7 +361,7 @@ function CommunityApp() {
     await Linking.openURL(url);
   },[logout]);
   const openCampusWeb=useCallback(async(target:CampusLink)=>{
-    const paths:Record<CampusLink,string>={campus:'/school-without-walls.html',classroom:'/community-member-classroom.html',tertiary:'/campus-tertiary.html',schools:'/community-school-partners.html',passport:'/community-passport.html'};
+    const paths:Record<CampusLink,string>={campus:'/school-without-walls.html',classroom:'/community-member-classroom.html',tertiary:'/campus-tertiary.html',schools:'/community-school-partners.html',passport:'/community-passport.html',account:'/community-account.html'};
     const origin=STAGING_AUTH_ENABLED?'https://speakout-portal-staging.web.app':'https://speakoutmentalhealth.org';
     try{
       await logout('Native session cleared. Sign in separately in the browser for private records.');
@@ -410,9 +411,9 @@ function CommunityApp() {
       const fresh=await loadStageRole(user);
       if (!generation.isCurrent(attempt)) return;
       if (fresh.role!==workspace.role) throw new PlatformError('Your account role changed. Sign in again.',403);
-      const url=stagingWorkspaceURL(fresh.role);
+      const url=PRODUCTION_CANDIDATE?productionWorkspaceURL(fresh.role):stagingWorkspaceURL(fresh.role);
       // Clear the native session before any external browser is opened.
-      await logout('Mobile session cleared. Sign in on the staging web dashboard.');
+      await logout('Mobile session cleared. Sign in on the protected web dashboard.');
       if (!closeFailed.current && AppState.currentState==='active') await Linking.openURL(url);
     } catch(error) {
       if (generation.isCurrent(attempt)) await logout(friendlyAuthError(error));
@@ -473,7 +474,7 @@ function CommunityApp() {
         <View style={[s.navIconWrap,route.tab===tab.id&&!ios&&!rail&&s.androidIconActive]}><NavIcon type={tab.id} active={route.tab===tab.id}/></View>
         <Text style={[s.navText,rail&&s.railText,route.tab===tab.id&&s.navSelected]}>{tab.name}</Text>
       </Pressable>)}
-      {rail&&<View style={s.railFoot}><Text style={s.caption}>Development preview</Text><Text style={s.caption}>Shared-device privacy</Text></View>}
+      {rail&&<View style={s.railFoot}><Text style={s.caption}>{PRODUCTION_CANDIDATE?'Release candidate':'Development preview'}</Text><Text style={s.caption}>Shared-device privacy</Text></View>}
     </View>;
   if(accessMode)return <SafeAreaView style={s.safe} edges={['top','bottom','left','right']}><StatusBar style="dark"/>{foreground?<CommunityAccess onExit={exitAccessMode}/>:<View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Public guest view paused.</Text></View>}</SafeAreaView>;
   return <SafeAreaView style={s.safe} edges={['top','bottom','left','right']}>
@@ -483,7 +484,7 @@ function CommunityApp() {
         <View style={s.brandMark}><Image source={require('./assets/logo.png')} style={s.brandImage} contentFit="contain" accessible={false}/></View>
         <View><Text style={s.brandName}>Speak<Text style={{color:colors.blue}}>Out</Text></Text><Text style={s.brandSmall}>COMMUNITY</Text></View>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Open account" onPress={()=>setRoute({tab:'account'})} style={({pressed})=>[s.accountChip,pressed&&s.pressed]}><View style={[s.statusDot,signedIn&&{backgroundColor:colors.green}]}/><Text style={s.accountChipText}>{signedIn?'Staging':'Development'}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open account" onPress={()=>setRoute({tab:'account'})} style={({pressed})=>[s.accountChip,pressed&&s.pressed]}><View style={[s.statusDot,signedIn&&{backgroundColor:colors.green}]}/><Text style={s.accountChipText}>{PRODUCTION_CANDIDATE?(signedIn?'Account':'Candidate'):(signedIn?'Staging':'Development')}</Text></Pressable>
     </View>
     <View style={[s.shell,layout.rail&&s.shellWide]}>
       {layout.rail&&renderNav(true)}
@@ -497,7 +498,7 @@ function CommunityApp() {
           {route.tab==='explore'&&route.participation&&<ParticipationHub mode={route.participation} stage={STAGING_AUTH_ENABLED} lowData={lowData} onOpen={openParticipationWeb} onBack={()=>setRoute({tab:'explore',department:route.department})} onMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} onAccount={()=>{returnToAcademyRef.current=false;returnToLibraryRef.current=false;returnToMindCheckRef.current=false;setRoute({tab:'account'});}}/>}
           {route.tab==='explore'&&!route.academy&&!route.library&&!route.mindcheck&&!route.media&&!route.participation&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})} activity={route.activity} pack={route.pack} openPack={id=>{if(route.department&&route.activity==='learning-catalog'&&isActivityAllowed(route.department,'learning-catalog')&&offlinePack(id,route.department==='children'))setRoute({...route,pack:id});}} closePack={()=>setRoute({...route,pack:undefined})} openActivity={activity=>{if(route.department&&isActivityAllowed(route.department,activity))setRoute({...route,activity,pack:undefined});}} backActivity={()=>setRoute({tab:'explore',department:route.department,view:route.view})} openAcademy={()=>setRoute({tab:'explore',department:'academy',academy:'protected'})} openLibrary={()=>setRoute({tab:'explore',department:'library',library:'native'})} openMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} openMedia={()=>setRoute({tab:'explore',department:'media',media:'studio'})} openKids={()=>setRoute({tab:'explore',department:route.department==='media'?'media':'children',media:'kids'})} openParticipation={mode=>setRoute({tab:'explore',department:mode,participation:mode})} openCampusWeb={target=>void openCampusWeb(target)}/>}
           {route.tab==='passport'&&<Passport dashboard={dashboard} workspace={workspace} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()} openClassroom={()=>void openCampusWeb('classroom')}/>}
-          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} openDepartment={department=>setRoute({tab:'explore',department})} openPassport={()=>setRoute({tab:'passport'})} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData} onAccessMode={()=>void openAccessMode()} accessBusy={accessPending}/>}
+          {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} openDepartment={department=>setRoute({tab:'explore',department})} openPassport={()=>setRoute({tab:'passport'})} openAccountWeb={()=>void openCampusWeb('account')} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData} onAccessMode={()=>void openAccessMode()} accessBusy={accessPending}/>}
         </ScrollView>}
     </View>
     {!layout.rail&&renderNav(false)}
