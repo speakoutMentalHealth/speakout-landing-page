@@ -1,0 +1,17 @@
+.tertiary-programmes{max-width:1120px;margin:0 auto;padding-block:clamp(2rem,5vw,4rem);color:#142c4c}
+.tertiary-programmes>p{max-width:78ch;line-height:1.7;color:#435670}
+.programme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:1.5rem 0 2rem}
+.programme-card{display:flex;flex-direction:column;gap:.65rem;padding:1.2rem;border-radius:16px;border:1px solid #ccd7e5;background:#f5f9ff;color:#142c4c;text-decoration:none;min-height:136px;line-height:1.5}
+.programme-card strong{font-size:1.1rem;color:#0c3156}.programme-card span{font-size:.95rem}.programme-meta{font-weight:700;color:#315c83;margin-top:auto}
+.programme-block{background:#fff;border:1px solid #d6e0ec;border-radius:20px;padding:clamp(1rem,3vw,2rem);margin:1.25rem 0;scroll-margin-top:6rem;box-shadow:0 12px 32px #193b5d0b}
+.programme-block header h3{font-size:clamp(1.4rem,3vw,2rem);margin:0 0 .5rem;color:#0c3156}
+.programme-block p{line-height:1.7;margin:.65rem 0;color:#334965}
+.programme-lesson{border-top:1px solid #dce5ef;margin:.7rem 0}
+.programme-lesson>summary,.programme-answer>summary{cursor:pointer;min-height:44px;padding:.9rem .3rem;font-weight:700;color:#123f71;line-height:1.5}
+.programme-lesson>summary span{display:inline-block;font-size:.85rem;margin-right:.4rem;color:#4b6277}
+.programme-body{padding:.25rem .75rem 1rem}
+.programme-body h4,.programme-project h4{margin:1rem 0 .25rem;font-size:1rem;color:#163b62}
+.programme-answer{padding:.1rem .8rem;background:#f2f7fc;border-radius:12px}
+.programme-project{background:#ecf5f3;border-radius:14px;padding:1rem;margin-top:1.25rem}
+.programme-card:focus-visible,.programme-lesson summary:focus-visible,.programme-answer summary:focus-visible{outline:3px solid #1269a3;outline-offset:3px}
+@media(max-width:600px){.programme-block{border-radius:14px}.programme-body{padding-inline:.2rem}.programme-card{min-height:0}}

@@ -3963,6 +3963,8 @@ async function uniqueSchoolCode(env, school) {
 }
 
 async function sendSchoolAdminInvite(env, school, activationUrl) {
+  // Staging invites are exercised using synthetic accounts; never call an outbound provider there.
+  if (env.FIREBASE_PROJECT_ID === "speakout-portal-staging") return false;
   if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL || !looksLikeEmail(school.adminEmail)) return false;
   const subject = `Activate your SpeakOut School Portal — ${clean(school.schoolName || "Partner School")}`;
   const text = [

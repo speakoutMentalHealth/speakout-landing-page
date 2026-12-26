@@ -4,6 +4,7 @@ import type { ActivityId, DepartmentId } from './community';
 import { ACTIVITY_INFO } from './department-workspaces';
 import { LABS,LESSONS,practice,checkUnderstanding,fractionModel,balanceModel,circuitModel,logicModel,planCommunity,DEFAULT_PLAN,type Gate,type PlanInput } from './learning-public';
 import { colors } from './design';
+import { PROFESSIONAL_PROGRAMMES } from './professional-programmes';
 import { OfflineLearning, OfflineReader } from './OfflineLearning';
 
 function Button({title,onPress,secondary=false,disabled=false}:{title:string;onPress:()=>void;secondary?:boolean;disabled?:boolean}){
@@ -28,12 +29,39 @@ function SelfCheck({question,choices,check}:{question:string;choices:readonly st
   <Text style={s.caption}>Private practice only. Answers are not saved or graded.</Text>
  </View>;
 }
-function GuidedStudy(){
+function ProfessionalStudy(){
+ const [track,setTrack]=useState<(typeof PROFESSIONAL_PROGRAMMES)[number]['slug']>('academic');
+ const [module,setModule]=useState(0);
+ const [revealed,setRevealed]=useState(false);
+ const programme=PROFESSIONAL_PROGRAMMES.find(p=>p.slug===track)!;
+ const lesson=programme.lessons[module];
+ return <>
+  <Text style={s.caption}>Introductory supplementary study · not accredited or graded. Try each exercise independently before viewing feedback.</Text>
+  <Choices values={PROFESSIONAL_PROGRAMMES.map(p=>({id:p.slug,label:p.title}))} value={track} onChange={id=>{setTrack(id);setModule(0);setRevealed(false);}}/>
+  <View style={s.panel}><Text accessibilityRole="header" style={s.h2}>{programme.title}</Text><Text style={s.body}>{programme.outcomes}</Text>
+   {programme.lessons.map((lesson,i)=><Button key={lesson[0]} title={'Module '+(i+1)+': '+lesson[0]} secondary={module!==i} onPress={()=>{setModule(i);setRevealed(false);}}/>)}
+  </View>
+  <View style={s.panel}><Text accessibilityRole="header" style={s.h2}>{lesson[0]}</Text><Text style={s.body}>{lesson[1]}</Text>
+   <Text style={s.label}>Worked example</Text><Text style={s.body}>{lesson[2]}</Text>
+   <Text style={s.label}>Practise</Text><Text style={s.body}>{lesson[3]}</Text>
+   <Button title={revealed?'Hide feedback':'Check your understanding'} secondary onPress={()=>setRevealed(v=>!v)}/>
+   {revealed&&<Text accessibilityLiveRegion="polite" style={s.body}>{lesson[4]}</Text>}
+  </View>
+  <View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Portfolio project</Text><Text style={s.body}>{programme.project}</Text><Text style={s.caption}>Keep your own project privately; no grades, submissions or private information are stored by this activity.</Text></View>
+ </>;
+}
+function SchoolGuidedStudy(){
  const [id,setId]=useState<(typeof LESSONS)[number]['id']>('fractions');const lesson=LESSONS.find(x=>x.id===id)!;
  return <><Choices values={LESSONS.map(x=>({id:x.id,label:x.subject}))} value={id} onChange={setId}/>
   <View style={s.panel}><Text style={s.eyebrow}>{lesson.subject.toUpperCase()}</Text><Text accessibilityRole="header" style={s.h2}>{lesson.title}</Text><Text style={s.body}>{lesson.example}</Text>
    {lesson.steps.map((step,i)=><View key={step} style={s.stepLine}><View style={s.stepNumber}><Text style={s.label}>{i+1}</Text></View><Text style={[s.body,{flex:1}]}>{step}</Text></View>)}</View>
   <SelfCheck key={id} question={lesson.question} choices={lesson.choices} check={i=>practice(id,i)}/></>;
+}
+
+function GuidedStudy(){
+ const [mode,setMode]=useState<'school'|'professional'>('school');
+ return <><Choices values={[{id:'school',label:'School examples'},{id:'professional',label:'Professional study'}] as const} value={mode} onChange={setMode}/>
+ {mode==='school'?<SchoolGuidedStudy/>:<ProfessionalStudy/>}</>;
 }
 function Fraction(){
  const [parts,setParts]=useState(4),[selected,setSelected]=useState(2);
