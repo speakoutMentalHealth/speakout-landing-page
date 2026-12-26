@@ -1,0 +1,44 @@
+name: Learner appearance and contrast browser audit
+on:
+  pull_request:
+    paths:
+      - 'css/learner-portal.css'
+      - 'css/learner-appearance.css'
+      - 'css/pages/**'
+      - 'course-details.html'
+      - 'js/learner/course-details.js'
+      - 'tests/learner-appearance-browser.mjs'
+      - '.github/workflows/learner-appearance-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contrast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install browser tools
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Launch isolated local site
+        run: |
+          python3 -m http.server 5000 --bind 127.0.0.1 > "$RUNNER_TEMP/appearance-http.log" 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:5000/course-details.html >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Validate course renderer and adjacent pages in light and dark
+        run: node tests/learner-appearance-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: learner-appearance-browser-evidence
+          path: artifacts/learner-appearance
+          if-no-files-found: warn

@@ -52,3 +52,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 .student-class-learning .learning-card .label{background:var(--lp-sky,#eaf3ff);color:var(--lp-blue,#17559a)}
 .student-class-learning .learning-card .btn.primary{background:#17559a;color:#fff!important}
 @media(max-width:760px){body.student-class-learning.learner-has-dock{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}html:has(body.student-class-learning.learner-has-dock){scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+
+@media screen{
+ html[data-learner-appearance="dark"] .student-class-learning :is(.learning-shortcuts a,.curriculum-explainer,.adventure-catalogue-card){background:var(--lp-surface);color:var(--lp-ink);border-color:var(--lp-line)}
+ html[data-learner-appearance="dark"] .student-class-learning :is(.curriculum-explainer summary,.card-mapping summary,.education-label){color:var(--lp-blue)}
+ html[data-learner-appearance="dark"] .student-class-learning .catalogue-art{background:var(--lp-sky);color:var(--lp-blue)}
+}
