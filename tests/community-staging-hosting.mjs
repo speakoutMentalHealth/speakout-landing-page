@@ -8,8 +8,11 @@ const digest=b=>createHash('sha256').update(b).digest('hex');
 const releaseQuery='?v=20261223-course6';
 const releaseAssets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js", "js/community-entrance-activity.js"];
 const privatePaths=['community-member-curriculum.html','js/community-member-curriculum.js','js/community-member-practice-backend.js','js/community-study-progress-model.js'];
+const signatureStaging=process.env.SPEAKOUT_SIGNATURE_STAGING==='1';
+if(signatureStaging){privatePaths.push('community-member-classroom.html','js/community-member-classroom.js');paths.push('community-classroom.html','js/community-classroom.js','js/community-signature-study-policy.js','css/pages/community-classroom.css');}
 const privateAssets=privatePaths.filter(path=>path.endsWith('.js'));
 const targets=[{path:'js/account-session.js',query:releaseQuery},...privatePaths.map(path=>({path,query:''})),...privateAssets.map(path=>({path,query:releaseQuery})),...paths.map(path=>({path,query:''})),...releaseAssets.map(path=>({path,query:releaseQuery}))];
+if(signatureStaging)targets.push({path:'js/community-classroom.js',query:'?v=20261226-player1'},{path:'js/community-curriculum-model.js',query:'?v=20261225-pathways1'},{path:'css/pages/community-classroom.css',query:'?v=20261226-player1'});
 for(const {path,query} of targets){
  const expected=digest(await readFile(path));let matched=false;
  for(let attempt=0;attempt<6;attempt++){
