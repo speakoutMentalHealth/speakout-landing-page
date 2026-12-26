@@ -1171,3 +1171,15 @@ test("personal community study masks are owner-only, bounded, transactional and 
   await seed("users/student-a",{...profile("student-a","student"),status:"suspended",approved:false});
   await assertFails(getDoc(core));await assertFails(setDoc(core,value(1)));await assertFails(deleteDoc(core));
 });
+
+
+test("school commercial records, audit history and evidence indexes are server-only for every client role", async ()=>{
+  const paths=["schoolCommercial/v1/schools/a","schoolCommercial/v1/schools/a/audits/1","schoolCommercial/v1/evidence/fixture"];
+  for(const path of paths)await seed(path,{schoolId:"a",revision:1});
+  for(const [uid,role] of [["seller","super_admin"],["reviewer","admin"],["school-admin","school_admin"],["student","student"]]){
+    await seed("users/"+uid,profile(uid,role,"a"));
+    const db=testEnv.authenticatedContext(uid).firestore();
+    for(const path of paths){await assertFails(getDoc(doc(db,path)));await assertFails(updateDoc(doc(db,path),{revision:99}));await assertFails(deleteDoc(doc(db,path)));}
+    await assertFails(setDoc(doc(db,"schoolCommercial/v1/schools/b"),{revision:1}));
+  }
+});
