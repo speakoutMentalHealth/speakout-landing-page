@@ -139,6 +139,14 @@
         "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
       },
       {
+        "source": "/community-member-classroom.html",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
+        "source": "/js/community-member-classroom.js",
+        "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
+      },
+      {
         "source": "/community-member-curriculum.html",
         "headers": [{"key": "Cache-Control", "value": "private, no-store"}]
       },
