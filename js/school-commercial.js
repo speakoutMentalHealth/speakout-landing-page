@@ -3,7 +3,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/f
 import { schoolCommercialApi } from "./platform-api.js";
 const $=id=>document.getElementById(id);
 const request=payload=>schoolCommercialApi.request(payload);
-let identity,view,schoolId;
+let identity,view,schoolId,sessionEpoch=0,viewEpoch=0;
 const isCentral=()=>["admin","super_admin"].includes(identity?.role);
 const message=(text)=>{$("status").textContent=text;};
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
@@ -46,22 +46,23 @@ function render(){
   input(f,"deliveryRef","Service activation / licence handover reference","text",{maxLength:160});input(f,"confirmed","I confirm the agreed service or licence has been delivered.","checkbox",{required:true});button(f,"Activate agreement","activate");
  }else f.append(node("p","No further action is available for your role at this stage."));
 }
-async function refresh(){view=await request({action:"status",schoolId});render();message("Secure agreement information loaded.");}
-$("lookup").addEventListener("submit",async e=>{e.preventDefault();schoolId=$("schoolId").value.trim();$("agreement").hidden=true;try{await refresh();}catch(err){message(err.message);}});
+async function refresh(){const epoch=sessionEpoch,selection=++viewEpoch,target=schoolId;const result=await request({action:"status",schoolId:target});if(epoch!==sessionEpoch||selection!==viewEpoch||target!==schoolId||!auth.currentUser)return;view=result;render();message("Secure agreement information loaded.");}
+$("lookup").addEventListener("submit",async e=>{e.preventDefault();schoolId=$("schoolId").value.trim();view=null;$("agreement").hidden=true;const epoch=sessionEpoch;try{await refresh();}catch(err){if(epoch===sessionEpoch)message(err.message);}});
 const kobo=value=>{const s=String(value||"0");if(!/^\d+(\.\d{1,2})?$/.test(s))throw Error("Enter a valid NGN amount.");const [whole,decimal=""]=s.split(".");return Number(whole)*100+Number(decimal.padEnd(2,"0"));};
 $("actionForm").addEventListener("submit",async e=>{
- e.preventDefault();const f=e.currentTarget,action=e.submitter?.value;if(!action||!view)return;
+ e.preventDefault();const f=e.currentTarget,action=e.submitter?.value;if(!action||!view||view.schoolId!==schoolId||!auth.currentUser)return;
+ const epoch=sessionEpoch,selection=viewEpoch,target=view.schoolId;
  const b=e.submitter;b.disabled=true;try{
- const payload={...Object.fromEntries(new FormData(f)),action,schoolId,revision:view.revision,confirmed:!!f.elements.confirmed?.checked};
+ const payload={...Object.fromEntries(new FormData(f)),action,schoolId:target,revision:view.revision,confirmed:!!f.elements.confirmed?.checked};
  if(action==="quote"||action==="reconcile"){payload.amountKobo=kobo(payload.amount);delete payload.amount;}
  if(action==="quote"){payload.supportAmountKobo=kobo(payload.support);payload.validDays=Number(payload.validDays);delete payload.support;}
  if(action==="accept")payload.termsRef=view.pending.termsRef;
- view=await request(payload);render();message("Agreement updated securely.");
- }catch(err){message(err.message);}finally{b.disabled=false;}
+ const result=await request(payload);if(epoch!==sessionEpoch||selection!==viewEpoch||schoolId!==target||!auth.currentUser)return;view=result;render();message("Agreement updated securely.");
+ }catch(err){if(epoch===sessionEpoch&&selection===viewEpoch)message(err.message);}finally{b.disabled=false;}
 });
 onAuthStateChanged(auth,async user=>{
- identity=null;view=null;$("workspace").hidden=true;$("agreement").hidden=true;$("signin").hidden=!!user;
+ const epoch=++sessionEpoch;++viewEpoch;identity=null;view=null;schoolId=null;for(const id of ["coverage","quote","schoolName","actionForm"])$(id).replaceChildren();$("workspace").hidden=true;$("agreement").hidden=true;$("signin").hidden=!!user;
  if(!user){message("Sign in with an approved school or central administrator account.");return;}
- try{identity=await request({action:"identity"});$("workspace").hidden=false;$("lookup").hidden=!isCentral();if(isCentral())message("Enter the approved school identifier to manage its agreement.");else{schoolId=identity.schoolId;await refresh();}}
- catch(err){message(err.message);}
+ try{const result=await request({action:"identity"});if(epoch!==sessionEpoch||auth.currentUser?.uid!==user.uid)return;identity=result;$("workspace").hidden=false;$("lookup").hidden=!isCentral();if(isCentral())message("Enter the approved school identifier to manage its agreement.");else{schoolId=identity.schoolId;await refresh();}}
+ catch(err){if(epoch===sessionEpoch)message(err.message);}
 });
