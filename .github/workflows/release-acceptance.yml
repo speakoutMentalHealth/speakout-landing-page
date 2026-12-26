@@ -5,6 +5,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "community-school-partners.html"
       - ".github/workflows/admin-publishing-staging.yml"
       - ".github/workflows/approval-state-browser.yml"
       - ".github/workflows/independent-learner-browser.yml"
