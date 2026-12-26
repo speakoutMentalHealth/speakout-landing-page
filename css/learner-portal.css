@@ -626,3 +626,6 @@ main :is(.card,.panel){border-color:var(--lp-glass-edge);box-shadow:var(--lp-gla
  body.learner-has-dock{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
  .learner-has-dock :is(a,button,input,select,textarea,[id]){scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Keep reading and form surfaces opaque even on gradient page backgrounds. */
+@media screen{main :is(.card,.panel){background-color:var(--lp-surface);}}
