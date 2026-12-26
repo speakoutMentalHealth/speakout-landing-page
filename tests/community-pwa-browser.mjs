@@ -139,6 +139,17 @@ try{
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
   await page.locator('a[href="community-curriculum.html"]').click();
+  await waitText('#guided-heading',"Let's learn something new.");
+  await page.getByRole('link',{name:'Primary 1',exact:true}).click();
+  await waitText('#classroom-heading','Welcome to Primary 1!');
+  await page.getByRole('button',{name:'Start my first lesson →',exact:true}).click();
+  await waitText('#classroom-heading','Count sets to twenty');
+  await page.getByRole('button',{name:'Next: see an example →',exact:true}).click();
+  await page.getByRole('button',{name:'Next: try it yourself →',exact:true}).click();
+  await page.getByRole('button',{name:'20',exact:true}).click();
+  await waitText('.learner-feedback','Well done!');
+  await page.getByRole('navigation',{name:'Classroom navigation'}).getByRole('link',{name:/All classes/}).click();
+  await page.getByRole('link',{name:'Browse all resources',exact:true}).click();
   await waitText('#lesson-count','9422');
   await page.locator('#grade-select').selectOption('SS 3');
   await page.locator('#subject-filter').selectOption('General Mathematics');
