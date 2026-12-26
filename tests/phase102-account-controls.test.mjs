@@ -91,6 +91,26 @@ test("every maintained page with a header loads account controls at the right de
       assert.match(controller,/pagehide/);checked++;continue;
     }
 
+    // The signature member classroom uses the same explicit private-study gate,
+    // not the public header handler. The shared public player imports no account SDK.
+    if(name==='community-member-classroom.html'){
+      assert.match(source,/data-classroom-mode="member"/);
+      assert.match(source,/data-no-sign-in-metrics/);
+      assert.match(source,/id="member-login"[^>]*href="auth.html\?academyReturn=%2Fcommunity-member-classroom.html#login"/);
+      assert.match(source,/id="member-choose" hidden/);
+      assert.match(source,/id="member-logout"/);
+      assert.match(source,/<script type="module" src="js\/community-member-classroom\.js"><\/script>/);
+      assert.doesNotMatch(source,/account-controls\.js|sign-in-metrics\.js/);
+      const controller=read('js/community-member-classroom.js');
+      assert.match(controller,/backend\.observeAccount\(/);
+      assert.match(controller,/await approved\(uid\)/);
+      assert.match(controller,/passportProfile[\s\S]*?==='student'/);
+      assert.match(controller,/await backend\.leaveAccount\(\)/);
+      assert.match(controller,/pagehide/);
+      assert.match(controller,/visibilitychange/);
+      checked++;continue;
+    }
+
     const script=source.match(/<script type="module" src="([^"]*js\/account-controls\.js)(\?(?:student|academy)Gateway=1)?"><\/script>/);
     assert.ok(script,`${name} needs account controls`);
     // Worker templates are delivered at the original /pages/ URL, not their storage path.
