@@ -2,16 +2,20 @@ import {GRADES,gradeSlug,offerings,LESSONS,getWeeklyLesson,getSubjectWeeklyLesso
 import {renderTeachingVisual} from './community-teaching-visuals.js?v=20261223-course6';
 import {browserPracticeStore,PRACTICE_KEY} from './community-practice-store.js?v=20261223-course6';
 
+export function startClassroom(account=null){
+const lifecycle=new AbortController();
 const q=id=>document.getElementById(id);
 const el=(tag,text='',className='')=>{const n=document.createElement(tag);n.textContent=text;if(className)n.className=className;return n;};
 const view=q('classroom-view');
 const grade=GRADES.find(g=>gradeSlug(g)===location.hash.slice(1).split('/')[0]);
-const privateDeviceStore=browserPracticeStore(new Set(LESSONS.filter(item=>!item.pathway).map(item=>item.id)));
-let saved=privateDeviceStore.read(),remember=saved.enabled,practised=new Set(saved.ids);
+const privateDeviceStore=account?null:browserPracticeStore(new Set(LESSONS.filter(item=>!item.pathway).map(item=>item.id)));
+let saved=account?{enabled:false,available:true,ids:account.initialIds}:privateDeviceStore.read(),remember=saved.enabled,practised=new Set(saved.ids);
+let saving=false;
 const visitPathways=new Set();
 // Notes are deliberately in memory only; no notes, answers or pathway choices are persisted.
 const visitNotes=new Map();
-const hasPractised=item=>(item.pathway?visitPathways:practised).has(item.id);
+const visitOnly=item=>Boolean(item.pathway||(account&&!account.canMark(item.id)));
+const hasPractised=item=>(visitOnly(item)?visitPathways:practised).has(item.id);
 let state={screen:'home',subject:null,pathway:null,term:1,index:0,step:0},sequence=0;
 const historyViews=new Map();
 const canSpeak=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance==='function';
@@ -33,6 +37,7 @@ function nextIndex(s){const units=getUnits(s);const i=units.findIndex(u=>!hasPra
 function stopSpeaking(){if(canSpeak&&utterance){window.speechSynthesis.cancel();utterance=null;}}
 function focusView(){q('classroom-heading')?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 function go(screen,changes={}){
+  if(account&&!account.active())return;
   stopSpeaking();state={...state,...changes,screen};
   historyViews.set(++sequence,{...state});
   // URL/history contain a public class and generic screen name only. Subject or faith choice
@@ -51,6 +56,7 @@ function home(){
   hero.append(copy,room);view.append(hero);
   if(next){const nextCard=el('section','','learner-start');const text=el('div');text.append(el('p',units.some(hasPractised)?'KEEP GOING':'START HERE','learner-kicker'),el('h2',next.title),el('p',next.subject+' · Term 1 · Week '+next.week));nextCard.append(text,action(units.some(hasPractised)?'Continue learning →':'Start my first lesson →',()=>go('lesson',{...initial,index:nextIndex(initial),step:0})));view.append(nextCard,progress(units,'Your first-term practice'));}
   const grid=el('div','','learner-card-grid');grid.append(card('Choose a subject','Explore maths, language, science and other subjects for your class.',action('Choose a subject →',()=>go('subjects',{subject:null,pathway:null,term:1,step:0}))),card('Explore all resources','Find worksheets, term reviews, practice papers and teacher guides.',fullCatalogue()));view.append(grid);
+  if(!account)view.append(card('Take your learning with you','Sign in with an approved student account to save eligible practice across devices.',link('Open my private classroom →','community-member-classroom.html#'+gradeSlug(grade),'learner-primary')));
   const groups=subjectGroups();
   if(groups[0])view.append(subjectShelf(groups[0]));
   for(const group of groups.slice(1)){
@@ -163,7 +169,7 @@ function lesson(){
  if(state.step===0){panel.append(el('h2','Let’s understand'));if(item.objective){const objective=el('div','','signature-objective');objective.append(el('strong','Learning goal'),el('p',item.objective));panel.append(objective);}panel.append(el('p',item.explanation));listenControl(panel);}
  else if(state.step===1){panel.append(el('h2','See how it works'),el('p',item.example));const visual=renderTeachingVisual(item.id,el)||(item.relatedLesson?renderTeachingVisual(item.relatedLesson,el):null);if(visual)panel.append(visual);listenControl(panel);}
  else if(state.step===2){panel.append(el('h2','Your turn'),el('p',grade.startsWith('Nursery')?'Try it together with an adult. You can point, draw, speak or simply observe.':'Try on paper or say your answer. Then check the worked answer. No answer is submitted.'));if(item.id==='weekly-p1-t1-m-w1')panel.append(countingPractice());(item.checks?.length?item.checks:[{question:item.practice,answer:item.answer}]).forEach((check,i)=>panel.append(renderCheck(check,i)));}
- else {panel.append(el('h2',hasPractised(item)?'Lesson practised!':'Nice work getting here.'),el('p',item.activity||'Explain what you learned in your own words.'),el('p','Mark this lesson when you have practised it. This is not a score.'));const mark=action(hasPractised(item)?'Practised ✓ · Undo':'I have practised this lesson',()=>{markLesson(item);render();focusView();});mark.setAttribute('aria-pressed',String(hasPractised(item)));panel.append(mark);if(item.teacherNote){const guide=el('details');guide.append(el('summary','For teachers and caregivers'),el('p',item.teacherNote));panel.append(guide);}panel.append(progress(units,'Your term practice'));}
+ else {panel.append(el('h2',hasPractised(item)?'Lesson practised!':'Nice work getting here.'),el('p',item.activity||'Explain what you learned in your own words.'),el('p','Mark this lesson when you have practised it. This is not a score.'));const mark=action(account&&saving&&!visitOnly(item)?'Saving practice…':hasPractised(item)?'Practised ✓ · Undo':'I have practised this lesson',()=>{if(account&&!visitOnly(item)){void saveAccountMarker(item);return;}markLesson(item);render();focusView();});mark.disabled=Boolean(account&&saving&&!visitOnly(item));if(account)panel.append(el('p',visitOnly(item)?'This lesson is practice for this visit only.':'This marker is saved to your approved account, not your grades.','learner-small'));mark.setAttribute('aria-pressed',String(hasPractised(item)));panel.append(mark);if(item.teacherNote){const guide=el('details');guide.append(el('summary','For teachers and caregivers'),el('p',item.teacherNote));panel.append(guide);}panel.append(progress(units,'Your term practice'));}
  workspace.append(panel);
  const controls=el('div','','learner-lesson-controls');
  if(state.step>0)controls.append(action('← Previous step',()=>go('lesson',{step:state.step-1}),'learner-secondary'));
@@ -181,36 +187,51 @@ function lesson(){
 
 }
 function markLesson(item){
- const target=item.pathway?visitPathways:practised;
+ const target=visitOnly(item)?visitPathways:practised;
  if(target.has(item.id))target.delete(item.id);else target.add(item.id);
- if(!item.pathway&&remember&&!privateDeviceStore.write(practised)){
+ if(!account&&!item.pathway&&remember&&!privateDeviceStore.write(practised)){
    remember=false;const cleared=privateDeviceStore.clear();syncPrivacy(cleared?'Device memory unavailable; practice is now for this visit.':'Device memory unavailable. Clear browser site data to remove old practice.');
  }
 }
 function syncPrivacy(message=''){q('classroom-remember').checked=remember;q('classroom-storage').textContent=message|| (remember?'Remembering public practice on this device.':'Practice is only for this visit.');}
+async function saveAccountMarker(item){
+ if(saving||!account.active())return;
+ const marked=!hasPractised(item);saving=true;render();
+ try{const result=await account.setMarked(item.id,marked);if(!account.active()||lifecycle.signal.aborted)return;
+ for(const id of account.planIds(result.planId))practised.delete(id);
+ for(const id of result.ids)if(account.canMark(id))practised.add(id);
+ }catch{if(account.active())account.fail();}
+ finally{saving=false;if(!lifecycle.signal.aborted&&account.active())render();}
+}
 function render(){
+ if(lifecycle.signal.aborted||(account&&!account.active()))return;
  stopSpeaking();view.replaceChildren();document.body.dataset.schoolWing=wing;document.body.dataset.classroomScreen=state.screen;q('classroom-crumb').textContent=grade;
- const returnLink=q('classroom-wing-return');returnLink.href='community-school-'+wing+'.html';returnLink.hidden=false;
- q('classroom-settings').hidden=false;q('classroom-status').hidden=true;
+ const returnLink=q('classroom-wing-return');returnLink.href=account?'community-member-classroom.html':'community-school-'+wing+'.html';returnLink.textContent=account?'← Choose another class':'← School wing';returnLink.hidden=false;
+ q('classroom-settings').hidden=Boolean(account);q('classroom-status').hidden=true;
  ({home,subjects,pathways,term,lesson}[state.screen]||home)();
 }
-document.querySelector('.skip')?.addEventListener('click',event=>{event.preventDefault();q('main').focus();q('main').scrollIntoView({block:'start'});});
+document.querySelector('.skip')?.addEventListener('click',event=>{event.preventDefault();q('main').focus();q('main').scrollIntoView({block:'start'});},{signal:lifecycle.signal});
 if(!grade){
  q('classroom-status').textContent='Choose your class to begin.';
  view.append(link('Choose a class →','community-curriculum.html','learner-primary'));
 }else{
- document.title=grade+' classroom | SpeakOut Academy';historyViews.set(0,{...state});history.replaceState({speakoutClassroom:0},'','#'+gradeSlug(grade));syncPrivacy(saved.available?'':'Device memory is unavailable. You can still learn.');
+ document.title=grade+' classroom | SpeakOut Academy';historyViews.set(0,{...state});history.replaceState({speakoutClassroom:0},'','#'+gradeSlug(grade));if(!account)syncPrivacy(saved.available?'':'Device memory is unavailable. You can still learn.');
  render();
  window.addEventListener('popstate',event=>{
    const current=location.hash.slice(1).split('/')[0];
    if(current!==gradeSlug(grade)){location.reload();return;}
    state={...(historyViews.get(event.state?.speakoutClassroom)||{screen:'home',subject:null,pathway:null,term:1,index:0,step:0})};render();focusView();
- });
+ },{signal:lifecycle.signal});
+ if(!account){
  q('classroom-remember').addEventListener('change',e=>{
    if(e.target.checked){remember=privateDeviceStore.write(practised);syncPrivacy(remember?'Public practice will be remembered on this device.':'Device memory is unavailable.');}
    else{remember=false;syncPrivacy(privateDeviceStore.clear()?'Device memory cleared. Current visit remains.':'Could not clear device memory. Clear browser site data.');}
  });
  q('classroom-clear').addEventListener('click',()=>{remember=false;practised.clear();visitPathways.clear();visitNotes.clear();syncPrivacy(privateDeviceStore.clear()?'All practice markers cleared.':'Could not clear device memory. Clear browser site data.');render();});
  window.addEventListener('storage',e=>{if(remember&&(e.key===PRACTICE_KEY||e.key===null)){saved=privateDeviceStore.read();remember=saved.enabled;practised=new Set(saved.ids);syncPrivacy();render();}});
- window.addEventListener('pagehide',()=>{stopSpeaking();visitNotes.clear();const note=view.querySelector('.signature-notes textarea');if(note)note.value='';});
+ }
+ window.addEventListener('pagehide',()=>{stopSpeaking();visitNotes.clear();const note=view.querySelector('.signature-notes textarea');if(note)note.value='';},{signal:lifecycle.signal});
 }
+return ()=>{lifecycle.abort();stopSpeaking();visitNotes.clear();visitPathways.clear();practised.clear();historyViews.clear();view.replaceChildren();q('classroom-crumb').textContent='My classroom';};
+}
+if(document.body.dataset.classroomMode!=='member')startClassroom();

@@ -22,6 +22,11 @@ on:
       - 'entrances/**'
       - 'community-curriculum.html'
       - 'community-classroom.html'
+      - 'community-member-classroom.html'
+      - 'js/community-member-classroom.js'
+      - 'js/community-signature-study-policy.js'
+      - 'tests/community-member-classroom-browser.mjs'
+      - 'tests/phase-community-institutional-readiness.test.mjs'
       - 'community-school-*.html'
       - 'images/speakout-school-corridor.webp'
       - 'images/speakout-classroom-interiors.webp'
@@ -62,7 +67,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify browser/native directory contract
-        run: node --test tests/phase-speakout-community-design.test.mjs tests/phase-speakout-community-surfaces.test.mjs tests/phase-community-signature.test.mjs
+        run: node --test tests/phase-speakout-community-design.test.mjs tests/phase-speakout-community-surfaces.test.mjs tests/phase-community-signature.test.mjs tests/phase-community-institutional-readiness.test.mjs
       - name: Install browser test tooling
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
@@ -86,6 +91,7 @@ jobs:
           node tests/learning-continuity-browser.mjs
           node tests/community-guided-learning-browser.mjs
           node tests/community-signature-browser.mjs
+          node tests/community-member-classroom-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

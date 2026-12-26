@@ -3,6 +3,7 @@ name: SpeakOut Exams acceptance
 on:
   pull_request:
     paths:
+      - "community-school-partners.html"
       - ".github/workflows/exams-acceptance.yml"
       - "exams.html"
       - "talent.html"

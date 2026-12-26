@@ -1,12 +1,12 @@
 import {passportAPI,passportProfile,projectDashboard} from './community-passport-model.js';
 /** The same approved student record contract as the native app. No private persistence. */
-export function createPassportController({host,currentUser,readProfile,available,render,request=fetch}){
+export function createPassportController({host,currentUser,readProfile,available,render,readStudy=null,request=fetch}){
  const endpoint=passportAPI(host);
  let generation=0,active=null;
  function clear(state='hidden'){
   ++generation;active?.abort();active=null;render({state});
  }
- async function refresh(){
+ async function refresh({includeStudy=false}={}){
   clear('checking');
   const attempt=generation,user=currentUser(),uid=user?.uid;
   if(!endpoint){render({state:'unsupported-host'});return;}
@@ -33,10 +33,12 @@ export function createPassportController({host,currentUser,readProfile,available
    if(!response.ok){render({state:response.status===429?'busy':'unavailable'});return;}
    const content=projectDashboard(await response.json(),uid);
    if(!current())return;
+   let study=null;
+   if(includeStudy&&readStudy){try{study=await readStudy(uid);}catch{study='unavailable';}if(!current())return;}
    const second=passportProfile(await readProfile(uid),uid);
    if(!current())return;
    if(second!=='student'){render({state:second});return;}
-   render({state:'ready',dashboard:content});
+   render({state:'ready',dashboard:content,study});
   }catch{if(current())render({state:'unavailable'});}
   finally{clearTimeout(timer);c.signal.removeEventListener('abort',abort);if(active===c)active=null;}
  }

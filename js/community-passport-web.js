@@ -11,6 +11,7 @@ function render(result){
  for(const group of groups) $('passport-'+group).replaceChildren();
  for(const key of ['course','certificate','credential']) $('passport-'+key+'-count').textContent='—';
  $('passport-truncated').hidden=true;
+ const count=$('passport-practice-count');count.textContent='Not loaded.';
  records.hidden=true;guest.hidden=result.state!=='guest';other.hidden=result.state!=='other-role';
  refresh.hidden=!['ready','offline','unavailable','not-approved','busy'].includes(result.state);
  status.textContent=stateMessages[result.state]||'Shared records loaded.';
@@ -29,6 +30,7 @@ function render(result){
    list.append(row);
   }
  }
+ count.textContent=typeof result.study==='number'?result.study+' eligible weekly lessons practised.':result.study==='unavailable'?'Practice records could not be confirmed. Try again later.':'Not loaded.';
  records.hidden=false;
 }
 async function start(){
@@ -41,10 +43,15 @@ async function start(){
   if(auth.app.options.projectId!==expected||db.app.options.projectId!==expected)throw Error('Incorrect environment.');
   const controller=createPassportController({host:location.hostname,currentUser:()=>auth.currentUser,
    available:()=>document.visibilityState==='visible'&&navigator.onLine!==false,render,
+   readStudy:async uid=>{
+    const [backend,policy]=await Promise.all([import('./community-member-practice-backend.js?v=20261223-course6'),import('./community-signature-study-policy.js')]);
+    return policy.eligibleMarkers(await backend.readAccountMarkers(uid)).length;
+   },
    readProfile:async uid=>{const snap=await getDocFromServer(doc(db,'users',uid));return snap.exists()&&snap.id===uid&&!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites?snap.data():null;}
   });
   const reload=()=>{if(document.visibilityState==='visible')void controller.refresh();else controller.clear();};
   onAuthStateChanged(auth,reload,()=>controller.clear('unavailable'));
+  $('passport-practice-load').addEventListener('click',()=>void controller.refresh({includeStudy:true}));
   refresh.addEventListener('click',reload);document.addEventListener('visibilitychange',reload);
   window.addEventListener('pagehide',()=>controller.clear());window.addEventListener('pageshow',reload);
   window.addEventListener('offline',()=>controller.clear('offline'));window.addEventListener('online',reload);
