@@ -40,7 +40,7 @@ export const WORKSPACES = {
 } as const satisfies Record<DepartmentId,Workspace>;
 
 export const ACTIVITY_INFO = {
-  'guided-study':{title:'Guided study',description:'Three worked examples and self-check questions',mark:'✓'},
+  'guided-study':{title:'Guided study',description:'School examples and 12 professional modules',mark:'✓'},
   'virtual-labs':{title:'Virtual laboratories',description:'Four interactive supplementary models',mark:'◉'},
   'learning-catalog':{title:'Learn Anywhere',description:'Read public supplementary practice packs offline',mark:'▤'},
   'community-planner':{title:'Community session planner',description:'Explore illustrative capacity and weekly sessions',mark:'▦'},
