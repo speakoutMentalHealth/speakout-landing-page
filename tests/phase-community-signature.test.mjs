@@ -29,8 +29,9 @@ test('Community, campus, and classroom use the canonical public routes',()=>{
  const home=read('index.html'),community=read('community.html'),campus=read('school-without-walls.html');
  assert.match(home,/class="pilot-action pilot-primary" href="community.html"/);
  const features=[...community.matchAll(/class="feature" href="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(features,['school-without-walls.html','entrances/library.html','community-skills.html','entrances/wellbeing.html']);
- for(const p of ['community-school-partners.html','community-digital-inclusion.html','education-vision.html','community-contribution.html'])assert.ok(community.includes('href="'+p+'"'),p);
+ assert.deepEqual(features,['school-without-walls.html','library-welcome.html','community-skills.html','mindcheck-community.html']);
+ for(const p of ['community-school-partners.html','community-digital-inclusion.html','community-contribution.html'])assert.ok(community.includes('href="'+p+'"'),p);
+ assert.ok(campus.includes('href="education-vision.html"'));
  assert.match(campus,/class="campus-destination campus-classroom" href="community-curriculum.html"/);
  assert.match(campus,/class="campus-tertiary-entry" href="campus-tertiary.html"/);
  assert.match(read('community-curriculum.html'),/href="campus-tertiary.html"/);

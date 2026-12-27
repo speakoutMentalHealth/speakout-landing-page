@@ -66,6 +66,6 @@ test('worker dispatch requires staging and existing authenticated profile, and P
   assert.match(route,/FIREBASE_PROJECT_ID!=="speakout-portal-staging"/);assert.match(route,/await authenticatedUser\(request,env\)/);assert.match(route,/canEnterAcademyWorkspace\(user.profile\)/);
   assert.match(worker,/academy-workspace\/native"\)Object.assign\(headers,\{"cache-control":"private, no-store"\}/);
   const sw=read('community-sw.js'),page=read('community-departments.html');
-  assert.match(page,/href="pages\/academy-native-catalogue.html"/);assert.doesNotMatch(sw,/academy-native-catalogue|academy-workspace\/native|academy-native-lessons\.json/);
+  assert.match(page,/href="school-without-walls.html"/);assert.match(read("community-curriculum.html"),/href="pages\/academy-native-catalogue.html"/);assert.doesNotMatch(sw,/academy-native-catalogue|academy-workspace\/native|academy-native-lessons\.json/);
   const intro=read('pages/academy-native-catalogue.html');assert.match(intro,/data-academy-access="workspace"/);
 });

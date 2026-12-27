@@ -833,7 +833,7 @@ async function loadStage(success = "") {
     return;
   }
   if (["school","school_admin"].includes(role) && !stage.schoolAccess) schoolWorkspace(stage);
-  if ((stage.schoolAccess || stage.nationalRound) && (role === "student" || ["teacher","school","school_admin"].includes(role))) {
+  if ((stage.schoolAccess || (stage.nationalRound && ["scheduled","open"].includes(stage.status))) && (role === "student" || ["teacher","school","school_admin"].includes(role))) {
     const home = await api("programme-home");
     programmeHome(home);
     if (home.canSit && role !== "student") invigilation(stage);

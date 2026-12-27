@@ -9,8 +9,9 @@
 
 <script type="module" src="js/account-controls.js"></script>
 <script type="module" src="js/community-identity.js"></script>
+<link rel="stylesheet" href="css/pages/community-journey-system.css?v=20261227-journey1">
 </head>
-<body data-community-page="account">
+<body data-community-page="account" data-journey-page="destination">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="app-layout">
   <aside class="sidebar">
@@ -25,6 +26,8 @@
       <div class="top-actions"><button type="button" id="low-data" class="quiet-button" aria-pressed="false" title="Show or hide decorative imagery"><span class="data-dot" aria-hidden="true"></span><span>Low data</span></button><div data-account-slot><a class="sign-in account-fallback" href="auth/auth.html#login">Sign in <span aria-hidden="true">↗</span></a></div></div>
     </header>
     <main id="main" tabindex="-1">
+<nav class="so-path" data-journey-path aria-label="Breadcrumb"><a href="community.html">Community</a><span>Account</span></nav>
+
       <section id="account" class="section" aria-labelledby="account-title">
         <div class="account-panel"><div><h1 id="account-title">Your SpeakOut account</h1><p>Use the existing SpeakOut member portal. Access depends on your approved account and role; your workspace opens only after current approval is verified.</p></div><div class="account-actions"><a class="sign-in" data-account-login href="auth/auth.html#login">Sign in</a><a class="quiet-button" data-account-login href="auth/auth.html#join">Create an account</a></div></div>
         <div class="role-workspace" data-community-workspace hidden>

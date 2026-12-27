@@ -488,6 +488,8 @@ test("approved national progression follows school, LGA, state, regional and nat
   await assert.rejects(setup("wrong",round("zone","zone",["lga-a"],2),2),{status:400});
   await assert.rejects(setup("duplicate",round("state","state",["lga-a","lga-a"],2),2),{status:400});
   await assert.rejects(setup("wrong-quota",round("state","state",["lga-a","lga-b"],1),2),{status:400});
+  await assert.rejects(f.run("central","configure-stage",{...config,stageId:"category-change",categories:{junior:{classes:["JSS 3"],ageBands:["early-teen"]}},
+    nationalRound:round("state","state",["lga-a","lga-b"],2),opensAt:appealUntil+720000,closesAt:appealUntil+780000,appealUntil:appealUntil+840000}),{status:400});
   await setup("state-round",round("state","state",["lga-a","lga-b"],2),2);
   await activate("state-round","a");await activate("state-round","b");
   await assert.rejects(selection("admin","state-round"),{status:409});

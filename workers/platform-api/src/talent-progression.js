@@ -35,8 +35,13 @@ export async function checkNationalSources(round,{readStage,readLocation,categor
   }
   const sources=await Promise.all(round.sourceStageIds.map(async stageId=>{
     const source=await readStage(stageId);
-    check(source?.nationalPolicy===true&&source.foundationSchool==null&&source.appealUntil<opensAt&&
-      Object.keys(categories).every(category=>Object.hasOwn(source.categories??{},category)),"Link compatible national source stages whose appeals end before this round.",400);
+    check(source?.nationalPolicy===true&&source.controlledNational===true&&source.foundationSchool==null&&source.appealUntil<opensAt&&
+      Object.keys(source.categories??{}).length===Object.keys(categories).length &&
+      Object.entries(categories).every(([category,definition])=>{
+        const earlier=source.categories?.[category];
+        return earlier && JSON.stringify([...earlier.classes].sort())===JSON.stringify([...definition.classes].sort()) &&
+          JSON.stringify([...earlier.ageBands].sort())===JSON.stringify([...definition.ageBands].sort());
+      }),"Link controlled national source stages with identical categories and whose appeals end before this round.",400);
     if(requireReleased)check(source.status==="released","Release every approved source round before scheduling or advancing.");
     if(round.level==="lga"){
       check(source.kind==="qualifier"&&source.schoolAccess===true&&!source.nationalRound,"The LGA source must be the school qualifier.",400);
