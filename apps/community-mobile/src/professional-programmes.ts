@@ -119,5 +119,66 @@ export const PROFESSIONAL_PROGRAMMES = [
       ]
     ],
     "project": "Create a fictional service plan with interview questions, a journey map, a simple cost spreadsheet and two assumptions to test before launch. Review: problem evidence (30%), service process (25%), cost calculations (25%), feasible testing plan (20%)."
+  },
+  {
+    "slug": "service-administration",
+    "title": "Health-service administration & records literacy",
+    "intro": "Practise non-clinical service administration, responsible record handling and basic operational reporting using fictional examples.",
+    "outcomes": "Map a service workflow, prepare a minimal fictional records register and explain a de-identified operational improvement. This is not clinical training.",
+    "lessons": [
+      [
+        "Map a non-clinical service journey",
+        "A service map describes the steps a visitor experiences and the staff responsibilities between them. Separate reception, verification, queue allocation, service handover and administrative closure. A missing or unclear instruction is a process problem, not evidence that a visitor is difficult. Keep a separate, authorized escalation route rather than guessing clinical urgency. Use only fictional scenarios for this exercise.",
+        "A fictional college training clinic receives a visitor at reception. The receptionist checks the appointment reference, records a queue number and directs the visitor to the appointed staff member. If the appointment cannot be found, the receptionist refers the query to the designated administrator rather than inventing a record. Draw the process with a clear return path for unresolved appointments.",
+        "Draw a five-step workflow for a fictional student support desk. Add a decision point for a missing appointment reference, an identified responsible role, and a clear next step.",
+        "A useful map starts with arrival, verifies the reference, assigns the visitor to the appropriate administrative queue, records handover, and closes the interaction. Missing references should reach an authorized administrator without disclosing unnecessary information."
+      ],
+      [
+        "Handle fictional records responsibly",
+        "A good administrative register records the information needed for its stated purpose, avoids unnecessary identifying detail and separates operational summaries from individual records. Use role-appropriate access, approved storage and a correction history. Never practise with a real patient or student record; never upload private data to a personal account or public exercise. Follow the institution's actual privacy and record-handling procedures during placement.",
+        "For a fictional visit register used only to count appointments, the fields are random case reference, date, scheduled slot, arrival status and completed/redirected outcome. A manager preparing a weekly total uses aggregate counts rather than names or contact details. A mistaken outcome is corrected with a recorded reason and date.",
+        "A practice form requests name, phone, home address, medical notes and arrival status solely to count visits. Redesign this as a fictional minimal register and describe a safe correction procedure.",
+        "Use a fictional case reference, date, slot and arrival/completion status. A separate approved system handles any legitimately required individual information. Corrections should retain an authorized history and avoid silently overwriting the original record."
+      ],
+      [
+        "Measure a service improvement",
+        "Choose a clear operational question and a metric with a documented numerator, denominator and time period. A rate is useful only if the compared groups are defined consistently. Missing values must be recorded as missing, not automatically treated as zero. Use aggregate fictional data and distinguish observation from cause. Do not make a clinical recommendation from an administrative metric.",
+        "A fictional service desk logged 24 arrivals on Monday and 18 were completed by the agreed time. The completion rate is 18 ÷ 24 = 75%. On Tuesday, 15 of 20 were completed (75%). The same rate does not imply the same staffing need or waiting time; the volumes differ.",
+        "A fictional desk recorded 30 arrivals, 21 completed by the target time and 3 unresolved records. Calculate the confirmed completion rate using all arrivals, then explain why the unresolved records matter.",
+        "The confirmed completion rate is 21 ÷ 30 = 70%. The three unresolved outcomes should be reported separately and checked; they may affect the final result. Avoid claiming the process improved without comparable evidence."
+      ]
+    ],
+    "project": "Build a fictional administrative service improvement portfolio: a process map, a minimal records-register template, an aggregate report comparing two fictional days, and a one-page improvement proposal. Review: workflow clarity (25%), responsible fictional records handling (30%), correct measures (25%), feasible improvement and escalation plan (20%). Do not include real patient or student information."
+  },
+  {
+    "slug": "career-placement",
+    "title": "Career readiness & supervised placement",
+    "intro": "Turn your learning into evidence for internships, supervised placements and early-career opportunities.",
+    "outcomes": "Prepare a truthful one-page CV, practise a structured interview response and develop an achievable placement learning plan.",
+    "lessons": [
+      [
+        "Build a truthful evidence-led CV",
+        "Begin with the opportunity's actual requirements. Organize your CV with contact information you choose to share, relevant education, skills demonstrated through work or projects, and concrete experience. Replace unsupported adjectives with specific evidence. Distinguish tasks you observed from tasks you performed under supervision. Do not claim licences, certifications or experience you do not possess.",
+        "A fictional student completed a class spreadsheet project and supported a team presentation. Instead of writing 'expert data analyst', the student writes 'organised a fictional 40-row dataset, checked missing values, and presented three summary measures as part of a graded class project.'",
+        "Rewrite 'I am hardworking, experienced and good at everything' into two truthful bullet points using an imaginary group project and a documented learning activity.",
+        "A strong bullet names the action, context and evidence: 'Coordinated deadlines for a three-person class presentation and submitted the agreed slides on time'; 'Completed a practice spreadsheet using fictional records and checked totals against the source.' Use only experiences you can substantiate."
+      ],
+      [
+        "Answer interview questions with evidence",
+        "Use situation, task, action and result to structure an answer. Keep the context brief, explain your own responsibility, describe a concrete action and give an honest outcome or lesson. When the result is not measurable, describe what changed or what you learnt. Be clear about supervision and never disclose identifiable details from someone else's experience.",
+        "Question: tell us about a time you resolved a team disagreement. A fictional candidate briefly explains a disagreement over deadlines, their role in organizing the work, how they asked the team to agree on priorities, and the result: the team produced a shared plan and identified one unresolved issue for the tutor.",
+        "Prepare a four-part answer to 'Tell us about a mistake and what you learnt' using an imaginary coursework example. Include what you did to correct it and how you would prevent recurrence.",
+        "A good answer takes responsibility for a specific mistake, describes a correction, names a realistic preventive habit and avoids blaming someone else or inventing a dramatic success."
+      ],
+      [
+        "Plan a supervised learning placement",
+        "A placement is a chance to develop observable skills under the host's approved supervision and within the permitted scope. Agree objectives, responsible supervisor, evidence of achievement and review dates at the start. Record questions and reflection without exposing private records. If a task is outside your training or authorization, ask the assigned supervisor before acting. Never present a learning portfolio as a professional licence.",
+        "A fictional student aims to improve administrative reporting. In week one, they review approved reporting templates. In week two, they practise with synthetic data. In week three, they present an aggregate practice report to their supervisor and request feedback. Their evidence is the approved fictional report and feedback summary.",
+        "Create a four-week learning plan with three specific, observable goals, a named fictional supervisor role, review dates and a way to note progress without personal data.",
+        "An effective plan has measurable tasks, clear review dates, authorized supervision and a reflection on what remains to learn. It includes a process for requesting clarification rather than undertaking unsupervised tasks."
+      ]
+    ],
+    "project": "Create an early-career portfolio containing a truthful draft CV, three practice interview responses, a four-week supervised placement learning plan and a self-review. Review: evidence and accuracy (30%), clarity of communication (25%), feasible supervised learning plan (30%), reflection and privacy (15%). Save privately and seek feedback; no placement or employment is guaranteed."
   }
 ] as const;
+
