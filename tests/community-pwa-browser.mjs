@@ -153,7 +153,8 @@ try{
   await page.getByRole('button',{name:'Next: try it yourself →',exact:true}).click();
   await page.getByRole('button',{name:'20',exact:true}).click();
   await waitText('.learner-feedback','Well done!');
-  await page.getByRole('navigation',{name:'Classroom navigation'}).getByRole('link',{name:/All classes/}).click();
+  await page.getByRole('link',{name:'Exit class',exact:true}).click();
+  await waitText('.school-section-heading h2','Choose your classroom');
   await page.getByRole('link',{name:'Browse all resources',exact:true}).click();
   await waitText('#lesson-count','9422');
   await page.locator('#grade-select').selectOption('SS 3');
