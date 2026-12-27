@@ -1,3 +1,4 @@
+import { requestedCommunityEntry } from "./community-entry-policy.js";
 // Keep gateway navigation available even when Firebase cannot load.
 const tabs = [...document.querySelectorAll("[data-tab-target]")];
 
@@ -40,3 +41,18 @@ function selectFromLocation() {
 }
 selectFromLocation();
 window.addEventListener("hashchange", selectFromLocation);
+
+const entry=requestedCommunityEntry(location.search);
+if(entry){
+  const title=document.getElementById("community-entry-title");
+  const description=document.getElementById("community-entry-description");
+  const back=document.getElementById("community-entry-back");
+  if(title&&description&&back){
+    document.body.dataset.communityEntry="true";
+    title.textContent="Enter "+entry.label+".";
+    description.textContent="Sign in with your existing SpeakOut account, or create one if you’re new. Once approved, one account lets you continue across Community services.";
+    back.href=new URL("../"+entry.back,import.meta.url).href;
+    back.hidden=false;
+    document.getElementById("community-entry-new")?.removeAttribute("hidden");
+  }
+}

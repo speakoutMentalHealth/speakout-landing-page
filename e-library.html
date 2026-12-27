@@ -164,6 +164,7 @@
 <section class="library-footer-card"><aside class="catalog-jump" aria-label="More learning options"><div class="container panel"><div><span class="label">For authors</span><h2>Give your words a home.</h2><p>Submit your book for editorial and rights review, or discover more learning resources.</p></div><div class="library-hero-actions"><a class="btn softBtn" href="submit-book.html">Submit your book</a><a class="btn ghost" href="speakhub.html">Explore courses</a><a class="btn ghost" href="pages/student-reading-collections.html">Free reading collections</a><a class="btn ghost" href="learning-hub.html">Learning Hub</a><a class="btn ghost" href="my-learning.html#materials">Class materials</a><a class="btn ghost" href="my-courses.html">My courses</a><a class="btn ghost" id="bookstorePilotLink" href="bookstore-pilot.html" hidden>Staging bookstore pilot</a></div></div></aside></section>
 </main><footer class="footer"><div class="container"><span>SpeakOut Mental Health Outreach · The E-Library</span><nav aria-label="Library footer"><a class="cs-community-link" href="community.html">SpeakOut Community</a><a href="entrances/library.html">Library department</a><a href="portal.html">Portal</a><a href="pages/privacy.html">Privacy</a><a href="pages/contact.html">Contact</a><a href="pages/donate.html">Support us</a></nav></div></footer>
 <script type="module">
+import { libraryShelfSignIn } from "./js/library-return.js?v=20261227-single-session";
 import { isPublicBook } from "./js/content-visibility.js";
 import { libraryAccess } from "./js/library-access-policy.js";
 import { libraryCoverUrl, libraryWebUrl, libraryReadingUrl, hasLibraryReaderContent } from "./js/library-content.js";
@@ -413,16 +414,23 @@ function relatedCategories(){
 function refreshAccountButtons(){
   for(const [id,mode] of [["accountShelfBooks","account"],["historyShelfBooks","history"],["relatedShelfBooks","related"]])byId(id).setAttribute("aria-pressed",String(accountView===mode));
 }
+function clearPersonalShelf(message){
+  personalEpoch++;accountUid=null;accountRows.clear();historyRows.clear();
+  if(dialog.open||shelfOrigin||closing||shelfFlight)finishShelfClose();
+  showSavedShelf(false);
+  byId("savedShelfStatus").textContent=message;
+}
 async function personalModule(){
   const [{auth},{onAuthStateChanged},m]=await Promise.all([import("./firebase-config.js"),import("https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js"),import("./js/library-personal.js")]);
   accountAuth=auth;
   if(!accountWatch)accountWatch=onAuthStateChanged(auth,user=>{
     if(accountUid&&user?.uid!==accountUid){
-      personalEpoch++;accountUid=null;accountRows.clear();historyRows.clear();accountView="";refreshAccountButtons();showSavedShelf(false);byId("savedShelfStatus").textContent="Account changed. Personal library cleared from this page.";
-      if(dialog.open)closeShelfBook();
+      clearPersonalShelf("Account changed. Personal library cleared from this page.");
     }
   });
-  if(!auth.currentUser)throw Error("Sign in with an approved account to use your account library.");
+  // A restored Firebase session is asynchronous on a new department/page.
+  await auth.authStateReady();
+  if(!auth.currentUser)throw Object.assign(Error("Sign in with an approved account to use your account library."),{code:"member-sign-in-required"});
   accountUid=auth.currentUser.uid;
   return m;
 }
@@ -431,13 +439,15 @@ async function openAccountShelf(mode){
   byId("savedShelfStatus").textContent="Loading account library…";
   try{
     const m=await personalModule();
+    if(epoch!==personalEpoch)return;
+    const uid=accountUid;
     const rows=mode==="history"?await m.loadReadingHistory():(await m.loadPersonalShelf()).rows;
-    if(epoch!==personalEpoch||accountAuth?.currentUser?.uid!==accountUid)return;
+    if(epoch!==personalEpoch||!uid||accountAuth?.currentUser?.uid!==uid)return;
     if(mode==="history")historyRows=new Map(rows.map(r=>[r.id,r]));
     else accountRows=new Map(rows.filter(r=>r.favorite===true||r.sectionId).map(r=>[r.id,r]));
     savedOnly=false;accountView=mode;refreshAccountButtons();byId("allShelfBooks").setAttribute("aria-pressed","false");byId("savedShelfBooks").setAttribute("aria-pressed","false");shown=pageSize;render();
     byId("savedShelfStatus").textContent=mode==="history"?"Your saved reading history":"Your private account library (up to 200 entries)";
-  }catch(e){if(epoch===personalEpoch)byId("savedShelfStatus").textContent=e.message||"Could not load account library.";}
+  }catch(e){if(epoch===personalEpoch){if(e.code==="member-sign-in-required"){location.assign(libraryShelfSignIn(mode));return;}byId("savedShelfStatus").textContent=e.message||"Could not load account library.";}}
 }
 byId("accountShelfBooks").addEventListener("click",()=>void openAccountShelf("account"));
 byId("historyShelfBooks").addEventListener("click",()=>void openAccountShelf("history"));
@@ -518,7 +528,8 @@ function openShelfBook(book, origin) {
           const url=new URL(a.href,location.href);
           if(url.origin===location.origin&&url.pathname===new URL("e-library.html",location.href).pathname){event.preventDefault();closeShelfBook();return;}
           // Keep account/payment actions out of nested frames; the normal route handles them.
-          if(url.origin===location.origin&&["auth.html","payment-history.html","payment-request.html"].includes(url.pathname.split("/").pop())){a.target="_blank";a.rel="noopener noreferrer";}
+          if(url.origin===location.origin&&url.pathname.split("/").pop()==="auth.html"){event.preventDefault();location.assign(url.href);return;}
+          if(url.origin===location.origin&&["payment-history.html","payment-request.html"].includes(url.pathname.split("/").pop())){a.target="_blank";a.rel="noopener noreferrer";}
         });
         doc.addEventListener("keydown",event=>{if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();closeShelfBook();}});
       }catch{/* A navigated external frame is never inspected. */}
@@ -617,12 +628,21 @@ grid.addEventListener("click",event=>{
   if(book)openShelfBook(book,spine);
 });
 
+// A restored back/forward page must not reveal the previous learner's shelf.
+if(typeof window!=="undefined")window.addEventListener("pagehide",()=>{
+  if(accountUid||accountView||dialog.open)clearPersonalShelf("Personal library cleared. Open your account shelf to continue.");
+  else personalEpoch++;
+});
+if(typeof window!=="undefined")window.addEventListener("pageshow",event=>{
+  if(event.persisted&&accountUid&&accountAuth?.currentUser?.uid!==accountUid)clearPersonalShelf("Account changed. Personal library cleared from this page.");
+});
 // Deep links only select existing client-side views; they never grant book access.
 if(typeof location!=="undefined"&&typeof URLSearchParams!=="undefined"){
   const initialView=new URLSearchParams(location.search);
   if(["free","members","paid"].includes(initialView.get("access")))access.value=initialView.get("access");
   if(initialView.get("view")==="covers")setShelfView(false);
   if(initialView.get("saved")==="1")showSavedShelf(true);
+  if(["account","history"].includes(initialView.get("view")))void openAccountShelf(initialView.get("view"));
 }
 void loadBooks();
 </script><div aria-label="Quick actions" class="so-mobile-actions"><a class="secondary" href="pages/contact.html">Contact SpeakOut</a><a class="primary" href="pages/donate.html">Support the Mission</a></div><script type="module" src="js/account-controls.js"></script>

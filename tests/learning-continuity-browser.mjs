@@ -1,3 +1,4 @@
+import {approvedEntryFixture} from './fixtures/community-entry-approved.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 const root=process.env.COMMUNITY_UI_BASE_URL||'http://127.0.0.1:8176';
@@ -6,6 +7,7 @@ try{
  for(const width of [320,390,1440]){
   const page=await browser.newPage({viewport:{width,height:850}});
   await page.route('https://**/*',route=>route.abort());
+  await approvedEntryFixture(page);
   async function open(path){await page.goto(root+'/'+path,{waitUntil:'domcontentloaded'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' overflow at '+width);}
   await open('learning-hub.html');
   const nav=()=>page.getByRole('navigation',{name:'Learning department navigation'});
@@ -21,7 +23,7 @@ try{
   assert.equal(await page.locator('.school-wing-grid a').count(),4);
   assert.equal(await page.locator('#catalogue').isVisible(),false);
   assert.equal(await campus().getByRole('link',{name:'Classrooms',exact:true}).getAttribute('aria-current'),'page');
-  await page.locator('.school-wing-grid a[href*="primary"]').click();
+  await page.locator('[data-community-entry="primary"][data-entry-session="approved"]').click();
   await page.waitForURL('**/community-school-primary.html');
   assert.equal(await campus().getByRole('link',{name:'Classrooms',exact:true}).count(),1);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'primary overflow at '+width);

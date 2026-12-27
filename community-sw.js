@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v27'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v29'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -12,7 +12,7 @@ const SHELL_PATHS = Object.freeze([
   'images/pwa/icon-192.png','images/pwa/icon-512.png','images/pwa/icon-maskable-512.png','images/pwa/apple-touch-icon.png'
 ]);
 const LEARNING_PATHS = Object.freeze([
-  'community-curriculum.html','community-classroom.html','community-school-nursery.html','community-school-primary.html','community-school-junior.html','community-school-senior.html','images/speakout-school-corridor.webp','images/speakout-classroom-interiors.webp','css/pages/campus-journey.css','css/pages/community-journey-system.css','css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
+  'js/community-entry-links.js','js/community-entry-policy.js','js/profile-approval.js','community-curriculum.html','community-classroom.html','community-school-nursery.html','community-school-primary.html','community-school-junior.html','community-school-senior.html','images/speakout-school-corridor.webp','images/speakout-classroom-interiors.webp','css/pages/campus-journey.css','css/pages/community-journey-system.css','css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
   'early-years-counting-pack.html','primary-home-learning-packs.html','upper-primary-home-learning-packs.html','junior-secondary-home-learning-packs.html','senior-secondary-home-learning-packs.html',
   'primary-science-home-learning-packs.html','secondary-science-home-learning-packs.html','social-civic-home-learning-packs.html',
   'css/pages/community-access.css','js/community-access.js','js/community-access-packs.js',
@@ -62,6 +62,7 @@ const pathwayReleaseUrls = new Set(['css/pages/community-curriculum.css','js/com
 const LEARNER_QUERY='?v=20261226-learner1';
 const SCHOOL_QUERY='?v=20261226-school1';
 const PLAYER_QUERY='?v=20261226-player1';
+const FOCUS_QUERY='?v=20261227-focus1';
 const playerUrls=new Set(['css/pages/community-classroom.css','js/community-classroom.js'].map(path=>new URL(path,SCOPE).href));
 const learnerUrls=new Set(['css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js'].map(path=>new URL(path,SCOPE).href));
 function cacheFor(request){
@@ -77,7 +78,7 @@ function cacheFor(request){
   if(url.origin!==SCOPE.origin)return null;
   if(url.search){
     const clean=url.origin+url.pathname;
-    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean))&&!((url.search===LEARNER_QUERY||url.search===SCHOOL_QUERY)&&learnerUrls.has(clean))&&!(url.search===PLAYER_QUERY&&playerUrls.has(clean)))return null;
+    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean))&&!((url.search===LEARNER_QUERY||url.search===SCHOOL_QUERY)&&learnerUrls.has(clean))&&!((url.search===PLAYER_QUERY||url.search===FOCUS_QUERY)&&playerUrls.has(clean)))return null;
     url.search='';
   }
   if(shellUrls.has(url.href))return {name:SHELL,url:url.href};
