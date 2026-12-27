@@ -19,6 +19,10 @@ async function run() {
     });
     for (const path of ["community.html","school-without-walls.html","community-school-partners.html"]) {
       await publicPath.goto(origin+"/"+path);
+      if(path==="community.html"){
+        await publicPath.locator('.feature[href="school-without-walls.html"]').click();
+        await publicPath.waitForURL("**/school-without-walls.html");
+      }
       const link=publicPath.getByRole("link",{name:/National Talent Discovery/});
       assert.equal(await link.count(),1);
       await link.click();

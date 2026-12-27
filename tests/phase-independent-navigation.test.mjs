@@ -21,7 +21,7 @@ test('Each department has four direct URLs and complete original content by topi
   const pages=['','-resources','-activity','-related'];
   for(const page of pages){
    const path='entrances/'+s+page+'.html',c=read(path);
-   for(const t of pages)assert.ok(c.includes('href="'+s+t+'.html"'),path+' '+t);
+   for(const t of pages){const canonical=JSON.parse(read('data/community-journey-map.json')).canonicalDepartments[s];const target=t===''&&page!==''&&canonical!=='entrances/'+s+'.html'?'../'+canonical:s+t+'.html';assert.ok(c.includes('href="'+target+'"'),path+' '+t);}
    assert.equal((c.match(/<h1\b/g)||[]).length,1,path);
    assert.equal((c.match(/class="station-card"/g)||[]).length,page==='-activity'?3:0,path);
    assert.equal((c.match(/class="resource-card"/g)||[]).length,page==='-resources'?6:0,path);

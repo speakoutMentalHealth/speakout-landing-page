@@ -1,0 +1,680 @@
+{
+  "version": 1,
+  "root": "community.html",
+  "canonicalDepartments": {
+    "reception": "entrances/reception.html",
+    "academy": "school-without-walls.html",
+    "library": "library-welcome.html",
+    "children": "entrances/children.html",
+    "wellbeing": "mindcheck-community.html",
+    "welfare": "community-welfare.html",
+    "media": "community-media.html",
+    "events": "community-events.html",
+    "contribution": "community-contribution.html",
+    "recreation": "entrances/recreation.html"
+  },
+  "aliases": {
+    "digital-school.html": {
+      "target": "community-curriculum.html",
+      "preserve": "existing validated stage-hash resolver"
+    },
+    "learning/e-library.html": {
+      "target": "e-library.html"
+    },
+    "learning/library.html": {
+      "target": "e-library.html"
+    },
+    "learning/my-library.html": {
+      "target": "e-library.html"
+    },
+    "my-library.html": {
+      "target": "e-library.html"
+    },
+    "parent-library.html": {
+      "target": "e-library.html"
+    },
+    "student-library.html": {
+      "target": "e-library.html"
+    },
+    "teacher-library.html": {
+      "target": "e-library.html"
+    }
+  },
+  "routes": {
+    "community.html": {
+      "label": "Community",
+      "parent": null,
+      "kind": "destination"
+    },
+    "community-departments.html": {
+      "label": "Find a department",
+      "parent": "community.html",
+      "kind": "directory"
+    },
+    "school-without-walls.html": {
+      "label": "School Campus",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "library-welcome.html": {
+      "label": "Community Library",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-skills.html": {
+      "label": "Skills & entrepreneurship",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "mindcheck-community.html": {
+      "label": "MindCheck & wellbeing",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-school-partners.html": {
+      "label": "School Management",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-welfare.html": {
+      "label": "Community Welfare",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-digital-inclusion.html": {
+      "label": "Digital Inclusion",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-contribution.html": {
+      "label": "Volunteering",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-media.html": {
+      "label": "Media",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-events.html": {
+      "label": "Events",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "entrances/children.html": {
+      "label": "Children & families",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "entrances/recreation.html": {
+      "label": "Recreation",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "entrances/reception.html": {
+      "label": "Welcome guide",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-passport.html": {
+      "label": "Passport",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-account.html": {
+      "label": "Account",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-campus.html": {
+      "label": "Future campus",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-access.html": {
+      "label": "Community Access Mode",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-offline.html": {
+      "label": "Offline learning",
+      "parent": "community.html",
+      "kind": "destination"
+    },
+    "community-curriculum.html": {
+      "label": "Classrooms",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "campus-tertiary.html": {
+      "label": "Tertiary & professional studies",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "virtual-labs.html": {
+      "label": "Virtual laboratories",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "guided-study-studio.html": {
+      "label": "Guided study",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "community-learning-centre.html": {
+      "label": "Learning centres",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-pathways.html": {
+      "label": "Curriculum planning",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-departments.html": {
+      "label": "Campus departments",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-vision.html": {
+      "label": "Education vision",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "learning-hub.html": {
+      "label": "Study services",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "learning-resources.html": {
+      "label": "Resource shelf",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "talent-school-start.html": {
+      "label": "National Talent Discovery",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-department-exams.html": {
+      "label": "Examinations",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-department-institutions.html": {
+      "label": "Institutional education",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-department-wellbeing.html": {
+      "label": "Student wellbeing",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-department-finance.html": {
+      "label": "Education funding",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-department-playground.html": {
+      "label": "Play and learning",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "education-volunteer-centre.html": {
+      "label": "Educator volunteering",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "community-academic-preview.html": {
+      "label": "Academic preview",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "national-curriculum.html": {
+      "label": "Curriculum reference",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "educator-ai-readiness.html": {
+      "label": "Educator AI readiness",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "teacher-learning-toolkit.html": {
+      "label": "Teacher toolkit",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "parent-learning-planner.html": {
+      "label": "Parent learning planner",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "educator-contributors.html": {
+      "label": "Educator contributions",
+      "parent": "school-without-walls.html",
+      "kind": "section"
+    },
+    "community-school-nursery.html": {
+      "label": "Nursery",
+      "parent": "community-curriculum.html",
+      "kind": "section"
+    },
+    "community-school-primary.html": {
+      "label": "Primary",
+      "parent": "community-curriculum.html",
+      "kind": "section"
+    },
+    "community-school-junior.html": {
+      "label": "Junior Secondary",
+      "parent": "community-curriculum.html",
+      "kind": "section"
+    },
+    "community-school-senior.html": {
+      "label": "Senior Secondary",
+      "parent": "community-curriculum.html",
+      "kind": "section"
+    },
+    "community-classroom.html": {
+      "label": "My classroom",
+      "parent": "community-curriculum.html",
+      "kind": "section"
+    },
+    "community-member-classroom.html": {
+      "label": "My private classroom",
+      "parent": "community-curriculum.html",
+      "kind": "protected"
+    },
+    "community-member-curriculum.html": {
+      "label": "My Study Space",
+      "parent": "community-curriculum.html",
+      "kind": "protected"
+    },
+    "virtual-lab-activity.html": {
+      "label": "Lab activity",
+      "parent": "virtual-labs.html",
+      "kind": "section"
+    },
+    "digital-classroom.html": {
+      "label": "Curriculum reference classroom",
+      "parent": "education-pathways.html",
+      "kind": "section"
+    },
+    "digital-subject.html": {
+      "label": "Subject reference",
+      "parent": "education-pathways.html",
+      "kind": "section"
+    },
+    "home-learning.html": {
+      "label": "Home learning",
+      "parent": "learning-hub.html",
+      "kind": "section"
+    },
+    "learning-resource-catalog.html": {
+      "label": "External resource catalogue",
+      "parent": "learning-hub.html",
+      "kind": "section"
+    },
+    "home-learning-progress.html": {
+      "label": "Home learning progress",
+      "parent": "home-learning.html",
+      "kind": "section"
+    },
+    "e-library.html": {
+      "label": "Book catalogue",
+      "parent": "library-welcome.html",
+      "kind": "section"
+    },
+    "used-books-sharing.html": {
+      "label": "Shared books",
+      "parent": "library-welcome.html",
+      "kind": "section"
+    },
+    "book-details.html": {
+      "label": "Book details",
+      "parent": "e-library.html",
+      "kind": "section"
+    },
+    "book-reader.html": {
+      "label": "Read a book",
+      "parent": "e-library.html",
+      "kind": "focused"
+    },
+    "pages/academy.html": {
+      "label": "SpeakHub Academy",
+      "parent": "community-skills.html",
+      "kind": "section"
+    },
+    "speakhub.html": {
+      "label": "Member courses",
+      "parent": "community-skills.html",
+      "kind": "section"
+    },
+    "pages/academy-courses.html": {
+      "label": "Course catalogue",
+      "parent": "pages/academy.html",
+      "kind": "section"
+    },
+    "pages/academy-source-resources.html": {
+      "label": "Course resources",
+      "parent": "pages/academy.html",
+      "kind": "section"
+    },
+    "course-details.html": {
+      "label": "Course details",
+      "parent": "speakhub.html",
+      "kind": "section"
+    },
+    "course-player.html": {
+      "label": "Course player",
+      "parent": "speakhub.html",
+      "kind": "focused"
+    },
+    "school-commercial.html": {
+      "label": "School agreements",
+      "parent": "community-school-partners.html",
+      "kind": "protected"
+    },
+    "community-enrolment-pilot.html": {
+      "label": "Pilot enrolment",
+      "parent": "community-school-partners.html",
+      "kind": "section"
+    },
+    "talent.html": {
+      "label": "Competition workspace",
+      "parent": "talent-school-start.html",
+      "kind": "section"
+    },
+    "talent-study.html": {
+      "label": "Study and practice",
+      "parent": "talent-school-start.html",
+      "kind": "section"
+    },
+    "hall-of-fame.html": {
+      "label": "Hall of Fame",
+      "parent": "talent-school-start.html",
+      "kind": "section"
+    },
+    "talent-practice-library.html": {
+      "label": "Practice library",
+      "parent": "talent-study.html",
+      "kind": "section"
+    },
+    "exams.html": {
+      "label": "Authorized CBT",
+      "parent": "education-department-exams.html",
+      "kind": "section"
+    },
+    "community-kiddies.html": {
+      "label": "Family media",
+      "parent": "entrances/children.html",
+      "kind": "section"
+    },
+    "entrances/reception-resources.html": {
+      "label": "Practical resources",
+      "parent": "entrances/reception.html",
+      "kind": "guide"
+    },
+    "entrances/reception-activity.html": {
+      "label": "Practice activity",
+      "parent": "entrances/reception.html",
+      "kind": "guide"
+    },
+    "entrances/reception-related.html": {
+      "label": "Related information",
+      "parent": "entrances/reception.html",
+      "kind": "guide"
+    },
+    "entrances/academy.html": {
+      "label": "Orientation guide",
+      "parent": "school-without-walls.html",
+      "kind": "guide"
+    },
+    "entrances/academy-resources.html": {
+      "label": "Practical resources",
+      "parent": "school-without-walls.html",
+      "kind": "guide"
+    },
+    "entrances/academy-activity.html": {
+      "label": "Practice activity",
+      "parent": "school-without-walls.html",
+      "kind": "guide"
+    },
+    "entrances/academy-related.html": {
+      "label": "Related information",
+      "parent": "school-without-walls.html",
+      "kind": "guide"
+    },
+    "entrances/library.html": {
+      "label": "Orientation guide",
+      "parent": "library-welcome.html",
+      "kind": "guide"
+    },
+    "entrances/library-resources.html": {
+      "label": "Practical resources",
+      "parent": "library-welcome.html",
+      "kind": "guide"
+    },
+    "entrances/library-activity.html": {
+      "label": "Practice activity",
+      "parent": "library-welcome.html",
+      "kind": "guide"
+    },
+    "entrances/library-related.html": {
+      "label": "Related information",
+      "parent": "library-welcome.html",
+      "kind": "guide"
+    },
+    "entrances/children-resources.html": {
+      "label": "Practical resources",
+      "parent": "entrances/children.html",
+      "kind": "guide"
+    },
+    "entrances/children-activity.html": {
+      "label": "Practice activity",
+      "parent": "entrances/children.html",
+      "kind": "guide"
+    },
+    "entrances/children-related.html": {
+      "label": "Related information",
+      "parent": "entrances/children.html",
+      "kind": "guide"
+    },
+    "entrances/wellbeing.html": {
+      "label": "Orientation guide",
+      "parent": "mindcheck-community.html",
+      "kind": "guide"
+    },
+    "entrances/wellbeing-resources.html": {
+      "label": "Practical resources",
+      "parent": "mindcheck-community.html",
+      "kind": "guide"
+    },
+    "entrances/wellbeing-activity.html": {
+      "label": "Practice activity",
+      "parent": "mindcheck-community.html",
+      "kind": "guide"
+    },
+    "entrances/wellbeing-related.html": {
+      "label": "Related information",
+      "parent": "mindcheck-community.html",
+      "kind": "guide"
+    },
+    "entrances/welfare.html": {
+      "label": "Orientation guide",
+      "parent": "community-welfare.html",
+      "kind": "guide"
+    },
+    "entrances/welfare-resources.html": {
+      "label": "Practical resources",
+      "parent": "community-welfare.html",
+      "kind": "guide"
+    },
+    "entrances/welfare-activity.html": {
+      "label": "Practice activity",
+      "parent": "community-welfare.html",
+      "kind": "guide"
+    },
+    "entrances/welfare-related.html": {
+      "label": "Related information",
+      "parent": "community-welfare.html",
+      "kind": "guide"
+    },
+    "entrances/media.html": {
+      "label": "Orientation guide",
+      "parent": "community-media.html",
+      "kind": "guide"
+    },
+    "entrances/media-resources.html": {
+      "label": "Practical resources",
+      "parent": "community-media.html",
+      "kind": "guide"
+    },
+    "entrances/media-activity.html": {
+      "label": "Practice activity",
+      "parent": "community-media.html",
+      "kind": "guide"
+    },
+    "entrances/media-related.html": {
+      "label": "Related information",
+      "parent": "community-media.html",
+      "kind": "guide"
+    },
+    "entrances/events.html": {
+      "label": "Orientation guide",
+      "parent": "community-events.html",
+      "kind": "guide"
+    },
+    "entrances/events-resources.html": {
+      "label": "Practical resources",
+      "parent": "community-events.html",
+      "kind": "guide"
+    },
+    "entrances/events-activity.html": {
+      "label": "Practice activity",
+      "parent": "community-events.html",
+      "kind": "guide"
+    },
+    "entrances/events-related.html": {
+      "label": "Related information",
+      "parent": "community-events.html",
+      "kind": "guide"
+    },
+    "entrances/contribution.html": {
+      "label": "Orientation guide",
+      "parent": "community-contribution.html",
+      "kind": "guide"
+    },
+    "entrances/contribution-resources.html": {
+      "label": "Practical resources",
+      "parent": "community-contribution.html",
+      "kind": "guide"
+    },
+    "entrances/contribution-activity.html": {
+      "label": "Practice activity",
+      "parent": "community-contribution.html",
+      "kind": "guide"
+    },
+    "entrances/contribution-related.html": {
+      "label": "Related information",
+      "parent": "community-contribution.html",
+      "kind": "guide"
+    },
+    "entrances/recreation-resources.html": {
+      "label": "Practical resources",
+      "parent": "entrances/recreation.html",
+      "kind": "guide"
+    },
+    "entrances/recreation-activity.html": {
+      "label": "Practice activity",
+      "parent": "entrances/recreation.html",
+      "kind": "guide"
+    },
+    "entrances/recreation-related.html": {
+      "label": "Related information",
+      "parent": "entrances/recreation.html",
+      "kind": "guide"
+    },
+    "learning-resources/so-res-academy-climate-and-water-v1.html": {
+      "label": "The journey of water",
+      "parent": "learning-resources.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-academy-fraction-market-v1.html": {
+      "label": "Fraction market: equal shares",
+      "parent": "learning-resources.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-academy-ratio-and-rate-v1.html": {
+      "label": "Rates and proportional reasoning",
+      "parent": "learning-resources.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-academy-reading-for-evidence-v1.html": {
+      "label": "Read, infer and prove",
+      "parent": "learning-resources.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-community-community-goal-v1.html": {
+      "label": "Personal growth: a seven-day experiment",
+      "parent": "community-contribution.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-community-family-conversation-v1.html": {
+      "label": "A family listening routine",
+      "parent": "community-contribution.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-community-mentor-meeting-v1.html": {
+      "label": "A first mentorship meeting",
+      "parent": "community-contribution.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-community-volunteer-action-v1.html": {
+      "label": "Plan a small volunteer project",
+      "parent": "community-contribution.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-library-copyright-reading-v1.html": {
+      "label": "Responsible reading and sharing",
+      "parent": "library-welcome.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-library-note-taking-v1.html": {
+      "label": "Make notes you can use",
+      "parent": "library-welcome.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-library-reading-circle-v1.html": {
+      "label": "Community reading circle kit",
+      "parent": "library-welcome.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-library-source-checker-v1.html": {
+      "label": "The source-checker&#x27;s pocket reference",
+      "parent": "library-welcome.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-skills-customer-discovery-v1.html": {
+      "label": "Interview users before building",
+      "parent": "community-skills.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-skills-git-collaboration-v1.html": {
+      "label": "GitHub for beginners: work in versions",
+      "parent": "community-skills.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-skills-portfolio-plan-v1.html": {
+      "label": "Build your first personal portfolio",
+      "parent": "community-skills.html",
+      "kind": "resource"
+    },
+    "learning-resources/so-res-skills-spreadsheet-budget-v1.html": {
+      "label": "A practical spreadsheet budget",
+      "parent": "community-skills.html",
+      "kind": "resource"
+    }
+  }
+}

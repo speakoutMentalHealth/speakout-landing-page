@@ -1,0 +1,45 @@
+/* Opt-in Community journey system. The lesson/reader and private gates retain their own chrome. */
+body[data-journey-page] {
+  --journey-paper:#fffdf7; --journey-ink:#21372f; --journey-muted:#4a6056;
+  --journey-line:#cbd8ce; --journey-accent:#176348; --journey-hover:#e9f2e9;
+  --journey-focus:#146951; --journey-shadow:0 12px 30px rgba(23,57,42,.08);
+}
+@media (prefers-color-scheme: dark) {
+  body[data-journey-page] {
+    --journey-paper:#192b28; --journey-ink:#f0f8f2; --journey-muted:#b7cdc1;
+    --journey-line:#546c62; --journey-accent:#adf2cf; --journey-hover:#28433b;
+    --journey-focus:#adf2cf; --journey-shadow:0 10px 28px rgba(0,0,0,.22);
+  }
+}
+html[data-learner-appearance="light"] body[data-journey-page] {
+  --journey-paper:#fffdf7; --journey-ink:#21372f; --journey-muted:#4a6056;
+  --journey-line:#cbd8ce; --journey-accent:#176348; --journey-hover:#e9f2e9; --journey-focus:#146951;
+}
+html[data-learner-appearance="dark"] body[data-journey-page] {
+  --journey-paper:#192b28; --journey-ink:#f0f8f2; --journey-muted:#b7cdc1;
+  --journey-line:#546c62; --journey-accent:#adf2cf; --journey-hover:#28433b; --journey-focus:#adf2cf;
+}
+body[data-journey-page] .so-path {
+  box-sizing:border-box; display:flex; flex-wrap:wrap; align-items:center; gap:0 .5rem;
+  width:min(100%,76rem); max-width:100%; margin:clamp(.6rem,2vw,1.2rem) auto;
+  padding:.25rem clamp(.7rem,2vw,1.15rem); border:1px solid var(--journey-line);
+  border-radius:16px; background:var(--journey-paper); color:var(--journey-ink);
+  box-shadow:var(--journey-shadow); font:600 .875rem/1.4 system-ui,sans-serif;
+}
+body[data-journey-page] .so-path > :is(a,span) {min-width:0; max-width:100%; overflow-wrap:anywhere; padding:.55rem .2rem; color:var(--journey-ink);}
+body[data-journey-page] .so-path > a {display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box; color:var(--journey-accent); text-decoration:underline; text-underline-offset:3px;}
+body[data-journey-page] .so-path > [hidden] {display:none!important;}
+body[data-journey-page] .so-path > :is(a,span):not(:first-child)::before {content:"/"; color:var(--journey-muted); margin-right:.5rem; font-weight:400; text-decoration:none;}
+body[data-journey-page] .so-path > span {font-weight:750;}
+body[data-journey-page] :is(.so-path,.so-journey-toolkit) a:focus-visible {outline:3px solid var(--journey-focus); outline-offset:3px;}
+body[data-journey-page] .so-journey-toolkit {
+  box-sizing:border-box; max-width:76rem; margin:clamp(1.25rem,4vw,3rem) auto;
+  padding:clamp(1rem,3vw,2rem); border-radius:24px; border:1px solid var(--journey-line);
+  background:var(--journey-paper); color:var(--journey-ink); box-shadow:var(--journey-shadow);
+}
+body[data-journey-page] .so-journey-toolkit :is(h2,h3,p,small) {color:var(--journey-ink);}
+body[data-journey-page] .so-journey-toolkit > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem;}
+body[data-journey-page] .so-journey-toolkit a {box-sizing:border-box;display:flex;align-items:center;min-height:48px;padding:.85rem 1rem;border:1px solid var(--journey-line);border-radius:14px;color:var(--journey-accent);background:var(--journey-hover);text-decoration:none;font-weight:650;overflow-wrap:anywhere;}
+body[data-journey-page] .so-journey-toolkit a:hover {text-decoration:underline;}
+@media(max-width:480px){body[data-journey-page] .so-path {border-radius:12px;font-size:.8rem;gap:0 .25rem;}body[data-journey-page] .so-path > :is(a,span):not(:first-child)::before {margin-right:.25rem;}}
+@media(forced-colors:active){body[data-journey-page] :is(.so-path,.so-journey-toolkit,.so-journey-toolkit a){border:1px solid CanvasText;box-shadow:none;} }

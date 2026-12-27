@@ -17,7 +17,7 @@ test('the public web community has the same stable department IDs and destinatio
     const match=cards.find(card=>card[1]===department.id);
     assert.ok(match,`missing ${department.id}`);
     assert.equal(match[1],match[2]);
-    const target=department.web?.replace('https://speakoutmentalhealth.org/','')??'community-campus.html';
+    const target=department.web?.replace('https://speakoutmentalhealth.org/','')??'entrances/recreation.html';
     assert.ok(match[3].includes(`href="${target}"`),`incorrect destination ${department.id}`);
   }
   assert.match(home,/href="community\.html"/);
@@ -35,14 +35,15 @@ test('public directory uses the shared semantic colors and has no separate authe
   assert.equal((html.match(/data-department="/g)||[]).length,10);
 });
 
-test('web department journeys mirror native action labels and related destinations',()=>{
+test('web department journeys expose one canonical entrance without competing service links',()=>{
   for(const department of DEPARTMENTS){
     const card=html.match(new RegExp('<article class="department" id="department-'+department.id+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
     assert.ok(card,department.id);
-    const experience=DEPARTMENT_EXPERIENCE[department.id];
-    const action=experience.action.replaceAll('&','&amp;');
-    assert.ok(card.includes('>'+action+' <span'),department.id);
-    for(const id of experience.related)assert.ok(card.includes('href="entrances/'+id+'.html"'),department.id+' '+id);
+    const primary=[...card.matchAll(/class="department-entrance" href="([^"]+)"/g)];
+    assert.equal(primary.length,1,department.id);
+    const target=department.web?.replace('https://speakoutmentalhealth.org/','')??'entrances/recreation.html';
+    assert.equal(primary[0][1],target,department.id);
+    assert.doesNotMatch(card,/class="service-link"/);
     assert.ok(card.includes('Conceptual facility, not an existing venue.'));
   }
 });
