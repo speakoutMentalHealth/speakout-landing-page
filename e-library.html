@@ -629,11 +629,11 @@ grid.addEventListener("click",event=>{
 });
 
 // A restored back/forward page must not reveal the previous learner's shelf.
-window.addEventListener("pagehide",()=>{
+if(typeof window!=="undefined")window.addEventListener("pagehide",()=>{
   if(accountUid||accountView||dialog.open)clearPersonalShelf("Personal library cleared. Open your account shelf to continue.");
   else personalEpoch++;
 });
-window.addEventListener("pageshow",event=>{
+if(typeof window!=="undefined")window.addEventListener("pageshow",event=>{
   if(event.persisted&&accountUid&&accountAuth?.currentUser?.uid!==accountUid)clearPersonalShelf("Account changed. Personal library cleared from this page.");
 });
 // Deep links only select existing client-side views; they never grant book access.
