@@ -44,6 +44,27 @@ export async function verifiedCandidate(get, uid, schoolId, digest, normalizeReg
 export const talentExam = (root, schoolId, category) => root + "/forms/" + schoolId + "~" + category;
 export const participantPath = (root, uid) => root + "/candidates/" + uid;
 export const admissionPath = (root, uid, slot) => root + "/admissions/" + uid + "~" + slot;
+export const deskReservationPath = (root, deviceId) => root + "/deskReservations/" + talentId(deviceId);
+
+// Reserve one registered workstation at a time. A lease may expire before
+// starting; an in-progress attempt must be submitted or formally collected.
+// This is a server-side occupancy control, not cryptographic proof of presence.
+export async function availableDesk(tx,root,deviceId,schoolId,candidateId,slot,now) {
+  const path=deskReservationPath(root,deviceId), previous=await tx.get(path);
+  if(!previous)return path;
+  if(previous.schoolId!==schoolId || ![1,2].includes(previous.slot) ||
+     !Number.isSafeInteger(previous.expiresAt) || typeof previous.digest!=="string")talentError(409,"Examination workstation reservation requires central review.");
+  const priorCandidate=talentId(previous.candidateId), priorExam=talentId(previous.examId);
+  const priorAttempt=await tx.get("examSchools/"+schoolId+"/exams/"+priorExam+"/attempts/"+priorCandidate);
+  if(priorAttempt){
+    if(!["submitted","graded","approved","released"].includes(priorAttempt.status))talentError(409,"This workstation has an unfinished sitting. Submit or collect it before reassignment.");
+    return path;
+  }
+  const priorAdmission=await tx.get(admissionPath(root,priorCandidate,previous.slot));
+  if(priorAdmission?.digest===previous.digest && priorAdmission.usedAt)talentError(409,"Workstation admission requires central review.");
+  if(previous.expiresAt>now && (priorCandidate!==candidateId || previous.slot!==slot))talentError(409,"This workstation already has a pending admission.");
+  return path;
+}
 
 export const schoolProgrammeDirectory = schoolId => "talentEditions/_programmeDirectory/schools/" + talentId(schoolId) + "/programmes";
 export const invigilatorPath = (root,uid) => root + "/invigilators/" + talentId(uid);
@@ -73,7 +94,7 @@ export async function talentExamAccess({get,exam,examId,schoolId,classLevel,now,
   return {stage,root,forms};
 }
 
-export async function checkTalentAttempt({tx, exam, examId, uid, schoolId, classLevel, key, start, now, digest, enabled}) {
+export async function checkTalentAttempt({tx, exam, examId, uid, schoolId, classLevel, key, start, attempt, now, digest, enabled}) {
   const {category,slot} = exam.talent;
   const {stage,root,forms} = await talentExamAccess({get:tx.get,exam,examId,schoolId,classLevel,now,enabled,requireWindow:start});
   const member = await tx.get(participantPath(root,uid));
@@ -100,6 +121,11 @@ export async function checkTalentAttempt({tx, exam, examId, uid, schoolId, class
   if(stage.controlledNational){
     const venue=device?.venueId && await tx.get(root+"/venues/"+device.venueId);
     if(venue?.active!==true || venue.schoolId!==schoolId || admission.venueId!==device.venueId)talentError(403,"The approved supervised examination venue is inactive.");
+    if(start || attempt?.status==="in_progress"){
+      const seat=await tx.get(deskReservationPath(root,admission.deviceId));
+      if(seat?.schoolId!==schoolId || seat.candidateId!==uid || seat.slot!==slot || seat.examId!==examId || seat.digest!==admission.digest || seat.expiresAt!==admission.expiresAt)
+        talentError(403,"This workstation is not reserved for your supervised sitting.");
+    }
   }
   if (stage.controlledNational && otherAttempt) talentError(409,"Only one official examination sitting is permitted.");
   if (otherAttempt?.status === "in_progress") talentError(409,"Resume or collect your previous attempt before starting another.");
