@@ -3,7 +3,7 @@ import {activeSchool, admissionPath, participantPath, stagePath, talentExam, tal
 import {ANCHORS,CATEGORIES,COLLABORATION,DOMAINS,TEAM,candidateScores,institutionalScore,moderation,ranks,scoringWeights,talentError as fail,validateRubric} from "./talent-scoring.js";
 
 import {validateCompetitionScope, validateFoundationSchool, validateNationalCategories, validateFoundationCategories} from "./talent-scope.js";
-import {normalizeNationalRound,checkNationalSources,schoolInNationalRound,nationalCutoff,sealedReview} from "./talent-progression.js";
+import {normalizeNationalRound,checkNationalSources,schoolInNationalRound,nationalCutoff,sealedReview,nationalPodium} from "./talent-progression.js";
 
 const text = (value, limit, minimum = 1) => {
   if (typeof value !== "string" || value.length > limit || value.trim().length < minimum) fail(400,"Enter valid text.");
@@ -488,7 +488,11 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
             awards.push(type);
           }
           for (const [category, categoryRows] of Object.entries(categoryRanks)) {
-            for (const row of categoryRows) {
+            if(stage.controlledNational && stage.nationalRound?.level==="national"){
+              const podium=nationalPodium(categoryRows);
+              requireThat(podium.status==="determined","Resolve tied national medal positions through independent formal review before releasing awards.");
+              for(const row of podium.awards)award(row.candidateId,row.award);
+            } else for (const row of categoryRows) {
               if (row.rank <= 2) {
                 const prefix = stage.foundationSchool != null ? "School Foundation" : "Category";
                 award(row.candidateId,prefix + (row.rank === 1 ? " champion" : " runner-up"));
@@ -957,6 +961,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     }
     can(central && data.noConflict === true);
     if (action === "correct-collaboration") {
+      requireThat(!stage.controlledNational,"A CBT-only score cannot be changed through a collaboration rubric.",403);
       requireThat(stage.status === "reviewed" && stage.kind === "championship" && appeal?.status === "upheld" &&
         reviews?.pendingCorrections > 0,"A sustained collaboration appeal is required.");
       const official = await tx.get(scorePath(root,"collaboration",target));

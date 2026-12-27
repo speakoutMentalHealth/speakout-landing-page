@@ -76,3 +76,15 @@ export function nationalCutoff(rows,quota,minimum){
 }
 export const sealedReview=review=>review?.sealed===true&&review.hold===false&&review.pendingAppeals===0&&(review.pendingCorrections??0)===0;
 
+
+/** A national medal must be uniquely determined by official examination ranks.
+ * Equal scores at any medal place hold recognition for independent review. */
+export function nationalPodium(rows){
+  check(Array.isArray(rows),"Invalid national podium evidence.");
+  const medals=["National category champion","National category runner-up","National category third place"];
+  const placed=rows.filter(row=>Number.isInteger(row.rank)&&row.rank>=1&&row.rank<=3);
+  const counts=new Map();
+  for(const row of placed)counts.set(row.rank,(counts.get(row.rank)??0)+1);
+  if([...counts.values()].some(count=>count>1))return {status:"tied",awards:[]};
+  return {status:"determined",awards:placed.map(row=>({candidateId:id(row.candidateId),award:medals[row.rank-1]}))};
+}

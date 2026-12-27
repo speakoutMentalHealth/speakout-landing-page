@@ -790,7 +790,7 @@ function administration(stage) {
   }
   structuredAction(advanced,"Seal school results","seal-school",{schoolId,incompleteReviewed:false});
   structuredAction(advanced,"Resolve appeal","resolve-appeal",{candidateId:"",noConflict:false,outcome:"dismissed",decision:""});
-  structuredAction(advanced,"Correct a sustained collaboration appeal","correct-collaboration",{candidateId:"",noConflict:false,
+  if(!stage.controlledNational)structuredAction(advanced,"Correct a sustained collaboration appeal","correct-collaboration",{candidateId:"",noConflict:false,
     scores:{listening:0,contribution:0,inclusion:0,sharedResponsibility:0,constructiveDisagreement:0,adaptability:0},reason:""});
   structuredAction(advanced,"Review talent development nomination","review-referral",{candidateId:"",decision:"follow-up",reason:""});
 

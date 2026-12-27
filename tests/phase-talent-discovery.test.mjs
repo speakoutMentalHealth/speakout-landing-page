@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {examsRoute} from "../workers/platform-api/src/exams.js";
 import {talentRoute} from "../workers/platform-api/src/talent.js";
+import {nationalPodium} from "../workers/platform-api/src/talent-progression.js";
 import {base,digest,memoryStore} from "./exams-fixture.mjs";
 import {COLLABORATION,DEFAULT_WEIGHTS,TEAM,candidateScores,institutionalScore,moderation,ranks} from "../workers/platform-api/src/talent-scoring.js";
 
@@ -571,4 +572,15 @@ test("controlled national qualifier admits all verified candidates at approved p
   await assert.rejects(f.run("admin","delegation",{stageId:r,members:[nomination("learner1"),nomination("learner3")]}),{status:403});
   assert.deepEqual((await f.run("central","sync-qualifiers",{stageId:r,schoolId:"a"})).members,["learner1","learner2"]);
   await f.run("central","advance",{stageId:r,to:"scheduled"});
+});
+
+test("national grand finale awards a unique champion, runner-up and third place; medal ties hold",()=>{
+  const official=[{candidateId:"first",rank:1},{candidateId:"second",rank:2},{candidateId:"third",rank:3},{candidateId:"fourth",rank:4}];
+  assert.deepEqual(nationalPodium(official),{status:"determined",awards:[
+    {candidateId:"first",award:"National category champion"},
+    {candidateId:"second",award:"National category runner-up"},
+    {candidateId:"third",award:"National category third place"}
+  ]});
+  assert.deepEqual(nationalPodium([{candidateId:"first",rank:1},{candidateId:"second",rank:1},{candidateId:"third",rank:3}]),{status:"tied",awards:[]});
+  assert.deepEqual(nationalPodium([...official.slice(0,3),{candidateId:"fourth",rank:3}]),{status:"tied",awards:[]});
 });
