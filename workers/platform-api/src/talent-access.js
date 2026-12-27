@@ -79,23 +79,30 @@ export async function checkTalentAttempt({tx, exam, examId, uid, schoolId, class
   const member = await tx.get(participantPath(root,uid));
   if (member?.schoolId !== schoolId || member.category !== category ||
       member.consentVersion !== stage.consentVersion || member.withdrawn) talentError(403,"This supervised attempt is unavailable.");
-  if (!start) return {extraMinutes:0};
-  if (now < stage.opensAt || now >= stage.closesAt) talentError(409,"The programme stage is outside its scheduled window.");
+  if (!start && !stage.controlledNational) return {extraMinutes:0};
+  if (start && (now < stage.opensAt || now >= stage.closesAt)) talentError(409,"The programme stage is outside its scheduled window.");
   const path = admissionPath(root,uid,slot);
   const admission = await tx.get(path);
-  if (!admission || admission.usedAt || admission.expiresAt <= now || admission.examId !== examId ||
-      typeof key !== "string" || !/^[a-f0-9-]{36}$/.test(key) || admission.digest !== await digest(path + ":" + key)) {
+  if (!admission || admission.examId !== examId || (start ?
+      (admission.usedAt || admission.expiresAt <= now || typeof key !== "string" || !/^[a-f0-9-]{36}$/.test(key) || admission.digest !== await digest(path + ":" + key)) :
+      !admission.usedAt)) {
     talentError(403,"A current admission code from the invigilator is required.");
   }
   const [device,invigilator,otherAttempt,assignment] = await Promise.all([
     tx.get(root + "/devices/" + admission.deviceId), tx.get("users/" + admission.issuedBy),
     forms.slot1 && forms.slot2 ? tx.get("examSchools/" + schoolId + "/exams/" +
       forms[slot === 1 ? "slot2" : "slot1"] + "/attempts/" + uid) : null,
-    stage.schoolAccess ? tx.get(invigilatorPath(root,admission.issuedBy)) : null
+    (stage.schoolAccess || stage.controlledNational) ? tx.get(invigilatorPath(root,admission.issuedBy)) : null
   ]);
-  if ((stage.schoolAccess && (assignment?.active !== true || assignment.schoolId !== schoolId)) || device?.active !== true || device.schoolId !== schoolId || device.invigilator !== admission.issuedBy ||
+  if (((stage.schoolAccess || stage.controlledNational) && (assignment?.active !== true || assignment.schoolId !== schoolId)) || device?.active !== true || device.schoolId !== schoolId || device.invigilator !== admission.issuedBy ||
       invigilator?.schoolId !== schoolId || !isApprovedProfile(invigilator) ||
       !["teacher","school_admin","school"].includes(invigilator.role)) talentError(403,"The invigilator or device is no longer approved.");
+  if(stage.controlledNational){
+    const venue=device?.venueId && await tx.get(root+"/venues/"+device.venueId);
+    if(venue?.active!==true || venue.schoolId!==schoolId || admission.venueId!==device.venueId)talentError(403,"The approved supervised examination venue is inactive.");
+  }
+  if (stage.controlledNational && otherAttempt) talentError(409,"Only one official examination sitting is permitted.");
   if (otherAttempt?.status === "in_progress") talentError(409,"Resume or collect your previous attempt before starting another.");
-  return {extraMinutes:member.extraMinutes, consume:() => tx.patch(path,{usedAt:now})};
+  return {extraMinutes:member.extraMinutes, ...(start?{consume:() => tx.patch(path,{usedAt:now})}:{})};
 }
+

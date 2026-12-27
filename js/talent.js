@@ -121,6 +121,13 @@ function schoolWorkspace(stage) {
     });
     panel.append(qualified);
   }
+  if(stage.nationalRound){
+    panel.append(node("p","The system selects the best two from released results at every level. Schools cannot nominate or substitute candidates. Resolve ties and consent changes through formal review."));
+    button(panel,"Synchronize system-selected qualifiers",async()=>{
+      const result=await api("sync-qualifiers");
+      message(result.members.length+" system-selected candidates recorded.");
+    });
+  } else {
   const form = node("form");
   const fields = node("div");
   const later=stage.nationalRound&&stage.nationalRound.level!=="lga";
@@ -160,6 +167,7 @@ function schoolWorkspace(stage) {
     message(result.members.length + " candidates recorded.");
     form.reset();
   });
+  }
   const roster = node("div");
   button(panel,"View own delegation and results",async () => {
     const data = await api("school-view");
@@ -172,7 +180,7 @@ function schoolWorkspace(stage) {
     if (!data.members.length) roster.append(node("p","No school delegation has been recorded."));
   });
   panel.append(roster);
-  structuredAction(panel,"Approve or revoke a supervised device","device",{deviceId:"",invigilator:"",active:true});
+  if(!stage.controlledNational)structuredAction(panel,"Approve or revoke a supervised device","device",{deviceId:"",invigilator:"",active:true});
 }
 
 function invigilation(stage) {
@@ -182,9 +190,10 @@ function invigilation(stage) {
   panel.append(node("p","Verify the candidate, approved device and consent before issuing an admission code."));
   const form = node("form");
   input(form,"Candidate account ID","candidateId",{required:"",maxlength:"100"});
-  input(form,"Attempt","slot",{tag:"select",items:[["1","Attempt one"],["2","Attempt two"]]});
+  input(form,stage.controlledNational?"Equivalent exam form (one official sitting)":"Attempt","slot",{tag:"select",items:stage.controlledNational?[["1","Form one"],["2","Form two"]]:[["1","Attempt one"],["2","Attempt two"]]});
   input(form,"Approved device identifier","deviceId",{required:"",maxlength:"100"});
   input(form,"I am supervising this candidate on the approved device","supervised",{type:"checkbox",required:""});
+  if(stage.controlledNational)input(form,"I have checked the candidate’s identity in person at the approved examination venue","identityChecked",{type:"checkbox",required:""});
   if (stage.schoolAccess) {
     form.append(node("p","At the first sitting, confirm the current consent notice and approved accommodations."));
     input(form,"Verified age band","ageBand",{tag:"select",items:[
@@ -199,7 +208,7 @@ function invigilation(stage) {
   panel.append(form,output);
   submit(form,async values => {
     const result = await api("admit",{
-      candidateId:values.candidateId.trim(),deviceId:values.deviceId.trim(),slot:Number(values.slot),physicallySupervised:values.supervised === "on",
+      candidateId:values.candidateId.trim(),deviceId:values.deviceId.trim(),slot:Number(values.slot),physicallySupervised:values.supervised === "on",identityChecked:values.identityChecked === "on",
       ...(stage.schoolAccess ? {ageBand:values.ageBand,guardianOrAdultPermission:values.guardian === "on",
         participantAssent:values.assent === "on",extraMinutes:Number(values.extraMinutes),consentVersion:stage.consentVersion} : {})
     });
@@ -506,7 +515,7 @@ function stageSetup(panel,stage,fresh) {
   });
 }
 
-function schoolSelection(panel) {
+function schoolSelection(panel,stage) {
   panel.id = "talent-schools";
   panel.append(node("h2","3. Schools and invigilators"));
   const form = node("form");
@@ -590,6 +599,7 @@ function schoolSelection(panel) {
   device.append(node("h3","Register a supervised device"));
   input(device,"Assigned invigilator account ID","invigilator",{required:"",maxlength:"100"});
   input(device,"Device identifier","deviceId",{required:"",maxlength:"100"});
+  if(stage.controlledNational)input(device,"Approved examination venue ID","venueId",{required:"",maxlength:"100"});
   input(device,"Allow this device","active",{type:"checkbox",checked:""});
   device.append(node("button","Save device",{type:"submit"}));
   const deviceFeedback = feedback(device);
@@ -597,7 +607,7 @@ function schoolSelection(panel) {
   submit(device,async values => {
     if (!school.value) throw new Error("Select a school first.");
     await api("device",{schoolId:school.value,invigilator:values.invigilator.trim(),
-      deviceId:values.deviceId.trim(),active:values.active === "on"});
+      deviceId:values.deviceId.trim(),...(stage.controlledNational?{venueId:values.venueId.trim()}:{}),active:values.active === "on"});
     deviceFeedback.textContent = "Device settings saved.";
   });
 }
@@ -729,13 +739,19 @@ function administration(stage) {
     categories:{junior:{classes:["JSS 1","JSS 2","JSS 3","SS 1","SS 2","SS 3"],ageBands:["early-teen","older-teen"]},senior:{classes:["100 Level","200 Level","300 Level","400 Level","ND 1","ND 2","HND 1","HND 2"],ageBands:["older-teen","adult"]}},
     consentVersion:"",rulesRef:"",challengeVersion:"",teamBrief:"",mixedBrief:""
   });
-  advanced.append(node("p","For a national championship, enter the qualifying stage ID from this edition. Foundation setup requires kind qualifier, schoolAccess true, nationalPolicy false, foundationSchool set to the approved school ID, and a single foundation category with primary roster classes and the child age band. For staged national progression, replace nationalRound:null with the approved object: level (lga, state, zone or national), scopeId (null for national), sourceStageIds, quotaByCategory, approvalRef, institutionalAcceptanceRef and reviewed:true. LGA always advances two per school per category; later quotas must be expressly approved. Leave qualifierStageId blank for later rounds. Advanced timestamps use UTC epoch milliseconds."));
+  advanced.append(node("p","For a national championship, enter the qualifying stage ID from this edition. Foundation setup requires kind qualifier, schoolAccess true, nationalPolicy false, foundationSchool set to the approved school ID, and a single foundation category with primary roster classes and the child age band. For staged national progression, replace nationalRound:null with the approved object: level (lga, state, zone or national), scopeId (null for national), sourceStageIds, quotaByCategory, approvalRef, institutionalAcceptanceRef and reviewed:true. Every round advances exactly two eligible candidates per category from the immediately preceding geographic scope. Results are system-selected; cutoff ties pause advancement. Leave qualifierStageId blank for later rounds. Advanced timestamps use UTC epoch milliseconds."));
 
   if (fresh) return;
   if (stage.schoolAccess) {
-    schoolSelection(section());
+    schoolSelection(section(),stage);
     materialSettings(stage,section());
   } else structuredAction(advanced,"Set school activation","activate-school",{schoolId,active:false,locations:["zone-id","state-id","lga-id"]});
+  if(stage.controlledNational){
+    structuredAction(advanced,"Authorize supervised exam venue","venue",{schoolId,venueId:"",kind:"school-ict",label:"",approvalRef:"",active:true});
+    structuredAction(advanced,"Assign approved invigilator","assign-invigilator",{schoolId,invigilator:"",active:true});
+    structuredAction(advanced,"Register device at approved venue","device",{schoolId,deviceId:"",invigilator:"",venueId:"",active:true});
+    if(stage.nationalRound)structuredAction(advanced,"Synchronize system-selected qualifiers","sync-qualifiers",{schoolId});
+  }
   const review = section("5. Review");
   review.id = "talent-review";
   const formatted = new Intl.DateTimeFormat("en-NG",{timeZone:"Africa/Lagos",dateStyle:"medium",timeStyle:"short"});
@@ -768,8 +784,10 @@ function administration(stage) {
     await api("bind-forms",{...payload,equivalenceReviewed:reviewed === "on"});
     bindFeedback.textContent = "Exam form assignment saved.";
   });
+  if(!stage.controlledNational){
   structuredAction(advanced,"Assign mixed-school group","group",{groupId:"",supervisor:"",members:["",""]});
   structuredAction(advanced,"Assign independent reviewers","assign",{kind:"team",target:schoolId,observers:["",""],moderator:""});
+  }
   structuredAction(advanced,"Seal school results","seal-school",{schoolId,incompleteReviewed:false});
   structuredAction(advanced,"Resolve appeal","resolve-appeal",{candidateId:"",noConflict:false,outcome:"dismissed",decision:""});
   structuredAction(advanced,"Correct a sustained collaboration appeal","correct-collaboration",{candidateId:"",noConflict:false,
@@ -815,13 +833,13 @@ async function loadStage(success = "") {
     return;
   }
   if (["school","school_admin"].includes(role) && !stage.schoolAccess) schoolWorkspace(stage);
-  if (stage.schoolAccess && (role === "student" || ["teacher","school","school_admin"].includes(role))) {
+  if ((stage.schoolAccess || stage.nationalRound) && (role === "student" || ["teacher","school","school_admin"].includes(role))) {
     const home = await api("programme-home");
     programmeHome(home);
     if (home.canSit && role !== "student") invigilation(stage);
-    if (["school","school_admin"].includes(role)) {
+    if (!stage.controlledNational && ["school","school_admin"].includes(role)) {
       const devices = section("Supervised devices");
-      structuredAction(devices,"Register an assigned invigilator’s device","device",{deviceId:"",invigilator:"",active:true});
+      structuredAction(devices,"Register an assigned invigilator’s device","device",{deviceId:"",invigilator:"",...(stage.controlledNational?{venueId:""}:{}),active:true});
     }
     return;
   }
@@ -878,3 +896,4 @@ requireRoles(Object.keys(dashboards),async (_user,profile) => {
   };
   try { await loadProgrammes(); } catch (error) { message(error.message,true); }
 });
+

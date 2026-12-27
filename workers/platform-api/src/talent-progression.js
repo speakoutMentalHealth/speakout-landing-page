@@ -17,7 +17,7 @@ export function normalizeNationalRound(value,categories,stageId){
   check(object(value.quotaByCategory)&&Object.keys(value.quotaByCategory).length===Object.keys(categories).length,"Enter the approved quota for every category.",400);
   const quotaByCategory=Object.fromEntries(Object.keys(categories).map(category=>{
     const quota=value.quotaByCategory[category];
-    check(Number.isInteger(quota)&&quota>=1&&quota<=20&&(level!=="lga"||quota===2),"Use two school qualifiers or an explicitly approved later-round quota from one to 20.",400);
+    check(quota===2,"Every national round advances exactly two eligible candidates per category from each preceding geographic scope.",400);
     return [category,quota];
   }));
   check(value.reviewed===true,"Confirm that the competition advancement rules and institutional acceptance have been reviewed.",400);
@@ -70,3 +70,4 @@ export function nationalCutoff(rows,quota,minimum){
   return {status:"qualified",candidates:eligible.slice(0,quota)};
 }
 export const sealedReview=review=>review?.sealed===true&&review.hold===false&&review.pendingAppeals===0&&(review.pendingCorrections??0)===0;
+

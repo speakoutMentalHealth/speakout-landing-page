@@ -272,7 +272,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       ? await rosterClass(get, learner, role === "parent" ? data.studentId : uid) : "";
     const page = await paged(root + "/exams");
     const visible = page.documents.filter(exam => {
-      if (["student", "parent"].includes(role)) return !exam.talent?.schoolAccess && exam.status === "scheduled" &&
+      if (["student", "parent"].includes(role)) return !exam.talent?.schoolAccess && !exam.talent?.controlledNational && exam.status === "scheduled" &&
         normalize(exam.classLevel) === classLevel;
       return schoolAdmin || central || exam.createdBy === uid;
     });
@@ -289,10 +289,11 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
     if (role !== "student") forbid();
     const profile = await verifyScope(get);
     const exam = await get(examPath);
-    if (!exam?.talent?.schoolAccess || exam.status !== "scheduled") missing();
+    if ((!exam?.talent?.schoolAccess && !exam?.talent?.controlledNational) || exam.status !== "scheduled") missing();
     const classLevel = await rosterClass(get,profile,uid);
     const {root:programme} = await talentExamAccess({get,exam,examId,schoolId,classLevel,now:now(),enabled:talentEnabled});
-    if ((await get(participantPath(programme,uid)))?.withdrawn) forbid();
+    const member=await get(participantPath(programme,uid));
+    if (member?.withdrawn || (!exam.talent.schoolAccess && (!member || member.schoolId!==schoolId))) forbid();
     return {exam:examSummary({...exam,id:examId})};
   }
   if (action === "create") {
@@ -379,7 +380,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
     const studentId = candidate || (action === "result" && role === "student") ? uid : id(data.studentId);
     const attemptPath = examPath + "/attempts/" + studentId;
     if (exam.talent && ["result","approve-result","release-result"].includes(action)) {
-      if (!exam.talent.schoolAccess || !talentEnabled) forbid();
+      if (!exam.talent.schoolAccess || exam.talent.controlledNational || !talentEnabled) forbid();
       const {editionId,stageId} = exam.talent;
       const programme = stagePath(editionId,stageId);
       if (action !== "result") {
@@ -398,7 +399,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
     let classLevel;
     if (candidate) {
       classLevel = await rosterClass(tx.get, profile, uid);
-      if (!exam.talent?.schoolAccess && classLevel !== normalize(exam.classLevel)) forbid();
+      if (!exam.talent?.schoolAccess && !exam.talent?.controlledNational && classLevel !== normalize(exam.classLevel)) forbid();
     } else mayManage(exam);
     const attempt = await tx.get(attemptPath);
     const talent = exam.talent && candidate ? await checkTalentAttempt({
@@ -486,3 +487,4 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
     fail(404, "Exam endpoint not found.");
   });
 }
+

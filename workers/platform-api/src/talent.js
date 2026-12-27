@@ -41,7 +41,7 @@ function validCategories(value) {
 
 const setupActions = new Set([
   "context","edition","location","registered-schools","configure-stage","activate-school",
-  "invigilator-roster","assign-invigilator","device","study-material"
+  "invigilator-roster","assign-invigilator","device","venue","study-material"
 ]);
 export const isTalentSetupAction = action => setupActions.has(action);
 
@@ -144,7 +144,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       }
     }
     return {role,schoolId:school || "",title:stage.title,status:stage.status,kind:stage.kind,schoolAccess:stage.schoolAccess === true,categories:stage.categories,
-      nationalPolicy:stage.nationalPolicy === true,qualifierStageId:stage.qualifierStageId ?? null,
+      controlledNational:stage.controlledNational===true,nationalPolicy:stage.nationalPolicy === true,qualifierStageId:stage.qualifierStageId ?? null,
       ...(stage.nationalRound ? {nationalRound:central?stage.nationalRound:{level:stage.nationalRound.level,quotaByCategory:stage.nationalRound.quotaByCategory}} : {}),
       opensAt:stage.opensAt,closesAt:stage.closesAt,appealUntil:stage.appealUntil,weights:stage.weights,minimumComposite:stage.minimumComposite,consentVersion:stage.consentVersion,
       ...(central ? {edition,schools:stage.schools,materials:stage.materials || [],deliveryEnabled,
@@ -204,10 +204,13 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       }
       const closesAt = integer(data.closesAt,opensAt+60000,Math.min(opensAt+(schoolAccess ? 92 : 30)*86400000,8.64e15));
       const appealUntil = integer(data.appealUntil,closesAt+60000,Math.min(closesAt+30*86400000,8.64e15));
+      const controlledNational = nationalPolicy && (edition.nationalPathwayRequired===true || !!nationalRound);
+      requireThat(!controlledNational || data.kind !== "qualifier" || schoolAccess,"All eligible school candidates must access the supervised qualifier.",400);
       const stage = {title:text(data.title,120),kind:data.kind,status:"draft",opensAt,closesAt,appealUntil,
-        weights:scoringWeights(data.weights),minimumComposite:integer(data.minimumComposite,0,100),
+        weights:controlledNational?{cbt:100,team:0,collaboration:0}:scoringWeights(data.weights),minimumComposite:integer(data.minimumComposite,0,100),
         categories,schoolAccess,schools:old?.schools ?? [],
         ...(nationalPolicy ? {nationalPolicy:true} : {}),
+        ...(controlledNational ? {controlledNational:true} : {}),
         ...(qualifierStageId ? {qualifierStageId} : {}),
         ...(nationalRound ? {nationalRound} : {}),
         ...(foundationSchool !== null ? {foundationSchool} : {}),
@@ -268,7 +271,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       return {ok:true};
     }
     if (action === "programme-home") {
-      can(stage.schoolAccess && schoolId && (eligibleStaff(actor) || role === "student"));
+      can((stage.schoolAccess || stage.nationalRound) && schoolId && (eligibleStaff(actor) || role === "student"));
       await ownSchool();
       requireThat(["scheduled","open"].includes(stage.status) && at < stage.closesAt,"Programme materials are currently unavailable.");
       let forms = [];
@@ -278,7 +281,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         category = rosterCategory(stage,learner.classLevel);
         requireThat(category,"No category is configured for your verified school class.",403);
         const member = await getMember(uid);
-        can(!member?.withdrawn);
+        can(stage.nationalRound ? member?.schoolId===schoolId && member.category===category && !member.withdrawn && member.consentVersion===stage.consentVersion : !member?.withdrawn);
         const assignments = await tx.get(talentExam(root,schoolId,category));
         if (working && assignments) {
           const ids = [assignments.slot1,assignments.slot2].filter(Boolean);
@@ -304,7 +307,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       return {materials:existing};
     }
     if (action === "invigilator-roster") {
-      can(central && stage.schoolAccess);
+      can(central && (stage.schoolAccess || stage.controlledNational));
       await ownSchool();
       const page = await schoolStaff(schoolId);
       const staff = page.documents.filter(profile => eligibleStaff(profile) && profile.schoolId === schoolId).slice(0,25);
@@ -315,7 +318,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       return {invigilators,truncated:page.truncated || page.documents.filter(eligibleStaff).length > 25};
     }
     if (action === "assign-invigilator") {
-      can(central && stage.schoolAccess);
+      can(central && (stage.schoolAccess || stage.controlledNational));
       await ownSchool();
       const invigilator = id(data.invigilator);
       const profile = await tx.get("users/" + invigilator);
@@ -325,6 +328,82 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       audit(tx,root,"invigilator_assignment",{schoolId,invigilator,active:data.active});
       return {active:data.active};
     }
+    const qualification = async (targetSchoolId=schoolId) => {
+      if(stage.nationalRound && stage.nationalRound.level!=="lga"){
+        const sources=await checkNationalSources(stage.nationalRound,{readStage:key=>tx.get(stagePath(editionId,key)),readLocation:key=>tx.get(editionPath+"/locations/"+key),categories:stage.categories,opensAt:stage.opensAt,requireReleased:true});
+        const matching=sources.filter(({source})=>source.schools.includes(targetSchoolId));
+        requireThat(matching.length===1,"School does not belong to exactly one released source round.",403);
+        const {stageId:sourceId,source:prior}=matching[0],source=stagePath(editionId,sourceId);
+        const [sourceSchool,targetSchool,publication]=await Promise.all([activeSchool(tx.get,editionId,source,targetSchoolId),activeSchool(tx.get,editionId,root,targetSchoolId),tx.get(source+"/publication/official")]);
+        requireThat(schoolInNationalRound(stage.nationalRound,targetSchool.locations)&&sourceSchool.locations.every((key,index)=>key===targetSchool.locations[index]),"The school must retain its verified geographic pathway.",403);
+        requireThat(publication?.releasedAt>=prior.appealUntil && publication.categoryRanks,"Prior official results are unavailable.");
+        const choices=await Promise.all(Object.keys(stage.categories).map(async category=>{
+          const result=nationalCutoff(publication.categoryRanks[category],stage.nationalRound.quotaByCategory[category],prior.minimumComposite);
+          if(result.status!=="qualified")return [category,{status:result.status,candidates:[]}];
+          const checks=await Promise.all(result.candidates.map(async row=>{
+            const [review,member,activation]=await Promise.all([tx.get(source+"/schoolReviews/"+row.schoolId),tx.get(participantPath(source,row.candidateId)),activeSchool(tx.get,editionId,source,row.schoolId).catch(error=>{if(error.status===403)return null;throw error;})]);
+            const evidence=review?.candidates?.find(item=>item.uid===row.candidateId&&item.category===category);
+            return sealedReview(review)&&review.schoolId===row.schoolId&&activation?.active===true&&prior.schools.includes(row.schoolId)&&
+              schoolInNationalRound(prior.nationalRound,activation.locations)&&member?.schoolId===row.schoolId&&member.category===category&&!member.withdrawn&&member.consentVersion===prior.consentVersion&&
+              Number.isInteger(evidence?.validAttempts)&&evidence.validAttempts>=1&&evidence.validAttempts<=2&&Math.round(evidence.composite*100)===row.score;
+          }));
+          if(!checks.every(Boolean))return [category,{status:"review",candidates:[]}];
+          const candidates=result.candidates.filter(row=>row.schoolId===targetSchoolId).map(row=>row.candidateId);
+          return [category,{status:candidates.length?"qualified":"unqualified",candidates}];
+        }));
+        return {source,categories:Object.fromEntries(choices)};
+      }
+      requireThat(stage.nationalPolicy && stage.kind === "championship" && stage.qualifierStageId,
+        "Link a national qualifier before confirming championship delegates.");
+      const source = stagePath(editionId,stage.qualifierStageId);
+      const [qualifier,review] = await Promise.all([
+        tx.get(source),tx.get(source + "/schoolReviews/" + targetSchoolId)
+      ]);
+      requireThat(qualifier?.nationalPolicy === true && qualifier.foundationSchool == null && qualifier.kind === "qualifier" &&
+        qualifier.status === "released" && review?.schoolId === targetSchoolId && review.sealed && !review.hold &&
+        !review.pendingAppeals && !review.pendingCorrections,"Wait for the school's reviewed qualifying results to be released.");
+      const sourceSchool = await activeSchool(tx.get,editionId,source,targetSchoolId);
+      const targetSchool = await activeSchool(tx.get,editionId,root,targetSchoolId);
+      requireThat((!stage.nationalRound || schoolInNationalRound(stage.nationalRound,targetSchool.locations)) && sourceSchool.locations.length === targetSchool.locations.length &&
+        sourceSchool.locations.every((location,index) => targetSchool.locations[index] === location),
+        "The qualifying school must keep its verified geographic pathway. Refer changes to programme review.",403);
+      if(stage.nationalRound){
+        requireThat(sealedReview(review),"The qualifying school's review is not sealed for progression.");
+        const choices=await Promise.all(Object.keys(stage.categories).map(async category=>{
+          const rows=review.candidates.filter(row=>row.category===category&&Number.isInteger(row.validAttempts)&&row.validAttempts>=1&&row.validAttempts<=2&&Number.isFinite(row.composite))
+            .map(row=>({candidateId:row.uid,schoolId:targetSchoolId,score:row.composite}));
+          const result=nationalCutoff(rows,2,qualifier.minimumComposite);
+          if(result.status!=="qualified")return [category,{status:result.status,candidates:[]}];
+          const members=await Promise.all(result.candidates.map(row=>tx.get(participantPath(source,row.candidateId))));
+          if(!members.every(member=>member?.schoolId===targetSchoolId&&member.category===category&&!member.withdrawn&&member.consentVersion===qualifier.consentVersion))
+            return [category,{status:"review",candidates:[]}];
+          return [category,{status:"qualified",candidates:result.candidates.map(row=>row.candidateId)}];
+        }));
+        return {source,categories:Object.fromEntries(choices)};
+      }
+      const verifiedRows = await Promise.all(review.candidates.map(async row => {
+        if (!Object.hasOwn(stage.categories,row.category) || !Number.isInteger(row.validAttempts) ||
+          row.validAttempts < 1 || row.validAttempts > 2 || !Number.isFinite(row.composite) ||
+          row.composite < qualifier.minimumComposite || row.composite > 100) return null;
+        const member = await tx.get(participantPath(source,id(row.uid)));
+        return member?.schoolId === targetSchoolId && member.category === row.category && !member.withdrawn ? row : null;
+      }));
+      const choices = Object.entries(stage.categories).map(([category]) => {
+        const rows = verifiedRows.filter(row => row?.category === category)
+          .sort((a,b) => b.composite - a.composite);
+        if (rows.length < 2) return [category,{status:"insufficient",candidates:[]}];
+        if (rows[1].composite === rows[2]?.composite) return [category,{status:"tied",candidates:[]}];
+        return [category,{status:"qualified",candidates:rows.slice(0,2).map(row => row.uid)}];
+      });
+      return {source,categories:Object.fromEntries(choices)};
+    };
+
+    if (action === "qualification") {
+      can(admin || central);
+      await ownSchool();
+      const result = await qualification();
+      return {categories:result.categories};
+    }
     if (action === "advance") {
       can(central);
       const next = stage.schoolAccess && stage.status === "scheduled" && at >= stage.closesAt ? "closed" :
@@ -332,7 +411,45 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       requireThat(next && data.to === next,"Request the next stage explicitly.");
       if (next === "scheduled" || next === "open") {
         if(stage.nationalRound){
-          await checkNationalSources(stage.nationalRound,{readStage:key=>tx.get(stagePath(editionId,key)),readLocation:key=>tx.get(editionPath+"/locations/"+key),categories:stage.categories,opensAt:stage.opensAt,requireReleased:true});
+          const sources=await checkNationalSources(stage.nationalRound,{readStage:key=>tx.get(stagePath(editionId,key)),readLocation:key=>tx.get(editionPath+"/locations/"+key),categories:stage.categories,opensAt:stage.opensAt,requireReleased:true});
+          const requiredSchools=new Set();
+          for(const {stageId:sourceId,source} of sources){
+            const sourceRoot=stagePath(editionId,sourceId);
+            if(stage.nationalRound.level==="lga"){
+              for(const candidateSchool of source.schools){
+                const activation=await tx.get(where(sourceRoot,candidateSchool));
+                if(activation?.active && schoolInNationalRound(stage.nationalRound,activation.locations))requiredSchools.add(candidateSchool);
+              }
+            }else{
+              const publication=await tx.get(sourceRoot+"/publication/official");
+              requireThat(publication?.releasedAt>=source.appealUntil,"Wait for official results.");
+              for(const category of Object.keys(stage.categories)){
+                const selected=nationalCutoff(publication.categoryRanks?.[category],2,source.minimumComposite);
+                requireThat(selected.status==="qualified","Resolve cutoff ties or insufficient results before opening the next round.");
+                for(const row of selected.candidates)requiredSchools.add(row.schoolId);
+              }
+            }
+          }
+          requireThat(requiredSchools.size>0,"No qualified source schools.");
+          for(const candidateSchool of requiredSchools){
+            const activation=await recordSchool(candidateSchool);
+            const delegation=await tx.get(root+"/delegations/"+candidateSchool);
+            const current=await qualification(candidateSchool);
+            const currentResults=Object.values(current.categories);
+            requireThat(!currentResults.some(row=>["tied","review","insufficient"].includes(row.status)),
+              "Resolve the current qualification evidence before opening.");
+            requireThat(JSON.stringify(currentResults.flatMap(row=>row.candidates))===JSON.stringify(delegation?.members),
+              "The latest official rankings do not match the system-selected roster.");
+            requireThat(activation?.active===true && delegation?.systemSelected===true && delegation.members.length>0,
+              "Activate each qualifying school and synchronize all system-selected candidates before opening.");
+            for(const candidateId of delegation.members){
+              const member=await getMember(candidateId);
+              const prior=await tx.get(participantPath(delegation.source,candidateId));
+              requireThat(member?.schoolId===candidateSchool && !member.withdrawn && prior?.schoolId===candidateSchool && !prior.withdrawn &&
+                member.consentVersion===stage.consentVersion && prior.consentVersion===stage.consentVersion,
+                "A selected candidate's permission or evidence changed; formal review is required.");
+            }
+          }
         } else if (stage.nationalPolicy && stage.kind === "championship") {
           const qualifier = stage.qualifierStageId && await tx.get(stagePath(editionId,stage.qualifierStageId));
           requireThat(qualifier?.nationalPolicy === true && qualifier.status === "released",
@@ -405,84 +522,46 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       audit(tx,root,"stage_" + next);
       return {status:next};
     }
-    const qualification = async () => {
-      if(stage.nationalRound && stage.nationalRound.level!=="lga"){
-        const sources=await checkNationalSources(stage.nationalRound,{readStage:key=>tx.get(stagePath(editionId,key)),readLocation:key=>tx.get(editionPath+"/locations/"+key),categories:stage.categories,opensAt:stage.opensAt,requireReleased:true});
-        const matching=sources.filter(({source})=>source.schools.includes(schoolId));
-        requireThat(matching.length===1,"School does not belong to exactly one released source round.",403);
-        const {stageId:sourceId,source:prior}=matching[0],source=stagePath(editionId,sourceId);
-        const [sourceSchool,targetSchool,publication]=await Promise.all([activeSchool(tx.get,editionId,source,schoolId),activeSchool(tx.get,editionId,root,schoolId),tx.get(source+"/publication/official")]);
-        requireThat(schoolInNationalRound(stage.nationalRound,targetSchool.locations)&&sourceSchool.locations.every((key,index)=>key===targetSchool.locations[index]),"The school must retain its verified geographic pathway.",403);
-        requireThat(publication?.releasedAt>=prior.appealUntil && publication.categoryRanks,"Prior official results are unavailable.");
-        const choices=await Promise.all(Object.keys(stage.categories).map(async category=>{
-          const result=nationalCutoff(publication.categoryRanks[category],stage.nationalRound.quotaByCategory[category],prior.minimumComposite);
-          if(result.status!=="qualified")return [category,{status:result.status,candidates:[]}];
-          const checks=await Promise.all(result.candidates.map(async row=>{
-            const [review,member,activation]=await Promise.all([tx.get(source+"/schoolReviews/"+row.schoolId),tx.get(participantPath(source,row.candidateId)),activeSchool(tx.get,editionId,source,row.schoolId).catch(error=>{if(error.status===403)return null;throw error;})]);
-            const evidence=review?.candidates?.find(item=>item.uid===row.candidateId&&item.category===category);
-            return sealedReview(review)&&review.schoolId===row.schoolId&&activation?.active===true&&prior.schools.includes(row.schoolId)&&
-              schoolInNationalRound(prior.nationalRound,activation.locations)&&member?.schoolId===row.schoolId&&member.category===category&&!member.withdrawn&&member.consentVersion===prior.consentVersion&&
-              Number.isInteger(evidence?.validAttempts)&&evidence.validAttempts>=1&&evidence.validAttempts<=2&&Math.round(evidence.composite*100)===row.score;
-          }));
-          if(!checks.every(Boolean))return [category,{status:"review",candidates:[]}];
-          const candidates=result.candidates.filter(row=>row.schoolId===schoolId).map(row=>row.candidateId);
-          return [category,{status:candidates.length?"qualified":"unqualified",candidates}];
-        }));
-        return {source,categories:Object.fromEntries(choices)};
-      }
-      requireThat(stage.nationalPolicy && stage.kind === "championship" && stage.qualifierStageId,
-        "Link a national qualifier before confirming championship delegates.");
-      const source = stagePath(editionId,stage.qualifierStageId);
-      const [qualifier,review] = await Promise.all([
-        tx.get(source),tx.get(source + "/schoolReviews/" + schoolId)
-      ]);
-      requireThat(qualifier?.nationalPolicy === true && qualifier.foundationSchool == null && qualifier.kind === "qualifier" &&
-        qualifier.status === "released" && review?.schoolId === schoolId && review.sealed && !review.hold &&
-        !review.pendingAppeals && !review.pendingCorrections,"Wait for the school's reviewed qualifying results to be released.");
-      const sourceSchool = await activeSchool(tx.get,editionId,source,schoolId);
-      const targetSchool = await activeSchool(tx.get,editionId,root,schoolId);
-      requireThat((!stage.nationalRound || schoolInNationalRound(stage.nationalRound,targetSchool.locations)) && sourceSchool.locations.length === targetSchool.locations.length &&
-        sourceSchool.locations.every((location,index) => targetSchool.locations[index] === location),
-        "The qualifying school must keep its verified geographic pathway. Refer changes to programme review.",403);
-      if(stage.nationalRound){
-        requireThat(sealedReview(review),"The qualifying school's review is not sealed for progression.");
-        const choices=await Promise.all(Object.keys(stage.categories).map(async category=>{
-          const rows=review.candidates.filter(row=>row.category===category&&Number.isInteger(row.validAttempts)&&row.validAttempts>=1&&row.validAttempts<=2&&Number.isFinite(row.composite))
-            .map(row=>({candidateId:row.uid,schoolId,score:row.composite}));
-          const result=nationalCutoff(rows,2,qualifier.minimumComposite);
-          if(result.status!=="qualified")return [category,{status:result.status,candidates:[]}];
-          const members=await Promise.all(result.candidates.map(row=>tx.get(participantPath(source,row.candidateId))));
-          if(!members.every(member=>member?.schoolId===schoolId&&member.category===category&&!member.withdrawn&&member.consentVersion===qualifier.consentVersion))
-            return [category,{status:"review",candidates:[]}];
-          return [category,{status:"qualified",candidates:result.candidates.map(row=>row.candidateId)}];
-        }));
-        return {source,categories:Object.fromEntries(choices)};
-      }
-      const verifiedRows = await Promise.all(review.candidates.map(async row => {
-        if (!Object.hasOwn(stage.categories,row.category) || !Number.isInteger(row.validAttempts) ||
-          row.validAttempts < 1 || row.validAttempts > 2 || !Number.isFinite(row.composite) ||
-          row.composite < qualifier.minimumComposite || row.composite > 100) return null;
-        const member = await tx.get(participantPath(source,id(row.uid)));
-        return member?.schoolId === schoolId && member.category === row.category && !member.withdrawn ? row : null;
-      }));
-      const choices = Object.entries(stage.categories).map(([category]) => {
-        const rows = verifiedRows.filter(row => row?.category === category)
-          .sort((a,b) => b.composite - a.composite);
-        if (rows.length < 2) return [category,{status:"insufficient",candidates:[]}];
-        if (rows[1].composite === rows[2]?.composite) return [category,{status:"tied",candidates:[]}];
-        return [category,{status:"qualified",candidates:rows.slice(0,2).map(row => row.uid)}];
-      });
-      return {source,categories:Object.fromEntries(choices)};
-    };
-
-    if (action === "qualification") {
-      can(admin || central);
+    if (action === "sync-qualifiers") {
+      can(central || admin);
+      requireThat(stage.nationalRound && preparing,"System advancement is available before the next round opens.");
+      requireThat(!Object.hasOwn(data,"members"),"Candidate selection is determined exclusively by released examination results.",400);
       await ownSchool();
-      const result = await qualification();
-      return {categories:result.categories};
+      const selected = await qualification();
+      const statuses = Object.values(selected.categories);
+      requireThat(!statuses.some(row=>["tied","review","insufficient"].includes(row.status)),
+        "An unresolved cutoff tie, insufficient eligible candidates or evidence hold requires formal review.");
+      const members = [];
+      for (const [category,result] of Object.entries(selected.categories)) {
+        for (const candidateId of result.candidates) {
+          const prior = await tx.get(participantPath(selected.source,candidateId));
+          const eligible = await verifiedCandidate(tx.get,candidateId,schoolId,digest,normalizeRegistration);
+          const definition = stage.categories[category];
+          requireThat(prior?.schoolId===schoolId && prior.category===category && !prior.withdrawn &&
+            prior.consentVersion===stage.consentVersion &&
+            definition.classes.includes(String(eligible.classLevel).trim().toLowerCase()) &&
+            definition.ageBands.includes(prior.ageBand),"The system-selected candidate requires current consent, roster and age-band verification.");
+          const existing = await getMember(candidateId);
+          can(!existing || existing.schoolId===schoolId);
+          members.push({uid:candidateId,schoolId,category,ageBand:prior.ageBand,consentVersion:stage.consentVersion,
+            extraMinutes:integer(prior.extraMinutes??0,0,60),recognition:prior.recognition===true,withdrawn:false});
+        }
+      }
+      const ids=memberKeys(members);
+      const previous=await tx.get(root+"/delegations/"+schoolId);
+      if(previous){
+        requireThat(previous.systemSelected===true && JSON.stringify(previous.members)===JSON.stringify(ids),
+          "Released selection changed. Refer to central formal review; no school substitution is permitted.");
+        return {members:ids,categories:selected.categories};
+      }
+      tx.set(root+"/delegations/"+schoolId,{members:ids,categories:[...new Set(members.map(row=>row.category))],systemSelected:true,source:selected.source,selectedAt:at});
+      for(const member of members)tx.set(participantPath(root,member.uid),member);
+      audit(tx,root,"system_qualifiers_advanced",{schoolId,count:ids.length});
+      return {members:ids,categories:selected.categories};
     }
     if (action === "delegation") {
       can(admin);
+      requireThat(!stage.nationalRound,"National advancement is system-selected; manual nomination is prohibited.",403);
       requireThat(preparing && !stage.schoolAccess,"Championship delegations close before the stage opens.");
       await ownSchool();
       const later=stage.nationalRound && stage.nationalRound.level!=="lga";
@@ -567,26 +646,45 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         JSON.stringify(blueprint(paperOne)) === JSON.stringify(blueprint(paperTwo)),
         "Use full forms with matching maximum scores per cognitive domain.");
       tx.set(talentExam(root,schoolId,category),{slot1:one,slot2:two,equivalenceRef:text(data.equivalenceRef,160,5)});
-      paths.forEach((path,index) => tx.patch(path,{talent:{editionId,stageId,category,slot:index+1,schoolAccess:stage.schoolAccess === true}}));
+      paths.forEach((path,index) => tx.patch(path,{talent:{editionId,stageId,category,slot:index+1,schoolAccess:stage.schoolAccess === true,...(stage.controlledNational?{controlledNational:true}:{})}}));
       audit(tx,root,"forms_bound",{schoolId,category});
       return {ok:true};
     }
+    if (action === "venue") {
+      can(central && stage.controlledNational);
+      await ownSchool();
+      const venueId=id(data.venueId);
+      requireThat(["school-ict","mobile-lab","partner-ict"].includes(data.kind) && typeof data.active==="boolean",
+        "Choose an approved on-site school ICT lab, mobile lab or partner ICT centre.",400);
+      const path=root+"/venues/"+venueId;
+      const previous=await tx.get(path);
+      requireThat(!previous || previous.schoolId===schoolId,"A venue belongs to its approved school.",403);
+      tx.set(path,{schoolId,kind:data.kind,label:text(data.label,120),approvalRef:text(data.approvalRef,160,5),active:data.active});
+      audit(tx,root,"venue_authorization",{schoolId,venueId,active:data.active});
+      return {ok:true};
+    }
     if (action === "device") {
-      can(central || admin);
+      can(central || (admin && !stage.controlledNational));
       await ownSchool();
       requireThat(typeof data.active === "boolean","Choose a device status.",400);
       const deviceId = id(data.deviceId);
       const invigilator = id(data.invigilator);
       const profile = await tx.get("users/" + invigilator);
       can(eligibleStaff(profile) && profile.schoolId === schoolId);
-      if (stage.schoolAccess && data.active) {
+      if ((stage.schoolAccess || stage.controlledNational) && data.active) {
         const appointment = await tx.get(invigilatorPath(root,invigilator));
         can(appointment?.active === true && appointment.schoolId === schoolId);
       }
       const path = root + "/devices/" + deviceId;
       const existing = await tx.get(path);
       can(!existing || existing.schoolId === schoolId);
-      tx.set(path,{schoolId,active:data.active,invigilator});
+      let venueId=null;
+      if(stage.controlledNational && data.active){
+        venueId=id(data.venueId);
+        const venue=await tx.get(root+"/venues/"+venueId);
+        can(venue?.schoolId===schoolId && venue.active===true);
+      }
+      tx.set(path,{schoolId,active:data.active,invigilator,...(venueId?{venueId}:{})});
       audit(tx,root,"supervision_device",{schoolId,deviceId});
       return {ok:true};
     }
@@ -612,27 +710,38 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
             extraMinutes:integer(data.extraMinutes ?? 0,0,60),recognition:false,withdrawn:false};
         } else can(existing.category === category && existing.consentVersion === stage.consentVersion);
       }
+      if(stage.controlledNational){
+        const [appointment,venue]=await Promise.all([tx.get(invigilatorPath(root,uid)),device?.venueId?tx.get(root+"/venues/"+device.venueId):null]);
+        can(appointment?.active===true && appointment.schoolId===schoolId && venue?.active===true && venue.schoolId===schoolId &&
+          data.identityChecked===true && data.physicallySupervised===true);
+      }
       can(member?.schoolId === schoolId && !member.withdrawn && device?.schoolId === schoolId &&
         device?.invigilator === uid && device.active === true && data.physicallySupervised === true);
       const forms = await tx.get(talentExam(root,schoolId,member.category));
       requireThat(forms?.["slot" + slot],"No equivalent form is assigned.");
       const examId = forms["slot" + slot];
-      const [exam,prior] = await Promise.all([tx.get(schoolExam(schoolId,examId)),tx.get(schoolExam(schoolId,examId) + "/attempts/" + target)]);
+      const [exam,prior,alternative] = await Promise.all([tx.get(schoolExam(schoolId,examId)),tx.get(schoolExam(schoolId,examId) + "/attempts/" + target),
+        stage.controlledNational && forms["slot"+(slot===1?2:1)]?tx.get(schoolExam(schoolId,forms["slot"+(slot===1?2:1)])+"/attempts/"+target):null]);
+      requireThat(!alternative,"Only one official examination sitting per controlled national round is permitted.");
       requireThat(exam?.status === "scheduled" && at >= exam.opensAt && at < exam.closesAt && !prior,
         "This attempt is unavailable. Resume an existing session in Exams.");
       const key = crypto.randomUUID();
       const path = admissionPath(root,target,slot);
       if (!existing && stage.schoolAccess) {
+        const path=root+"/delegations/"+schoolId;
+        const roster=await tx.get(path);
+        tx.set(path,{members:[...new Set([...(roster?.members??[]),target])],categories:[...new Set([...(roster?.categories??[]),member.category])],schoolAccess:true});
         tx.set(participantPath(root,target),member);
         audit(tx,root,"school_candidate_consent",{schoolId,candidateId:target,consentVersion:stage.consentVersion});
       }
-      tx.set(path,{issuedBy:uid,deviceId,examId,digest:await digest(path + ":" + key),expiresAt:Math.min(at+5*60000,exam.closesAt),usedAt:null});
-      audit(tx,root,"admission_issued",{schoolId,candidateId:target,slot});
+      tx.set(path,{issuedBy:uid,deviceId,examId,...(stage.controlledNational?{venueId:device.venueId}:{}),digest:await digest(path + ":" + key),expiresAt:Math.min(at+5*60000,exam.closesAt),usedAt:null});
+      audit(tx,root,"admission_issued",{schoolId,candidateId:target,slot,...(device.venueId?{venueId:device.venueId,deviceId}: {})});
       return {key,examId};
     }
 
     if (action === "group") {
       can(central);
+      requireThat(!stage.controlledNational,"CBT-only competition advancement does not use observer allocations.",400);
       requireThat(preparing && stage.kind === "championship","Groups must be assigned before the championship opens.");
       const groupId = id(data.groupId);
       requireThat(Array.isArray(data.members) && data.members.length >= 2 && data.members.length <= 6,"Choose two to six candidates.");
@@ -652,6 +761,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       return {ok:true};
     }
     if (["assign","observe","rubric-view","moderate"].includes(action)) {
+      requireThat(!stage.controlledNational,"National advancement uses examination results only.",400);
       requireThat(stage.kind === "championship","Observation rubrics apply to championship stages.");
       requireThat(["team","collaboration"].includes(data.kind),"Choose the published rubric.",400);
       const kind = data.kind;
@@ -724,7 +834,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       requireThat(!previous,"This school has already been reviewed.");
       const delegation = await tx.get(root + "/delegations/" + schoolId);
       requireThat(delegation,"The school has no delegation.");
-      const team = stage.kind === "championship" ?
+      const team = stage.kind === "championship" && !stage.controlledNational ?
         await tx.get(scorePath(root,"team",schoolId) + "/decisions/official") : null;
       const candidates = await Promise.all(delegation.members.map(async target => {
         const member = await getMember(target);
@@ -734,11 +844,11 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         const [first,second,collaboration] = await Promise.all([
           tx.get(schoolExam(schoolId,forms.slot1) + "/attempts/" + target),
           tx.get(schoolExam(schoolId,forms.slot2) + "/attempts/" + target),
-          stage.kind === "championship" ? tx.get(scorePath(root,"collaboration",target) + "/decisions/official") : null
+          stage.kind === "championship" && !stage.controlledNational ? tx.get(scorePath(root,"collaboration",target) + "/decisions/official") : null
         ]);
         requireThat(![first,second].some(row => row?.status === "in_progress"),"Collect expired CBT attempts before sealing results.");
         return {uid:target,category:member.category,...candidateScores([first,second],team?.percent ?? null,
-          collaboration?.percent ?? null,stage.weights,stage.kind === "qualifier"), recognition:member.recognition};
+          collaboration?.percent ?? null,stage.weights,(stage.kind === "qualifier" || stage.controlledNational)), recognition:member.recognition};
       }));
       const included = candidates.filter(Boolean);
       if (included.some(row => row.composite === null)) {
@@ -779,7 +889,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     }
     const reviews = await tx.get(tallyPath(candidateSchool));
     if (action === "withdraw") {
-      can(selfOrGuardian || (admin && candidateSchool === schoolId));
+      can(selfOrGuardian || (!stage.controlledNational && admin && candidateSchool === schoolId));
       if (member.withdrawn) return {withdrawn:true};
       tx.patch(participantPath(root,target),{withdrawn:true,recognition:false});
       if (reviews && stage.status !== "released") tx.patch(tallyPath(candidateSchool),{hold:true});
@@ -880,3 +990,4 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
     return {status:data.outcome};
   });
 }
+
