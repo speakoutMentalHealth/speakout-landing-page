@@ -134,7 +134,7 @@
     "community-access.html": {
       "label": "Community Access Mode",
       "parent": "community.html",
-      "kind": "destination"
+      "kind": "focused"
     },
     "community-offline.html": {
       "label": "Offline learning",

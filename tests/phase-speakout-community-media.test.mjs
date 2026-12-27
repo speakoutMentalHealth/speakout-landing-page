@@ -27,7 +27,7 @@ test('public browse uses explicit read, safe rendering, no browser cache or priv
  assert.match(model,/credentials:'omit'/);assert.match(model,/cache:'no-store'/);assert.match(model,/redirect:'error'/);
  assert.match(app,/const openMediaWeb=useCallback/);const handoff=app.slice(app.indexOf('const openMediaWeb='),app.indexOf('const load = useCallback'));
  assert(handoff.indexOf('await logout(')<handoff.indexOf('await Linking.openURL(url)'));assert.doesNotMatch(handoff,/getIdToken|WebView|postMessage/);
- assert.match(community,/href="community-media.html"/);assert.match(community,/href="community-kiddies.html"/);assert.match(community,/href="tv.html"/);assert.match(community,/href="school-without-walls.html"/);
+ assert.match(community,/href="community-media.html"/);assert.match(community,/href="entrances\/children.html"/);assert.match(read("entrances/children.html"),/href="\.\.\/community-kiddies.html"/);assert.match(read("community-media.html"),/href="tv.html"/);assert.match(community,/href="school-without-walls.html"/);
  for(const path of ['community-media.html','community-kiddies.html','/v1/media/tv','tv.html','kiddies-tv.html'])assert(!sw.includes("'"+path+"'"),path);
  assert.match(native,/!lowData&&<Image/);assert.match(native,/AppState.addEventListener/);
 });
