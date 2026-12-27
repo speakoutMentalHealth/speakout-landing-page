@@ -15,3 +15,5 @@ Use the existing authorized publisher for Care360/AjoOS (Google Play organizatio
 SPEAKOUT_ACCEPTED_COMMIT, SPEAKOUT_RELEASE_APPROVAL_REF, SPEAKOUT_PUBLISHER_COMPLIANCE_REF, SPEAKOUT_PRIVACY_ACCEPTANCE_REF, SPEAKOUT_RELEASE_VERSION, SPEAKOUT_ANDROID_VERSION_CODE, SPEAKOUT_IOS_BUILD_NUMBER, SPEAKOUT_ALLOW_SIGNING=YES. The actual reference values and signing secrets are deliberately absent.
 
 Local preparation tests cover explicit store profile, strict version/build validation, unambiguous permanent IDs, environment isolation and allowlisted public links; signed AAB/IPA production builds, physical device tests, policy certification and actual store upload remain pending.
+
+Staging development builds now expose a direct, clearly labeled request-pilot action in Account. It uses the existing logout-before-browser handoff and only the fixed isolated staging origin. Production candidate/store builds must never route to the pilot. The public production deletion path and actual fulfillment remain blocked pending the approved disposition process and independent live acceptance; this stage-only action does not satisfy either store’s deletion requirement.
