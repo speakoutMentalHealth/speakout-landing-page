@@ -73,3 +73,18 @@ test("rejected evidence remains unactivated and can be independently corrected",
  await reject(h.call("seller","activate",{schoolId:"a",revision:4,deliveryRef:"INVALID-REFERENCE",confirmed:true}),409);
  const corrected=await h.call("owner-a","evidence",{revision:4,paymentReference:"TEST-REF-002"});assert.equal(corrected.pending.state,"evidence_submitted");
 });
+
+test("institution-specific quotation amounts and contracts are explicit and isolated",async()=>{
+ const {call}=harness();
+ const a={...quotation("a","cloud"),amountKobo:17550000,termsRef:"SYNTHETIC-A-QUOTE"};
+ const b={...quotation("b","cloud"),amountKobo:26300000,termsRef:"SYNTHETIC-B-QUOTE"};
+ await reject(call("seller","quote",{...a,amountKobo:undefined}),400);
+ await call("seller","quote",a);await call("seller","quote",b);
+ const ownA=await call("owner-a","status"),ownB=await call("owner-b","status");
+ assert.equal(ownA.pending.amountKobo,a.amountKobo);assert.equal(ownB.pending.amountKobo,b.amountKobo);
+ assert.equal(ownA.pending.termsRef,a.termsRef);assert.equal(ownB.pending.termsRef,b.termsRef);
+ await reject(call("owner-a","status",{schoolId:"b"}),403);
+ await reject(call("owner-a","accept",{revision:1,confirmed:true,termsRef:b.termsRef}),400);
+ assert.equal((await call("owner-a","accept",{revision:1,confirmed:true,termsRef:a.termsRef})).pending.state,"accepted");
+ assert.equal((await call("owner-b","status")).pending.state,"offered");
+});

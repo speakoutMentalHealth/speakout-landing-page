@@ -32,6 +32,8 @@ test("commercial onboarding uses the established registration and preserves revi
   assert.match(auth,/<option>School Management System<\/option>/);
   assert.match(auth,/<option>School Management and Learning Campus<\/option>/);
   assert.match(auth,/commercial terms separately before any paid agreement/);
+  assert.match(auth,/institution-specific quotation/);
+  assert.match(partner,/Both models are priced by institution-specific quotation, not a fixed public tariff/);
   assert.match(auth,/Do not include student records/);
   assert.match(partner,/href="school-register.html"/);
   assert.match(partner,/No payment is collected through this application/);
