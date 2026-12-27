@@ -9,7 +9,8 @@ test('ten differentiated static public entrances and preserved directory service
  const home=read('community.html'),directory=read('community-departments.html'),titles=new Set(),images=new Set();
  for(const slug of departments){
   const path='entrances/'+slug+'.html',html=read(path);
-  assert.ok(directory.includes('href="'+path+'"'),slug);
+  const canonical=JSON.parse(read('data/community-journey-map.json')).canonicalDepartments[slug];
+  assert.ok(directory.includes('href="'+canonical+'"'),slug);
   assert.match(html,new RegExp('data-department="'+slug+'"'));
   const headline=html.match(/<h1 id="entrance-title">([^<]+)<\/h1>/)?.[1],image=html.match(/class="hero-art"><img src="([^"]+)"/)?.[1];
   assert.ok(headline&&image,slug);titles.add(headline);images.add(image);
@@ -29,7 +30,7 @@ test('ten differentiated static public entrances and preserved directory service
  }
  assert.equal(titles.size,10);assert.equal(images.size,10);
  assert.equal((directory.match(/data-department="/g)||[]).length,10);
- assert.match(home,/href="community-departments.html"/);assert.match(home,/href="community-curriculum.html"/);
+ assert.match(home,/href="community-departments.html"/);assert.match(home,/href="school-without-walls.html"/);assert.doesNotMatch(home,/href="community-curriculum.html"/);
  assert.match(read('school-without-walls.html'),/href="community-curriculum.html"/);
 });
 test('original content and public supplementary packs have valid, nonduplicate IDs, no approval claims and meaningful independent practice',()=>{
