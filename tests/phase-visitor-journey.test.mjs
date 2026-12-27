@@ -37,11 +37,11 @@ test('Forty independent pages preserve location, return routes and connected jou
   assert.equal(expected.length,3);assert.ok(expected.every(x=>Object.values(canonical).includes(x)&&x!==canonical[d]));
   for(const suffix of ['','-resources','-activity','-related']){
    const path='entrances/'+d+suffix+'.html',s=read(path);
-   const crumb=s.match(/<nav class="so-path"[^>]*data-journey-path[\\s\\S]*?<\\/nav>/)[0];
+   const crumb=s.match(/<nav class="so-path"[^>]*data-journey-path[\s\S]*?<\/nav>/)[0];
    const chain=[];let parent=map.routes[path].parent;while(parent){chain.unshift('../'+parent);parent=map.routes[parent].parent;}
    assert.deepEqual(links(crumb),chain);
    if(suffix!=='-related'){
-    const next=s.match(/<div class="journey-onward-grid">[\\s\\S]*?<\\/div>/)[0];
+    const next=s.match(/<div class="journey-onward-grid">[\s\S]*?<\/div>/)[0];
     assert.deepEqual(links(next),expected);
    }
   }
