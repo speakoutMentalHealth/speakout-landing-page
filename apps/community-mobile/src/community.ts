@@ -27,7 +27,7 @@ export const DEPARTMENTS = [
   { id: 'library', title: 'SpeakOut Library', subtitle: 'Books and research', symbol: 'B', zone: 'Learning', facility: 'Library & reading rooms', purpose: 'Discover the existing e-library. Access, downloads and book rights remain governed by SpeakOut’s established service.', web: SITE + '/library-welcome.html' },
   { id: 'children', title: 'Children’s Centre', subtitle: 'Age-appropriate discovery', symbol: '✦', zone: 'Learning', facility: 'Children’s learning centre', purpose: 'Explore existing educational materials with the appropriate guardian or educator. Native child profiles and private records are not enabled.', web: SITE + '/school-without-walls.html' },
   { id: 'wellbeing', title: 'Mental health & support', subtitle: 'Resources and guidance', symbol: '♡', zone: 'Care & wellbeing', facility: 'Private support centre', purpose: 'Find existing MindCheck wellbeing resources through its own age and access safeguards. This app does not provide diagnosis, emergency monitoring or confidential counselling.', web: MINDCHECK + '/' },
-  { id: 'welfare', title: 'Welfare & social support', subtitle: 'Community support programmes', symbol: '+', zone: 'Care & wellbeing', facility: 'Welfare & social support centre', purpose: 'Learn about programmes and contact routes. Applications and sensitive beneficiary records are not collected by this development app.', web: SITE + '/pages/contact.html' },
+  { id: 'welfare', title: 'Welfare & social support', subtitle: 'Community support programmes', symbol: '+', zone: 'Care & wellbeing', facility: 'Welfare & social support centre', purpose: 'Learn about programmes and contact routes. Applications and sensitive beneficiary records are not collected by this app.', web: SITE + '/pages/contact.html' },
   { id: 'media', title: 'SpeakOut Media', subtitle: 'Watch, listen and discover', symbol: '▶', zone: 'Community', facility: 'Media & production centre', purpose: 'Discover SpeakOut TV and existing media. Playback and content rights remain with the existing service.', web: SITE + '/tv.html' },
   { id: 'events', title: 'Community Events', subtitle: 'Workshops and outreach', symbol: '◷', zone: 'Community', facility: 'Community hall', purpose: 'Find announcements and public programme information. Native event registration is not enabled.', web: SITE + '/pages/news.html' },
   { id: 'contribution', title: 'Contribution Centre', subtitle: 'Volunteer, mentor and contribute', symbol: '↗', zone: 'Community', facility: 'Volunteer & administration centre', purpose: 'Learn how to support SpeakOut through the organisation’s published information. Existing approval workflows remain in place.', web: SITE + '/pages/contact.html' },
@@ -70,8 +70,8 @@ export function departmentById(id: string): Department | undefined {
 }
 
 /** Environment-bound custom schemes expose only public department and offline-activity routes. No private IDs, query strings or tokens. */
-export function parseDepartmentLink(url: string, scheme: "speakout-community-dev"|"speakout-community-candidate" = "speakout-community-dev"): Route | null {
-  if(scheme!=="speakout-community-dev"&&scheme!=="speakout-community-candidate")return null;
+export function parseDepartmentLink(url: string, scheme: "speakout-community-dev"|"speakout-community-candidate"|"speakout-community" = "speakout-community-dev"): Route | null {
+  if(scheme!=="speakout-community-dev"&&scheme!=="speakout-community-candidate"&&scheme!=="speakout-community")return null;
   const prefix=scheme+"://";
   if(!url.startsWith(prefix))return null;
   url="speakout-community-dev://"+url.slice(prefix.length);
@@ -96,3 +96,4 @@ export function parseDepartmentLink(url: string, scheme: "speakout-community-dev
 export function departmentWebUrl(id: string): string | undefined {
   return departmentById(id)?.web;
 }
+

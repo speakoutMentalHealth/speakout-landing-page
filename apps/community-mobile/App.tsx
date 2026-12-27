@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import type { User } from 'firebase/auth';
 import { DEPARTMENTS, DEPARTMENT_EXPERIENCE, departmentById, DIRECTORY_VERSION, parseDepartmentLink, isActivityAllowed, type ActivityId, type Department, type DepartmentId, type Route, type Tab } from './src/community';
-import { closeStageSession, friendlyAuthError, loadStageRole, loadStageWorkspace, loadStageAcademy, loadStageLibrary, loadStageMindCheckStatus, openStageSession, STAGING_AUTH_ENABLED, NATIVE_AUTH_ENABLED, PRODUCTION_CANDIDATE } from './src/firebase-client';
+import { closeStageSession, friendlyAuthError, loadStageRole, loadStageWorkspace, loadStageAcademy, loadStageLibrary, loadStageMindCheckStatus, openStageSession, STAGING_AUTH_ENABLED, NATIVE_AUTH_ENABLED, PRODUCTION_CANDIDATE, PRODUCTION_STORE_RELEASE } from './src/firebase-client';
 import { PlatformError, type Dashboard } from './src/platform';
 import { productionWorkspaceURL, stagingWorkspaceURL, type Workspace } from './src/role-workspaces';
 import { createSessionGeneration } from './src/session-generation';
@@ -222,7 +222,7 @@ function Account({ busy, signedIn, workspace, login, logout, openWorkspace, open
         <Action title="Sign out" onPress={logout} secondary disabled={busy}/></> :
       NATIVE_AUTH_ENABLED ? <>
         <Text style={s.h2}>SpeakOut account sign-in</Text>
-        <Text style={s.body}>{STAGING_AUTH_ENABLED?'Only authorized synthetic staging credentials. Do not enter a real member account.':'Sign in to your existing approved SpeakOut account. This unpublished release candidate uses session-only access.'}</Text>
+        <Text style={s.body}>{STAGING_AUTH_ENABLED?'Only authorized synthetic staging credentials. Do not enter a real member account.':PRODUCTION_STORE_RELEASE?'Sign in to your approved SpeakOut account. Your session ends when you leave the app.': 'Sign in to your existing approved SpeakOut account. This unpublished release candidate uses session-only access.'}</Text>
         <Text style={s.fieldLabel}>Email address</Text><TextInput accessibilityLabel={STAGING_AUTH_ENABLED?"Staging email address":"Email address"} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" value={email} onChangeText={setEmail} style={s.input} editable={!busy}/>
         <Text style={s.fieldLabel}>Password</Text><TextInput accessibilityLabel={STAGING_AUTH_ENABLED?"Staging password":"Password"} autoCapitalize="none" autoCorrect={false} secureTextEntry value={password} onChangeText={setPassword} style={s.input} editable={!busy}/>
         {STAGING_AUTH_ENABLED&&<View style={s.setting}><Text style={[s.body,{flex:1}]}>I am using an authorized synthetic test account.</Text><Switch accessibilityLabel="Confirm synthetic staging account" value={consent} onValueChange={setConsent} disabled={busy}/></View>}
@@ -242,7 +242,7 @@ function Account({ busy, signedIn, workspace, login, logout, openWorkspace, open
       <Text style={s.caption}>A public learning view for shared tablets and projectors. Entering it closes the native account session.</Text>
       <Text style={s.body}>Shared-device mode is always on. When you background the app, it clears the private session. It never persists tokens or learning records to disk.</Text>
     </View>
-    <Text style={s.caption}>Directory {DIRECTORY_VERSION} · {PRODUCTION_CANDIDATE?'Unpublished release candidate. Account management uses the authorized web service.':'Native development prototype. Production access, registration, recovery and account deletion are not enabled.'}</Text>
+    <Text style={s.caption}>Directory {DIRECTORY_VERSION} · {PRODUCTION_STORE_RELEASE?'Account management and protected service tools use the authorized web service. Your private records are not stored on this device.':PRODUCTION_CANDIDATE?'Unpublished release candidate. Account management uses the authorized web service.':'Native development prototype. Production access, registration, recovery and account deletion are not enabled.'}</Text>
   </>;
 }
 
@@ -437,7 +437,7 @@ function CommunityApp() {
   },[generation,logout,signedIn,foreground,workspace]);
 
   useEffect(()=>{
-    const handle=(url:string)=>{const next=parseDepartmentLink(url,PRODUCTION_CANDIDATE?'speakout-community-candidate':'speakout-community-dev');if(next)setRoute(next);};
+    const handle=(url:string)=>{const next=parseDepartmentLink(url,PRODUCTION_STORE_RELEASE?'speakout-community':PRODUCTION_CANDIDATE?'speakout-community-candidate':'speakout-community-dev');if(next)setRoute(next);};
     Linking.getInitialURL().then(url=>{if(url)handle(url);}).catch(()=>{});
     const links=Linking.addEventListener('url',({url})=>handle(url));
     const app=AppState.addEventListener('change',state=>{
@@ -473,7 +473,7 @@ function CommunityApp() {
         <View style={[s.navIconWrap,route.tab===tab.id&&!ios&&!rail&&s.androidIconActive]}><NavIcon type={tab.id} active={route.tab===tab.id}/></View>
         <Text style={[s.navText,rail&&s.railText,route.tab===tab.id&&s.navSelected]}>{tab.name}</Text>
       </Pressable>)}
-      {rail&&<View style={s.railFoot}><Text style={s.caption}>{PRODUCTION_CANDIDATE?'Release candidate':'Development preview'}</Text><Text style={s.caption}>Shared-device privacy</Text></View>}
+      {rail&&<View style={s.railFoot}><Text style={s.caption}>{PRODUCTION_STORE_RELEASE?'SpeakOut Community':PRODUCTION_CANDIDATE?'Release candidate':'Development preview'}</Text><Text style={s.caption}>Shared-device privacy</Text></View>}
     </View>;
   if(accessMode)return <SafeAreaView style={s.safe} edges={['top','bottom','left','right']}><StatusBar style="dark"/>{foreground?<CommunityAccess onExit={exitAccessMode}/>:<View style={s.privacyCover}><Text style={s.h2}>SpeakOut Community</Text><Text style={s.body}>Public guest view paused.</Text></View>}</SafeAreaView>;
   return <SafeAreaView style={s.safe} edges={['top','bottom','left','right']}>
@@ -483,7 +483,7 @@ function CommunityApp() {
         <View style={s.brandMark}><Image source={require('./assets/logo.png')} style={s.brandImage} contentFit="contain" accessible={false}/></View>
         <View><Text style={s.brandName}>Speak<Text style={{color:colors.blue}}>Out</Text></Text><Text style={s.brandSmall}>COMMUNITY</Text></View>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Open account" onPress={()=>setRoute({tab:'account'})} style={({pressed})=>[s.accountChip,pressed&&s.pressed]}><View style={[s.statusDot,signedIn&&{backgroundColor:colors.green}]}/><Text style={s.accountChipText}>{PRODUCTION_CANDIDATE?(signedIn?'Account':'Candidate'):(signedIn?'Staging':'Development')}</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Open account" onPress={()=>setRoute({tab:'account'})} style={({pressed})=>[s.accountChip,pressed&&s.pressed]}><View style={[s.statusDot,signedIn&&{backgroundColor:colors.green}]}/><Text style={s.accountChipText}>{PRODUCTION_STORE_RELEASE?(signedIn?'Account':'Visitor'):PRODUCTION_CANDIDATE?(signedIn?'Account':'Candidate'):(signedIn?'Staging':'Development')}</Text></Pressable>
     </View>
     <View style={[s.shell,layout.rail&&s.shellWide]}>
       {layout.rail&&renderNav(true)}
@@ -532,3 +532,4 @@ const s=StyleSheet.create({
   rail:{width:228,paddingHorizontal:15,paddingVertical:24,borderRightWidth:1,borderColor:colors.line,backgroundColor:colors.white,gap:8},railLabel:{fontSize:10,fontWeight:'800',letterSpacing:1.4,color:colors.muted,paddingLeft:13,marginBottom:13},railItem:{flex:0,flexDirection:'row',alignItems:'center',justifyContent:'flex-start',gap:6,minHeight:54,padding:9,borderRadius:17},railText:{fontSize:15,textAlign:'left'},railActive:{backgroundColor:colors.softBlue},railFoot:{marginTop:'auto',padding:10,gap:6},
   navIcon:{width:25,height:26,alignItems:'center',justifyContent:'center'},roof:{width:14,height:14,borderTopWidth:2,borderLeftWidth:2,position:'absolute',top:3,transform:[{rotate:'45deg'}],borderRadius:1},house:{width:17,height:14,borderWidth:2,borderTopWidth:0,position:'absolute',top:10,borderBottomLeftRadius:3,borderBottomRightRadius:3,alignItems:'center',justifyContent:'flex-end'},door:{height:6,width:4,borderTopLeftRadius:2,borderTopRightRadius:2},compass:{width:21,height:21,borderWidth:2,borderRadius:12},needle:{position:'absolute',width:4,height:13,borderRadius:2,transform:[{rotate:'40deg'}]},needleDot:{width:3,height:3,borderRadius:2,position:'absolute'},bookIcon:{width:18,height:22,borderWidth:2,borderRadius:4,justifyContent:'center',alignItems:'center',gap:4},bookLine:{width:10,height:2,borderRadius:1},personHead:{width:9,height:9,borderWidth:2,borderRadius:6,position:'absolute',top:2},personBody:{width:20,height:11,borderWidth:2,borderRadius:7,position:'absolute',top:13},
 });
+

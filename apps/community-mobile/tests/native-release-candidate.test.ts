@@ -35,7 +35,7 @@ test('read-only production candidate uses only the existing authenticated dashbo
 test('candidate config cannot target development identifiers with production auth',()=>{
   const app=require('../app.json').expo;
   const configure=require('../app.config.js');
-  const keys=['EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH','EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH','SPEAKOUT_BUILD_PROFILE'];
+  const keys=['EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH','EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH','EXPO_PUBLIC_SPEAKOUT_STORE_RELEASE','SPEAKOUT_BUILD_PROFILE'];
   const saved=keys.map(k=>process.env[k]);
   try{
     for(const key of keys)delete process.env[key];
@@ -58,3 +58,34 @@ test("candidate public deep links never admit development or private routes",()=
   assert.equal(parseDepartmentLink("speakout-community-dev://department/academy","speakout-community-candidate"),null);
   for(const route of ["account","department/academy?token=sample","department/academy#private","department/mindcheck/records","department/academy/activity/private"]) assert.equal(parseDepartmentLink("speakout-community-candidate://"+route,"speakout-community-candidate"),null);
 });
+test('permanent store identity is available only from explicit production store mode and version settings',()=>{
+  const app=require('../app.json').expo,configure=require('../app.config.js');
+  const keys=['EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH','EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH','EXPO_PUBLIC_SPEAKOUT_STORE_RELEASE','SPEAKOUT_BUILD_PROFILE','SPEAKOUT_RELEASE_VERSION','SPEAKOUT_ANDROID_VERSION_CODE','SPEAKOUT_IOS_BUILD_NUMBER'];
+  const saved=keys.map(k=>process.env[k]);
+  try{
+    keys.forEach(k=>delete process.env[k]);
+    process.env.SPEAKOUT_BUILD_PROFILE='store-release';
+    assert.throws(()=>configure({config:app}),/Store release requires/);
+    Object.assign(process.env,{EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH:'1',EXPO_PUBLIC_SPEAKOUT_STORE_RELEASE:'1'});
+    assert.throws(()=>configure({config:app}),/version and build/);
+    Object.assign(process.env,{SPEAKOUT_RELEASE_VERSION:'1.0.0',SPEAKOUT_ANDROID_VERSION_CODE:'1',SPEAKOUT_IOS_BUILD_NUMBER:'1'});
+    const release=configure({config:app});
+    assert.equal(release.name,'SpeakOut Community');
+    assert.equal(release.android.package,'org.speakoutmentalhealth.community');
+    assert.equal(release.ios.bundleIdentifier,'org.speakoutmentalhealth.community');
+    assert.equal(release.scheme,'speakout-community');
+    assert.equal(release.android.versionCode,1);assert.equal(release.ios.buildNumber,'1');
+    assert.equal(release.android.allowBackup,false);
+    assert.deepEqual(release.android.blockedPermissions,app.android.blockedPermissions);
+    process.env.SPEAKOUT_BUILD_PROFILE='production-candidate';
+    assert.throws(()=>configure({config:app}),/Store mode/);
+    process.env.SPEAKOUT_BUILD_PROFILE='store-release';process.env.EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH='1';
+    assert.throws(()=>configure({config:app}),/may not coexist/);
+  }finally{keys.forEach((key,i)=>{const value=saved[i];if(value===undefined)delete process.env[key];else process.env[key]=value;});}
+});
+test('permanent scheme permits only public, non-tokenized department routes',()=>{
+  assert.deepEqual(parseDepartmentLink('speakout-community://department/academy','speakout-community'),{tab:'explore',department:'academy'});
+  for(const url of ['speakout-community-dev://department/academy','speakout-community-candidate://department/academy','speakout-community://department/academy?uid=private','speakout-community://department/admin','speakout-community://account'])assert.equal(parseDepartmentLink(url,'speakout-community'),null);
+  assert.equal(parseDepartmentLink('speakout-community://department/academy'),null);
+});
+
