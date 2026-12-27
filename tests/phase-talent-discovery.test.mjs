@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {examsRoute} from "../workers/platform-api/src/exams.js";
 import {talentRoute} from "../workers/platform-api/src/talent.js";
-import {nationalPodium} from "../workers/platform-api/src/talent-progression.js";
+import {nationalCutoff,nationalPodium} from "../workers/platform-api/src/talent-progression.js";
 import {base,digest,memoryStore} from "./exams-fixture.mjs";
 import {COLLABORATION,DEFAULT_WEIGHTS,TEAM,candidateScores,institutionalScore,moderation,ranks} from "../workers/platform-api/src/talent-scoring.js";
 
@@ -459,7 +459,7 @@ test("approved national progression follows school, LGA, state, regional and nat
   const ranks=(...rows)=>rows.map(([candidateId,schoolId,score],i)=>({candidateId,schoolId,score,rank:i+1}));
   const seal=async(stageId,schoolId,rows)=>{
     for(const row of rows)await f.set(p(stageId)+"/candidates/"+row.candidateId,{uid:row.candidateId,schoolId,category:"junior",withdrawn:false,consentVersion:"notice-v1",ageBand:"early-teen",extraMinutes:0,recognition:false});
-    await f.set(p(stageId)+"/schoolReviews/"+schoolId,{schoolId,sealed:true,hold:false,pendingAppeals:0,pendingCorrections:0,candidates:rows.map(row=>({uid:row.candidateId,category:"junior",composite:row.score,validAttempts:2}))});
+    await f.set(p(stageId)+"/schoolReviews/"+schoolId,{schoolId,sealed:true,hold:false,pendingAppeals:0,pendingCorrections:0,candidates:rows.map(row=>({uid:row.candidateId,category:"junior",composite:row.score,validAttempts:1}))});
   };
   const release=async(stageId,rows)=>{const previous=await f.get(p(stageId));await f.set(p(stageId),{...previous,status:"released"});await f.set(p(stageId)+"/publication/official",{releasedAt:previous.appealUntil,categoryRanks:{junior:rows}});};
   await f.run("central","location",{level:"lga",locationId:"lga2",parent:"state",label:"Synthetic LGA two",active:true,sourceRef:"fixture-verified"});
@@ -476,6 +476,11 @@ test("approved national progression follows school, LGA, state, regional and nat
   const b=ranks(["b1","b",94],["b2","b",88],["b3","b",79]);
   await seal("q","a",a);await seal("q","b",b);await release("q",[...a,...b]);
   assert.deepEqual((await selection("admin","lga-a")).categories.junior,{status:"qualified",candidates:["a1","a2"]});
+  const firstReviewPath=p("q")+"/schoolReviews/a", firstReview=await f.get(firstReviewPath);
+  await f.set(firstReviewPath,{...firstReview,candidates:firstReview.candidates.map(row=>row.uid==="a2"?{...row,validAttempts:2}:row)});
+  assert.deepEqual((await selection("admin","lga-a")).categories.junior,{status:"review",candidates:[]});
+  await assert.rejects(f.run("admin","sync-qualifiers",{stageId:"lga-a"}),{status:409});
+  await f.set(firstReviewPath,firstReview);
   const prior=await f.get(p("q")+"/candidates/a2");await f.set(p("q")+"/candidates/a2",{...prior,withdrawn:true});
   assert.deepEqual((await selection("admin","lga-a")).categories.junior,{status:"review",candidates:[]});
   await assert.rejects(delegate("admin","lga-a","a1","a3"),{status:403});
@@ -497,6 +502,11 @@ test("approved national progression follows school, LGA, state, regional and nat
   await seal("lga-a","a",a.slice(0,2));await seal("lga-b","b",b.slice(0,2));
   await release("lga-a",a.slice(0,2));await release("lga-b",b.slice(0,2));
   assert.deepEqual((await selection("admin","state-round")).categories.junior,{status:"qualified",candidates:["a1","a2"]});
+  const laterReviewPath=p("lga-a")+"/schoolReviews/a", laterReview=await f.get(laterReviewPath);
+  await f.set(laterReviewPath,{...laterReview,candidates:laterReview.candidates.map(row=>row.uid==="a1"?{...row,validAttempts:2}:row)});
+  assert.deepEqual((await selection("admin","state-round")).categories.junior,{status:"review",candidates:[]});
+  await assert.rejects(sync("admin","state-round"),{status:409});
+  await f.set(laterReviewPath,laterReview);
   assert.deepEqual((await selection("admin-b","state-round")).categories.junior,{status:"qualified",candidates:["b1","b2"]});
   await assert.rejects(f.run("central","advance",{stageId:"state-round",to:"scheduled"}),{status:409});
   await sync("admin","state-round");await sync("admin-b","state-round");
@@ -560,6 +570,11 @@ test("controlled national qualifier admits all verified candidates at approved p
   await assert.rejects(f.run("admin","withdraw",{stageId:q,candidateId:"learner1"}),{status:403});
   f.advance(closesAt);
   await f.run("central","advance",{stageId:q,to:"closed"});
+  const duplicatePath="examSchools/a/exams/form2/attempts/learner1";
+  await f.set(duplicatePath,await f.get("examSchools/a/exams/form1/attempts/learner1"));
+  await assert.rejects(f.run("central","seal-school",{stageId:q,schoolId:"a",incompleteReviewed:false}),{status:409});
+  assert.equal(await f.get(p+"/schoolReviews/a"),null);
+  await f.set(duplicatePath,null);
   await f.run("central","seal-school",{stageId:q,schoolId:"a",incompleteReviewed:false});
   await f.run("central","advance",{stageId:q,to:"reviewed"});
   f.advance(appealUntil);
@@ -583,4 +598,16 @@ test("national grand finale awards a unique champion, runner-up and third place;
   ]});
   assert.deepEqual(nationalPodium([{candidateId:"first",rank:1},{candidateId:"second",rank:1},{candidateId:"third",rank:3}]),{status:"tied",awards:[]});
   assert.deepEqual(nationalPodium([...official.slice(0,3),{candidateId:"fourth",rank:3}]),{status:"tied",awards:[]});
+});
+
+
+test("large synthetic ranking preserves the top-two cutoff and holds ties independent of input order",()=>{
+  const rows=Array.from({length:10000},(_,i)=>({candidateId:"candidate-"+i,schoolId:"school-"+(i%500),score:50+(i%4000)/100}));
+  rows[50].score=99;rows[9999].score=98;
+  const expected={status:"qualified",candidates:[{candidateId:"candidate-50",schoolId:"school-50",score:9900},{candidateId:"candidate-9999",schoolId:"school-499",score:9800}]};
+  assert.deepEqual(nationalCutoff(rows,2,50),expected);
+  assert.deepEqual(nationalCutoff([...rows].reverse(),2,50),expected);
+  rows[500].score=98;
+  assert.deepEqual(nationalCutoff(rows,2,50),{status:"tied",candidates:[]});
+  assert.throws(()=>nationalCutoff([...rows,rows[0]],2,50),{status:409});
 });

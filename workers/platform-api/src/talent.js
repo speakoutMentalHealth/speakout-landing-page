@@ -345,7 +345,7 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
             const evidence=review?.candidates?.find(item=>item.uid===row.candidateId&&item.category===category);
             return sealedReview(review)&&review.schoolId===row.schoolId&&activation?.active===true&&prior.schools.includes(row.schoolId)&&
               schoolInNationalRound(prior.nationalRound,activation.locations)&&member?.schoolId===row.schoolId&&member.category===category&&!member.withdrawn&&member.consentVersion===prior.consentVersion&&
-              Number.isInteger(evidence?.validAttempts)&&evidence.validAttempts>=1&&evidence.validAttempts<=2&&Math.round(evidence.composite*100)===row.score;
+              evidence?.validAttempts===1&&Math.round(evidence.composite*100)===row.score;
           }));
           if(!checks.every(Boolean))return [category,{status:"review",candidates:[]}];
           const candidates=result.candidates.filter(row=>row.schoolId===targetSchoolId).map(row=>row.candidateId);
@@ -370,7 +370,10 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       if(stage.nationalRound){
         requireThat(sealedReview(review),"The qualifying school's review is not sealed for progression.");
         const choices=await Promise.all(Object.keys(stage.categories).map(async category=>{
-          const rows=review.candidates.filter(row=>row.category===category&&Number.isInteger(row.validAttempts)&&row.validAttempts>=1&&row.validAttempts<=2&&Number.isFinite(row.composite))
+          const categoryEvidence=review.candidates.filter(row=>row.category===category);
+          if(categoryEvidence.some(row=>!Number.isInteger(row.validAttempts)||row.validAttempts<0||row.validAttempts>1))
+            return [category,{status:"review",candidates:[]}];
+          const rows=categoryEvidence.filter(row=>row.validAttempts===1&&Number.isFinite(row.composite))
             .map(row=>({candidateId:row.uid,schoolId:targetSchoolId,score:row.composite}));
           const result=nationalCutoff(rows,2,qualifier.minimumComposite);
           if(result.status!=="qualified")return [category,{status:result.status,candidates:[]}];
@@ -851,6 +854,8 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
           stage.kind === "championship" && !stage.controlledNational ? tx.get(scorePath(root,"collaboration",target) + "/decisions/official") : null
         ]);
         requireThat(![first,second].some(row => row?.status === "in_progress"),"Collect expired CBT attempts before sealing results.");
+        requireThat(!stage.controlledNational || !(first && second),
+          "Multiple examination sittings require independent formal review before sealing a controlled national round.");
         return {uid:target,category:member.category,...candidateScores([first,second],team?.percent ?? null,
           collaboration?.percent ?? null,stage.weights,(stage.kind === "qualifier" || stage.controlledNational)), recognition:member.recognition};
       }));
