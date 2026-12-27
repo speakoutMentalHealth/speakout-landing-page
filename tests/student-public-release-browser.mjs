@@ -158,6 +158,19 @@ try{
     assert.equal(actual.canvas,"#f7f4ed",path);assert.equal(actual.primary,"#075bbb",path);assert.equal(actual.accent,"#f59c13",path);
     assert.equal(actual.header,"rgb(255, 253, 248)",path+" shared header");
     assert.ok(actual.fit,path+" horizontal overflow at "+width);
+    if (path === "e-library.html" && width <= 390) {
+      const navigation = page.getByRole("navigation", {name: "SpeakOut navigation"});
+      const links = navigation.getByRole("link");
+      assert.ok(await links.count() >= 5, "Mobile catalogue navigation is visible");
+      const clipped = await links.evaluateAll(anchors => anchors.filter(anchor => {
+        const bounds = anchor.getBoundingClientRect();
+        const nav = anchor.closest("nav").getBoundingClientRect();
+        return bounds.width === 0 || bounds.height < 44 ||
+          bounds.left < Math.max(nav.left, 0) - 1 ||
+          bounds.right > Math.min(nav.right, innerWidth) + 1;
+      }).map(anchor => anchor.textContent.trim()));
+      assert.deepEqual(clipped, [], "Mobile catalogue links fit at " + width);
+    }
     if(path==="submit-book.html"){
      assert.ok(await page.getByRole("link",{name:"Catalogue",exact:true}).isVisible(),"Author return navigation at "+width);
      assert.ok(await page.locator(".hero h1").evaluate(el=>getComputedStyle(el).fontFamily.includes("Georgia")),"Author typography");

@@ -97,3 +97,19 @@ body[data-so-experience="library"]{
  html.library-embedded body[data-so-experience="library"].library-book-reader .hero{background:#f7f0df!important}
  html.library-embedded body[data-so-experience="library"].library-book-reader .hero .kicker{color:#755633!important}
 }
+
+@media (max-width: 620px) {
+  body.living-library[data-so-experience="library"] .nav-links {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 4px;
+    overflow: visible;
+  }
+  body.living-library[data-so-experience="library"] .nav-links .btn {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 6px;
+  }
+}
