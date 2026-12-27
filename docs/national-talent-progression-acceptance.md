@@ -1,0 +1,12 @@
+# National Talent Discovery progression — controlled acceptance
+This candidate introduces a mandatory adjacent-round switch for new editions, with legacy editions left intact. School qualifiers → LGA → state → regional (zone) → national. An LGA round always selects the two released qualifiers in each entered category per school. Every subsequent stage selects the approved quota per category **from each preceding geographic scope**, not per school. Later quotas are intentionally unspecified until formally approved.
+
+## Activation prerequisites
+- Central programme authority records the genuine competition approval and institutional acceptance references; the software cannot validate the signatory or declare external institutional acceptance. Configure actual approved source stages and active geographic records, including every approved participating scope.
+- Confirm later-round quotas, eligibility, cutoff review, withdrawals, consent, team/collaboration scoring and comparable-institution recognition policy. A cutoff tie or changed released evidence holds progression rather than substituting another candidate. The historical legacy qualifier behavior is not retroactively altered.
+- Current verified school sponsorship, candidate consent and assent, invigilation and independent review remain mandatory. Automatic eligibility is not automatic exam admission; a school confirms the selected participants.
+- Use the edition's immutable nationalPathwayRequired flag for the complete pathway. Existing production exam and competition flags remain disabled until genuine acceptance.
+- The existing individual ranking and safeguarding rules remain unchanged; institutional averages are only reported for comparable pairs under the existing scoring policy. Single-candidate delegations do not manufacture a team assessment or comparable institutional rank.
+- Hosted acceptance must exercise real permission boundaries, CBT form equivalence, moderation, consent and data-protection gates. Test production-scale source sizes/transaction load before national operation.
+
+Local synthetic test outcome: 16 tests passed, including the school-to-national route, wrong geography, missing review, wrong quota, cutoff ties, withdrawals, foreign candidates, no skipped stages, enforced edition pathway, and single-participant later-round confirmation. Synthetic release records are fixtures only, not real learner results or official approvals.

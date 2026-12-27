@@ -438,3 +438,70 @@ test("national delegations use only their school's top two released qualifiers a
   await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:false});
   assert.deepEqual(await delegate("first","second"),{members:["first","second"]});
 });
+
+test("approved national progression follows school, LGA, state, regional and national scopes without substituting candidates",async()=>{
+  const f=await fixture();
+  const categories={junior:{classes:["JSS 2"],ageBands:["early-teen"]}};
+  const p=key=>"talentEditions/"+editionId+"/stages/"+key;
+  const round=(level,scopeId,sourceStageIds,quota)=>({level,scopeId,sourceStageIds,quotaByCategory:{junior:quota},
+    approvalRef:"synthetic-approved-rules",institutionalAcceptanceRef:"synthetic-accepted-schools",reviewed:true});
+  const setup=(stageId,nationalRound,index)=>f.run("central","configure-stage",{...config,stageId,categories,nationalRound,
+    opensAt:appealUntil+index*360000,closesAt:appealUntil+index*360000+60000,appealUntil:appealUntil+index*360000+120000});
+  await f.run("central","edition",{title:"Synthetic edition",active:true,approvalRef:"synthetic-approval",nationalPathwayRequired:true});
+  await f.run("central","edition",{title:"Synthetic edition",active:true,approvalRef:"synthetic-approval",nationalPathwayRequired:false});
+  assert.equal((await f.get("talentEditions/"+editionId)).nationalPathwayRequired,true);
+  await assert.rejects(f.run("central","configure-stage",{...config,stageId:"skip-round",categories}),{status:400});
+  const geo={a:["zone","state","lga"],b:["zone","state","lga2"]};
+  const activate=(stageId,schoolId,locations=geo[schoolId])=>f.run("central","activate-school",{stageId,schoolId,active:true,locations});
+  const selection=(actor,stageId)=>f.run(actor,"qualification",{stageId});
+  const delegate=(actor,stageId,...uids)=>f.run(actor,"delegation",{stageId,members:uids.map(uid=>nomination(uid,"junior","early-teen"))});
+  const ranks=(...rows)=>rows.map(([candidateId,schoolId,score],i)=>({candidateId,schoolId,score,rank:i+1}));
+  const seal=async(stageId,schoolId,rows)=>{
+    for(const row of rows)await f.set(p(stageId)+"/candidates/"+row.candidateId,{uid:row.candidateId,schoolId,category:"junior",withdrawn:false,consentVersion:"notice-v1"});
+    await f.set(p(stageId)+"/schoolReviews/"+schoolId,{schoolId,sealed:true,hold:false,pendingAppeals:0,pendingCorrections:0,candidates:rows.map(row=>({uid:row.candidateId,category:"junior",composite:row.score,validAttempts:2}))});
+  };
+  const release=async(stageId,rows)=>{const previous=await f.get(p(stageId));await f.set(p(stageId),{...previous,status:"released"});await f.set(p(stageId)+"/publication/official",{releasedAt:previous.appealUntil,categoryRanks:{junior:rows}});};
+  await f.run("central","location",{level:"lga",locationId:"lga2",parent:"state",label:"Synthetic LGA two",active:true,sourceRef:"fixture-verified"});
+  await f.run("central","configure-stage",{...config,stageId:"q",kind:"qualifier",schoolAccess:true,categories});
+  for(const schoolId of ["a","b"]){await activate("q",schoolId);for(const no of [1,2,3])await f.candidate(schoolId+no,schoolId,"JSS 2");}
+  await assert.rejects(setup("lga-a",round("lga","lga",["q"],1),1),{status:400});
+  await assert.rejects(setup("lga-a",{...round("lga","lga",["q"],2),reviewed:false},1),{status:400});
+  await setup("lga-a",round("lga","lga",["q"],2),1);
+  await setup("lga-b",round("lga","lga2",["q"],2),1);
+  await assert.rejects(activate("lga-a","b"),{status:403});
+  await activate("lga-a","a");await activate("lga-b","b");
+  await assert.rejects(selection("admin","lga-a"),{status:409});
+  const a=ranks(["a1","a",95],["a2","a",90],["a3","a",80]);
+  const b=ranks(["b1","b",94],["b2","b",88],["b3","b",79]);
+  await seal("q","a",a);await seal("q","b",b);await release("q",[...a,...b]);
+  assert.deepEqual((await selection("admin","lga-a")).categories.junior,{status:"qualified",candidates:["a1","a2"]});
+  const prior=await f.get(p("q")+"/candidates/a2");await f.set(p("q")+"/candidates/a2",{...prior,withdrawn:true});
+  assert.deepEqual((await selection("admin","lga-a")).categories.junior,{status:"review",candidates:[]});
+  await assert.rejects(delegate("admin","lga-a","a1","a3"),{status:403});
+  await f.set(p("q")+"/candidates/a2",prior);
+  await delegate("admin","lga-a","a1","a2");await delegate("admin-b","lga-b","b1","b2");
+  await assert.rejects(setup("wrong",round("zone","zone",["lga-a"],1),2),{status:400});
+  await assert.rejects(setup("duplicate",round("state","state",["lga-a","lga-a"],1),2),{status:400});
+  await setup("state-round",round("state","state",["lga-a","lga-b"],1),2);
+  await activate("state-round","a");await activate("state-round","b");
+  await assert.rejects(selection("admin","state-round"),{status:409});
+  await seal("lga-a","a",a.slice(0,2));await seal("lga-b","b",b.slice(0,2));
+  await release("lga-a",ranks(["a1","a",95],["a2","a",95]));await release("lga-b",b.slice(0,2));
+  assert.deepEqual((await selection("admin","state-round")).categories.junior,{status:"tied",candidates:[]});
+  await release("lga-a",a.slice(0,2));
+  assert.deepEqual((await selection("admin","state-round")).categories.junior,{status:"qualified",candidates:["a1"]});
+  assert.deepEqual((await selection("admin-b","state-round")).categories.junior,{status:"qualified",candidates:["b1"]});
+  await assert.rejects(delegate("admin","state-round","a2"),{status:403});
+  await delegate("admin","state-round","a1");await delegate("admin-b","state-round","b1");
+  await setup("zone-round",round("zone","zone",["state-round"],1),3);
+  await activate("zone-round","a");await activate("zone-round","b");
+  await seal("state-round","a",a.slice(0,1));await seal("state-round","b",b.slice(0,1));await release("state-round",[a[0],b[0]]);
+  assert.deepEqual((await selection("admin-b","zone-round")).categories.junior,{status:"unqualified",candidates:[]});
+  await delegate("admin","zone-round","a1");
+  await setup("national-round",round("national",null,["zone-round"],1),4);
+  await activate("national-round","a");
+  await seal("zone-round","a",a.slice(0,1));await release("zone-round",a.slice(0,1));
+  assert.deepEqual((await selection("admin","national-round")).categories.junior,{status:"qualified",candidates:["a1"]});
+  assert.deepEqual(await delegate("admin","national-round","a1"),{members:["a1"]});
+  await assert.rejects(selection("admin-b","national-round"),{status:403});
+});
