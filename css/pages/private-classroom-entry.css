@@ -1,0 +1,33 @@
+#member-entry {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin: clamp(1rem, 5vw, 4rem) auto 1.5rem;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  border: 1px solid #c9d8ce;
+  border-top: .375rem solid #23624c;
+  border-radius: 1.25rem;
+  background: #fffdf7;
+  color: #183e35;
+  box-shadow: 0 .75rem 2.5rem #183e3510;
+}
+#member-entry h1 {
+  margin: 0;
+  font: 500 clamp(1.85rem, 5vw, 3rem)/1.1 Georgia, serif;
+}
+#member-entry p { max-width: 55ch; line-height: 1.6; }
+#member-choose:not([hidden]) { display: grid; gap: .65rem; margin-block: 1.5rem; }
+#member-choose label { font-weight: 700; }
+#member-choose select { width: 100%; min-height: 3rem; }
+#member-choose p { margin: 0 0 .5rem; }
+#member-enter { min-height: 3rem; }
+#member-entry [hidden] { display: none !important; }
+.member-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+  margin-top: 1.25rem;
+  padding-top: .5rem;
+  border-top: 1px solid #d4dfd5;
+}
+.member-links a { display: inline-flex; align-items: center; min-height: 44px; color: #16553f; }
+#member-entry :focus-visible { outline: 3px solid #197151; outline-offset: 3px; }

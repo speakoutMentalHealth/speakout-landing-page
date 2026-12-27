@@ -22,7 +22,7 @@ try{
    if(url.origin==='https://www.gstatic.com'&&url.pathname.endsWith('firebase-firestore.js'))return route.fulfill({...script,headers:{'access-control-allow-origin':'*'},body:firestore});
    if(url.origin!==origin)return route.abort();
    if(url.pathname==='/js/firebase-config.js')return route.fulfill({...script,body:config});
-   if(url.pathname==='/js/community-member-practice-backend.js')return route.fulfill({...script,body:backend});
+   if(url.pathname==='/js/community-member-session.js'||url.pathname==='/js/community-member-practice-backend.js')return route.fulfill({...script,body:backend});
    if(!/^\/(community-member-classroom\.html|js\/[a-z0-9-]+\.js|css\/pages\/[a-z0-9-]+\.css|images\/[a-z0-9/_.-]+)$/i.test(url.pathname))return route.abort();
    try{return route.fulfill({contentType:types[extname(url.pathname)]||'application/octet-stream',body:await readFile(resolve(root,url.pathname.slice(1)))});}catch{return route.fulfill({status:404});}
   });
@@ -30,8 +30,10 @@ try{
  };
  const a=await newPage();assert.equal(await a.locator('#classroom-view').innerText(),'');
  await a.evaluate(()=>window.fixture.set('teacher-a','teacher'));await a.getByText('An approved student account is required.').waitFor();
- await a.evaluate(()=>window.fixture.set('student-a'));await a.locator('#member-choose').waitFor({state:'visible'});await a.locator('#member-enter').click();
+ await a.evaluate(()=>window.fixture.set('student-a'));await a.locator('#member-choose').waitFor({state:'visible'});assert.equal(await a.evaluate(()=>performance.getEntriesByType('resource').some(entry=>entry.name.includes('/js/community-curriculum-model.js'))),false);
+ await a.locator('#member-enter').click();
  await a.getByRole('heading',{name:'Welcome to Primary 1!'}).waitFor();
+ assert.equal(await a.evaluate(()=>document.activeElement.id),'classroom-heading');
  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.equal(await a.locator('#member-entry').isVisible(),false);
  assert.equal(await a.getByRole('link',{name:'Exit class',exact:true}).getAttribute('href'),'community-member-classroom.html');

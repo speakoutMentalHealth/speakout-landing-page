@@ -1,8 +1,6 @@
 // Private entry point. The public course player has no Firebase imports.
-import {startClassroom} from './community-classroom.js?v=20261227-focus1';
-import {GRADES,gradeSlug} from './community-curriculum-model.js?v=20261225-pathways1';
+import {GRADES,gradeSlug} from './community-grade-directory.js';
 import {passportAPI,passportProfile} from './community-passport-model.js';
-import {eligibleMarker,eligibleMarkers,studyPlanIds} from './community-signature-study-policy.js';
 const $=id=>document.getElementById(id);
 const status=$('member-state'),choose=$('member-choose'),grade=$('member-grade'),enter=$('member-enter'),login=$('member-login'),logout=$('member-logout');
 let generation=0,dispose=null,user=null,ready=false;
@@ -16,7 +14,7 @@ function clear(message){
 async function boot(){
  if(location.protocol!=='https:'||!passportAPI(location.hostname)){clear('Open the official SpeakOut web app to access private practice.');return;}
  try{
-  const [{auth,db},sdk,backend]=await Promise.all([import('./firebase-config.js'),import('https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js'),import('./community-member-practice-backend.js?v=20261223-course6')]);
+  const [{auth,db},sdk,session]=await Promise.all([import('./firebase-config.js'),import('https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js'),import('./community-member-session.js')]);
   const expected=location.hostname.startsWith('speakout-portal-staging.')?'speakout-portal-staging':'speaakout-portal';
   if(auth.app.options.projectId!==expected||db.app.options.projectId!==expected)throw Error('Incorrect environment');
   const current=(attempt,uid)=>generation===attempt&&available()&&auth.currentUser?.uid===uid;
@@ -32,12 +30,18 @@ async function boot(){
    try{const ok=await approved(uid);if(!current(attempt,uid))return;if(!ok){clear('An approved student account is required.');return;}ready=true;choose.hidden=false;status.textContent='Choose your class to load your account practice.';}
    catch{if(current(attempt,uid))clear('Account verification unavailable. Reopen this page when connected.');}
   };
-  backend.observeAccount(()=>void check(),()=>clear('Sign-in verification unavailable.'));
+  session.observeAccount(()=>void check(),()=>clear('Sign-in verification unavailable.'));
   enter.addEventListener('click',async()=>{
    if(!ready||!available()||!user)return;
    const uid=user.uid;clear('Loading your account practice…');const attempt=generation;
    try{
     if(!await approved(uid)||!current(attempt,uid))throw Error('Account unavailable');
+    const [{startClassroom}, {eligibleMarker, eligibleMarkers, studyPlanIds}, backend] = await Promise.all([
+      import('./community-classroom.js?v=20261227-focus1'),
+      import('./community-signature-study-policy.js'),
+      import('./community-member-practice-backend.js?v=20261223-course6')
+    ]);
+    if (!current(attempt, uid)) return;
     const ids=eligibleMarkers(await backend.readAccountMarkers(uid));
     if(!current(attempt,uid)||!await approved(uid)||!current(attempt,uid))throw Error('Account unavailable');
     history.replaceState(null,'','#'+grade.value);
@@ -50,10 +54,11 @@ async function boot(){
        if(!active()||!await approved(uid)||!active())throw Error('Account unavailable');
        return result;
       }});
+    $('classroom-heading')?.focus();
     status.textContent='Account practice connected. Your private progress is cleared from this screen when you leave.';
    }catch{if(current(attempt,uid))clear('Private practice unavailable. Reopen this page when connected.');}
   });
-  logout.addEventListener('click',async()=>{clear('Signing out…');logout.disabled=true;try{await backend.leaveAccount();}catch{clear('Sign-out could not be confirmed. Close this page and retry.');}finally{logout.disabled=false;}});
+  logout.addEventListener('click',async()=>{clear('Signing out…');logout.disabled=true;try{await session.leaveAccount();}catch{clear('Sign-out could not be confirmed. Close this page and retry.');}finally{logout.disabled=false;}});
   document.addEventListener('visibilitychange',()=>{if(available())void check();else clear('Private practice cleared while this page is hidden.');});
   window.addEventListener('offline',()=>clear('Private practice cleared. Reconnect to resume.'));
   window.addEventListener('online',()=>void check());
