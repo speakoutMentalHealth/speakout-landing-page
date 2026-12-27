@@ -16,6 +16,7 @@ try {
    assert.equal(response.status(),200,path);
    const trail=page.locator('[data-journey-path]');
    assert.equal(await trail.count(),1,path);assert.ok(await trail.isVisible(),path);
+   if(path==='community-school-primary.html')assert.equal(await trail.getByRole('link',{name:'← All classes',exact:true}).count(),1,'the visual separator must not alter the accessible return link');
    const metrics=await trail.evaluate(el=>{
     const style=getComputedStyle(el);const color=getComputedStyle(el.querySelector('a')).color;
     function lum(c){const values=c.match(/[\d.]+/g).slice(0,3).map(x=>Number(x)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*values[0]+.7152*values[1]+.0722*values[2];}

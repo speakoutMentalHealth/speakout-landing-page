@@ -29,7 +29,7 @@ body[data-journey-page] .so-path {
 body[data-journey-page] .so-path > :is(a,span) {min-width:0; max-width:100%; overflow-wrap:anywhere; padding:.55rem .2rem; color:var(--journey-ink);}
 body[data-journey-page] .so-path > a {display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box; color:var(--journey-accent); text-decoration:underline; text-underline-offset:3px;}
 body[data-journey-page] .so-path > [hidden] {display:none!important;}
-body[data-journey-page] .so-path > :is(a,span):not(:first-child)::before {content:"/"; color:var(--journey-muted); margin-right:.5rem; font-weight:400; text-decoration:none;}
+body[data-journey-page] .so-path > :is(a,span):not(:first-child)::before {content:""; display:inline-block; flex:none; width:1px; height:.9em; margin-right:.5rem; background:var(--journey-muted); transform:skewX(-20deg); vertical-align:middle;}
 body[data-journey-page] .so-path > span {font-weight:750;}
 body[data-journey-page] :is(.so-path,.so-journey-toolkit) a:focus-visible {outline:3px solid var(--journey-focus); outline-offset:3px;}
 body[data-journey-page] .so-journey-toolkit {
