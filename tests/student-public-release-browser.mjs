@@ -388,12 +388,15 @@ try{
     assert.equal(await tab.locator(".welcome-doors a").count(),4,"All four library destinations must remain available");
     const enter=tab.getByRole("link",{name:"Enter the library",exact:true});
     assert.ok(await enter.isVisible(),"Library entrance CTA missing at "+width);
-    await enter.click();
-    await tab.waitForURL(url=>url.pathname==="/e-library.html");
+    // Verify the member door, then exercise the explicit public free-books entrance.
+    assert.equal(new URL(await enter.getAttribute("href"),origin).searchParams.get("communityEntry"),"library");
+    await tab.getByRole("link",{name:"Discover free books",exact:true}).click();
+    await tab.waitForURL(url=>url.pathname==="/e-library.html"&&url.searchParams.get("access")==="free");
     await tab.waitForLoadState("domcontentloaded");
     assert.ok(await tab.locator(".catalogue-back").isVisible(),"Catalogue entrance return missing at "+width);
     assert.equal(await tab.locator(".catalogue-back").getAttribute("href"),"library-welcome.html");
     await tab.locator("#bookGrid article").first().waitFor();
+    await tab.locator("#accessFilter").selectOption("all"); // Public metadata remains visible; protected reading is tested below.
     assert.equal(await tab.locator("#bookGrid .shelf-section").count(),5);
     assert.equal(await tab.locator("#bookGrid .shelf-section-head h3").first().textContent(),"Primary 1");
     await fitLibrary(width);
