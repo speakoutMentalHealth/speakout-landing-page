@@ -420,6 +420,12 @@ test("national delegations use only their school's top two released qualifiers a
   assert.deepEqual(await f.run("admin","qualification",target),
     {categories:{junior:{status:"qualified",candidates:["first","second"]}}});
   await assert.rejects(f.run("admin-b","qualification",target),{status:403});
+  // A second approved LGA does not allow a school to carry qualifications across a different geographic pathway.
+  await f.run("central","location",{level:"lga",locationId:"other-lga",parent:"state",label:"Other LGA",active:true,sourceRef:"verified-fixture"});
+  await f.run("central","activate-school",{stageId:championshipId,schoolId:"a",active:true,locations:["zone","state","other-lga"]});
+  await assert.rejects(f.run("admin","qualification",target),{status:403});
+  await assert.rejects(delegate("first","second"),{status:403});
+  await activate(championshipId);
   await assert.rejects(delegate("first","third"),{status:403});
   await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:true});
   await assert.rejects(delegate("first","second"),{status:403});
