@@ -33,6 +33,9 @@ try{
  await a.evaluate(()=>window.fixture.set('student-a'));await a.locator('#member-choose').waitFor({state:'visible'});await a.locator('#member-enter').click();
  await a.getByRole('heading',{name:'Welcome to Primary 1!'}).waitFor();
  assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.equal(await a.locator('#member-entry').isVisible(),false);
+ assert.equal(await a.getByRole('link',{name:'Exit class',exact:true}).getAttribute('href'),'community-member-classroom.html');
+ assert.equal(await a.locator('.sitebar,.so-campus-global,.so-campus-local,.learner-trail,.footer').filter({visible:true}).count(),0);
  await a.getByRole('button',{name:'Start my first lesson →'}).click();await a.getByRole('button',{name:'Finish',exact:true}).click();await a.getByRole('button',{name:'I have practised this lesson'}).click();
  await a.getByRole('button',{name:'Practised ✓ · Undo'}).waitFor();
  assert.equal(records.get('student-a').size,1);
@@ -40,6 +43,7 @@ try{
  const b=await newPage();await b.evaluate(()=>window.fixture.set('student-a'));await b.locator('#member-enter').click();await b.getByRole('heading',{name:'Welcome to Primary 1!'}).waitFor();assert.match(await b.locator('.learner-progress-label').first().innerText(),/1 of 10 practised/);
  await b.evaluate(()=>window.fixture.set('student-b'));await b.locator('#member-choose').waitFor({state:'visible'});assert.equal(await b.locator('#classroom-view').innerText(),'');
  await b.locator('#member-enter').click();await b.getByRole('heading',{name:'Welcome to Primary 1!'}).waitFor();assert.match(await b.locator('.learner-progress-label').first().innerText(),/0 of 10 practised/);
- await b.evaluate(()=>window.dispatchEvent(new Event('offline')));await b.getByText('Private practice cleared. Reconnect to resume.').waitFor();assert.equal(await b.locator('#classroom-view').innerText(),'');
+ assert.equal(await b.locator('#member-entry').isVisible(),false);
+ await b.evaluate(()=>window.dispatchEvent(new Event('offline')));await b.getByText('Private practice cleared. Reconnect to resume.').waitFor();assert.equal(await b.locator('#classroom-view').innerText(),'');assert.ok(await b.locator('#member-entry').isVisible());
  console.log('Synthetic private classroom: role gate, save acknowledgement, cross-device reload, account isolation and offline clearing passed.');
 }finally{await browser.close();}

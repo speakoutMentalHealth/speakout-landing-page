@@ -4,6 +4,8 @@
 
 The public school application collects only institutional and official administrator details, primary service interest and optional school needs. Select School Management System or School Management and Learning Campus. The existing application reference, approval, independent role controls and one-time administrator activation remain the only path to workspace access.
 
+Both commercial models use institution-specific quotations (not fixed public prices). A proposed pilot institution is an internal nomination until an authorized representative opts in. Record the nomination and contact privately; do not publicly claim partnership or provision real accounts before verification.
+
 Before a paid rollout, the designated SpeakOut commercial owner and school representative must agree: scope, pricing, fees or renewal terms, service agreement, school-specific activation schedule, data responsibilities, approved data migration, authorized staff, training, support and acceptance. Do not collect school records in the public form or collect a payment through it. Record the signed agreement in the approved private business process; do not treat a pending or approved school registration as a signed commercial agreement. No price, payment mandate or contract was invented.
 
 Test registration -> approval -> newly invited administrator activation -> school roles -> result publication and authorized parent access. For CBT require separate real-staging synthetic acceptance, approved question bank, roster verification, independent exam approval, exam key, session and answer confidentiality, controlled grading, release, audit and support. Production exam flag remains disabled until separately authorized.

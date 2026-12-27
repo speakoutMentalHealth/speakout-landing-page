@@ -8,6 +8,10 @@ on:
       - 'community-skills.html'
       - 'community-digital-inclusion.html'
       - 'css/pages/campus-journey.css'
+      - 'css/pages/community-journey-system.css'
+      - 'data/community-journey-map.json'
+      - 'tests/phase-community-canonical-journey.test.mjs'
+      - 'tests/community-canonical-journey-browser.mjs'
       - 'tests/community-signature-browser.mjs'
       - 'tests/phase-community-signature.test.mjs'
       - 'community.html'
@@ -20,6 +24,10 @@ on:
       - 'css/pages/independent-navigation.css'
       - 'tests/independent-navigation-browser.mjs'
       - 'entrances/**'
+      - 'js/community-entry-*.js'
+      - 'tests/community-entry-browser.mjs'
+      - 'tests/phase-community-entry.test.mjs'
+      - 'tests/fixtures/community-entry-approved.mjs'
       - 'community-curriculum.html'
       - 'community-classroom.html'
       - 'community-member-classroom.html'
@@ -67,7 +75,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify browser/native directory contract
-        run: node --test tests/phase-speakout-community-design.test.mjs tests/phase-speakout-community-surfaces.test.mjs tests/phase-community-signature.test.mjs tests/phase-community-institutional-readiness.test.mjs
+        run: node --test tests/phase-community-entry.test.mjs tests/phase-speakout-community-design.test.mjs tests/phase-speakout-community-surfaces.test.mjs tests/phase-community-signature.test.mjs tests/phase-community-institutional-readiness.test.mjs tests/phase-community-canonical-journey.test.mjs
       - name: Install browser test tooling
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
@@ -85,10 +93,12 @@ jobs:
           done
           node tests/independent-navigation-browser.mjs
           node tests/community-ui-browser.mjs
+          node tests/community-canonical-journey-browser.mjs
           node tests/community-department-surface-browser.mjs
           node tests/community-entrance-curriculum-browser.mjs
           node tests/community-pathway-browser.mjs
           node tests/learning-continuity-browser.mjs
+          node tests/community-entry-browser.mjs
           node tests/community-guided-learning-browser.mjs
           node tests/community-signature-browser.mjs
           node tests/community-member-classroom-browser.mjs

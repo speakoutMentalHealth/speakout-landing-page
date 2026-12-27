@@ -1,3 +1,4 @@
+import {approvedEntryFixture} from './fixtures/community-entry-approved.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -11,6 +12,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>route.request().url().startsWith(root+'/')?route.continue():route.abort());
+  await approvedEntryFixture(page);
   const check=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow at '+width+' '+page.url());
   const button=name=>page.getByRole('button',{name,exact:true});
   const visit=async path=>{assert.equal((await page.goto(root+'/'+path))?.status(),200,path);await check();};
@@ -19,8 +21,8 @@ try{
   if([390,1440].includes(width))await page.screenshot({path:pictures+'/signature-community-'+width+'.png'});
   await page.locator('.feature[href="school-without-walls.html"]').click();await page.waitForURL('**/school-without-walls.html');await check();
   await page.locator('.campus-destination.campus-classroom').click();await page.waitForURL('**/community-curriculum.html');await check();
-  await page.getByRole('link',{name:'Senior Secondary',exact:true}).click();await page.waitForURL('**/community-school-senior.html');await check();
-  await page.getByRole('link',{name:'SS 1',exact:true}).click();await page.waitForURL('**/community-classroom.html#ss-1');
+  await page.locator('[data-community-entry="senior"][data-entry-session="approved"]').click();await page.waitForURL('**/community-school-senior.html');await check();
+  await page.locator('[data-community-entry="ss-1"][data-entry-session="approved"]').click();await page.waitForURL('**/community-classroom.html#ss-1');
   await page.getByRole('heading',{name:'Welcome to SS 1!'}).waitFor();await check();
   if([390,1440].includes(width))await page.screenshot({path:pictures+'/signature-classroom-'+width+'.png'});
   await page.getByRole('button',{name:/General Mathematics/}).click();

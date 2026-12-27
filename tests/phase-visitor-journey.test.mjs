@@ -10,7 +10,7 @@ test('The public home explains the organisation before exposing six direct visit
  assert.match(h,/class="pilot-action pilot-primary" href="community.html"/);
  assert.doesNotMatch(h,/auth\.html/);
  const cards=[...s.matchAll(/class="journey-path-card" href="([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(cards,['entrances/wellbeing.html','school-without-walls.html','community-school-partners.html','entrances/library.html','entrances/media.html','community.html']);
+ assert.deepEqual(cards,['mindcheck-community.html','school-without-walls.html','community-school-partners.html','library-welcome.html','community-media.html','community.html']);
  for(const path of cards)assert.ok(existsSync(new URL('../'+path,import.meta.url)),path);
 });
 test('Service directory groups 15 distinct direct destinations into five visitor needs',()=>{
@@ -22,25 +22,27 @@ test('Service directory groups 15 distinct direct destinations into five visitor
 });
 test('Each of ten departments has one clearly labelled direct entrance',()=>{
  const s=read('community-departments.html');
- const entrances=[...s.matchAll(/class="department-entrance" href="entrances\/([a-z]+)\.html">Enter ([^<]+)/g)];
+ const map=JSON.parse(read('data/community-journey-map.json')).canonicalDepartments;
+ const entrances=[...s.matchAll(/class="department-entrance" href="([^"]+)">Open ([^<]+)/g)];
  assert.equal(entrances.length,10);
- assert.deepEqual(entrances.map(m=>m[1]).sort(),[...departments].sort());
+ assert.deepEqual(entrances.map(m=>m[1]).sort(),Object.values(map).sort());
  assert.equal(new Set(entrances.map(m=>m[2])).size,10);
 });
 test('Forty independent pages preserve location, return routes and connected journey destinations',()=>{
- const graph=new Map();
+ const map=JSON.parse(read('data/community-journey-map.json'));
+ const canonical=Object.fromEntries(Object.entries(map.canonicalDepartments).map(([key,path])=>[key,path.startsWith('entrances/')?path.slice(10):'../'+path]));
  for(const d of departments){
   const related=read('entrances/'+d+'-related.html');
-  const expected=[...related.matchAll(/class="related-card" href="([a-z]+)\.html"/g)].map(m=>m[1]);
-  assert.equal(expected.length,3);assert.ok(expected.every(x=>departments.includes(x)&&x!==d));graph.set(d,expected);
+  const expected=[...related.matchAll(/class="related-card" href="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(expected.length,3);assert.ok(expected.every(x=>Object.values(canonical).includes(x)&&x!==canonical[d]));
   for(const suffix of ['','-resources','-activity','-related']){
-   const s=read('entrances/'+d+suffix+'.html');
-   const crumb=s.match(/<nav class="breadcrumb"[\s\S]*?<\/nav>/)[0];
-   assert.deepEqual(links(crumb),['../index.html','../community.html','../community-departments.html',...(suffix?[d+'.html']:[])]);
-   assert.equal((crumb.match(/aria-current="page"/g)||[]).length,1);
+   const path='entrances/'+d+suffix+'.html',s=read(path);
+   const crumb=s.match(/<nav class="so-path"[^>]*data-journey-path[\s\S]*?<\/nav>/)[0];
+   const chain=[];let parent=map.routes[path].parent;while(parent){chain.unshift('../'+parent);parent=map.routes[parent].parent;}
+   assert.deepEqual(links(crumb),chain);
    if(suffix!=='-related'){
     const next=s.match(/<div class="journey-onward-grid">[\s\S]*?<\/div>/)[0];
-    assert.deepEqual(links(next),expected.map(x=>x+'.html'));
+    assert.deepEqual(links(next),expected);
    }
   }
  }

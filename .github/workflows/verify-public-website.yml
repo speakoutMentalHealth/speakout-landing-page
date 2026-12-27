@@ -2,6 +2,10 @@ name: Verify Public Website Publication
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-public-website.yml"
   push:
     branches: [main]
     paths:
@@ -60,10 +64,14 @@ jobs:
               "/school-without-walls.html": ("school-without-walls.html", "data-campus-flow=\"20261226-connected-campus\""),
               "/digital-school.html": ("digital-school.html", "Open classrooms"),
               "/education-pathways.html": ("education-pathways.html", "Curriculum planning &amp; further study"),
-              "/community-curriculum.html": ("community-curriculum.html", "data-school-release=\"20261226-living-school\""),
+              "/community-curriculum.html": ("community-curriculum.html", "data-community-entry=\"primary\""),
+              "/auth.html": ("auth.html", "id=\"community-entry-title\""),
+              "/js/community-entry-policy.js": ("js/community-entry-policy.js", "requestedCommunityEntry"),
+              "/js/community-entry-links.js": ("js/community-entry-links.js", "data-community-entry"),
+              "/library-welcome.html": ("library-welcome.html", "data-community-entry=\"library\""),
               "/community-classroom.html": ("community-classroom.html", "data-signature-player=\"20261226-course-player\""),
               "/community-school-nursery.html": ("community-school-nursery.html", "data-school-wing=\"nursery\""),
-              "/community-school-primary.html": ("community-school-primary.html", "data-school-wing=\"primary\""),
+              "/community-school-primary.html": ("community-school-primary.html", "data-community-entry=\"primary-1\""),
               "/community-school-junior.html": ("community-school-junior.html", "data-school-wing=\"junior\""),
               "/community-school-senior.html": ("community-school-senior.html", "data-school-wing=\"senior\""),
               "/learning-resources.html": ("learning-resources.html", "Explore the resource shelf"),
@@ -76,15 +84,23 @@ jobs:
               "/js/community-classroom.js": ("js/community-classroom.js", "signature-outline-list"),
               "/css/pages/community-classroom.css": ("css/pages/community-classroom.css", ".signature-outline-button"),
               "/css/pages/community-app.css": ("css/pages/community-app.css", "body[data-community-journey]"),
-              "/community-departments.html": ("community-departments.html", "href=\"entrances/academy.html\""),
+              "/community-departments.html": ("community-departments.html", "href=\"school-without-walls.html\">Open School Campus"),
               "/entrances/academy.html": ("entrances/academy.html", "href=\"academy-resources.html\""),
               "/entrances/academy-resources.html": ("entrances/academy-resources.html", "id=\"department-toolkit\""),
               "/ecosystem.html": ("ecosystem.html", "href=\"pages/volunteer.html\""),
+              "/course-details.html": ("course-details.html", "css/pages/community-journey-system.css?v=20261227-journey1"),
+              "/css/pages/course-details.css": ("css/pages/course-details.css", ".notice.external-notice .external-pathway-step{"),
+              "/css/pages/community-journey-system.css": ("css/pages/community-journey-system.css", ".so-path > :is(a,span):not(:first-child)::before {content:\"\";"),
           }
+          stale = [source for source, marker in checks.values() if marker not in Path(source).read_text(encoding="utf-8")]
+          if stale:
+              raise SystemExit("Stale verifier markers are absent from release source: " + ", ".join(stale))
+          print(f"PASS: {len(checks)} markers match the checked-out release source", flush=True)
+          # Pull requests validate all markers before merge; release workflow verifies live delivery.
+          if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+              raise SystemExit(0)
           failures = []
           for path, (source_path, marker) in checks.items():
-              if marker not in Path(source_path).read_text(encoding="utf-8"):
-                  raise SystemExit(f"Stale verifier marker is absent from release source: {source_path}")
               ok = False
               for attempt in range(4):
                   try:

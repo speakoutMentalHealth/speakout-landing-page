@@ -392,7 +392,11 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
       requireThat(qualifier?.nationalPolicy === true && qualifier.foundationSchool == null && qualifier.kind === "qualifier" &&
         qualifier.status === "released" && review?.schoolId === schoolId && review.sealed && !review.hold &&
         !review.pendingAppeals && !review.pendingCorrections,"Wait for the school's reviewed qualifying results to be released.");
-      await activeSchool(tx.get,editionId,source,schoolId);
+      const sourceSchool = await activeSchool(tx.get,editionId,source,schoolId);
+      const targetSchool = await activeSchool(tx.get,editionId,root,schoolId);
+      requireThat(sourceSchool.locations.length === targetSchool.locations.length &&
+        sourceSchool.locations.every((location,index) => targetSchool.locations[index] === location),
+        "The qualifying school must keep its verified geographic pathway. Refer changes to programme review.",403);
       const verifiedRows = await Promise.all(review.candidates.map(async row => {
         if (!Object.hasOwn(stage.categories,row.category) || !Number.isInteger(row.validAttempts) ||
           row.validAttempts < 1 || row.validAttempts > 2 || !Number.isFinite(row.composite) ||
