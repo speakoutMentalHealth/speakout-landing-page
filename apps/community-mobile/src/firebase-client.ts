@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { doc, getDocFromServer, getFirestore, runTransaction } from 'firebase/firestore';
+import { loadCorePractice, updateCorePractice, STUDY_MARKER_KIND, type CoreMarkerPort } from './core-study-model';
 import { readDashboard, PlatformError, type Dashboard } from './platform';
 import { classifyWorkspace, resolveStageWorkspace, type Workspace } from './role-workspaces';
 import { readLibrary, type LibraryRequest, type LibraryResult } from './library-api';
@@ -86,3 +87,37 @@ export async function loadStageMindCheckStatus(user:User):Promise<MindCheckStatu
   return result;
 }
 
+
+// Native classroom practice is deliberately staging-only until cross-device
+// acceptance and release-owner approval. Never store answers or scores.
+function stagingCorePort(user:User,sessionActive:()=>boolean):CoreMarkerPort {
+  if(!STAGING_AUTH_ENABLED||!auth||!db||PRODUCTION_CANDIDATE||db.app.options.projectId!==STAGING_FIREBASE_CONFIG.projectId)throw new PlatformError('Native classroom practice is not enabled for this build.',403);
+  const store=db,client=auth;
+  const active=()=>sessionActive()&&client.currentUser?.uid===user.uid;
+  const assertActive=()=>{if(!active())throw new PlatformError('Sign in again.',401);};
+  const verify=async()=>{assertActive();const role=await loadStageRole(user);assertActive();if(role.role!=='student')throw new PlatformError('An approved student account is required.',403);};
+  const reference=(planId:string)=>doc(store,'communityStudyProgress',user.uid,'plans',planId);
+  return {active,verify,
+    async read(planId){
+      assertActive();const snapshot=await getDocFromServer(reference(planId));assertActive();
+      if(snapshot.metadata.fromCache||snapshot.metadata.hasPendingWrites)throw new PlatformError('Reconnect to confirm your practice.');
+      return snapshot.exists()?snapshot.data():undefined;
+    },
+    async transact(planId,compute){
+      assertActive();const ref=reference(planId);
+      return runTransaction(store,async tx=>{
+        assertActive();const snapshot=await tx.get(ref);assertActive();
+        const mask=compute(snapshot.exists()?snapshot.data():undefined);assertActive();
+        if(mask===0){if(snapshot.exists())tx.delete(ref);}
+        else tx.set(ref,{kind:STUDY_MARKER_KIND,mask});
+        return mask;
+      });
+    },
+  };
+}
+export function loadStageCorePractice(user:User,active:()=>boolean,planId:string):Promise<number>{
+  return loadCorePractice(stagingCorePort(user,active),planId);
+}
+export function setStageCorePractice(user:User,active:()=>boolean,planId:string,lessonId:string,marked:boolean):Promise<number>{
+  return updateCorePractice(stagingCorePort(user,active),planId,lessonId,marked);
+}
