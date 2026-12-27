@@ -98,6 +98,12 @@ test('service-worker execution rejects protected and arbitrary query requests an
     assert.equal(run('cacheFor(input)',new Request(scope+path+schoolVersion)).url,scope+path);
     assert.equal(run('cacheFor(input)',new Request(scope+path+schoolVersion+'&token=x')),null);
   }
+  const focusVersion='?v=20261227-focus1';
+  for(const path of ['css/pages/community-classroom.css','js/community-classroom.js']){
+    assert.equal(run('cacheFor(input)',new Request(scope+path+focusVersion)).url,scope+path);
+    assert.equal(run('cacheFor(input)',new Request(scope+path+focusVersion+'&token=x')),null);
+  }
+  assert.equal(run('cacheFor(input)',new Request(scope+'community-member-classroom.html'+focusVersion)),null);
   const playerVersion='?v=20261226-player1';
   for(const path of ['css/pages/community-classroom.css','js/community-classroom.js']){
     assert.equal(run('cacheFor(input)',new Request(scope+path+playerVersion)).url,scope+path);

@@ -1,5 +1,5 @@
 // Private entry point. The public course player has no Firebase imports.
-import {startClassroom} from './community-classroom.js?v=20261226-player1';
+import {startClassroom} from './community-classroom.js?v=20261227-focus1';
 import {GRADES,gradeSlug} from './community-curriculum-model.js?v=20261225-pathways1';
 import {passportAPI,passportProfile} from './community-passport-model.js';
 import {eligibleMarker,eligibleMarkers,studyPlanIds} from './community-signature-study-policy.js';

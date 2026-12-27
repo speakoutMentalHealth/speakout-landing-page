@@ -47,7 +47,7 @@ function go(screen,changes={}){
 }
 function backButton(text,screen,changes={}){return action('← '+text,()=>go(screen,changes),'learner-back');}
 function progress(items,label){const n=items.filter(hasPractised).length;const wrap=el('div','','learner-progress');const line=el('div','','learner-progress-label');line.append(el('strong',label),el('span',n+' of '+items.length+' practised'));const bar=el('progress');bar.max=Math.max(1,items.length);bar.value=n;bar.setAttribute('aria-label',label);wrap.append(line,bar);return wrap;}
-function fullCatalogue(){return link('Full resource catalogue & teacher tools','community-curriculum.html#'+gradeSlug(grade));}
+function resourceHint(){return el('p','For worksheets, practice papers and teacher resources, use Exit class and browse the school resources.','learner-small');}
 function home(){
   const initial={subject:core[0],pathway:null,term:1},units=getUnits(initial),next=units[nextIndex(initial)];
   const hero=el('section','','learner-class-hero school-classroom-hero');const copy=el('div');copy.append(el('p','YOUR CLASSROOM','learner-kicker'),heading('Welcome to '+grade+'!','Take your time. Every small step counts.'));
@@ -55,8 +55,7 @@ function home(){
   const room=el('div','','school-room-photo');room.dataset.wing=wing;room.setAttribute('aria-hidden','true');
   hero.append(copy,room);view.append(hero);
   if(next){const nextCard=el('section','','learner-start');const text=el('div');text.append(el('p',units.some(hasPractised)?'KEEP GOING':'START HERE','learner-kicker'),el('h2',next.title),el('p',next.subject+' · Term 1 · Week '+next.week));nextCard.append(text,action(units.some(hasPractised)?'Continue learning →':'Start my first lesson →',()=>go('lesson',{...initial,index:nextIndex(initial),step:0})));view.append(nextCard,progress(units,'Your first-term practice'));}
-  const grid=el('div','','learner-card-grid');grid.append(card('Choose a subject','Explore maths, language, science and other subjects for your class.',action('Choose a subject →',()=>go('subjects',{subject:null,pathway:null,term:1,step:0}))),card('Explore all resources','Find worksheets, term reviews, practice papers and teacher guides.',fullCatalogue()));view.append(grid);
-  if(!account)view.append(card('Take your learning with you','Sign in with an approved student account to save eligible practice across devices.',link('Open my private classroom →','community-member-classroom.html#'+gradeSlug(grade),'learner-primary')));
+  view.append(card('Choose a subject','Explore maths, language, science and other subjects for your class.',action('Choose a subject →',()=>go('subjects',{subject:null,pathway:null,term:1,step:0}))));
   const groups=subjectGroups();
   if(groups[0])view.append(subjectShelf(groups[0]));
   for(const group of groups.slice(1)){
@@ -100,7 +99,7 @@ function subjectShelf(group,showHeading=true){
 function subjects(){
   view.append(backButton('Classroom','home'),heading('What would you like to learn?','Choose a subject from your classroom bookshelf.'));
   for(const group of subjectGroups())view.append(subjectShelf(group));
-  view.append(fullCatalogue());
+  view.append(resourceHint());
 }
 function pathways(){
   view.append(backButton('Subjects','subjects'),heading('Choose your learning pathway','Choose only the option your school uses. Nothing is selected automatically.'));
@@ -114,13 +113,13 @@ function term(){
   for(const value of [1,2,3]){const count=getUnits({...state,term:value}).length;const b=action('Term '+value,()=>go('term',{term:value,index:0,step:0}),'learner-term');b.title=count+' available weekly lessons';b.setAttribute('aria-pressed',String(state.term===value));tabs.append(b);}
   view.append(tabs);
   const units=getUnits(state);
-  if(!units.length){view.append(el('p','No linked weekly lessons for this selection.'),fullCatalogue());return;}
+  if(!units.length){view.append(el('p','No linked weekly lessons for this selection.'),resourceHint());return;}
   const n=units.filter(hasPractised).length;
   view.append(progress(units,labelOf(state)+' · Term '+state.term));
   const next=nextIndex(state);view.append(action(n===units.length?'Revisit the first lesson →':n?'Continue learning →':'Start learning →',()=>go('lesson',{index:next,step:0})));
   const list=el('ol','','learner-week-list');
   units.forEach((u,i)=>{const li=el('li');const b=action('',()=>go('lesson',{index:i,step:0}),'learner-week');b.append(el('span',String(u.week),'learner-week-num'),el('span',u.title),el('span',hasPractised(u)?'Practised ✓':'Open →','learner-week-state'));li.append(b);list.append(li);});
-  view.append(list,fullCatalogue());
+  view.append(list,resourceHint());
 }
 function listenControl(panel){
  if(!canSpeak)return;
@@ -206,6 +205,8 @@ async function saveAccountMarker(item){
 function render(){
  if(lifecycle.signal.aborted||(account&&!account.active()))return;
  stopSpeaking();view.replaceChildren();document.body.dataset.schoolWing=wing;document.body.dataset.classroomScreen=state.screen;q('classroom-crumb').textContent=grade;
+ document.body.dataset.classroomActive='true';q('classroom-focus-title').textContent=grade+' classroom';
+ const exit=q('classroom-exit');exit.href=account?'community-member-classroom.html':'community-school-'+wing+'.html';
  const returnLink=q('classroom-wing-return');returnLink.href=account?'community-member-classroom.html':'community-school-'+wing+'.html';returnLink.textContent=account?'← Choose another class':'← School wing';returnLink.hidden=false;
  q('classroom-settings').hidden=Boolean(account);q('classroom-status').hidden=true;
  ({home,subjects,pathways,term,lesson}[state.screen]||home)();
@@ -232,6 +233,6 @@ if(!grade){
  }
  window.addEventListener('pagehide',()=>{stopSpeaking();visitNotes.clear();const note=view.querySelector('.signature-notes textarea');if(note)note.value='';},{signal:lifecycle.signal});
 }
-return ()=>{lifecycle.abort();stopSpeaking();visitNotes.clear();visitPathways.clear();practised.clear();historyViews.clear();view.replaceChildren();q('classroom-crumb').textContent='My classroom';};
+return ()=>{lifecycle.abort();stopSpeaking();visitNotes.clear();visitPathways.clear();practised.clear();historyViews.clear();view.replaceChildren();q('classroom-crumb').textContent='My classroom';delete document.body.dataset.classroomActive;q('classroom-focus-title').textContent='My classroom';q('classroom-exit').href='community-curriculum.html';};
 }
 if(document.body.dataset.classroomMode!=='member')startClassroom();
