@@ -21,7 +21,7 @@
 </section>
 <section class="participation-panel" aria-labelledby="records-title">
 <div class="passport-record-header"><div><h2 id="records-title">Your private records</h2><p id="passport-state" class="passport-state" role="status" aria-live="polite">Checking secure access…</p></div><button id="passport-refresh" class="secondary-action" type="button" hidden>Refresh records</button></div>
-<div id="passport-guest" hidden><a class="primary-action" href="auth/auth.html#login">Sign in to SpeakOut ↗</a><p>Your account and approval are verified before any learning record is loaded.</p></div>
+<div id="passport-guest" hidden><a class="primary-action" href="auth.html?communityEntry=passport#login" data-community-entry="passport">Sign in to SpeakOut ↗</a><p>Your account and approval are verified before any learning record is loaded.</p></div>
 <div id="passport-other-role" hidden><a class="primary-action" href="community-account.html">Open my approved workspace ↗</a><p>The shared student view is not an additional role or permission. Other members should use their existing approved workspace.</p></div>
 <div id="passport-records" hidden>
 <div class="passport-stats"><div><strong id="passport-course-count">—</strong><span>Courses</span></div><div><strong id="passport-certificate-count">—</strong><span>Certificates</span></div><div><strong id="passport-credential-count">—</strong><span>Credentials</span></div></div>
@@ -36,11 +36,11 @@
 </div>
 <noscript><p>JavaScript and a secure connection are required to load private records. Use the existing member portal to sign in.</p></noscript>
 </section>
-<section class="participation-section" aria-labelledby="manage-title"><h2 id="manage-title">Manage your learning journey</h2><div class="path-grid"><a class="path-card" href="community-member-classroom.html"><div><h3>My classroom practice</h3><p>Continue eligible weekly practice on your approved student account.</p><span class="path-link">Open classroom ↗</span></div></a>
+<section class="participation-section" aria-labelledby="manage-title"><h2 id="manage-title">Manage your learning journey</h2><div class="path-grid"><a class="path-card" href="auth.html?communityEntry=member-classroom#login" data-community-entry="member-classroom"><div><h3>My classroom practice</h3><p>Continue eligible weekly practice on your approved student account.</p><span class="path-link">Open classroom ↗</span></div></a>
 <a class="path-card" href="my-courses.html"><div><h3>My courses</h3><p>Open the established course and learning progress service.</p><span class="path-link">Continue learning ↗</span></div></a>
 <a class="path-card" href="certificates.html"><div><h3>Certificate Centre</h3><p>View eligible certificates through the existing protected service.</p><span class="path-link">View certificates ↗</span></div></a>
 <a class="path-card" href="credential-passport.html"><div><h3>Provider credential review</h3><p>Submit and manage provider-issued credentials for existing verification.</p><span class="path-link">Manage credentials ↗</span></div></a>
 </div></section>
 <section class="participation-notice passport-privacy"><h2>Your records stay private</h2><p>This read-only view does not create new achievements, share records publicly or store them for offline use. It clears displayed records when you leave the page, switch accounts or lose access. Existing service permissions still apply.</p></section>
 <footer class="participation-footer"><a href="community.html">← Back to Community</a><a href="pages/privacy.html">SpeakOut privacy</a></footer>
-</main></body></html>
+</main><script type="module" src="js/community-entry-links.js"></script></body></html>

@@ -1,3 +1,4 @@
+import {approvedEntryFixture} from './fixtures/community-entry-approved.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -14,6 +15,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:850},serviceWorkers:'block'});const errors=[];let prematureLoad=false;
   page.on('pageerror',e=>errors.push(e.message));page.on('request',req=>{if(req.url().includes('community-curriculum-model.js'))prematureLoad=true;});
   await page.route('https://**/*',route=>route.abort());
+  await approvedEntryFixture(page);
   const button=name=>page.getByRole('button',{name,exact:true});
   await page.goto(root+'/community-curriculum.html');
   assert.equal(await page.locator('.school-wing-grid a').count(),4);
@@ -21,12 +23,12 @@ try{
   assert.equal(await page.locator('#catalogue').isVisible(),false);
   assert.equal(prematureLoad,false,'class picker must not request the full catalogue');
   await layout(page,width);if([390,1440].includes(width))await page.screenshot({path:pictures+'/guided-entry-'+width+'.png'});
-  await page.getByRole('link',{name:'Primary',exact:true}).click();
+  await page.locator('[data-community-entry="primary"][data-entry-session="approved"]').click();
   await page.waitForURL('**/community-school-primary.html');
   assert.equal(await page.locator('.school-class-grid a').count(),6);
   assert.equal(prematureLoad,false,'school wings do not request the full catalogue');
   await layout(page,width);if([390,1440].includes(width))await page.screenshot({path:pictures+'/school-wing-'+width+'.png',fullPage:true});
-  await page.getByRole('link',{name:'Primary 1',exact:true}).click();
+  await page.locator('[data-community-entry="primary-1"][data-entry-session="approved"]').click();
   await page.waitForURL('**/community-classroom.html#primary-1');
   await page.getByRole('heading',{name:'Welcome to Primary 1!'}).waitFor();
   assert.equal(await page.getByRole('navigation',{name:'Learning department navigation'}).count(),1);
@@ -72,17 +74,18 @@ try{
   assert.deepEqual(errors,[]);await page.close();console.log('PASS guided learner path, interactive example, private progress, legacy catalogue at '+width+'px');
  }
  const page=await browser.newPage({viewport:{width:390,height:850},serviceWorkers:'block'});await page.route('https://**/*',route=>route.abort());
+  await approvedEntryFixture(page);
  const wings=[['Nursery','nursery',3],['Primary','primary',6],['Junior Secondary','junior',3],['Senior Secondary','senior',3]];
  const seen=[];
- for(const [label,wing,count] of wings){await page.goto(root+'/community-curriculum.html');await page.getByRole('link',{name:label,exact:true}).click();await page.waitForURL('**/community-school-'+wing+'.html');
+ for(const [label,wing,count] of wings){await page.goto(root+'/community-curriculum.html');await page.locator('[data-community-entry="'+wing+'"][data-entry-session="approved"]').click();await page.waitForURL('**/community-school-'+wing+'.html');
   assert.equal(await page.locator('.school-class-grid a').count(),count);await layout(page,390);
   assert.equal(await page.locator('.school-wing-hero .school-room-photo').getAttribute('data-wing'),wing);
-  for(const door of await page.locator('.school-class-grid a').all())seen.push(await door.getAttribute('href'));
+  await page.locator('.school-class-grid a[data-entry-session="approved"]').last().waitFor();for(const door of await page.locator('.school-class-grid a').all())seen.push(await door.getAttribute('href'));
   await page.getByRole('link',{name:'← All classes',exact:true}).click();await page.waitForURL('**/community-curriculum.html');
  }
  assert.deepEqual(seen,GRADES.map(grade=>'community-classroom.html#'+gradeSlug(grade)));
  // Every door opens a real classroom with its matching way back and working first lesson.
- for(const grade of GRADES){const wing=grade.startsWith('Nursery')?'nursery':grade.startsWith('Primary')?'primary':grade.startsWith('JSS')?'junior':'senior';await page.goto(root+'/community-school-'+wing+'.html');await page.getByRole('link',{name:grade,exact:true}).click();await page.waitForURL('**/community-classroom.html#'+gradeSlug(grade));await page.getByRole('heading',{name:'Welcome to '+grade+'!'}).waitFor();assert.equal(await page.locator('#classroom-wing-return').getAttribute('href'),'community-school-'+wing+'.html');assert.equal(await page.locator('.school-classroom-hero .school-room-photo').getAttribute('data-wing'),wing);await page.getByRole('button',{name:'Start my first lesson →'}).click();assert.equal(await page.locator('#classroom-heading').innerText(),getWeeklyLesson(grade,1,1,'M').title);await layout(page,390);}
+ for(const grade of GRADES){const wing=grade.startsWith('Nursery')?'nursery':grade.startsWith('Primary')?'primary':grade.startsWith('JSS')?'junior':'senior';await page.goto(root+'/community-school-'+wing+'.html');await page.locator('[data-community-entry="'+gradeSlug(grade)+'"][data-entry-session="approved"]').click();await page.waitForURL('**/community-classroom.html#'+gradeSlug(grade));await page.getByRole('heading',{name:'Welcome to '+grade+'!'}).waitFor();assert.equal(await page.locator('#classroom-wing-return').getAttribute('href'),'community-school-'+wing+'.html');assert.equal(await page.locator('.school-classroom-hero .school-room-photo').getAttribute('data-wing'),wing);await page.getByRole('button',{name:'Start my first lesson →'}).click();assert.equal(await page.locator('#classroom-heading').innerText(),getWeeklyLesson(grade,1,1,'M').title);await layout(page,390);}
  await page.goto(root+'/community-classroom.html#unknown');await page.getByRole('link',{name:'Choose a class →'}).waitFor();
  console.log('PASS all 15 grade entrances and unknown grade fallback');
 }finally{await browser.close();}

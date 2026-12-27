@@ -33,8 +33,8 @@ test('Community, campus, and classroom use the canonical public routes',()=>{
  for(const p of ['community-school-partners.html','community-digital-inclusion.html','community-contribution.html'])assert.ok(community.includes('href="'+p+'"'),p);
  assert.ok(campus.includes('href="education-vision.html"'));
  assert.match(campus,/class="campus-destination campus-classroom" href="community-curriculum.html"/);
- assert.match(campus,/class="campus-tertiary-entry" href="campus-tertiary.html"/);
- assert.match(read('community-curriculum.html'),/href="campus-tertiary.html"/);
+ assert.match(campus,/class="campus-tertiary-entry" href="auth.html\?communityEntry=tertiary#login"/);
+ assert.match(read('community-curriculum.html'),/href="auth.html\?communityEntry=tertiary#login"/);
  for(const p of ['community-skills.html','community-school-partners.html','community-digital-inclusion.html','campus-tertiary.html']){
   const h=read(p);assert.match(h,/href="community.html"/);assert.match(h,/data-account-slot/);assert.doesNotMatch(h,/<form\b|<iframe\b|fetch\(/);
  }

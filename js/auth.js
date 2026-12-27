@@ -1,3 +1,4 @@
+import { communityReturn, requestedCommunityEntry } from "./community-entry-policy.js";
 import { libraryReturn } from "./library-return.js";
 import {studentReturn} from "./student-workspace-policy.js";
 import {academyReturn} from "./academy-return.js";
@@ -169,7 +170,11 @@ const showSchool=(m,t="info")=>setMessage(byId("schoolRegMsg"),m,t);
 const showSchoolAdmin=(m,t="info")=>setMessage(byId("schoolAdminMsg"),m,t);
 
 async function getUserProfile(uid){
-  const snap=await getDoc(doc(db,"users",uid));
+  const ref=doc(db,"users",uid);
+  // A Community door restores only a currently approved membership.
+  const snap=requestedCommunityEntry(location.search)
+    ? await (await import("https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js")).getDocFromServer(ref)
+    : await getDoc(ref);
   return snap.exists()?{uid,...snap.data()}:null;
 }
 
@@ -181,6 +186,7 @@ async function redirectByUserRole(user){
     showLogin("Your sign-in is still active, but we could not verify your account. Check your connection and reload this page.","warning");
     return;
   }
+  if(requestedCommunityEntry(location.search)&&auth.currentUser?.uid!==user.uid) return;
   if(!profile){
     if(user.providerData?.some(provider=>provider.providerId==="google.com")){
       beginGoogleProfile(user);
@@ -209,7 +215,8 @@ async function redirectByUserRole(user){
   const libraryDestination = libraryReturn(location.search);
   const studentDestination=studentReturn(location.search,profile);
   const academyPath=academyReturn(location.search,profile);
-  window.location.replace(forumDestination ? projectUrl(forumDestination) : libraryDestination ? projectUrl(libraryDestination) : studentDestination ? projectUrl(studentDestination) : academyPath ? projectUrl(academyPath) : dashboardForRole(profile.role));
+  const communityPath=communityReturn(location.search,profile);
+  window.location.replace(communityPath ? projectUrl(communityPath) : forumDestination ? projectUrl(forumDestination) : libraryDestination ? projectUrl(libraryDestination) : studentDestination ? projectUrl(studentDestination) : academyPath ? projectUrl(academyPath) : dashboardForRole(profile.role));
 }
 
 async function handleLogin(event){
