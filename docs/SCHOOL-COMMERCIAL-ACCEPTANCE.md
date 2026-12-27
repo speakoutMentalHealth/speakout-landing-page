@@ -1,5 +1,7 @@
 # School commercial acceptance
 
+Pricing is institution-specific for both models; no fixed public tariff or automatic price is applied. Establish scope, institution size and services, hosting or handover, implementation, training, support, any applicable tax treatment, validity and renewal terms before sending a written quotation. A named pilot is not a contractual commitment, an endorsement or an authorization to import real student data.
+
 Two approved product models: annual hosted cloud and outright enterprise software licence (optional support quoted separately). No software ownership or intellectual-property transfer is implied until the exact written terms and handover are approved. The system stores quoted NGN kobo amounts supplied by an authorized super administrator; it does not assume a tariff, collect payment, initiate transfers, generate a tax invoice or confirm settlement by itself.
 
 ## Controlled workflow
