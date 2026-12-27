@@ -5,6 +5,7 @@ import {studentWorkspaceRoutes,isStudentWorkspaceRoute} from "../js/student-work
 import assert from "node:assert/strict";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { requirePublicHosting } from "./student-public-hosting-preflight.mjs";
 const base=process.env.STUDENT_BASE_URL||"http://127.0.0.1:4173";
 const origin=new URL(base).origin;
 const live=process.env.STUDENT_LIVE==="1";
@@ -39,8 +40,23 @@ async function verifyFiles(host,paths){
  assert.equal(failures.length,0,failures.join("; "));
  return paths.length+" exact file comparisons";
 }
-await check("hosting bytes match tested checkout",()=>verifyFiles(origin,[...new Set([...core,...coursePaths,...studentWorkspaceRoutes.map(p=>p.slice(1)),"pages/student-advantage-intro.html","css/pages/student-access-intro.css","js/student-workspace-gateway.js","js/student-workspace-policy.js"])]));
-if(live)await check("official domain matches the deployed checkout",()=>verifyFiles("https://speakoutmentalhealth.org",core.filter(p=>p.endsWith(".html"))));
+// A failed live availability probe must fail the release gate, not generate
+// dozens of duplicate network requests or misleading UI failures.
+let hostingAvailable=true;
+if(live){
+ await check("Firebase Hosting availability",async()=>{
+  try{return await requirePublicHosting(origin);}
+  catch(error){hostingAvailable=false;throw error;}
+ });
+}
+if(hostingAvailable){
+ await check("hosting bytes match tested checkout",()=>verifyFiles(origin,[...new Set([...core,...coursePaths,...studentWorkspaceRoutes.map(p=>p.slice(1)),"pages/student-advantage-intro.html","css/pages/student-access-intro.css","js/student-workspace-gateway.js","js/student-workspace-policy.js"])]));
+}else{
+ report.checks.push({name:"hosting bytes match tested checkout",status:"blocked",detail:"Firebase Hosting availability failed; exact file comparisons not attempted."});
+ report.checks.push({name:"Firebase public browser journeys",status:"blocked",detail:"Firebase Hosting availability failed; browser journeys were not attempted."});
+}
+if(live)await check("official domain matches the deployed checkout",()=>verifyFiles("https://speakoutmentalhealth.org",core.filter(p=>p.endsWith(".html")||p==="css/pages/library-unified-experience.css")));
+if(hostingAvailable){
 const bank=JSON.parse((await read("data/student-practice-bank-v1.json")).toString("utf8"));
 const browser=await chromium.launch();
 let context;
@@ -581,6 +597,7 @@ try{
  await page.goto(origin+"/pages/student-learning.html",{waitUntil:"domcontentloaded"});
  await page.screenshot({path:evidence+"/learning-mobile.png",fullPage:true});
 }finally{await context?.close();await browser.close();}
+}
 if(live)await check("published opportunity API inventory",async()=>{
  const endpoint="https://speakout-platform-api.speakout-platform-api.workers.dev/v1/public/student-opportunities";
  let cursor="";const cursors=new Set(),ids=new Set(),publicSources=[];

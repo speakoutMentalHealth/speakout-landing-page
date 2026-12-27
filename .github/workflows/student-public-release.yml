@@ -59,6 +59,7 @@ on:
       - "talent-practice-library.html"
       - "data/student-practice-bank-v1.json"
       - "tests/student-public-release-browser.mjs"
+      - "tests/student-public-hosting-preflight*.mjs"
       - ".github/workflows/student-public-release.yml"
   workflow_run:
     workflows: ["Deploy Firebase Hosting"]
@@ -102,6 +103,8 @@ jobs:
             sleep 1
           done
           exit 1
+      - name: Test quota preflight fail-closed behavior
+        run: node --test tests/student-public-hosting-preflight.test.mjs
       - name: Run public student acceptance
         env:
           STUDENT_BASE_URL: ${{ github.event_name == 'workflow_run' && 'https://speaakout-portal.web.app' || 'http://127.0.0.1:4173' }}
