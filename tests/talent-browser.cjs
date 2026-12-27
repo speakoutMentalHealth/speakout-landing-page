@@ -8,6 +8,33 @@ const origin = "https://talent.example.test";
 async function run() {
   const browser = await chromium.launch(process.env.SPEAKOUT_CHROMIUM ? {executablePath:process.env.SPEAKOUT_CHROMIUM} : {});
   try {
+    const publicPath = await browser.newPage({viewport:{width:320,height:720},serviceWorkers:"block"});
+    await publicPath.route("**/*",route=>route.abort());
+    await publicPath.route(origin+"/**",async route=>{
+      const path=new URL(route.request().url()).pathname;
+      if(path.endsWith(".html") || path.endsWith(".css")) {
+        return route.fulfill({contentType:path.endsWith(".html")?"text/html":"text/css",body:await readFile(resolve("."+path),"utf8")});
+      }
+      return route.abort();
+    });
+    for (const path of ["community.html","school-without-walls.html","community-school-partners.html"]) {
+      await publicPath.goto(origin+"/"+path);
+      const link=publicPath.getByRole("link",{name:/National Talent Discovery/});
+      assert.equal(await link.count(),1);
+      await link.click();
+      await publicPath.waitForURL("**/talent-school-start.html#national-pathway");
+      const pathway=publicPath.locator("#national-pathway");
+      assert.deepEqual(await pathway.locator("ol li strong").allTextContents(),["School","Local government (LGA)","State","Regional","National grand finale"]);
+      assert.match(await pathway.textContent(),/top two eligible candidates per entered category/);
+      assert.match(await pathway.textContent(),/Later rounds.*require programme approval/);
+      assert.equal(await pathway.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+      for(const width of [390,768,320]){
+        await publicPath.setViewportSize({width,height:844});
+        assert.equal(await pathway.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+      }
+    }
+    await publicPath.close();
+    console.log("PASS public competition links, five-round pathway, qualification status and responsive layout.");
     const page = await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
     const registration = await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
     await registration.route("**/*",route=>route.abort());
