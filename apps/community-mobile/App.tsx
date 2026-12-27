@@ -25,6 +25,7 @@ import { mediaURL, familyURL, episodeURL } from './src/media-model';
 import { ParticipationHub, type ParticipationTarget } from './src/ParticipationHub';
 import { participationURL, articleURL, type ParticipationMode } from './src/participation-model';
 import { passportStatus } from './src/passport-model';
+import { campusWebURL, type CampusLink } from './src/campus-links';
 
 const ios = Platform.OS === 'ios';
 const TABS: { id: Tab; name: string }[] = [
@@ -111,8 +112,6 @@ function Home({ route, lowData, workspace, onAccessMode, accessBusy }: { route: 
   </>;
 }
 
-type CampusLink = "campus" | "classroom" | "tertiary" | "schools" | "passport" | "account";
-
 function Explore({ open, selected, back, lowData, campus, setCampus, activity, pack, openPack, closePack, openActivity, backActivity, openAcademy, openLibrary, openMindCheck, openMedia, openKids, openParticipation, openCampusWeb }: { open: (id: DepartmentId) => void; selected?: DepartmentId; back: () => void;lowData:boolean;campus:boolean;setCampus:(value:boolean)=>void;activity?:ActivityId;pack?:string;openPack:(id:string)=>void;closePack:()=>void;openActivity:(id:ActivityId)=>void;backActivity:()=>void;openAcademy:()=>void;openLibrary:()=>void;openMindCheck:()=>void;openMedia:()=>void;openKids:()=>void;openParticipation:(mode:ParticipationMode)=>void;openCampusWeb:(target:CampusLink)=>void }) {
   const [query, setQuery] = useState('');
   const [zone,setZone]=useState<'All'|Department['zone']>('All');
@@ -134,7 +133,7 @@ function Explore({ open, selected, back, lowData, campus, setCampus, activity, p
           <Text accessibilityRole="header" style={s.heroTitle}>{department.title}</Text><Text style={s.heroBody}>{department.subtitle}</Text>
         </View>
       </View>
-      {selected==='academy'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>School Campus</Text><Text style={s.body}>Choose a classroom, explore further study or discover institutional services. These open the existing web experience; private practice requires separate browser sign-in.</Text><Action title="Explore School Campus" onPress={()=>openCampusWeb('campus')}/><Action title="My private classroom" onPress={()=>openCampusWeb('classroom')} secondary/><Action title="Tertiary & professional pathways" onPress={()=>openCampusWeb('tertiary')} secondary/><Action title="School management" onPress={()=>openCampusWeb('schools')} secondary/></View>}
+      {selected==='academy'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>School Campus</Text><Text style={s.body}>Choose a classroom, explore further study or discover institutional services. These open the existing web experience; private practice requires separate browser sign-in.</Text><Action title="Explore School Campus" onPress={()=>openCampusWeb('campus')}/><Action title="My private classroom" onPress={()=>openCampusWeb('classroom')} secondary/><Action title="Tertiary & professional pathways" onPress={()=>openCampusWeb('tertiary')} secondary/><Action title="School management" onPress={()=>openCampusWeb('schools')} secondary/><Action title="National Talent Discovery" onPress={()=>openCampusWeb('talent')} secondary/><Text style={s.caption}>Explore free preparation and the planned school-to-national pathway. Competition admission remains subject to programme approval.</Text></View>}
       {selected==='academy'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Class &amp; subject lessons</Text><Text style={s.body}>Open the existing protected Academy collection with your approved SpeakOut account. Supplementary previews require an internet connection.</Text><Action title="Browse Academy lessons" onPress={openAcademy}/></View>}
       {selected==='library'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Books &amp; reading room</Text><Text style={s.body}>Browse the catalogue and read supported books. Approved members can save progress and build a personal shelf.</Text><Action title="Browse Library catalogue" onPress={openLibrary}/></View>}
       {selected==='wellbeing'&&<View style={s.panel}><Text accessibilityRole="header" style={s.h2}>MindCheck wellbeing hub</Text><Text style={s.body}>Find age-appropriate journeys, private check-ins, wellbeing resources and support through MindCheck’s existing safeguards.</Text><Action title="Explore MindCheck" onPress={openMindCheck}/></View>}
@@ -361,12 +360,12 @@ function CommunityApp() {
     await Linking.openURL(url);
   },[logout]);
   const openCampusWeb=useCallback(async(target:CampusLink)=>{
-    const paths:Record<CampusLink,string>={campus:'/school-without-walls.html',classroom:'/community-member-classroom.html',tertiary:'/campus-tertiary.html',schools:'/community-school-partners.html',passport:'/community-passport.html',account:'/community-account.html'};
-    const origin=STAGING_AUTH_ENABLED?'https://speakout-portal-staging.web.app':'https://speakoutmentalhealth.org';
+    const url=campusWebURL(target,STAGING_AUTH_ENABLED);
     try{
+      if(!url)throw new Error('Unsupported campus destination.');
       await logout('Native session cleared. Sign in separately in the browser for private records.');
       if(closeFailed.current||AppState.currentState!=='active')throw new Error('Browser handoff unavailable.');
-      await Linking.openURL(origin+paths[target]);
+      await Linking.openURL(url);
     }catch{setMessage('Could not open the campus in your browser.');}
   },[logout]);
   const openParticipationWeb=useCallback(async (target:ParticipationTarget)=>{
