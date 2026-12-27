@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import type { User } from 'firebase/auth';
 import { DEPARTMENTS, DEPARTMENT_EXPERIENCE, departmentById, DIRECTORY_VERSION, parseDepartmentLink, isActivityAllowed, type ActivityId, type Department, type DepartmentId, type Route, type Tab } from './src/community';
-import { closeStageSession, friendlyAuthError, loadStageRole, loadStageWorkspace, loadStageAcademy, loadStageLibrary, loadStageMindCheckStatus, openStageSession, STAGING_AUTH_ENABLED, NATIVE_AUTH_ENABLED, PRODUCTION_CANDIDATE, PRODUCTION_STORE_RELEASE } from './src/firebase-client';
+import { closeStageSession, friendlyAuthError, loadStageRole, loadStageWorkspace, loadStageAcademy, loadStageLibrary, loadStageMindCheckStatus, loadStageCorePractice, setStageCorePractice, openStageSession, STAGING_AUTH_ENABLED, NATIVE_AUTH_ENABLED, PRODUCTION_CANDIDATE, PRODUCTION_STORE_RELEASE } from './src/firebase-client';
 import { PlatformError, type Dashboard } from './src/platform';
 import { productionWorkspaceURL, stagingWorkspaceURL, type Workspace } from './src/role-workspaces';
 import { createSessionGeneration } from './src/session-generation';
@@ -25,6 +25,7 @@ import { mediaURL, familyURL, episodeURL } from './src/media-model';
 import { ParticipationHub, type ParticipationTarget } from './src/ParticipationHub';
 import { participationURL, articleURL, type ParticipationMode } from './src/participation-model';
 import { passportStatus } from './src/passport-model';
+import { CoreStudyPractice } from './src/CoreStudyPractice';
 import { campusWebURL, type CampusLink } from './src/campus-links';
 
 const ios = Platform.OS === 'ios';
@@ -172,10 +173,11 @@ function Explore({ open, selected, back, lowData, campus, setCampus, activity, p
       zones.map(z => { const places=results.filter(item=>item.zone===z);return places.length ? <View key={z} style={[s.zone,campus&&{backgroundColor:zoneTheme[z].tint}]}><View style={s.zoneHeading}><View style={[s.zoneDot,{backgroundColor:zoneTheme[z].accent}]}/><Text accessibilityRole="header" style={s.h2}>{z}</Text></View><View style={[s.zoneContent,layout.wideHero&&s.zoneGrid]}>{places.map(item=><View key={item.id} style={layout.wideHero?{width:'48.7%'}:undefined}><PlaceCard item={item} facility={campus} open={()=>open(item.id)}/></View>)}</View></View>:null;})}
   </>;
 }
-function Passport({ dashboard, workspace, busy, message, goAccount, onRefresh, openClassroom }: { dashboard: Dashboard | null; workspace: Workspace|null; busy: boolean; message: string; goAccount: () => void; onRefresh: () => void; openClassroom:()=>void }) {
+function Passport({ dashboard, workspace, busy, message, goAccount, onRefresh, openClassroom, readPractice, markPractice }: { dashboard: Dashboard | null; workspace: Workspace|null; busy: boolean; message: string; goAccount: () => void; onRefresh: () => void; openClassroom:()=>void; readPractice:(planId:string)=>Promise<number>; markPractice:(planId:string,id:string,marked:boolean)=>Promise<number> }) {
   return <>
     <Heading title="SpeakOut Passport" subtitle="Your learning progress and provider credentials stay connected to your approved SpeakOut identity."/>
     <View style={s.passportBanner}><View style={s.passportIcon}><NavIcon type="passport" active/></View><View style={s.flexCopy}><Text style={s.eyebrow}>YOUR PASSPORT</Text><Text style={s.bannerTitle}>Every step counts.</Text><Text style={s.heroBody}>Your verified learning journey in one place.</Text></View></View>
+    {STAGING_AUTH_ENABLED&&!PRODUCTION_CANDIDATE&&workspace?.role==='student'&&<CoreStudyPractice read={readPractice} mark={markPractice}/>}
     <View style={s.panel}><Text accessibilityRole="header" style={s.h2}>Classroom practice</Text><Text style={s.body}>Continue eligible weekly practice in the private web classroom. Sign in separately in your browser; no native session or token is transferred.</Text><Action title="Open private classroom" onPress={openClassroom} secondary/></View>
     {!dashboard && busy ? <View style={s.panel}><ActivityIndicator color={colors.blue}/><Text style={s.body}>Loading shared learning records…</Text></View> : !dashboard ? <View style={s.panel}><Text style={s.h2}>{workspace ? "Your role workspace" : "Your records are private"}</Text><Text style={s.body}>{workspace ? "Native learning records are currently limited to the student pilot. Open your approved workspace from Account for other services." : (PRODUCTION_CANDIDATE?"Sign in to your approved student account to view eligible records.":"Sign in using an authorized synthetic staging account. Student learning records are supported in this pilot.")}</Text>
       <Action title="Go to account" onPress={goAccount}/>
@@ -296,6 +298,21 @@ function CommunityApp() {
     }finally{accessEntering.current=false;setAccessPending(false);}
   },[logout]);
   const exitAccessMode=useCallback(()=>{setRoute({tab:'home'});setAccessMode(false);},[]);
+
+  const readPractice=useCallback(async(planId:string)=>{
+    const user=userRef.current;
+    if(!user||closingRef.current||closeFailed.current)throw new PlatformError('Sign in again.',401);
+    const active=()=>userRef.current===user&&!closingRef.current&&!closeFailed.current&&AppState.currentState==='active';
+    try{return await loadStageCorePractice(user,active,planId);}
+    catch(error){if(active()&&error instanceof PlatformError&&(error.status===401||error.status===403))await logout(error.message);throw error;}
+  },[logout]);
+  const markPractice=useCallback(async(planId:string,id:string,marked:boolean)=>{
+    const user=userRef.current;
+    if(!user||closingRef.current||closeFailed.current)throw new PlatformError('Sign in again.',401);
+    const active=()=>userRef.current===user&&!closingRef.current&&!closeFailed.current&&AppState.currentState==='active';
+    try{return await setStageCorePractice(user,active,planId,id,marked);}
+    catch(error){if(active()&&error instanceof PlatformError&&(error.status===401||error.status===403))await logout(error.message);throw error;}
+  },[logout]);
 
   const readAcademy = useCallback(async (request:AcademyRequest)=>{
     const user=userRef.current;
@@ -497,7 +514,7 @@ function CommunityApp() {
           {route.tab==='explore'&&route.media&&<MediaCentre mode={route.media} stage={STAGING_AUTH_ENABLED} lowData={lowData} onOpen={openMediaWeb} onBack={()=>setRoute(route.department==='media'&&route.media==='kids'?{tab:'explore',department:'media',media:'studio'}:{tab:'explore',department:route.department})} backLabel={route.department==='media'&&route.media==='kids'?'Media Centre':undefined} onKids={()=>setRoute({tab:'explore',department:'media',media:'kids'})}/>}
           {route.tab==='explore'&&route.participation&&<ParticipationHub mode={route.participation} stage={STAGING_AUTH_ENABLED} lowData={lowData} onOpen={openParticipationWeb} onBack={()=>setRoute({tab:'explore',department:route.department})} onMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} onAccount={()=>{returnToAcademyRef.current=false;returnToLibraryRef.current=false;returnToMindCheckRef.current=false;setRoute({tab:'account'});}}/>}
           {route.tab==='explore'&&!route.academy&&!route.library&&!route.mindcheck&&!route.media&&!route.participation&&<Explore open={department=>setRoute({tab:'explore',department,view:route.view})} selected={route.department} back={()=>setRoute({tab:'explore',view:route.view})} lowData={lowData} campus={route.view==='campus'} setCampus={value=>setRoute({tab:'explore',view:value?'campus':undefined})} activity={route.activity} pack={route.pack} openPack={id=>{if(route.department&&route.activity==='learning-catalog'&&isActivityAllowed(route.department,'learning-catalog')&&offlinePack(id,route.department==='children'))setRoute({...route,pack:id});}} closePack={()=>setRoute({...route,pack:undefined})} openActivity={activity=>{if(route.department&&isActivityAllowed(route.department,activity))setRoute({...route,activity,pack:undefined});}} backActivity={()=>setRoute({tab:'explore',department:route.department,view:route.view})} openAcademy={()=>setRoute({tab:'explore',department:'academy',academy:'protected'})} openLibrary={()=>setRoute({tab:'explore',department:'library',library:'native'})} openMindCheck={()=>setRoute({tab:'explore',department:'wellbeing',mindcheck:'hub'})} openMedia={()=>setRoute({tab:'explore',department:'media',media:'studio'})} openKids={()=>setRoute({tab:'explore',department:route.department==='media'?'media':'children',media:'kids'})} openParticipation={mode=>setRoute({tab:'explore',department:mode,participation:mode})} openCampusWeb={target=>void openCampusWeb(target)}/>}
-          {route.tab==='passport'&&<Passport dashboard={dashboard} workspace={workspace} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()} openClassroom={()=>void openCampusWeb('classroom')}/>}
+          {route.tab==='passport'&&<Passport dashboard={dashboard} workspace={workspace} busy={busy} message={message} goAccount={()=>setRoute({tab:'account'})} onRefresh={()=>void load()} openClassroom={()=>void openCampusWeb('classroom')} readPractice={readPractice} markPractice={markPractice}/>}
           {route.tab==='account'&&<Account busy={busy} signedIn={signedIn} workspace={workspace} openWorkspace={()=>void openWorkspace()} openDepartment={department=>setRoute({tab:'explore',department})} openPassport={()=>setRoute({tab:'passport'})} openAccountWeb={()=>void openCampusWeb('account')} openDeletionPilot={()=>void openCampusWeb('account-deletion-pilot')} login={(email,password)=>void load({email,password})} logout={()=>void logout('Signed out. Private records cleared.')} message={message} lowData={lowData} setLowData={setLowData} onAccessMode={()=>void openAccessMode()} accessBusy={accessPending}/>}
         </ScrollView>}
     </View>
