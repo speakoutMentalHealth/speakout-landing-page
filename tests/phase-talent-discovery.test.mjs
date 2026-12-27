@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {examsRoute} from "../workers/platform-api/src/exams.js";
 import {talentRoute} from "../workers/platform-api/src/talent.js";
+import {availableDesk} from "../workers/platform-api/src/talent-access.js";
 import {nationalCutoff,nationalPodium} from "../workers/platform-api/src/talent-progression.js";
 import {base,digest,memoryStore} from "./exams-fixture.mjs";
 import {COLLABORATION,DEFAULT_WEIGHTS,TEAM,candidateScores,institutionalScore,moderation,ranks} from "../workers/platform-api/src/talent-scoring.js";
@@ -557,12 +558,37 @@ test("controlled national qualifier admits all verified candidates at approved p
     await assert.rejects(f.run("teacher","admit",{...details,physicallySupervised:false}),{status:403});
     await assert.rejects(f.run("teacher","admit",{...details,identityChecked:false}),{status:403});
     await assert.rejects(f.exam(uid,"start",{examId:"form1",key:"00000000-0000-0000-0000-000000000000"}),{status:403});
-    const code=await f.run("teacher","admit",details);
+    let code;
+    const seatPath=p+"/deskReservations/desk";
+    if(i===0){
+      // Both candidates compete for the same workstation; only one code can be issued.
+      const admissions=await Promise.allSettled([f.run("teacher","admit",details),f.run("teacher","admit",{...details,candidateId:"learner2"})]);
+      assert.equal(admissions.filter(x=>x.status==="fulfilled").length,1);
+      assert.equal(admissions[0].status,"fulfilled");
+      assert.equal(admissions[1].reason.status,409);
+      const replaced=admissions[0].value;
+      code=await f.run("teacher","admit",details);
+      assert.notEqual(code.key,replaced.key);
+      await assert.rejects(f.exam(uid,"start",{examId:"form1",key:replaced.key}),{status:403});
+      const seat=await f.get(seatPath);
+      assert.equal(seat.candidateId,uid);
+      await f.set(seatPath,{...seat,digest:"tampered"});
+      await assert.rejects(f.exam(uid,"start",{examId:"form1",key:code.key}),{status:403});
+      await f.set(seatPath,seat);
+    } else code=await f.run("teacher","admit",details);
+    assert.equal((await f.get(seatPath)).candidateId,uid);
     await f.run("central","venue",{...venue,active:false});
     await assert.rejects(f.exam(uid,"start",{examId:"form1",key:code.key}),{status:403});
     await f.run("central","venue",venue);
     const attempt=await f.exam(uid,"start",{examId:"form1",key:code.key});
     assert.equal(attempt.status,"in_progress");
+    if(i===0)await assert.rejects(f.run("teacher","admit",{...details,candidateId:"learner2"}),{status:409});
+    if(i===1){
+      // Reassigned desk must not disclose previous paper or prevent terminal receipt.
+      const previous=await f.exam("learner1","resume",{examId:"form1"});
+      assert.equal(previous.status,"graded");
+      assert.equal(previous.questions,undefined);
+    }
     await f.exam(uid,"submit",{examId:"form1",revision:0,answers:{0:1,1:i<2?1:0,2:i===0?1:0}});
     await assert.rejects(f.run("teacher","admit",{...details,slot:2}),{status:409});
   }
@@ -610,4 +636,21 @@ test("large synthetic ranking preserves the top-two cutoff and holds ties indepe
   rows[500].score=98;
   assert.deepEqual(nationalCutoff(rows,2,50),{status:"tied",candidates:[]});
   assert.throws(()=>nationalCutoff([...rows,rows[0]],2,50),{status:409});
+});
+
+test("unused desk reservations expire but unfinished sittings and corrupt leases fail closed",async()=>{
+ const f=memoryStore(),p="talentEditions/synthetic/stages/seat-policy",seat=p+"/deskReservations/desk";
+ const admission=p+"/admissions/one~1",attempt="examSchools/a/exams/form/attempts/one";
+ const lease={schoolId:"a",candidateId:"one",slot:1,examId:"form",digest:"digest",expiresAt:base+1000};
+ await f.set(seat,lease);
+ assert.equal(await availableDesk(f,p,"desk","a","one",1,base),seat);
+ await assert.rejects(availableDesk(f,p,"desk","a","two",1,base),{status:409});
+ assert.equal(await availableDesk(f,p,"desk","a","two",1,base+1000),seat);
+ await f.set(admission,{digest:"digest",usedAt:base});
+ await assert.rejects(availableDesk(f,p,"desk","a","two",1,base+2000),{status:409});
+ await f.set(attempt,{status:"in_progress",deadline:base+500});
+ await assert.rejects(availableDesk(f,p,"desk","a","two",1,base+2000),{status:409});
+ await f.set(attempt,{status:"submitted"});
+ assert.equal(await availableDesk(f,p,"desk","a","two",1,base+2000),seat);
+ await assert.rejects(availableDesk(f,p,"desk","b","two",1,base+2000),{status:409});
 });

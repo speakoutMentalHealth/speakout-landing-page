@@ -403,7 +403,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
     } else mayManage(exam);
     const attempt = await tx.get(attemptPath);
     const talent = exam.talent && candidate ? await checkTalentAttempt({
-      tx, exam, examId, uid, schoolId, classLevel, key:data.key, start:action === "start" && !attempt,
+      tx, exam, examId, uid, schoolId, classLevel, key:data.key, start:action === "start" && !attempt, attempt,
       now:now(), digest, enabled:talentEnabled
     }) : null;
     const finish = (record, paper, at) => {

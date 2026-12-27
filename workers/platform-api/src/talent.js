@@ -1,5 +1,5 @@
 import {isApprovedProfile} from "../../../js/profile-approval.js";
-import {activeSchool, admissionPath, participantPath, stagePath, talentExam, talentId as id, verifiedCandidate, schoolProgrammeDirectory, invigilatorPath, rosterCategory, talentStageOpen} from "./talent-access.js";
+import {activeSchool, admissionPath, availableDesk, participantPath, stagePath, talentExam, talentId as id, verifiedCandidate, schoolProgrammeDirectory, invigilatorPath, rosterCategory, talentStageOpen} from "./talent-access.js";
 import {ANCHORS,CATEGORIES,COLLABORATION,DOMAINS,TEAM,candidateScores,institutionalScore,moderation,ranks,scoringWeights,talentError as fail,validateRubric} from "./talent-scoring.js";
 
 import {validateCompetitionScope, validateFoundationSchool, validateNationalCategories, validateFoundationCategories} from "./talent-scope.js";
@@ -734,6 +734,11 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         "This attempt is unavailable. Resume an existing session in Exams.");
       const key = crypto.randomUUID();
       const path = admissionPath(root,target,slot);
+      const expiresAt=Math.min(at+5*60000,exam.closesAt), admissionDigest=await digest(path + ":" + key);
+      const seatPath=stage.controlledNational?await availableDesk(tx,root,deviceId,schoolId,target,slot,at):null;
+      // The reservation and candidate-specific admission are committed together.
+      // A pending code for the same learner may be renewed, but a second learner
+      // cannot use a registered desk until the earlier sitting finishes or an unused lease expires.
       if (!existing && stage.schoolAccess) {
         const path=root+"/delegations/"+schoolId;
         const roster=await tx.get(path);
@@ -741,7 +746,8 @@ export async function talentRoute({action,data,user,get,list,transaction,digest,
         tx.set(participantPath(root,target),member);
         audit(tx,root,"school_candidate_consent",{schoolId,candidateId:target,consentVersion:stage.consentVersion});
       }
-      tx.set(path,{issuedBy:uid,deviceId,examId,...(stage.controlledNational?{venueId:device.venueId}:{}),digest:await digest(path + ":" + key),expiresAt:Math.min(at+5*60000,exam.closesAt),usedAt:null});
+      if(seatPath)tx.set(seatPath,{schoolId,candidateId:target,slot,examId,digest:admissionDigest,expiresAt});
+      tx.set(path,{issuedBy:uid,deviceId,examId,...(stage.controlledNational?{venueId:device.venueId}:{}),digest:admissionDigest,expiresAt,usedAt:null});
       audit(tx,root,"admission_issued",{schoolId,candidateId:target,slot,...(device.venueId?{venueId:device.venueId,deviceId}: {})});
       return {key,examId};
     }
