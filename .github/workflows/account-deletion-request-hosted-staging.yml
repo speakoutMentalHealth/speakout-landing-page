@@ -1,0 +1,99 @@
+name: Account deletion request hosted staging acceptance
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/account-deletion-request-hosted-staging.yml'
+      - 'tests/account-deletion-request-staging.mjs'
+      - 'workers/platform-api/src/account-deletion-request.js'
+      - 'account-deletion-request.html'
+      - 'js/account-deletion-request.js'
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: speakout-shared-staging
+  cancel-in-progress: false
+jobs:
+  hosted:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/account-deletion-request-pilot-2027' && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      SPEAKOUT_ACCOUNT_DELETION_REQUEST_STAGING: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked repository and Worker dependencies
+        run: |
+          npm ci
+          npm ci --prefix workers/platform-api
+          npm run check --prefix workers/platform-api
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium --only-shell
+      - name: Verify exact current trusted PR revision
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PR_HEAD_SHA"
+          node tests/staging-pr-head-guard.mjs
+      - name: Stage-only credential and capacity admission
+        env:
+          STAGING_FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.STAGING_FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/account-deletion-request-stage.json"
+          test -n "$STAGING_FIREBASE_SERVICE_ACCOUNT_JSON"
+          printf '%s' "$STAGING_FIREBASE_SERVICE_ACCOUNT_JSON" > "$key"
+          export FIREBASE_SERVICE_ACCOUNT_FILE="$key"
+          node tests/staging-hosting-permissions.mjs
+          node tests/staging-capacity-preflight.mjs
+          printf 'FIREBASE_SERVICE_ACCOUNT_FILE=%s\nGOOGLE_APPLICATION_CREDENTIALS=%s\n' "$key" "$key" >> "$GITHUB_ENV"
+      - name: Recheck head and fixed staging target
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node tests/staging-pr-head-guard.mjs
+          node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const c=JSON.parse(fs.readFileSync(process.env.FIREBASE_SERVICE_ACCOUNT_FILE)); const w=JSON.parse(fs.readFileSync("workers/platform-api/wrangler.staging.jsonc")); assert.equal(c.project_id,"speakout-portal-staging"); assert.equal(w.name,"speakout-platform-api-staging"); assert.equal(w.vars.FIREBASE_PROJECT_ID,"speakout-portal-staging"); assert.equal(w.vars.ACCOUNT_EMAIL_ENABLED,"false");'
+      - name: Deploy only branch rules and Hosting to isolated staging
+        run: npx --yes firebase-tools@latest deploy --only firestore:rules,hosting --project speakout-portal-staging --non-interactive
+      - name: Deploy exact Worker to staging
+        working-directory: workers/platform-api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --config wrangler.staging.jsonc
+      - name: Run hosted account deletion request acceptance
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node tests/staging-pr-head-guard.mjs
+          mkdir -p artifacts/account-deletion-request-staging
+          git rev-parse HEAD > artifacts/account-deletion-request-staging/checkout.txt
+          node tests/account-deletion-request-staging.mjs
+      - name: Upload synthetic staging evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: account-deletion-request-staging-${{ github.event.pull_request.head.sha }}
+          path: |
+            artifacts/account-deletion-request-staging/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Remove temporary staging credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/account-deletion-request-stage.json"

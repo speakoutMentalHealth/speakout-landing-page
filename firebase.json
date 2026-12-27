@@ -90,6 +90,24 @@
     ],
     "headers": [
       {
+        "source": "/account-deletion-request.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "private, no-store"
+          }
+        ]
+      },
+      {
+        "source": "/js/account-deletion-request.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "/school-dashboard.html",
         "headers": [
           {
