@@ -1,3 +1,4 @@
+import {requestedCommunityEntry} from "../js/community-entry-policy.js";
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -25,7 +26,7 @@ test('web and native model match exactly; routes and visible directory cards are
  assert.equal(read('js/community-participation-model.js'),read('apps/community-mobile/src/participation-model.js'));
  for(const mode of ['events','contribution','welfare']){
   const page=read('community-'+mode+'.html');assert.match(read('community-departments.html'),new RegExp('href="community-'+mode+'\\.html"'));assert.match(page,/<header[^>]*data-no-sign-in-metrics/);assert.match(page,/src="js\/account-controls\.js"/);assert.doesNotMatch(page,/<form|<iframe|<video|type="password"/);
-  for(const [,key,href] of page.matchAll(/data-participation-link="([^"]+)" href="([^"]+)"/g)){assert.equal(new URL(href,site).href,participationURL(key));}
+  for(const [,key,href] of page.matchAll(/data-participation-link="([^"]+)" href="([^"]+)"/g)){const url=new URL(href,site);const entry=url.pathname==="/auth.html"?requestedCommunityEntry(url.search):null;assert.equal(entry?new URL(entry.path,site).href:url.href,participationURL(key));if(entry)assert.ok(["student-volunteering","library-author"].includes(url.searchParams.get("communityEntry")));}
   if(mode!=='events'){assert.doesNotMatch(page,/<input\b|community-events-web\.js|\/v1\/community\/news/);const cards=mode==='welfare'?WELFARE_PATHS:CONTRIBUTION_PATHS;for(const item of cards)assert.match(page,new RegExp('class="path-card" data-participation-link="'+item.key+'"'));}
   assert(!read('community-sw.js').includes("'community-"+mode+".html'"));
  }

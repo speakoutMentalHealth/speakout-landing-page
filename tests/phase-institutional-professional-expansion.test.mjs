@@ -1,3 +1,4 @@
+import {communityEntry} from "../js/community-entry-policy.js";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
@@ -23,7 +24,8 @@ test("tertiary study programmes match the native curriculum and provide original
   assert.equal((html.match(/class="programme-answer"/g)||[]).length,12);
   assert.equal((html.match(/class="programme-project"/g)||[]).length,4);
   assert.match(html,/not accredited courses or examination results/);
-  assert.match(read("community-skills.html"),/campus-tertiary\.html#programmes/);
+  assert.match(read("community-skills.html"),/href="auth\.html\?communityEntry=tertiary-programmes#login"/);
+  assert.equal(communityEntry("tertiary-programmes").path,"campus-tertiary.html#programmes");
   assert.match(read("apps/community-mobile/src/LearningActivities.tsx"),/PROFESSIONAL_PROGRAMMES/);
 });
 test("commercial onboarding uses the established registration and preserves review gates",()=>{
