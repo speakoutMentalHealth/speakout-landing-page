@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: 7b4893647d44d0f7850235086b366e64d5c28fc4
+  MINDCHECK_SOURCE: 6050b621e44ca3302dc889dbfbee4b82baf9f780
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
