@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: 145e3d7b28b8a53d4d3590bf6b22d8d658da79d6
+  MINDCHECK_SOURCE: e30e78789ae90f5c11cdab1beee21af7112b8146
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
@@ -77,6 +77,10 @@ jobs:
           const call=(action)=>fetch(origin+'/outreach/api/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})
           const flags=await (await call('status')).json()
           assert.equal(flags.applications,true)
+          const education=await (await call('education-status')).json()
+          console.log('Clinician education',education)
+          assert.equal(education.mode,'staff-education')
+          assert.equal((await call('education')).status,401)
           assert.equal(flags.clinical,false)
           assert.equal(flags.auth,'SpeakOut Google')
           assert.equal((await call('dashboard')).status,401)
