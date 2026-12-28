@@ -1,0 +1,50 @@
+name: Dedicated MindCheck Outreach
+on:
+  pull_request:
+    paths: ['.github/workflows/deploy-mindcheck-outreach.yml']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-mindcheck-outreach.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: mindcheck-outreach-release
+env:
+  MINDCHECK_SOURCE: 7b4893647d44d0f7850235086b366e64d5c28fc4
+  WRANGLER_SEND_METRICS: "false"
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: speakoutMentalHealth/MindCheck
+          ref: ${{ env.MINDCHECK_SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test server/outreach/test.mjs
+      - run: npm ci --prefix server/guide
+      - run: ../guide/node_modules/.bin/wrangler deploy --dry-run
+        working-directory: server/outreach
+  deploy:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: speakoutMentalHealth/MindCheck
+          ref: ${{ env.MINDCHECK_SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix server/guide
+      - run: ../guide/node_modules/.bin/wrangler deploy
+        working-directory: server/outreach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
