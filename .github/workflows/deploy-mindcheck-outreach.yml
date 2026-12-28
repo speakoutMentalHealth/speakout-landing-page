@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: e7ae3857560d6f264ebdd0ca5c851a9557343aa7
+  MINDCHECK_SOURCE: 145e3d7b28b8a53d4d3590bf6b22d8d658da79d6
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
@@ -27,8 +27,12 @@ jobs:
       - run: node --test server/outreach/test.mjs
       - name: Verify approved Firebase bridge deployment
         run: |
-          curl -fsS https://speaakout-portal.web.app/outreach-access.html | grep -F 'js/outreach-access.js'
-          curl -fsS https://speaakout-portal.web.app/js/outreach-access.js | grep -q 'emailVerified'
+          curl -fsS https://speakoutmentalhealth.org/outreach-access.html | grep -F 'js/outreach-access.js'
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS https://speakoutmentalhealth.org/js/outreach-access.js -o "$RUNNER_TEMP/bridge.js" && grep -q 'emailVerified' "$RUNNER_TEMP/bridge.js" && grep -qF 'https://speakoutmentalhealth.org' "$RUNNER_TEMP/bridge.js"; then exit 0; fi
+            sleep 15
+          done
+          exit 1
       - name: Install pinned identity verification library
         run: npm install --prefix server/outreach --no-save --no-package-lock --ignore-scripts --no-audit jose@6.1.3
       - run: node --test server/outreach/identity.test.mjs
