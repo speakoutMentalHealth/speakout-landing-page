@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: b7cfcb4ebaa015179637c4741808b827701ad294
+  MINDCHECK_SOURCE: ac454b1658c6bd25341ad563615a1ec878b7b113
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
@@ -99,7 +99,7 @@ jobs:
           const call=(action)=>fetch(origin+'/outreach/api/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})
           for(let i=0;i<12;i++){
             const js=await (await fetch(origin+'/outreach/app.js')).text()
-            if(js.includes('function facilityPage()')&&js.includes('function clinicalHome()')&&js.includes('function programme()'))break
+            if(js.includes('Check application status')&&js.includes('function facilityPage()')&&js.includes('function clinicalHome()')&&js.includes('function programme()'))break
             if(i===11)throw Error('Dashboard release unavailable')
             await new Promise(resolve=>setTimeout(resolve,5000))
           }
@@ -114,6 +114,12 @@ jobs:
           assert.equal(flags.contactEncryptionReady,true)
           console.log('Contact encryption probe verified')
           assert.equal(flags.applications,true)
+          for(const path of ['application-status','cancel-application']){
+            const denied=await call(path)
+            assert.equal(denied.status,403)
+            assert.deepEqual(await denied.json(),{})
+          }
+          console.log('Anonymous tracking and cancellation denied')
           const education=await (await call('education-status')).json()
           console.log('Clinician education',education)
           assert.equal(education.mode,'staff-education')
