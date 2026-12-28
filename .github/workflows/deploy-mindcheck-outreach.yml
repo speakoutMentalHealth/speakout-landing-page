@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: e30e78789ae90f5c11cdab1beee21af7112b8146
+  MINDCHECK_SOURCE: 94698b2fe3f077bfbf522d81ec7e765b388e5297
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
@@ -75,6 +75,14 @@ jobs:
           import assert from 'node:assert/strict'
           const origin='https://mindcheck-outreach.speakout-platform-api.workers.dev'
           const call=(action)=>fetch(origin+'/outreach/api/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})
+          for(let i=0;i<12;i++){
+            const js=await (await fetch(origin+'/outreach/app.js')).text()
+            if(js.includes('function clinicalHome()')&&js.includes('function programme()'))break
+            if(i===11)throw Error('Dashboard release unavailable')
+            await new Promise(resolve=>setTimeout(resolve,5000))
+          }
+          const calendar=await (await fetch('https://mindcheck.speakoutmentalhealth.org/care/care.js?v=series1')).text()
+          assert(calendar.includes('RRULE:FREQ=WEEKLY'))
           const flags=await (await call('status')).json()
           assert.equal(flags.applications,true)
           const education=await (await call('education-status')).json()
@@ -84,6 +92,6 @@ jobs:
           assert.equal(flags.clinical,false)
           assert.equal(flags.auth,'SpeakOut Google')
           assert.equal((await call('dashboard')).status,401)
-          assert.equal((await call('refer')).status,404)
+          for(const path of ['refer','withdraw','case','contact'])assert.equal((await call(path)).status,404)
           console.log('Applications enabled, staff access protected, clinical capture disabled')
           JS
