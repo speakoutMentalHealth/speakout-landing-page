@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: 757b2de58b1e008042ff343d23a7e15c21d5c89d
+  MINDCHECK_SOURCE: e7ae3857560d6f264ebdd0ca5c851a9557343aa7
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
@@ -25,6 +25,13 @@ jobs:
         with:
           node-version: 24
       - run: node --test server/outreach/test.mjs
+      - name: Verify approved Firebase bridge deployment
+        run: |
+          curl -fsS https://speaakout-portal.web.app/outreach-access.html | grep -F 'js/outreach-access.js'
+          curl -fsS https://speaakout-portal.web.app/js/outreach-access.js | grep -q 'emailVerified'
+      - name: Install pinned identity verification library
+        run: npm install --prefix server/outreach --no-save --no-package-lock --ignore-scripts --no-audit jose@6.1.3
+      - run: node --test server/outreach/identity.test.mjs
       - run: npm ci --prefix server/guide
       - run: ../guide/node_modules/.bin/wrangler deploy --dry-run
         working-directory: server/outreach
@@ -42,6 +49,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Install pinned identity verification library
+        run: npm install --prefix server/outreach --no-save --no-package-lock --ignore-scripts --no-audit jose@6.1.3
+      - run: node --test server/outreach/identity.test.mjs
       - run: npm ci --prefix server/guide
       - run: ../guide/node_modules/.bin/wrangler deploy
         working-directory: server/outreach
@@ -55,3 +65,17 @@ jobs:
             sleep 10
           done
           exit 1
+      - name: Check live approval boundary without signing in
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          const origin='https://mindcheck-outreach.speakout-platform-api.workers.dev'
+          const call=(action)=>fetch(origin+'/outreach/api/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})
+          const flags=await (await call('status')).json()
+          assert.equal(flags.applications,true)
+          assert.equal(flags.clinical,false)
+          assert.equal(flags.auth,'SpeakOut Google')
+          assert.equal((await call('dashboard')).status,401)
+          assert.equal((await call('refer')).status,404)
+          console.log('Applications enabled, staff access protected, clinical capture disabled')
+          JS
