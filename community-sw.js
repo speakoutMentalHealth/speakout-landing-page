@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v29'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v30'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -16,7 +16,7 @@ const LEARNING_PATHS = Object.freeze([
   'early-years-counting-pack.html','primary-home-learning-packs.html','upper-primary-home-learning-packs.html','junior-secondary-home-learning-packs.html','senior-secondary-home-learning-packs.html',
   'primary-science-home-learning-packs.html','secondary-science-home-learning-packs.html','social-civic-home-learning-packs.html',
   'css/pages/community-access.css','js/community-access.js','js/community-access-packs.js',
-  'css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js','js/community-core-practice-data.js','js/community-subject-bank.js','js/community-course-data.js','js/community-course-expansion-data.js','js/community-practice-store.js',
+  'css/pages/community-entrance.css','css/pages/community-curriculum.css','js/community-curriculum.js','js/community-grade-directory.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js','js/community-core-practice-data.js','js/community-subject-bank.js','js/community-course-data.js','js/community-course-expansion-data.js','js/community-practice-store.js',
   'js/community-course-accounting-data.js','js/community-course-agriculture-ss-1-3-data.js','js/community-course-arabic-language-jss-1-3-data.js',
   'js/community-course-arabic-language-primary-1-3-data.js','js/community-course-arabic-language-primary-4-6-data.js','js/community-course-arabic-ss-1-3-data.js',
   'js/community-course-basic-science-primary-1-3-assessments-data.js','js/community-course-basic-science-technology-primary-4-6-assessments-data.js','js/community-course-beauty-cosmetology-jss-1-3-data.js',

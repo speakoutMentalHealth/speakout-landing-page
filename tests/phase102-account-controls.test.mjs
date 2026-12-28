@@ -99,13 +99,13 @@ test("every maintained page with a header loads account controls at the right de
       assert.match(source,/id="member-login"[^>]*href="auth.html\?academyReturn=%2Fcommunity-member-classroom.html#login"/);
       assert.match(source,/id="member-choose" hidden/);
       assert.match(source,/id="member-logout"/);
-      assert.match(source,/<script type="module" src="js\/community-member-classroom\.js\?v=20261227-focus1"><\/script>/);
+      assert.match(source,/<script type="module" src="js\/community-member-classroom\.js\?v=20261227-entry2"><\/script>/);
       assert.doesNotMatch(source,/account-controls\.js|sign-in-metrics\.js/);
       const controller=read('js/community-member-classroom.js');
-      assert.match(controller,/backend\.observeAccount\(/);
+      assert.match(controller,/session\.observeAccount\(/);
       assert.match(controller,/await approved\(uid\)/);
       assert.match(controller,/passportProfile[\s\S]*?==='student'/);
-      assert.match(controller,/await backend\.leaveAccount\(\)/);
+      assert.match(controller,/await session\.leaveAccount\(\)/);
       assert.match(controller,/pagehide/);
       assert.match(controller,/visibilitychange/);
       checked++;continue;

@@ -258,6 +258,15 @@ h1{font-size:clamp(2.5rem,6vw,5.1rem);line-height:1.05;font-weight:900}
   .modal-content{padding:20px;font-size:1.05rem}
   .modal-content h2{font-size:1.65rem}
 }
+
+.course-filter { display: grid; gap: .375rem; min-width: 0; }
+.course-filter label { color: var(--ink); font-weight: 700; }
+.course-filter :is(input, select) { min-height: 46px; min-width: 0; }
+.course-filter :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.controls-grid.secondary-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .controls-grid.secondary-filters { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 <link rel="stylesheet" href="css/speakhub-ad-placement.css">
 <script defer src="js/speakhub-ad-placement.js"></script>
@@ -423,46 +432,46 @@ h1{font-size:clamp(2.5rem,6vw,5.1rem);line-height:1.05;font-weight:900}
 <section class="controls" id="filters">
   <div class="container">
     <div class="panel">
-      <span class="label">Search Courses</span>
+      
       <h2 style="color:var(--navy);font-size:clamp(1.55rem,3vw,2.6rem);margin:0 0 8px;">Find the right course</h2>
       <p style="color:var(--muted);line-height:1.6;margin:0;">Search by title, instructor, category, audience, topic or keyword.</p>
 
       <div class="controls-grid">
-        <input type="text" id="searchInput" class="input" placeholder="Search courses...">
+        <div class="course-filter"><label for="searchInput">Search courses</label><input type="search" id="searchInput" class="input" placeholder="Title, instructor or topic"></div>
 
-        <select id="categoryFilter" class="select"><option value="all">All Categories</option><option value="mental-health">Mental Health & Wellbeing</option><option value="coding">Coding & Software Development</option><option value="ai-data">AI & Data Science</option><option value="cybersecurity">Cybersecurity & Networking</option><option value="healthcare-medical">Healthcare & Medical Learning</option><option value="clinical-research">Clinical Research</option><option value="public-health">Public Health</option><option value="creative-skills">Creative & Digital Skills</option><option value="leadership">Leadership</option><option value="digital-skills">Digital Skills</option><option value="career">Career & Professional Development</option><option value="ngo">NGO & Community Impact</option><option value="parenting">Parent & Family Learning</option><option value="teacher-training">Teacher Development</option><option value="ambassador-training">Ambassador Training</option><option value="school-club">School Club</option></select>
+        <div class="course-filter"><label for="categoryFilter">Category</label><select id="categoryFilter" class="select"><option value="all">All Categories</option><option value="mental-health">Mental Health & Wellbeing</option><option value="coding">Coding & Software Development</option><option value="ai-data">AI & Data Science</option><option value="cybersecurity">Cybersecurity & Networking</option><option value="healthcare-medical">Healthcare & Medical Learning</option><option value="clinical-research">Clinical Research</option><option value="public-health">Public Health</option><option value="creative-skills">Creative & Digital Skills</option><option value="leadership">Leadership</option><option value="digital-skills">Digital Skills</option><option value="career">Career & Professional Development</option><option value="ngo">NGO & Community Impact</option><option value="parenting">Parent & Family Learning</option><option value="teacher-training">Teacher Development</option><option value="ambassador-training">Ambassador Training</option><option value="school-club">School Club</option></select></div>
 
-        <select id="audienceFilter" class="select">
+        <div class="course-filter"><label for="audienceFilter">Audience</label><select id="audienceFilter" class="select">
           <option value="all">All Audiences</option>
           <option value="student">Students</option>
           <option value="parent">Parents</option>
           <option value="teacher">Teachers</option>
           <option value="school">Schools</option>
           <option value="ambassador">Ambassadors</option>
-        </select>
+        </select></div>
 
-        <select id="accessFilter" class="select">
+        <div class="course-filter"><label for="accessFilter">Access</label><select id="accessFilter" class="select">
           <option value="all">Free & Premium</option>
           <option value="free">Free</option>
           <option value="paid">Premium</option>
-          <option value="premium">Premium</option>
-        </select>
+          
+        </select></div>
       </div>
 
-      <div class="controls-grid" style="margin-top:10px;grid-template-columns:1fr 1fr">
-        <select id="levelFilter" class="select">
+      <div class="controls-grid secondary-filters">
+        <div class="course-filter"><label for="levelFilter">Level</label><select id="levelFilter" class="select">
           <option value="all">All Levels</option>
           <option value="beginner">Beginner</option>
           <option value="intermediate">Intermediate</option>
           <option value="advanced">Advanced</option>
-        </select>
+        </select></div>
 
-        <select id="sortFilter" class="select">
+        <div class="course-filter"><label for="sortFilter">Sort by</label><select id="sortFilter" class="select">
           <option value="featured">Featured</option>
           <option value="newest">Newest</option>
           <option value="title">Title A-Z</option>
           <option value="certificate">Certificate Eligible</option>
-        </select>
+        </select></div>
       </div>
 
       <div class="empty" id="emptyState">No matching course found. Try another keyword or filter.</div>
