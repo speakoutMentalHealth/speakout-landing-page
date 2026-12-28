@@ -4,7 +4,7 @@ import {initializeAuth,browserPopupRedirectResolver,inMemoryPersistence,GoogleAu
 const target='https://mindcheck-outreach.speakout-platform-api.workers.dev'
 const btn=document.querySelector('#approve'),status=document.querySelector('#status')
 const from=window.opener
-if(!from||window.top!==window||location.origin!=='https://speaakout-portal.web.app'||app.options.projectId!=='speaakout-portal'){
+if(!from||window.top!==window||location.origin!=='https://speakoutmentalhealth.org'||app.options.projectId!=='speaakout-portal'){
  status.textContent='Start from Administrator sign-in in the organisation workspace.'
 }else{
  const auth=initializeAuth(initializeApp(app.options,'outreach-session'),{persistence:inMemoryPersistence,popupRedirectResolver:browserPopupRedirectResolver})
