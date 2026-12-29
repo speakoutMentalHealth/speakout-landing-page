@@ -447,6 +447,7 @@ async function completeCourse(page) {
   await page.locator("#lessonTitle").getByText("Independent Learning Lesson", { exact: true }).waitFor({ timeout: 30000 });
   await page.locator("#completeButton").click();
   await page.locator("#submitAssessmentBtn").waitFor({ timeout: 30000 });
+    assert.equal(await page.locator("#lessonCover").isVisible(),false,"assessment must not have an empty media cover");
 
   // Leave the course after lesson completion and reopen it to prove persisted progress.
   await searchCatalogue(page);
@@ -519,6 +520,8 @@ async function completeCourse(page) {
   await page.locator('input[name="q-0"][value="0"]').check();
   await page.locator("#submitAssessmentBtn").click();
   await page.locator("#lessonTitle").getByText("Course Completed", { exact: true }).waitFor({ timeout: 30000 });
+  assert.equal(await page.locator("#lessonCover").isVisible(),false,"completion must not have an empty media cover");
+  assert.equal(await page.locator("#lessonContent").isVisible(),false,"completion must not reserve blank lesson space");
   await page.locator("#assessmentArea .completion-card").getByText(
     `Congratulations, ${fullName}`,
     { exact: true }
