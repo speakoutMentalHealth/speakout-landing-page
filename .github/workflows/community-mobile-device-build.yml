@@ -46,6 +46,7 @@ jobs:
         run: |
           npm ci
           npm run check
+          python3 scripts/test-native-page-size.py -v
           npx expo install --check
       - name: Install exact Android toolchain
         run: |
