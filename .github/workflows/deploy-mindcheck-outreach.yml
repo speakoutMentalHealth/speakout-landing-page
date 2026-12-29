@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: ac454b1658c6bd25341ad563615a1ec878b7b113
+  MINDCHECK_SOURCE: fbe3467561257fc35fe6aaa2f8a805ff6a1330fa
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
@@ -99,7 +99,9 @@ jobs:
           const call=(action)=>fetch(origin+'/outreach/api/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})
           for(let i=0;i<12;i++){
             const js=await (await fetch(origin+'/outreach/app.js')).text()
-            if(js.includes('Check application status')&&js.includes('function facilityPage()')&&js.includes('function clinicalHome()')&&js.includes('function programme()'))break
+            const style=await (await fetch(origin+'/outreach/style.css?v=review1')).text()
+            const html=await (await fetch(origin+'/outreach/')).text()
+            if(style.includes('.accessPanel .ghost')&&html.includes('style.css?v=review1')&&js.includes('Check application status')&&js.includes('function facilityPage()')&&js.includes('function clinicalHome()')&&js.includes('function programme()'))break
             if(i===11)throw Error('Dashboard release unavailable')
             await new Promise(resolve=>setTimeout(resolve,5000))
           }
