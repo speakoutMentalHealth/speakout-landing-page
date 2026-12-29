@@ -3,9 +3,11 @@
 // counts, category labels, evidence, contact details, payment amounts or approval actions.
 const HOUR=3600000, DAY=24*HOUR, LEASE=45000, RETRY_WINDOW=23*HOUR;
 export const APPROVAL_ALERT_CHECK_CRON="0 * * * *";
-export const APPROVAL_ALERT_SAMPLE=30;
+export const APPROVAL_ALERT_SAMPLE=10;
+export const APPROVAL_ALERT_SUMMARY_TTL=30*60*1000;
 const RECIPIENT_CAP=2, DIGEST_INTERVAL=6*HOUR, REMINDER_INTERVAL=DAY, MAX_ATTEMPTS=4;
 const REGISTRY="adminApprovalAlertRecipients/registry";
+const SUMMARY_CACHE="adminApprovalAlertRecipients/queueSummary";
 const preferencePath=uid=>"adminApprovalAlertPreferences/"+uid;
 const validUid=uid=>typeof uid==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(uid);
 const normalizeEmail=value=>String(value||"").trim().toLowerCase();
@@ -100,7 +102,7 @@ export async function readApprovalAlertSnapshot({query,now=Date.now,digest=hash}
     const unique=[...new Set(names)].sort();
     const atLeast=unique.length>APPROVAL_ALERT_SAMPLE;
     return {key:q.key,count:Math.min(APPROVAL_ALERT_SAMPLE,unique.length),atLeast,
-     fingerprints:await Promise.all(unique.slice(0,APPROVAL_ALERT_SAMPLE).map(name=>digest(q.key+"\u0000"+name)))};
+     fingerprints:digest?await Promise.all(unique.slice(0,APPROVAL_ALERT_SAMPLE).map(name=>digest(q.key+"\u0000"+name))):[]};
    }catch(error){
     if(error?.firestoreStatus==="RESOURCE_EXHAUSTED"||error?.providerFailure?.status==="RESOURCE_EXHAUSTED")capacityBlocked=true;
     return {key:q.key,unavailable:true};
@@ -120,12 +122,45 @@ function publicSnapshot(snapshot){
   incomplete:queues.some(q=>q.count===null),lowerBound:queues.reduce((n,q)=>n+(q.count||0),0),
   capped:queues.some(q=>q.atLeast)};
 }
+// One private shared reservation per interval across all browser sessions and Worker
+// isolates. A failed/crashed scan cannot cause an immediate retry storm. Counts only;
+// request names and fingerprints never enter the dashboard cache.
+function cachedSummary(doc,t){
+ if(doc?.version!==1||!Number.isFinite(doc.reservedAt)||doc.reservedAt>t||t-doc.reservedAt>=APPROVAL_ALERT_SUMMARY_TTL)return null;
+ const rows=APPROVAL_ALERT_QUEUES.map(({key})=>{
+  const row=doc.counts?.[key];
+  if(!row||!Number.isSafeInteger(row.count)||row.count<0||row.count>APPROVAL_ALERT_SAMPLE)return {key,unavailable:true};
+  return {key,count:row.count,atLeast:row.atLeast===true};
+ });
+ return {...publicSnapshot({checkedAt:doc.checkedAt,rows}),cached:true,
+  refreshInProgress:doc.state==="scanning"&&t-doc.reservedAt<90000,
+  nextCheckAt:iso(doc.reservedAt+APPROVAL_ALERT_SUMMARY_TTL)};
+}
+export async function readBoundedApprovalSummary({get,transaction,query,now=Date.now,uuid=()=>crypto.randomUUID()}){
+ const cached=cachedSummary(await get(SUMMARY_CACHE),now());
+ if(cached)return cached;
+ const lease=uuid();
+ const reservation=await transaction(async tx=>{
+  const t=now(),existing=cachedSummary(await tx.get(SUMMARY_CACHE),t);
+  if(existing)return {cached:existing};
+  tx.set(SUMMARY_CACHE,{version:1,reservedAt:t,state:"scanning",lease});
+  return {reservedAt:t};
+ });
+ if(reservation.cached)return reservation.cached;
+ const snapshot=await readApprovalAlertSnapshot({query,now,digest:null});
+ const counts=Object.fromEntries(snapshot.rows.map(row=>[row.key,row.unavailable?{}:{count:row.count,atLeast:row.atLeast}]));
+ await transaction(async tx=>{
+  const current=await tx.get(SUMMARY_CACHE);
+  if(current?.lease===lease)tx.set(SUMMARY_CACHE,{version:1,reservedAt:reservation.reservedAt,state:"complete",checkedAt:snapshot.checkedAt,counts});
+ });
+ return {...publicSnapshot(snapshot),cached:false,refreshInProgress:false,nextCheckAt:iso(reservation.reservedAt+APPROVAL_ALERT_SUMMARY_TTL)};
+}
 export async function approvalAlertsRoute({user,action,data={},env,get,transaction,query,now=Date.now}){
  requireApprovalAlertActor(user);
  const available=approvalAlertEmailAvailable(env);
  if(action==="summary"){
-  const [snapshot,preference]=await Promise.all([readApprovalAlertSnapshot({query,now}),get(preferencePath(user.uid))]);
-  return { ...publicSnapshot(snapshot),preference:publicPreference(preference,user,available,now())};
+  const [snapshot,preference]=await Promise.all([readBoundedApprovalSummary({get,transaction,query,now}),get(preferencePath(user.uid))]);
+  return { ...snapshot,preference:publicPreference(preference,user,available,now())};
  }
  if(action!=="preference")fail("Unknown approval alert operation.",404);
  if(typeof data.enabled!=="boolean"||Object.keys(data).some(key=>key!=="enabled"))fail("Choose whether email alerts are enabled.");

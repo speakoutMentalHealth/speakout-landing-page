@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {
- APPROVAL_ALERT_QUEUES,APPROVAL_ALERT_SAMPLE,APPROVAL_ALERT_CHECK_CRON,
+ APPROVAL_ALERT_QUEUES,APPROVAL_ALERT_SAMPLE,APPROVAL_ALERT_CHECK_CRON,APPROVAL_ALERT_SUMMARY_TTL,
  approvalAlertQuery,approvalAlertEmailAvailable,approvalAlertsRoute,
  deliverApprovalDigest,readApprovalAlertSnapshot,runApprovalAlertDigest
 } from "../workers/platform-api/src/approval-alerts.js";
@@ -49,7 +49,7 @@ test("inbox queries contain only explicit operational review sources, identifier
   const query=approvalAlertQuery(q);
   assert.deepEqual(query.select,{fields:[{fieldPath:"__name__"}]});
   assert.deepEqual(query.orderBy,[{field:{fieldPath:"__name__"},direction:"ASCENDING"}]);
-  assert.equal(query.limit,31);
+  assert.equal(query.limit,11);
   assert.equal(query.from[0].collectionId,q.collection);
   assert.equal(query.where.fieldFilter.field.fieldPath,q.field);
   assert.ok(query.where.fieldFilter.op==="EQUAL"||query.where.fieldFilter.op==="IN");
@@ -81,10 +81,34 @@ test("summary uses lower bounds, flags failed queues, and never returns identiti
  const account=out.queues.find(q=>q.key==="accounts"),payment=out.queues.find(q=>q.key==="payments");
  assert.equal(account.count,APPROVAL_ALERT_SAMPLE);assert.equal(account.atLeast,true);
  assert.equal(payment.count,null);assert.equal(out.capped,true);assert.equal(out.incomplete,true);
- assert.equal(out.pending,true);assert.equal(out.lowerBound,31);
+ assert.equal(out.pending,true);assert.equal(out.lowerBound,11);
  const serialized=JSON.stringify(out);
  assert.doesNotMatch(serialized,/private-learner|SENSITIVE PRIVATE SOURCE|private-book-submission|fingerprints|admin@example.test/);
  assert.equal(f.queryCalls(),20);
+});
+test("shared dashboard budget reserves a single scan, stores only aggregate counts and refreshes after 30 minutes",async()=>{
+ const f=fixture();f.sources.set("users",["private-case-abc"]);
+ const results=await Promise.all([f.route("summary"),f.route("summary")]);
+ assert.equal(f.queryCalls(),20);
+ const fresh=results.find(x=>!x.cached);
+ assert.equal(fresh.lowerBound,1);
+ const cached=await f.route("summary");
+ assert.equal(cached.cached,true);assert.equal(cached.lowerBound,1);
+ assert.equal(cached.checkedAt,fresh.checkedAt);assert.equal(cached.nextCheckAt,fresh.nextCheckAt);
+ const stored=await f.get("adminApprovalAlertRecipients/queueSummary");
+ assert.doesNotMatch(JSON.stringify(stored),/private-case-abc|fingerprint|admin@example.test|recipient/);
+ assert.equal(stored.counts.accounts.count,1);
+ f.sources.set("users",[]);f.advance(APPROVAL_ALERT_SUMMARY_TTL-1);
+ assert.equal((await f.route("summary")).lowerBound,1);assert.equal(f.queryCalls(),20);
+ f.advance(1);assert.equal((await f.route("summary")).lowerBound,0);assert.equal(f.queryCalls(),40);
+});
+test("in-progress or abandoned dashboard reservation cannot appear as an all-clear or cause duplicate reads",async()=>{
+ const f=fixture(),path="adminApprovalAlertRecipients/queueSummary";
+ f.set(path,{version:1,reservedAt:f.now(),state:"scanning",lease:"synthetic"});
+ const active=await f.route("summary");assert.equal(active.refreshInProgress,true);assert.equal(active.checkedAt,null);
+ assert.equal(active.incomplete,true);assert.equal(f.queryCalls(),0);
+ f.advance(100000);const stale=await f.route("summary");
+ assert.equal(stale.refreshInProgress,false);assert.equal(stale.incomplete,true);assert.equal(f.queryCalls(),0);
 });
 test("capacity exhaustion stops later batches and marks every unqueried queue unavailable",async()=>{
  const f=fixture();f.sources.set("users",Object.assign(new Error("quota"),{firestoreStatus:"RESOURCE_EXHAUSTED"}));

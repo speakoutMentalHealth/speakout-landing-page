@@ -8,7 +8,7 @@ const ALLOWED_ROUTES=new Set([
  "admin-tv-curator.html","admin-kiddies-tv.html"
 ]);
 const ENDPOINT="/v1/admin/approval-alerts/";
-const REFRESH_MS=5*60*1000;
+const REFRESH_MS=30*60*1000;
 const node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
 const formatTime=value=>{
  const date=new Date(value||"");
@@ -67,17 +67,18 @@ export function mountApprovalAlerts({root,user,profile,request,isCurrent}){
   other.hidden=quiet.length===0;
   if(!actionable.length)items.append(node("li","No pending items in the monitored central queues."));
   const partial=result.incomplete||result.capped;
-  summary.textContent=Number.isSafeInteger(result.lowerBound)&&result.lowerBound>=0?
+  summary.textContent=result.checkedAt&&Number.isSafeInteger(result.lowerBound)&&result.lowerBound>=0?
    String(result.lowerBound)+(partial?"+":""):"—";
   status.textContent=(result.incomplete?"Some review queues are temporarily unavailable. The total is only a lower bound. ":
    result.capped?"Large queues show a minimum count and may contain more items. ":"")+
-   "Last checked "+formatTime(result.checkedAt)+".";
+   (result.refreshInProgress?"Another session is checking the queues. ":result.cached?"Saved summary. ":"")+
+   "Last checked "+formatTime(result.checkedAt)+"."+(result.nextCheckAt?" Next full check available "+formatTime(result.nextCheckAt)+".":"");
   renderPreference(result.preference);
  }
  async function getSummary(){
   if(!authorized()){stop();return;}
   if(busy)return;
-  busy=true;refresh.disabled=true;toggle.disabled=true;root.setAttribute("aria-busy","true");
+  lastCheck=Date.now();busy=true;refresh.disabled=true;toggle.disabled=true;root.setAttribute("aria-busy","true");
   status.textContent="Checking central review queues…";
   try{
    const result=await request(ENDPOINT+"summary",{});
