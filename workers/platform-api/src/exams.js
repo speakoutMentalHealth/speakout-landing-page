@@ -438,8 +438,20 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       if (attempt.status === next || (next === "approved" && attempt.status === "released")) return {status:attempt.status};
       const at = now();
       if (at < exam.closesAt || attempt.status !== expected) conflict("Complete the previous result stage after the exam closes.");
-      tx.patch(attemptPath, {status:next, ...(next === "released" ? {releasedAt:at} : {resultApprovedAt:at})});
-      if (next === "released") tx.set(root + "/candidateResults/" + studentId + "/records/" + examId, {
+      // A released result is a snapshot. Never replace an earlier record on replay.
+      const resultPath = root + "/candidateResults/" + studentId + "/records/" + examId;
+      if (next === "released") {
+        if (!Number.isSafeInteger(attempt.total) || !Number.isSafeInteger(attempt.maximum) ||
+            attempt.maximum < 1 || attempt.total < 0 || attempt.total > attempt.maximum) {
+          conflict("Review the recorded marks before release.");
+        }
+        if (await tx.get(resultPath)) conflict("A released record already exists.");
+      }
+      tx.patch(attemptPath, {status:next, ...(next === "released" ? {releasedAt:at, releasedBy:uid} : {resultApprovedAt:at, resultApprovedBy:uid})});
+      if (next === "released") tx.set(resultPath, {
+        examId, studentId, approvedAt:attempt.resultApprovedAt, releasedBy:uid,
+        approvedBy:attempt.resultApprovedBy ?? null, gradedBy:attempt.gradedBy ?? null,
+        objective:attempt.objective, written:attempt.total-attempt.objective,
         title:exam.title, classLevel:exam.classLevel, score:attempt.total, maximum:attempt.maximum, releasedAt:at
       });
       audit(tx, action, {examId, studentId}, at);
@@ -479,7 +491,7 @@ export async function examsRoute({action, data, user, get, list, transaction, pa
       const raw = map(data.marks);
       if (!theory.length || Object.keys(raw).length !== theory.length) fail(400, "Grade each theory question.");
       const theoryMarks = Object.fromEntries(theory.map(q => [q.position, integer(raw[q.position], 0, q.maximum)]));
-      tx.patch(attemptPath, {theoryMarks, total:attempt.objective + Object.values(theoryMarks).reduce((a,b) => a+b, 0), status:"graded"});
+      tx.patch(attemptPath, {theoryMarks, gradedBy:uid, gradedAt:at, total:attempt.objective + Object.values(theoryMarks).reduce((a,b) => a+b, 0), status:"graded"});
       audit(tx, "theory_graded", {examId, studentId}, at);
       return {status:"graded"};
     }
