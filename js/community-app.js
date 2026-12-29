@@ -46,6 +46,7 @@
     showOnThisPage=!enabled;
     try{if(enabled)localStorage.setItem(preferenceKey,'1');else localStorage.removeItem(preferenceKey);}catch{/* storage may be disabled */}
   }
+  const mediaRoot='https://speakout-public-media.speakout-platform-api.workers.dev/';
   function applyLowData(enabled){
     document.body.classList.toggle('low-data',enabled);
     lowData?.setAttribute('aria-pressed',String(enabled));
@@ -53,15 +54,18 @@
       if(enabled){photo.removeAttribute('src');continue;}
       if(!photo.hasAttribute('src')){
         const original=photo.dataset.communityPhoto;
-        photo.src=window.matchMedia('(max-width: 768px)').matches
+        photo.referrerPolicy='no-referrer';
+        const localPath=window.matchMedia('(max-width: 768px)').matches
           ? original.replace('images/','images/mobile/') : original;
+        photo.src=navigator.onLine===false ? localPath : mediaRoot+localPath;
       }
     }
   }
   for(const photo of photos){
     photo.addEventListener('error',()=>{
       if(document.body.classList.contains('low-data'))return;
-      if(photo.getAttribute('src')?.startsWith('images/mobile/'))photo.src=photo.dataset.communityPhoto;
+      if(photo.src.startsWith(mediaRoot))photo.src=photo.src.slice(mediaRoot.length);
+      else if(photo.getAttribute('src')?.startsWith('images/mobile/'))photo.src=photo.dataset.communityPhoto;
       else photo.hidden=true;
     });
     photo.addEventListener('load',()=>{photo.hidden=false;});
