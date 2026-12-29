@@ -1,3 +1,5 @@
+import {entry} from './maths.js';
+import {bank,extend} from './enrich.js';
 import {corePaper} from './core.js';
 import {courses} from './catalogue.js';
 import {projects} from './projects.js';
@@ -19,6 +21,11 @@ function start(title){v.replaceChildren();E(v,'small',c.grade+' / '+c.subject+' 
 function lesson(){
  let u=c.units[week];start('Week '+(week+1)+' · '+u.title);
  let sel=E(v,'select');sel.setAttribute('aria-label','Study week');options(sel,c.units.map((x,i)=>(i+1)+' · '+x.title));sel.selectedIndex=week;sel.onchange=()=>{week=sel.selectedIndex;lesson()};
+ const warm=entry(c);
+ if(week===0&&warm){let part=E(v,'section');E(part,'h3','Try the opening problem');E(part,'p',warm.question);
+ let field=E(E(part,'label','Your answer in digits'),'input');field.type='number';field.step='any';let out=E(part,'output');
+ btn(part,'Check my answer',()=>{out.textContent=field.value===''?'Enter a value.':field.valueAsNumber===warm.numeric?' Correct. '+warm.reason:' Review the steps and try again.'});
+ reveal(part,'Work it through',warm.reason+' Answer: '+warm.numeric)}
  let a=E(v,'section');if(u.objective)E(a,'strong',u.objective);
  E(a,'p',u.explanation);let b=E(a,'article');E(b,'b',early?'Show together':'Worked example');E(b,'p',u.example);
  E(a,'h3',early?'Invite a response':'Try without looking back');E(a,'p',u.practice);
@@ -26,6 +33,19 @@ function lesson(){
  reveal(a,early?'Adult guide':'Compare with the model',u.answer);E(a,'p',u.activity);
  if(c.paper.length){let other=c.units[week%2?week-1:week+1];reveal(a,week%2?'Revisit the first example':'Apply the idea',other.practice);reveal(a,'Check the paired task',other.answer)}
  else if(week>0)reveal(a,'Recall last week',c.units[week-1].practice+' — '+c.units[week-1].answer);
+ const more=extend(c,week);
+ const lab=E(v,'section');E(lab,'h3',more.title);
+ let steps=E(lab,'ol');for(let item of more.steps)E(steps,'li',item);
+ if(more.previous){reveal(lab,'Warm-up from week '+week,more.previous.practice);reveal(lab,'Check the warm-up',more.previous.answer)}
+ if(!early){
+  E(lab,'h3','Apply and explain');E(lab,'p',more.application);reveal(lab,'Model response',more.guide);
+  E(lab,'h3','Compare two examples');E(lab,'p',more.contrast.example);
+  E(lab,'p','How does this example differ from the one above? Which idea does it illustrate?');
+  reveal(lab,'Compare your reasoning',more.contrast.title+' — '+more.contrast.explanation);
+  E(lab,'h3','Independent work');E(lab,'p',more.home);
+  const q=bank(c).find(x=>x.week===week+1&&x.mode==='Response')||bank(c).find(x=>x.week===week+1);
+  if(q){E(lab,'h3','Check your recall');E(lab,'p',q.question);const feedback=E(lab,'output');for(let opt of shuffle(q.options)){let line=E(lab,'p');btn(line,opt,()=>{feedback.textContent=(opt===q.options[q.answer]?'Correct. ':'Try again. ')+u.explanation})}}
+ }else{E(lab,'h3','Try together at home');E(lab,'p',more.home);reveal(lab,'Caregiver note',more.guide)}
  let bar=E(v,'nav');if(week)btn(bar,'Previous week',()=>{week--;lesson()});if(week<9)btn(bar,'Next week',()=>{week++;lesson()});btn(bar,'Print',()=>window.print())
 }
 function project(){
@@ -41,16 +61,18 @@ function shuffle(a){let x=a.slice();for(let i=x.length-1;i>0;i--){let j=Math.flo
 function paper(mock){
  let list=c.paper.length?c.units.filter((_,i)=>i%2===0):c.units;
  if(early){start('Observation guide');E(v,'p','Invite one activity at a time. Observe independently, with help, or try another day. Accept gestures or play.');for(let x of c.paper.length?c.paper:c.units){let a=E(v,'section');E(a,'p',x.question||x.practice);reveal(a,'Adult guide',x.answer)}return}
- start(mock?'Term mock · practice only':'Quick CBT · topic recognition');
- let tasks=shuffle(list).slice(0,5).map(u=>({u,choices:shuffle([u,...shuffle(list.filter(x=>x!==u)).slice(0,3)])}));
+ start(mock?'Term mock · practice only':'Quick CBT · lesson recall');
+ let tasks=[];
+ for(const q of shuffle(bank(c))){if(tasks.some(x=>x.u.week===q.week))continue;
+ tasks.push({u:c.units[q.week-1],question:q.question,key:q.options[q.answer],choices:shuffle(q.options)});if(tasks.length===5)break}
  let written=mock?(c.paper.length?c.paper:corePaper(c)):[];
- E(v,'p','Match each example to its lesson title. Five automatic marks. '+(mock?(c.paper.length?'Then complete five separate draft questions.':'Then complete five mixed practice tasks. These are class-level exercises, pending term alignment.')+' Written marks require teacher review.':'Use the explanations after submission to guide revision.'));
+ E(v,'p','Choose the best match from the lesson. Five automatic marks. '+(mock?(c.paper.length?'Then complete five separate draft questions.':'Then complete five mixed practice tasks. These are class-level exercises, pending term alignment.')+' Written marks require teacher review.':'Use the explanations after submission to guide revision.'));
  let timed=E(v,'label'),box=E(timed,'input');box.type='checkbox';timed.append(' Use a countdown with automatic submission ('+(mock?45:8)+' min)');
  btn(v,'Start',()=>{
  let timedMode=box.checked;active=true;$('choose').hidden=true;start(mock?'Term mock':'Quick CBT');let form=E(v,'form');
- tasks.forEach(({u,choices},i)=>{let p=E(form,'section');E(p,'b',(i+1)+'. '+u.example);for(let x of choices){let l=E(p,'label'),input=E(l,'input');input.type='radio';input.name='q'+i;input.value=x.id;l.append(' '+x.title)}});
+ tasks.forEach(({u,choices,question},i)=>{let p=E(form,'section');E(p,'b',(i+1)+'. '+question);for(let x of choices){let l=E(p,'label'),input=E(l,'input');input.type='radio';input.name='q'+i;input.value=String(choices.indexOf(x));l.append(' '+x)}});
  written.forEach((x,i)=>{let p=E(form,'section');let l=E(p,'label',(6+i)+'. '+x.question+' ('+x.marks+' marks)');E(l,'textarea').name='w'+i;if(x.numeric!=null){let n=E(E(p,'label','Final value in digits (omit units and commas)'),'input');n.name='n'+i;n.inputMode='decimal'}});
- function finish(auto){if(!active)return;let data=new FormData(form);let marks=tasks.map(({u},i)=>data.get('q'+i)===u.id);
+ function finish(auto){if(!active)return;let data=new FormData(form);let marks=tasks.map(({choices,key},i)=>data.get('q'+i)===String(choices.indexOf(key)));
  if(!auto&&form.querySelectorAll(':checked').length<5&&!confirm('Submit with unanswered questions?'))return;
  stop();$('choose').hidden=false;results.unshift({title:mock?'Term mock':'Quick CBT',tasks,marks,written,values:written.map((_,i)=>data.get('n'+i)),answers:written.map((_,i)=>data.get('w'+i)),auto});report();window.scrollTo(0,0)}
  btn(form,'Submit for review',()=>finish(false));form.onsubmit=e=>e.preventDefault();
@@ -62,7 +84,7 @@ function report(){
  if(!results.length)E(v,'p','Submit a test to see your results.');else btn(v,'Print results',()=>window.print());
  for(let r of results){
  let p=E(v,'section'),score=r.marks.filter(Boolean).length;E(p,'h3',r.title+' · '+score+'/5 automatic marks'+(r.auto?' · time expired':''));let bar=E(p,'progress');bar.max=5;bar.value=score;
- r.tasks.forEach(({u},i)=>{E(p,'p',(r.marks[i]?'Correct · ':'Review · ')+u.title);if(!r.marks[i]){E(p,'small',u.explanation);btn(p,'Study week '+u.week,()=>{week=u.week-1;lesson();window.scrollTo(0,0)})}});
+ r.tasks.forEach(({u},i)=>{E(p,'p',(r.marks[i]?'Correct · ':'Review · ')+u.title);if(!r.marks[i]){E(p,'p',r.tasks[i].question);E(p,'strong','Expected response · '+r.tasks[i].key);E(p,'small',u.explanation);btn(p,'Study week '+u.week,()=>{week=u.week-1;lesson();window.scrollTo(0,0)})}});
  let nums=r.written.filter(x=>x.numeric!=null).length;
  if(nums){let n=r.written.filter((x,i)=>r.values[i]?.trim()&&Number(r.values[i])===x.numeric).length;E(p,'h3','Final values · '+n+'/'+nums)}
  if(r.written.length)E(p,'h3','Pending teacher review · '+(r.written.reduce((n,x)=>n+x.marks,0)-nums)+' marks');
