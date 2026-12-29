@@ -265,7 +265,7 @@ function renderForYou(topic="all"){
  let picks=homePool.filter(x=>topicMatch(x,topic));
  if(!picks.length)picks=homePool;
  picks=diverseItems(picks,6);
- $("#forYouRail").innerHTML=picks.map((item,index)=>contentCard(item,{eager:index<4,priority:index<2})).join("")||'<div class="ios-audio-empty">More SpeakOut content is coming.</div>';
+ $("#forYouRail").innerHTML=picks.map((item,index)=>contentCard(item,{eager:index<4,priority:index<4})).join("")||'<div class="ios-audio-empty">More SpeakOut content is coming.</div>';
  $("#forYouRail").removeAttribute("aria-busy");
  const recommendationStatus=$("#tvRecommendationStatus");
  if(recommendationStatus)recommendationStatus.textContent=picks.length?"Showing "+picks.length+" recommended videos.":"No recommended videos available.";
@@ -501,11 +501,14 @@ async function load(){
  starterEpisodes.forEach(x=>{const id=ytId(x.url);if(!known.has(id))episodes.push(x)});
  episodes.sort((a,b)=>dateValue(b)-dateValue(a)||order(a,b));
 
- renderLiveExperience(episodes);
-
  regularEpisodes=episodes.filter(x=>String(x.format||x.type||"").toLowerCase()!=="live");
  tvRecommendationsLoaded=true;
  const homeEpisodes=regularEpisodes.filter(discoveryEligible);
+ // Begin above-the-fold image requests before the lower catalogue sections render.
+ renderForYou(document.querySelector(".mood-chip.active")?.dataset.topic||"all");
+ // Yield one rendering opportunity without changing catalogue or selection logic.
+ await new Promise(resolve=>{const fallback=setTimeout(resolve,80);requestAnimationFrame(()=>{clearTimeout(fallback);setTimeout(resolve,0);});});
+ renderLiveExperience(episodes);
  renderDailyProgramming();
  renderFresh();
  renderLearningSections();
@@ -521,7 +524,6 @@ async function load(){
    $("#introPlay")?.addEventListener("click",()=>playEpisode(featured,true));
  }
  $("#latestRail").innerHTML=regularEpisodes.map(episodeCard).join("")||'<div class="ios-audio-empty">Published TV episodes will appear here.</div>';
- renderForYou(document.querySelector(".mood-chip.active")?.dataset.topic||"all");
  renderShelf();
  $("#storiesRail").innerHTML=homeEpisodes.filter(x=>normalize(x.show).includes("stories")||x.archive).slice(0,10).map(contentCard).join("")||homeEpisodes.slice(0,5).map(contentCard).join("");
  let seriesItems=[];
