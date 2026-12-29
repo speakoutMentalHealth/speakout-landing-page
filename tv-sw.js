@@ -1,4 +1,4 @@
-const CACHE="speakout-tv-v22";
+const CACHE="speakout-tv-v23";
 const STATIC=[
  "./tv.html","./radio.html","./tv-search.html","./show.html","./watch.html","./tv-privacy.html","./tv.webmanifest",
  "./css/tv/tokens.css","./css/tv/base.css","./css/tv/art.css","./css/tv/home.css","./css/tv/media.css","./css/tv/discover.css","./css/tv/tell-my-story.css","./css/tv/video-first.css","./css/tv/tell-my-story-channel.css","./css/tv/video-subpages.css","./css/tv/dark-readable.css","./css/tv/card-clarity.css","./css/pages/media-experience.css","./css/pages/student-design-foundation.css","./images/logo.png","./images/logo-256.webp","./tv.webmanifest","./firebase-config.js",

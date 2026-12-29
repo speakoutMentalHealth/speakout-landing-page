@@ -20,6 +20,7 @@ test('media recommendations reserve honest loading space and keep the full catal
  assert.match(tv,/id="tvRecommendationStatus" role="status"/);
  assert.match(tv,/href="tv-search.html">Browse all/);
  assert.match(js,/picks=diverseItems\(picks,6\)/);
- assert.match(js,/eager:index<4,priority:index<2/);
+ assert.match(js,/eager:index<4,priority:index<4/);
  assert.match(js,/removeAttribute\("aria-busy"\)/);
+ assert.match(tv,/<script>import\("\.\/js\/tv-data\.js"\)\.then\(module=>module\.loadTvEpisodes\(\)\)/);
 });
