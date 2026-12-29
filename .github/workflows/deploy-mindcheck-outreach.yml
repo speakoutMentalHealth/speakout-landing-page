@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: 6f6b3491b3f8bfbe6bfb515a9ad758bd4950825c
+  MINDCHECK_SOURCE: 62bea29082847df6a963a3cfbaef598c66b01ee1
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
@@ -101,7 +101,7 @@ jobs:
             const js=await (await fetch(origin+'/outreach/app.js')).text()
             const style=await (await fetch(origin+'/outreach/style.css?v=control1')).text()
             const html=await (await fetch(origin+'/outreach/')).text()
-            if(js.includes('Super Admin Control Centre')&&js.includes('installMindCheckAlerts')&&style.includes('.accessPanel .ghost')&&html.includes('style.css?v=control1')&&js.includes('Check application status')&&js.includes('function facilityPage()')&&js.includes('function clinicalHome()')&&js.includes('function programme()'))break
+            if(html.includes('app.js?v=ready2')&&js.includes('function expireIdle()')&&js.includes('Super Admin Control Centre')&&js.includes('installMindCheckAlerts')&&style.includes('.accessPanel .ghost')&&html.includes('style.css?v=control1')&&js.includes('Check application status')&&js.includes('function facilityPage()')&&js.includes('function clinicalHome()')&&js.includes('function programme()'))break
             if(i===11)throw Error('Dashboard release unavailable')
             await new Promise(resolve=>setTimeout(resolve,5000))
           }
