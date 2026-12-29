@@ -1,3 +1,4 @@
+import {teaching} from './depth.js';
 import {entry} from './maths.js';
 import {bank,extend} from './enrich.js';
 import {corePaper} from './core.js';
@@ -27,7 +28,14 @@ function lesson(){
  btn(part,'Check my answer',()=>{out.textContent=field.value===''?'Enter a value.':field.valueAsNumber===warm.numeric?' Correct. '+warm.reason:' Review the steps and try again.'});
  reveal(part,'Work it through',warm.reason+' Answer: '+warm.numeric)}
  let a=E(v,'section');if(u.objective)E(a,'strong',u.objective);
- E(a,'p',u.explanation);let b=E(a,'article');E(b,'b',early?'Show together':'Worked example');E(b,'p',u.example);
+ E(a,'p',u.explanation);
+ const extra=teaching(u);
+ if(extra){
+  const panel=E(a,'article');
+  E(panel,'b',early?'Play and notice':'Think it through');
+  E(panel,'p',extra);
+ }
+ let b=E(a,'article');E(b,'b',early?'Show together':'Worked example');E(b,'p',u.example);
  E(a,'h3',early?'Invite a response':'Try without looking back');E(a,'p',u.practice);
  if(!early){let x=E(a,'textarea');x.setAttribute('aria-label','Practice response');x.placeholder='Show your steps or explain your reasoning.'}
  reveal(a,early?'Adult guide':'Compare with the model',u.answer);E(a,'p',u.activity);
