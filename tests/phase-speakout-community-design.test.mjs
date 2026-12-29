@@ -27,9 +27,15 @@ test('the public web community has the same stable department IDs and destinatio
   assert.match(passport,/href="credential-passport\.html"/);
   assert.match(campus,/not an existing venue or construction-ready plan/);
 });
-test('public directory uses the shared semantic colors and has no separate authentication or persistent storage',()=>{
+test('public directory uses the shared semantic colors and has no separate authentication or storage except the non-identifying photo preference',()=>{
   for(const key of ['navy','deep','blue','ink','paper','muted','line','gold','green'])assert.ok(css.toLowerCase().includes(colors[key].toLowerCase()),key);
-  assert.doesNotMatch(js,/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|firebase|secret/i);
+  // Preserve the no-private-storage constraint, allowing only the exact boolean display preference.
+  assert.match(js,/const preferenceKey='speakout-community-low-data'/);
+  assert.match(js,/localStorage\.getItem\(preferenceKey\)==='1'/);
+  assert.match(js,/localStorage\.setItem\(preferenceKey,'1'\)/);
+  assert.match(js,/localStorage\.removeItem\(preferenceKey\)/);
+  const withoutPreference=js.replace(/localStorage\.getItem\(preferenceKey\)|localStorage\.setItem\(preferenceKey,'1'\)|localStorage\.removeItem\(preferenceKey\)/g,'');
+  assert.doesNotMatch(withoutPreference,/localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|firebase|secret/i);
   assert.match(html,/class="directory-controls" data-enhance hidden/);
   assert.match(css,/prefers-reduced-motion/);
   assert.equal((html.match(/data-department="/g)||[]).length,10);

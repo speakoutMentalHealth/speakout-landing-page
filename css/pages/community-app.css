@@ -146,3 +146,6 @@ body[data-community-journey] .feature-copy :is(h3,p),body[data-community-journey
  .topbar .mobile-brand img{width:34px;height:34px}
  .topbar .mobile-brand strong{font-size:1.2rem}
 }
+
+/* The optional photo placeholder has no network source until enhanced. No-JS retains normal photos. */
+img[data-community-photo]:not([src]),img[data-community-photo][hidden]{display:none!important}

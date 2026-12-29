@@ -53,6 +53,22 @@ try{
   await waitText('#pwa-offline-status','Not saved.');
   const identity=await page.evaluate(async()=>({manifest:(await (await fetch(document.querySelector('link[rel=manifest]').href)).json()).display,scope:(await navigator.serviceWorker.ready).scope,controller:!!navigator.serviceWorker.controller}));
   assert.equal(identity.manifest,'standalone');assert.equal(identity.scope,base);assert.equal(identity.controller,true);
+  // Verify actual server requests, including service-worker precache traffic.
+  const optionalPhotos=new Set(['images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp']);
+  assert.equal(observed.filter(r=>optionalPhotos.has(r.path)&&!r.cookie).length,0,'decorative photos must not be precached automatically');
+  await page.locator('#low-data').click();
+  const beforeLowData=observed.length;
+  await page.locator('[data-nav="departments"]:visible').click();
+  await page.waitForURL('**/community-departments.html');
+  assert.equal(await page.locator('#low-data').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('img[data-community-photo][src]').count(),0);
+  await page.locator('[data-nav="home"]:visible').click();
+  await page.waitForURL('**/community.html');
+  await waitText('#pwa-offline-status','Not saved.');
+  assert.equal(await page.locator('#low-data').getAttribute('aria-pressed'),'true');
+  assert.equal(observed.slice(beforeLowData).filter(r=>optionalPhotos.has(r.path)).length,0,'low-data navigation must issue no optional photo requests');
+  await page.locator('#low-data').click();
+  await page.waitForFunction(()=>document.querySelector('.hero-visual img[data-community-photo]').naturalWidth>0);
   // Chromium's actual manifest parser must accept the icon and standalone entry.
   const cdp=await context.newCDPSession(page);
   const appManifest=await cdp.send('Page.getAppManifest');
@@ -143,7 +159,8 @@ try{
   await page.locator('a[href="community-curriculum.html"]').click();
   await waitText('#guided-heading','Welcome to your school.');
   await page.getByRole('link',{name:'Primary',exact:true}).click();
-  await waitText('.school-section-heading h2','Choose your classroom');
+  try{await waitText('.school-section-heading h2','Choose your classroom');}
+  catch(error){console.error('Offline primary diagnostics',page.url(),(await page.locator('body').innerText()).slice(0,900));throw error;}
   await page.getByRole('link',{name:'Primary 1',exact:true}).click();
   try{await waitText('#classroom-heading','Welcome to Primary 1!');}
   catch(error){console.error('Offline classroom diagnostics',page.url(),await page.locator('body').innerText());throw error;}
@@ -154,7 +171,8 @@ try{
   await page.getByRole('button',{name:'20',exact:true}).click();
   await waitText('.learner-feedback','Well done!');
   await page.getByRole('link',{name:'Exit class',exact:true}).click();
-  await waitText('.school-section-heading h2','Choose your classroom');
+  try{await waitText('.school-section-heading h2','Choose your classroom');}
+  catch(error){console.error('Offline primary diagnostics',page.url(),(await page.locator('body').innerText()).slice(0,900));throw error;}
   await page.getByRole('link',{name:'Browse all resources',exact:true}).click();
   await waitText('#lesson-count','9422');
   await page.locator('#grade-select').selectOption('SS 3');

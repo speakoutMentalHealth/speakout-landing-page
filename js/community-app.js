@@ -32,12 +32,34 @@
     document.getElementById('reset-filters')?.addEventListener('click',()=>{reset();search.focus();});
     render();
   }
-  const applyLowData=enabled=>{
+  // Only a non-identifying display preference is kept on this device.
+  // Do not fetch optional images before reading that preference.
+  const preferenceKey='speakout-community-low-data';
+  const photos=[...document.querySelectorAll('img[data-community-photo]')];
+  function readPreference(){
+    try{return localStorage.getItem(preferenceKey)==='1';}catch{return false;}
+  }
+  function savePreference(enabled){
+    try{if(enabled)localStorage.setItem(preferenceKey,'1');else localStorage.removeItem(preferenceKey);}catch{/* storage may be disabled */}
+  }
+  function applyLowData(enabled){
     document.body.classList.toggle('low-data',enabled);
     lowData?.setAttribute('aria-pressed',String(enabled));
-  };
+    for(const photo of photos){
+      if(enabled){photo.removeAttribute('src');continue;}
+      if(!photo.hasAttribute('src'))photo.src=photo.dataset.communityPhoto;
+    }
+  }
+  for(const photo of photos){
+    photo.addEventListener('error',()=>{photo.hidden=true;});
+    photo.addEventListener('load',()=>{photo.hidden=false;});
+  }
+  applyLowData(readPreference());
   lowData?.addEventListener('click',()=>{
     const enabled=!document.body.classList.contains('low-data');
+    savePreference(enabled);
     applyLowData(enabled);
   });
+  window.addEventListener('storage',event=>{if(event.key===preferenceKey)applyLowData(readPreference());});
+  window.addEventListener('pageshow',()=>applyLowData(readPreference()));
 })();
