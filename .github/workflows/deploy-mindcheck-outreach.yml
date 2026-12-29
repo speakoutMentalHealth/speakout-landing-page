@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency: mindcheck-outreach-release
 env:
-  MINDCHECK_SOURCE: fbe3467561257fc35fe6aaa2f8a805ff6a1330fa
+  MINDCHECK_SOURCE: 6f6b3491b3f8bfbe6bfb515a9ad758bd4950825c
   WRANGLER_SEND_METRICS: "false"
 jobs:
   verify:
@@ -99,9 +99,9 @@ jobs:
           const call=(action)=>fetch(origin+'/outreach/api/'+action,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})
           for(let i=0;i<12;i++){
             const js=await (await fetch(origin+'/outreach/app.js')).text()
-            const style=await (await fetch(origin+'/outreach/style.css?v=review1')).text()
+            const style=await (await fetch(origin+'/outreach/style.css?v=control1')).text()
             const html=await (await fetch(origin+'/outreach/')).text()
-            if(style.includes('.accessPanel .ghost')&&html.includes('style.css?v=review1')&&js.includes('Check application status')&&js.includes('function facilityPage()')&&js.includes('function clinicalHome()')&&js.includes('function programme()'))break
+            if(js.includes('Super Admin Control Centre')&&js.includes('installMindCheckAlerts')&&style.includes('.accessPanel .ghost')&&html.includes('style.css?v=control1')&&js.includes('Check application status')&&js.includes('function facilityPage()')&&js.includes('function clinicalHome()')&&js.includes('function programme()'))break
             if(i===11)throw Error('Dashboard release unavailable')
             await new Promise(resolve=>setTimeout(resolve,5000))
           }
@@ -116,12 +116,12 @@ jobs:
           assert.equal(flags.contactEncryptionReady,true)
           console.log('Contact encryption probe verified')
           assert.equal(flags.applications,true)
-          for(const path of ['application-status','cancel-application']){
+          for(const path of ['application-status','cancel-application','alert-feed']){
             const denied=await call(path)
             assert.equal(denied.status,403)
             assert.deepEqual(await denied.json(),{})
           }
-          console.log('Anonymous tracking and cancellation denied')
+          console.log('Anonymous tracking, cancellation and email feed denied')
           const education=await (await call('education-status')).json()
           console.log('Clinician education',education)
           assert.equal(education.mode,'staff-education')
