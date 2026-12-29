@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import {randomBytes} from "node:crypto";
 import {initializeApp,applicationDefault,deleteApp} from "firebase-admin/app";
-import {getFirestore} from "firebase-admin/firestore";
+import {getFirestore,FieldPath} from "firebase-admin/firestore";
+import {APPROVAL_ALERT_QUEUES} from "../workers/platform-api/src/approval-alerts.js";
 import {chromium} from "playwright";
 if(process.env.SPEAKOUT_APPROVAL_ALERT_STAGING_TEST!=="1")throw Error("Use only the approved staging acceptance job.");
 const projectId="speakout-portal-staging";
@@ -67,6 +68,21 @@ try{
  assert.match(actual.headers()["cache-control"]||"",/no-store/);
  const summary=await actual.json();
  assert.equal(summary.queues.length,20);
+ if(summary.incomplete){
+  const missing=summary.queues.filter(q=>q.count===null).map(q=>q.key);
+  console.log("Unavailable staging approval queues:",missing.join(", "),"cache:",Boolean(summary.cached),"refresh in progress:",Boolean(summary.refreshInProgress));
+  // One bounded identifier-only read per failed source; log no document names,
+  // contents, provider error messages, access tokens or credential material.
+  for(const q of APPROVAL_ALERT_QUEUES.filter(q=>missing.includes(q.key))){
+   try{
+    await db.collection(q.collection).where(q.field,q.states.length===1?"==":"in",q.states.length===1?q.states[0]:q.states).orderBy(FieldPath.documentId()).select(FieldPath.documentId()).limit(1).get();
+    console.log("Staging query diagnostic:",q.key,"ok");
+   }catch(error){
+    console.log("Staging query diagnostic:",q.key,"provider code",Number.isInteger(error?.code)?error.code:"unavailable");
+    if(error?.code===8)break;
+   }
+  }
+ }
  assert.equal(summary.incomplete,false,"A monitored actual staging query was unavailable");
  assert.equal(summary.preference.emailAvailable,false);
  assert.doesNotMatch(JSON.stringify(summary),/fingerprints|@example\.test|receipt|providerMessageId/);
