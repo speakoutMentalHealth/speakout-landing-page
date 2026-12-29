@@ -363,7 +363,7 @@
   font-size:.8rem; font-weight:850; text-transform:uppercase;
   letter-spacing:.12em; color:#ffcd75; display:inline-block;
 }
-.newsroom-eyebrow.dark { color:#075995; }
+.newsroom-eyebrow.dark { color:#075995; background:transparent; }
 .newsroom-intro h1 { color:#fff; margin:14px 0 14px; font-size:clamp(2.8rem,7vw,6rem); max-width:830px; line-height:1.04; letter-spacing:-.045em; }
 .newsroom-intro p { max-width:640px; font-size:clamp(1rem,1.7vw,1.25rem); color:#eff5fb; line-height:1.65; }
 .newsroom-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:27px; }

@@ -9,3 +9,12 @@ p,li{text-wrap:pretty}
 :focus-visible{outline:3px solid rgba(10,95,191,.28);outline-offset:3px}
 @media(max-width:760px){input,select,textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Gold labels over paper use darker ochre; preserve gold on the dark hero/section. */
+.label{color:#905000}
+.hero :is(.kicker,.label),.section.dark .label{color:#ffca75}
+/* Long campaign headlines must not impose an intrinsic width on small screens. */
+.hero{grid-template-columns:minmax(0,1fr)}
+.hero-inner{min-width:0}
+.hero h1{overflow-wrap:anywhere}
+@media(max-width:480px){.hero h1{font-size:clamp(2rem,10vw,2.875rem);line-height:1.08}}
