@@ -19,13 +19,13 @@ test("media quota failure is not cached as data and never serves expired entries
  await assert.rejects(a(opts),/quota/);await assert.rejects(a(opts),/capacity/);assert.equal(reads,2);
  time+=60001;await assert.rejects(a(opts),/quota/);assert.equal(reads,3);
 });
-test("automatic TV discovery removed, manual endpoints retained, daily safety maintenance only",()=>{
+test("automatic TV discovery removed, manual endpoints retained, daily media maintenance and gated approval digest",()=>{
  const w=readFileSync(new URL("../workers/platform-api/src/index.js",import.meta.url),"utf8");
  const scheduled=w.slice(w.indexOf("  async scheduled(controller"),w.indexOf("  async fetch(request"));
  assert.doesNotMatch(scheduled,/syncAllCurator(?:Discoveries|Sources)/);
  assert.match(scheduled,/cleanupTrafficLogins/);assert.match(scheduled,/refreshStoredYouTubeMetadata/);
  assert.match(w,/\/v1\/admin\/tv-curator\/sync/);
- for(const env of ["production","staging"]){const c=JSON.parse(readFileSync(new URL("../workers/platform-api/wrangler."+env+".jsonc",import.meta.url),"utf8"));assert.deepEqual(c.triggers.crons,["17 2 * * *"]);}
+ for(const env of ["production","staging"]){const c=JSON.parse(readFileSync(new URL("../workers/platform-api/wrangler."+env+".jsonc",import.meta.url),"utf8"));assert.deepEqual(c.triggers.crons,env==="production"?["17 2 * * *","0 * * * *"]:["17 2 * * *"]);assert.equal(c.vars.APPROVAL_ALERT_EMAIL_ENABLED,"false");}
 });
 
 test("nonessential traffic reports have an explicit bounded read cap and five-minute cache",()=>{

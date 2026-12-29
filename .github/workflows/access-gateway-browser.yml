@@ -13,6 +13,9 @@ on:
       - "tests/google-auth-browser.mjs"
       - "tests/account-controls-browser.mjs"
       - "tests/admin-traffic-browser.mjs"
+      - "admin-dashboard.html"
+      - "js/admin-approval-alerts.js"
+      - "tests/admin-approval-alerts-browser.mjs"
       - "admin-traffic.html"
       - "js/admin-traffic-ui.js"
       - "js/account-controls.js"
@@ -30,6 +33,9 @@ on:
       - "tests/google-auth-browser.mjs"
       - "tests/account-controls-browser.mjs"
       - "tests/admin-traffic-browser.mjs"
+      - "admin-dashboard.html"
+      - "js/admin-approval-alerts.js"
+      - "tests/admin-approval-alerts-browser.mjs"
       - "admin-traffic.html"
       - "js/admin-traffic-ui.js"
       - "js/account-controls.js"
@@ -76,6 +82,8 @@ jobs:
         run: node tests/account-controls-browser.mjs
       - name: Check internal traffic reports and logout clearing
         run: node tests/admin-traffic-browser.mjs
+      - name: Check central approval inbox and email preference with synthetic identities
+        run: node tests/admin-approval-alerts-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

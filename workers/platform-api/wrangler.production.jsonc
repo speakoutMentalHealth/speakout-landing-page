@@ -17,6 +17,7 @@
     "SPEAKOUT_TALENT_ENABLED": "false",
     "FIREBASE_PROJECT_ID": "speaakout-portal",
     "ACCOUNT_EMAIL_ENABLED": "true",
+    "APPROVAL_ALERT_EMAIL_ENABLED": "false",
     "RESEND_FROM_EMAIL": "SpeakOut On The Move <on-the-move@speakoutmentalhealth.org>",
     "ALLOWED_ORIGINS": "https://speakoutmentalhealth.org,https://www.speakoutmentalhealth.org,https://speaakout-portal.web.app,https://speaakout-portal.firebaseapp.com",
     "SPOTIFY_SHOW_ID": "4Z8Ua9vAYLT5YJEWYV1gfx",
@@ -30,7 +31,7 @@
     }
   ],
   "triggers": {
-    "crons": ["17 2 * * *"]
+    "crons": ["17 2 * * *", "0 * * * *"]
   },
   "observability": {
     "enabled": true,

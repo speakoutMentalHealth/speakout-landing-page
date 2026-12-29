@@ -80,6 +80,19 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 #education-workspace .card h3{margin-top:0}
 @media(max-width:1100px){.g6,.g5,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.actions{flex-wrap:wrap}}
 @media(max-width:560px){.nav{position:static}.g3,.g2,.g4:not(.stats-grid){grid-template-columns:1fr}.card,.panel{padding:14px;border-radius:20px}section{padding:22px 0}.hero{margin-top:12px}.hero .container{width:88%}.stat span{font-size:.85rem}.links .btn{width:auto}.stat{min-height:88px}}
+/* Central approval inbox uses the existing dashboard palette and large touch targets. */
+#approval-alerts[hidden],#approval-alerts-nav[hidden],#approval-alerts-other[hidden],#approval-alerts-email-toggle[hidden]{display:none!important}
+#approval-alerts{scroll-margin-top:110px;padding:20px 0}
+.approval-alert-box{border:1px solid #cddded;background:#fff}
+.approval-alert-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.approval-alert-top h2{margin:6px 0}.approval-alert-total{font-size:clamp(1.55rem,4vw,2.2rem);font-weight:900;color:var(--blue)}
+.approval-alert-list{margin:12px 0;padding:0;display:grid;gap:8px;list-style:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.approval-alert-list>li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f3f7fc;padding:10px 12px;border-radius:14px;min-height:44px;min-width:0;color:var(--navy)}
+.approval-alert-link{font-weight:800;color:#0758a6;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;min-width:0;overflow-wrap:anywhere}
+.approval-alert-count{font-size:.83rem;font-weight:900;border-radius:10px;padding:6px 8px;background:#e4edf8;color:#153b60;flex-shrink:0}
+.approval-alert-settings{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.approval-alert-box details>summary{padding:10px 0;cursor:pointer;font-weight:800;color:var(--navy);min-height:44px}
+.approval-alert-box .btn{min-height:44px;white-space:normal;text-align:center}.approval-alert-box .btn:disabled{cursor:not-allowed;opacity:.7}
 @media(prefers-reduced-motion:reduce){.links{scroll-behavior:auto}}
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
@@ -97,6 +110,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 </a>
 <nav class="links" aria-label="Admin destinations">
 <a class="btn dark" href="admin-dashboard.html" aria-current="page">Dashboard</a>
+<a class="btn soft" href="#approval-alerts" id="approval-alerts-nav" hidden>Approval alerts</a>
 <a class="btn soft" href="#education-workspace">Education</a>
 <a class="btn soft" href="admin-schools.html">Schools</a>
 <a class="btn soft" href="facilitator-materials.html">Programme Materials</a>
@@ -125,6 +139,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 <section>
 <div class="container">
 <div class="notice" id="statusBox" role="status" aria-live="polite">Checking admin access...</div>
+<section id="approval-alerts" aria-labelledby="approval-alerts-heading" hidden>
+<div class="panel approval-alert-box">
+  <div class="approval-alert-top"><div><span class="label">Review inbox</span><h2 id="approval-alerts-heading">Approval alerts</h2><p><strong class="approval-alert-total" id="approval-alerts-total">—</strong> items waiting for review (monitored central queues)</p></div><button type="button" class="btn primary" id="approval-alerts-refresh">Refresh alerts</button></div>
+  <p id="approval-alerts-status" role="status" aria-live="polite">Checking central review queues…</p>
+  <ul class="approval-alert-list" id="approval-alerts-items" aria-label="Queues with pending review"></ul>
+  <details id="approval-alerts-other" hidden><summary>Other monitored queues</summary><ul class="approval-alert-list" id="approval-alerts-other-list"></ul></details>
+  <p>Open a queue to review or approve using its existing permissions. School-specific approval, clinical eligibility and independent editorial sign-off remain in their designated workflows.</p>
+  <div class="approval-alert-settings"><h3>Email reminders</h3><p id="approval-alerts-email-status">Checking email availability…</p><button type="button" class="btn soft" id="approval-alerts-email-toggle" hidden disabled>Enable email alerts</button><p id="approval-alerts-preference-result" role="status" aria-live="polite"></p></div>
+</div>
+</section>
 <p class="metric-help">A dash (—) means a count is loading or unavailable; zero means the query succeeded with no matching records.</p>
 <div class="grid g6">
 <div class="card stat"><strong id="schoolCount">—</strong><span>Schools</span></div>
@@ -282,6 +306,9 @@ import {
   limit
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 import { requireRoles } from "./launch-role-guard.js";
+import { mountApprovalAlerts } from "./js/admin-approval-alerts.js";
+import { platformRequest } from "./js/platform-api.js";
+let stopApprovalAlerts=()=>{};
 
 const PREVIEW_LIMIT = 8;
 
@@ -496,6 +523,12 @@ logoutLink.addEventListener("click", async e => {
 });
 
 requireAdmin(async (user, profile) => {
+  stopApprovalAlerts();
+  stopApprovalAlerts=mountApprovalAlerts({
+    root:document.getElementById("approval-alerts"),user,profile,request:platformRequest,
+    isCurrent:()=>{try{return auth.currentUser?.uid===user.uid&&!localStorage.getItem("speakoutSupportSchoolId")&&!localStorage.getItem("speakoutSupportSchoolCode")}catch{return false}}
+  });
+
   const workspace = document.getElementById("education-workspace");
   if (profile?.status === "approved" && ["admin","super_admin"].includes(profile.role) && !profile.supportMode) workspace.hidden = false;
   await loadCounts();

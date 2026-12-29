@@ -1183,3 +1183,19 @@ test("school commercial records, audit history and evidence indexes are server-o
     await assertFails(setDoc(doc(db,"schoolCommercial/v1/schools/b"),{revision:1}));
   }
 });
+
+
+test("approval digest recipient consent and delivery state cannot be read or forged by any Firebase client",async()=>{
+  await seed("adminApprovalAlertRecipients/registry",{slots:[{uid:"alert-admin",expiresAt:9999999999999}]});
+  await seed("adminApprovalAlertPreferences/alert-admin",{enabled:true,recipient:"synthetic@example.test",delivery:{state:"accepted"}});
+  for(const [uid,role] of [["alert-member","student"],["alert-school","school_admin"],["alert-ordinary-admin","admin"],["alert-admin","super_admin"]]){
+    await seed("users/"+uid,profile(uid,role));
+    const db=testEnv.authenticatedContext(uid).firestore();
+    for(const path of ["adminApprovalAlertRecipients/registry","adminApprovalAlertPreferences/alert-admin"]){
+      await assertFails(getDoc(doc(db,path)));
+      await assertFails(setDoc(doc(db,path),{enabled:true,recipient:"forged@example.test"}));
+      await assertFails(updateDoc(doc(db,path),{enabled:false}));
+      await assertFails(deleteDoc(doc(db,path)));
+    }
+  }
+});

@@ -24,6 +24,7 @@ import {communityNewsQuery,communityNewsProjection,isCommunityNewsRequest} from 
 import { firestoreFailure } from "./firestore-error.js";
 import { createPublicMediaCache } from "./public-media-cache.js";
 import { notifyAccount, sendAccountEmail } from "./account-email.js";
+import { approvalAlertsRoute, runApprovalAlertDigest, APPROVAL_ALERT_CHECK_CRON } from "./approval-alerts.js";
 import { studentVolunteerRoute } from "./student-volunteering.js";
 import { linkFacilitatorSchool } from "./facilitator-school.js";
 import { programmeMaterialsRoute } from "./programme-materials.js";
@@ -526,6 +527,15 @@ async function listDocuments(env, collectionPath, limit = 1000, cursor = null) {
   return { documents, truncated: Boolean(pageToken), ...(cursor !== null ? {nextCursor:pageToken} : {}) };
 }
 
+// Only approval-alert module's constant, identifier-only queries reach this helper.
+async function approvalAlertIdentifiers(env, structuredQuery) {
+  const rows=await firestoreRequest(env,`${databaseUrl(env)}/documents:runQuery`,{
+    method:"POST",body:JSON.stringify({structuredQuery})
+  });
+  if(!Array.isArray(rows))throw new Error("Approval queue unavailable.");
+  return rows.flatMap(row=>row.document?[row.document.name]:[]);
+}
+
 async function queryDocumentsByField(env, collectionId, fieldPath, value, limit = 1000) {
   const rows = await firestoreRequest(env, `${databaseUrl(env)}/documents:runQuery`, {
     method: "POST",
@@ -652,7 +662,7 @@ async function verifiedIdentity(request, env) {
   const { payload } = await jwtVerify(token, jwks, { issuer, audience: env.FIREBASE_PROJECT_ID });
   const uid = clean(payload.sub);
   if (!uid) throw Object.assign(new Error("Invalid authenticated user."), { status: 401 });
-  return { uid, email: normalized(payload.email), authTime: Number(payload.auth_time) };
+  return { uid, email: normalized(payload.email), emailVerified: payload.email_verified === true, authTime: Number(payload.auth_time) };
 }
 
 async function authenticatedUser(request, env) {
@@ -4484,7 +4494,7 @@ async function accountEmail(env,uid,kind,options={}){
   return {status:"unavailable"};
  }
 }
-async function route(request, env, path, data) {
+async function route(request, env, path, data, ctx) {
   if(path==="/v1/school-commercial"){
     const enabled=env.FIREBASE_PROJECT_ID==="speakout-portal-staging"||env.SCHOOL_COMMERCIAL_ENABLED==="true";
     if(!enabled)return schoolCommercialRoute({enabled:false,data});
@@ -4856,6 +4866,17 @@ async function route(request, env, path, data) {
   }
 
   user = await applySuperAdminSchoolContext(env, user, data);
+  // Approval alerts never grant a review decision or expose personal source records.
+  if (path.startsWith("/v1/admin/approval-alerts/")) {
+    return approvalAlertsRoute({
+      user,action:path.slice("/v1/admin/approval-alerts/".length),data,env,
+      get:documentPath=>getDocument(env,documentPath),
+      transaction:operation=>runTransaction(env,operation),
+      query:structuredQuery=>approvalAlertIdentifiers(env,structuredQuery),
+      retain:promise=>ctx?.waitUntil(promise.catch(()=>{}))
+    });
+  }
+
 
   if (path === "/v1/admin/volunteers/coordinators/list") return volunteerCoordinatorList(env,user);
   if (path === "/v1/admin/volunteers/coordinators/save") return volunteerCoordinatorSave(env,user,data);
@@ -5927,13 +5948,21 @@ async function route(request, env, path, data) {
 
 export default {
   async scheduled(controller, env, ctx) {
+    if(controller.cron===APPROVAL_ALERT_CHECK_CRON){
+      ctx.waitUntil(runApprovalAlertDigest({
+        env,get:path=>getDocument(env,path),query:structuredQuery=>approvalAlertIdentifiers(env,structuredQuery),
+        transaction:operation=>runTransaction(env,operation),send:message=>sendAccountEmail(env,message)
+      }).catch(()=>console.error("Approval alert digest temporarily unavailable.")));
+      return;
+    }
+
     // No automated discovery or source ingestion. Manual editorial tools remain available.
     // Retain only daily privacy retention and essential stored YouTube metadata maintenance.
     ctx.waitUntil(cleanupTrafficLogins(env).catch(()=>console.error("Traffic retention cleanup unavailable.")));
     ctx.waitUntil(refreshStoredYouTubeMetadata(env, "maintenance-cron", METADATA_REFRESH_BATCH_SIZE)
       .catch(()=>console.error("TV metadata maintenance unavailable.")));
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
@@ -5941,6 +5970,7 @@ export default {
     if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/school-commercial")Object.assign(headers,{"cache-control":"private, no-store, no-cache, max-age=0, must-revalidate","pragma":"no-cache","expires":"0","vary":"Authorization, Origin"});
     if(path==="/v1/learning/dashboard")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path.startsWith("/v1/admin/approval-alerts/"))Object.assign(headers,{"cache-control":"private, no-store, max-age=0","pragma":"no-cache","vary":"Authorization, Origin"});
     if(path==="/v1/mindcheck/community-status")Object.assign(headers,{"cache-control":"private, no-store"});
     if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     if(path==="/v1/community/news"){
@@ -5985,7 +6015,7 @@ export default {
         const form = await request.formData();
         data = Object.fromEntries(form.entries());
       }
-      const result = await route(request, env, path, data);
+      const result = await route(request, env, path, data, ctx);
       if (result instanceof Response) {
         const responseHeaders = new Headers(result.headers);
         Object.entries(headers).forEach(([key, value]) => responseHeaders.set(key, value));
@@ -6007,6 +6037,10 @@ export default {
       if(path==="/v1/school-commercial"){
         const status=[400,401,403,404,409,429,503].includes(error.status)?error.status:503;
         return json({error:status>=500?"Commercial agreement service unavailable. No change confirmed; reload before retrying.":error.message},status,headers);
+      }
+      if(path.startsWith("/v1/admin/approval-alerts/")){
+        const status=error.approvalAlertError?error.status:[401,403].includes(error.status)?error.status:503;
+        return json({error:error.approvalAlertError?error.message:status===401?"Authentication required.":status===403?"Approved central super-admin access required.":"Approval alerts temporarily unavailable. No preference change was confirmed."},status,headers);
       }
       if(path==="/v1/mindcheck/community-status"){
         const status=[401,403,429].includes(error.status)?error.status:503;
