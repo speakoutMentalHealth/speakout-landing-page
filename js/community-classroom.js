@@ -148,6 +148,173 @@ function renderCheck(check,i){
  const details=el('details');details.append(el('summary','Show me the answer'),el('p',check.answer));c.append(details);return c;
 }
 // Supplementary public practice only. Never read the examination bank.
+const localLessons={
+  "weekly-n1-t1-m-w1": [
+    "Point to a familiar shape. What makes it easy to recognise?",
+    "At a Keffi market stall, Amina sees a round orange and a long banana. Which drawing matches the orange?",
+    "Orange ○     Banana ☾",
+    "Trace the round edge with a finger.",
+    "Look for a drawing with the same round edge.",
+    "Choose the circle. The curved banana is longer and narrower.",
+    "Matching by colour can mislead us. A green orange and a green banana have different shapes.",
+    "Draw a plate and a spoon with an adult. Point to the round one.",
+    "Swap the positions and accept a glance or gesture. Look for a choice that follows the shape."
+  ],
+  "weekly-n2-t1-m-w1": [
+    "Clap once together. Can you make a sound for each dot?",
+    "In a Jos classroom, four pupils each need a story card. How many cards should we draw?",
+    "●   ●   ●   ●",
+    "Touch the first dot and say one.",
+    "Touch the next three in turn, saying two, three, four.",
+    "Stop at the last dot. Four cards give each pupil one.",
+    "Touching a dot twice makes the group seem bigger. Cover each counted dot as you go.",
+    "Ask an adult to draw three circles. Point once to each and say how many.",
+    "Pause after the last touch. Check whether the child can indicate the whole quantity without starting again."
+  ],
+  "weekly-n3-t1-m-w1": [
+    "Hold up two fingers or point to two marks. Find the numeral 2.",
+    "A reading corner in Ilorin has five picture books. Two are borrowed. Which label fits the books left?",
+    "▣ ▣ ▣   × ×",
+    "Start with five book marks.",
+    "Cover the last two and count the uncovered marks.",
+    "Choose 3 because three books remain.",
+    "Choosing 5 counts the borrowed books too. Count only the books still on the shelf.",
+    "Draw four dots together. Pick the matching label from 3 and 4.",
+    "Offer two numeral cards at a time. Check understanding by changing the arrangement of dots."
+  ],
+  "weekly-p1-t1-m-w1": [
+    "Count ten marks. How many more make eleven?",
+    "A school in Lafia has one full tray of ten oranges and six loose oranges. How many altogether?",
+    "●●●●● ●●●●●  /  ●●●●● ●",
+    "Circle the group of ten.",
+    "Count on from eleven to sixteen for the loose oranges.",
+    "Write 10 + 6 = 16. Four more would fill a second tray.",
+    "Starting the loose group at ten gives fifteen. The tray already includes number ten.",
+    "Draw 18 oranges in two frames of ten. Explain why two spaces remain.",
+    "Ask for a second arrangement of sixteen. Check that the total stays the same."
+  ],
+  "weekly-p2-t1-m-w1": [
+    "What is ten more than forty? Show the tens with strokes.",
+    "A Makurdi stall has eight bundles of ten pencils and nine loose ones. One pencil arrives. What is the new count?",
+    "8 tens + 9 ones → 9 tens + 0 ones",
+    "Read the starting amount as 89.",
+    "Combine nine loose pencils with the new pencil to make ten.",
+    "Trade the ten ones for another bundle. Nine tens make 90.",
+    "Writing 810 after 89 keeps both groups in one place. Exchange ten ones for a ten first.",
+    "Show 79 + 1 using drawn bundles. Label the tens and ones.",
+    "Ask the learner to unpack 90 into eight tens and ten ones. Listen for the exchange in both directions."
+  ],
+  "weekly-p3-t1-m-w1": [
+    "Name the places in 246 from left to right.",
+    "An Ibadan library receives five cartons of 100 books, no bundles of ten and six single books. How many arrive?",
+    "Hundreds   Tens   Ones\n     5         0       6",
+    "Five hundreds give 500.",
+    "No bundles means the tens digit is zero.",
+    "Add six ones to get 506, read as five hundred and six.",
+    "Writing 56 drops the hundreds place. Keep the zero as a placeholder.",
+    "Draw a place table for 704 and 740. Explain the difference in the value of 4.",
+    "Read the number aloud without showing it. Ask which place must remain empty before writing the zero."
+  ],
+  "weekly-p4-t1-m-w1": [
+    "Write three thousand and twelve. Which digit shows hundreds?",
+    "A fictional Kano book drive collects 305,042 books. What does each nonzero digit contribute?",
+    "305   042",
+    "Read the left group as 305 thousand.",
+    "Split it into 300,000 and 5,000.",
+    "The final group contributes 40 and 2. Add the four parts to reconstruct 305,042.",
+    "The 5 is worth five thousand, not five hundred. Count its three places from the right.",
+    "Expand 602,009. Rebuild the number from the parts and read it aloud.",
+    "Ask which digits disappear in expanded form and why their places still matter."
+  ],
+  "weekly-p5-t1-m-w1": [
+    "Compare 490 and 409. At which place can you decide?",
+    "Two fictional Lagos depots hold 1,205,980 and 1,250,098 labels. Which holds more?",
+    "1 2 0 5 9 8 0\n1 2 5 0 0 9 8",
+    "Align the ones and compare from the left.",
+    "The millions and hundred-thousands match. The ten-thousands differ.",
+    "Five ten-thousands exceeds zero ten-thousands. The second depot holds more.",
+    "The first number ends in 980, but the final digits cannot outweigh the earlier difference.",
+    "Write two seven-digit numbers that first differ at the thousands place. Circle the deciding digits.",
+    "Cover the digits to the right of the first difference. Ask why revealing them cannot reverse the order."
+  ],
+  "weekly-p6-t1-m-w1": [
+    "How many centimetres make half a metre?",
+    "A tailor in Aba compares 2.09 m of cloth with 2.1 m. Which piece is longer?",
+    "2.09 m → 209 cm\n2.10 m → 210 cm",
+    "Write 2.1 as 2.10 to align hundredths.",
+    "Multiply both lengths in metres by 100 to obtain centimetres.",
+    "210 exceeds 209 by one. The second piece is 1 cm longer.",
+    "More decimal digits do not guarantee a greater length. Compare equal units.",
+    "Order 1.05 m, 1.5 m and 1.15 m. Verify using centimetres.",
+    "Ask why adding a zero at the end of 2.1 preserves its value while inserting one before the 1 changes it."
+  ],
+  "weekly-j1-t1-m-w1": [
+    "Mark zero and two equally spaced ticks on either side.",
+    "In a school quiz in Minna, a team starts at −3 points and earns five. Where does it finish?",
+    "−3 → −2 → −1 → 0 → 1 → 2",
+    "Mark −3 as the starting position.",
+    "Move three intervals right to zero.",
+    "Move the remaining two right to finish at +2.",
+    "Counting the starting tick as a move gives +1. Label the gaps rather than the ticks.",
+    "Draw a journey from +4 down seven points. Reverse it to check.",
+    "Ask learners to explain why distance is always nonnegative even when the final position is negative."
+  ],
+  "weekly-j2-t1-m-w1": [
+    "Write three quarters as a decimal. How could you reverse the process?",
+    "A Benin City fabric seller measures 0.625 m. What fraction of one metre is that?",
+    "0.625 → 625/1000 → 5/8",
+    "The final digit is in the thousandths place.",
+    "Divide both numerator and denominator by 125.",
+    "Five eighths is simplest because 5 and 8 share no factor above one. Check by dividing 5 by 8.",
+    "Using 100 gives 6.25, which exceeds a metre. Estimate the size before simplifying.",
+    "Convert 0.875 to a fraction and show how to reverse your answer.",
+    "Ask for two equivalent fractions and an explanation of why the amount stays constant."
+  ],
+  "weekly-j3-t1-m-w1": [
+    "Find a common denominator for halves and thirds.",
+    "A school water model in Enugu starts with a change of −2/3 litre. A correction adds 1/2 litre. Find the net change.",
+    "−4/6 + 3/6 → −1/6",
+    "Choose sixths, the smallest shared subdivision.",
+    "Replace −2/3 by −4/6 and 1/2 by 3/6.",
+    "Combine signed numerators. The result is a loss of one sixth of a litre.",
+    "Adding the denominators changes the unit. Once both amounts are sixths, keep that denominator.",
+    "Create a loss and gain whose combined change is −1/4. Prove your answer.",
+    "Ask for the predicted sign first. Compare the sizes of the two changes before calculation."
+  ],
+  "weekly-s1-t1-m-w1": [
+    "List powers of two from 1 through 16.",
+    "A coding club in Abuja uses five switches to represent 19. Which switches should be on?",
+    "16  8  4  2  1\n 1  0  0  1  1",
+    "Select 16 and subtract it from 19 to leave 3.",
+    "Skip 8 and 4. Select 2 and 1.",
+    "Read 10011₂ and verify that 16 + 2 + 1 = 19.",
+    "Dropping the inner zeros gives 111₂, which is seven. Each switch retains its own weight.",
+    "Encode 22 with five switches. Show the reverse conversion.",
+    "Ask for the largest possible five-switch number and a justification using all five weights."
+  ],
+  "weekly-s2-t1-m-w1": [
+    "Write the differences between 8, 12 and 16.",
+    "A Kaduna school saves ₦500 in week one and raises the weekly deposit by ₦200 each week. What is the week-eight deposit?",
+    "₦500 → ₦700 → ₦900 → …",
+    "Identify the first term 500 and difference 200.",
+    "Seven increases connect week one to week eight.",
+    "Compute 500 + 7 × 200 = ₦1,900. This is a single deposit.",
+    "Using eight increases gives week nine. Adding all deposits answers a different question.",
+    "Find the first week with a deposit above ₦2,000. Check the previous week.",
+    "Ask the class to distinguish the amount deposited in a week from the cumulative amount saved."
+  ],
+  "weekly-s3-t1-m-w1": [
+    "Expand (x + 2)(x + 3). Which products create the middle term?",
+    "A rectangular school garden in Owerri has area x² + 9x + 20 square metres for positive x. Find possible side lengths.",
+    "x² + 4x + 5x + 20\n= x(x + 4) + 5(x + 4)",
+    "Find two numbers whose product is 20 and sum is 9.",
+    "Split 9x into 4x + 5x and group the four terms.",
+    "Factor the common bracket to get (x + 4)(x + 5). The sides can be x + 4 and x + 5 metres.",
+    "The pair 2 and 10 has the correct product but gives 12x in the middle. Check both conditions.",
+    "Factor x² + 11x + 24 and confirm by expanding. Sketch a rectangle with your factors.",
+    "Ask why substituting one value can expose an error while expansion checks the identity for all x."
+  ]
+};
 const mathsOpeners={
   "weekly-n1-t1-m-w1": [
     "Put a cup and a spoon beside drawings of both. Invite the child to pick up the spoon. Trace its long handle in the air. Look for that shape in the pictures. A drawing can be smaller than the real spoon and still show the same thing.",
@@ -259,10 +426,34 @@ function lesson(){
  outline.append(outlineContent);layout.append(outline,workspace);view.append(layout);
  const steps=el('ol','','learner-steps');names.forEach((name,i)=>{const li=el('li');const b=action(name,()=>go('lesson',{step:i}),'signature-step');li.append(b);if(i===state.step)li.setAttribute('aria-current','step');if(i<state.step)li.dataset.done='true';steps.append(li);});steps.setAttribute('aria-label','Lesson steps');workspace.append(steps);
  const panel=el('section','','learner-lesson');
- if(state.step===0){panel.append(el('h2','Let’s understand'));if(item.objective){const objective=el('div','','signature-objective');objective.append(el('strong','Learning goal'),el('p',item.objective));panel.append(objective);}panel.append(el('p',item.explanation));if(extra)panel.append(el('h3','Explore the idea'),el('p',extra[0]));listenControl(panel);}
- else if(state.step===1){panel.append(el('h2','See how it works'),el('p',item.example));const visual=renderTeachingVisual(item.id,el)||(item.relatedLesson?renderTeachingVisual(item.relatedLesson,el):null);if(visual)panel.append(visual);if(extra)panel.append(el("h3","Work through it"),el("p",extra[1]));listenControl(panel);}
- else if(state.step===2){panel.append(el('h2','Your turn'),el('p',grade.startsWith('Nursery')?'Try it together with an adult. You can point, draw, speak or simply observe.':'Try on paper or say your answer. Then check the worked answer. No answer is submitted.'));if(item.id==='weekly-p1-t1-m-w1')panel.append(countingPractice());(item.checks?.length?item.checks:[{question:item.practice,answer:item.answer}]).forEach((check,i)=>panel.append(renderCheck(check,i)));
-   if(extra)panel.append(renderCheck({question:extra[2],answer:extra[3]},item.checks?.length||1));
+ const local=localLessons[item.id],young=grade.startsWith('Nursery');
+ const last=units[state.index-1];
+ const goal=item.objective||item.title;
+ const starter=local?.[0]||(last
+   ? (young?'Ask an adult to help you remember ':'Recall one idea from ')+last.title+'. What looks familiar today?'
+   : (young?'With an adult, point to or name something you recognise.':'Read the lesson title. Write what you already know and one question you want answered.'));
+ function fold(label,...parts){
+   const box=el('details');box.append(el('summary',label));
+   for(const part of parts)box.append(el('p',part));
+   panel.append(box);
+ }
+ if(state.step===0){panel.append(el('h2','Let’s understand'));{const objective=el('div','','signature-objective');objective.append(el('strong','Learning goal'),el('p',goal));panel.append(objective);}panel.append(el('h3','Before you begin'),el('p',starter),el('h3','Key idea'),el('p',item.explanation));if(extra)panel.append(el('h3','Explore the idea'),el('p',extra[0]));listenControl(panel);}
+ else if(state.step===1){panel.append(el('h2','See how it works'),el('p',item.example));const visual=renderTeachingVisual(item.id,el)||(item.relatedLesson?renderTeachingVisual(item.relatedLesson,el):null);if(visual)panel.append(visual);
+ if(local){
+   panel.append(el('h3','A Nigerian classroom example'),el('p',local[1]));
+   const diagram=el('pre',local[2]);diagram.style.whiteSpace='pre-wrap';diagram.style.overflowWrap='anywhere';panel.append(diagram);
+   const steps=el('ol');for(const line of local.slice(3,6))steps.append(el('li',line));
+   panel.append(steps,el('h3','A common mistake'),el('p',local[6]));
+ }else{
+   fold('Work through the example',young?'Ask an adult to read the example slowly. Point to the part you recognise.':'Identify the part of the example that illustrates this idea.',item.explanation,young?'Show it again together.':'Cover the example and reconstruct it. Compare each part with the original.');
+   fold('Find and correct an error',young?'Ask an adult to change one detail. Can you spot the change?':'Change one detail in the example. Does it still fit the key idea? Explain why, then restore the original detail.');
+ }if(extra)panel.append(el("h3","Work through it"),el("p",extra[1]));listenControl(panel);}
+ else if(state.step===2){panel.append(el('h2','Your turn'),el('p',grade.startsWith('Nursery')?'Try it together with an adult. You can point, draw, speak or simply observe.':'Try on paper or say your answer. Then check the worked answer. No answer is submitted.'));if(local){panel.append(el('h3','Guided practice'),el('p',local[1]));fold('Check each step',...local.slice(3,6));}
+ else fold('Guided practice',item.practice,item.example,item.explanation);
+ panel.append(el('h3','Independent practice'));
+ if(item.id==='weekly-p1-t1-m-w1')panel.append(countingPractice());(item.checks?.length?item.checks:[{question:item.practice,answer:item.answer}]).forEach((check,i)=>panel.append(renderCheck(check,i)));
+   if(extra){panel.append(el('h3','Check your understanding'),renderCheck({question:extra[2],answer:extra[3]},item.checks?.length||1));}
+ else fold('Check your reasoning',item.explanation,young?'Ask an adult to show you how the answer fits the example.':'Which part of your answer uses that idea? If your answer differs, identify the first step you would change.');
    // Revisit the last lesson and, later, one from four weeks ago.
    for(const gap of [1,4]){
      const previous=units[state.index-gap];
@@ -276,7 +467,8 @@ function lesson(){
      panel.append(recall);
    }
  }
- else {panel.append(el('h2',hasPractised(item)?'Lesson practised!':'Nice work getting here.'),el('p',item.activity||'Explain what you learned in your own words.'),el('p','Mark this lesson when you have practised it. This is not a score.'));const mark=action(account&&saving&&!visitOnly(item)?'Saving practice…':hasPractised(item)?'Practised ✓ · Undo':'I have practised this lesson',()=>{if(account&&!visitOnly(item)){void saveAccountMarker(item);return;}markLesson(item);render();focusView();});mark.disabled=Boolean(account&&saving&&!visitOnly(item));if(account)panel.append(el('p',visitOnly(item)?'This lesson is practice for this visit only.':'This marker is saved to your approved account, not your grades.','learner-small'));mark.setAttribute('aria-pressed',String(hasPractised(item)));panel.append(mark);if(item.teacherNote){const guide=el('details');guide.append(el('summary','For teachers and caregivers'),el('p',item.teacherNote));panel.append(guide);}panel.append(progress(units,'Your term practice'));}
+ else {panel.append(el('h2',hasPractised(item)?'Lesson practised!':'Nice work getting here.'),el('p',item.activity||'Explain what you learned in your own words.'),el('p','Mark this lesson when you have practised it. This is not a score.'));const mark=action(account&&saving&&!visitOnly(item)?'Saving practice…':hasPractised(item)?'Practised ✓ · Undo':'I have practised this lesson',()=>{if(account&&!visitOnly(item)){void saveAccountMarker(item);return;}markLesson(item);render();focusView();});mark.disabled=Boolean(account&&saving&&!visitOnly(item));if(account)panel.append(el('p',visitOnly(item)?'This lesson is practice for this visit only.':'This marker is saved to your approved account, not your grades.','learner-small'));mark.setAttribute('aria-pressed',String(hasPractised(item)));panel.append(mark);panel.append(el('h3','Revision and homework'),el('p',local?.[7]||(young?'With an adult, revisit the picture or example tomorrow. Point, speak or watch together.':'Tomorrow, without opening the example, answer this again on paper. '+item.practice+' Compare your reasoning with the model and correct one gap.')));
+ fold('For teachers and caregivers',...[item.teacherNote,local?.[8]||(young?'Model the example once. Offer two choices and allow the child to watch or respond by pointing.':'Ask the learner to justify the answer to “'+item.practice+'” using the example. If they need help, model the first step and let them finish independently.')].filter(Boolean));panel.append(progress(units,'Your term practice'));}
  workspace.append(panel);
  const controls=el('div','','learner-lesson-controls');
  if(state.step>0)controls.append(action('← Previous step',()=>go('lesson',{step:state.step-1}),'learner-secondary'));
