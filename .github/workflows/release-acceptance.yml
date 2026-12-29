@@ -54,6 +54,7 @@ on:
       - "tests/independent-learner-browser.mjs"
       - "tests/kpa-results-browser-pilot.mjs"
       - "tests/school-management-browser.mjs"
+      - "tests/account-deletion-request-staging.mjs"
       - "tests/staging-cleanup.mjs"
       - "tests/staging-diagnostics.mjs"
       - "tests/staging-live.integration.mjs"
@@ -142,6 +143,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Exact immutable head for the isolated deletion-review pilot; default ref otherwise.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 681 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/account-deletion-scoped-review-20261229' && github.event.pull_request.head.sha || github.sha }}
 
       - name: Reject superseded PR before staging access
         env:
@@ -307,6 +311,28 @@ jobs:
       - name: Real synthetic Community web and native API integration
         if: github.event_name == 'pull_request' && github.event.pull_request.number == 620 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/community-app-first-native-foundation'
         run: node tests/community-staging-live.mjs
+
+      # Reuse the shared staging lock and the branch Worker already deployed by this
+      # job. A separate concurrent stage workflow could be cancelled while queued.
+      - name: Scoped deletion-review hosted staging acceptance
+        if: ${{ success() && github.event_name == 'pull_request' && github.event.pull_request.number == 681 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/account-deletion-scoped-review-20261229' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SPEAKOUT_ACCOUNT_DELETION_REQUEST_STAGING: "1"
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PR_HEAD_SHA"
+          node tests/staging-pr-head-guard.mjs
+          node -e 'const fs=require("fs"); const s=JSON.parse(fs.readFileSync(process.env.FIREBASE_SERVICE_ACCOUNT_FILE)); const w=JSON.parse(fs.readFileSync("workers/platform-api/wrangler.staging.jsonc")); if(s.project_id!=="speakout-portal-staging"||w.name!=="speakout-platform-api-staging"||w.vars.FIREBASE_PROJECT_ID!=="speakout-portal-staging"||w.vars.ACCOUNT_EMAIL_ENABLED!=="false"||w.vars.APPROVAL_ALERT_EMAIL_ENABLED!=="false"||w.vars.ACCOUNT_DELETION_REQUEST_PILOT!=="true") throw Error("Wrong isolated staging target or unsafe notification flags");'
+          node tests/staging-hosting-permissions.mjs
+          node tests/staging-pr-head-guard.mjs
+          npx --yes firebase-tools@latest deploy --only hosting --project speakout-portal-staging --non-interactive
+          mkdir -p artifacts/account-deletion-request-staging
+          git rev-parse HEAD > artifacts/account-deletion-request-staging/checkout.txt
+          node tests/staging-pr-head-guard.mjs
+          node tests/account-deletion-request-staging.mjs
 
       - name: Record release result
         if: always()
