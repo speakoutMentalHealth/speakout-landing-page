@@ -34,7 +34,7 @@ async function serviceAccessToken() {
     iss: serviceAccount.client_email,
     sub: serviceAccount.client_email,
     aud: "https://oauth2.googleapis.com/token",
-    scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/cloud-platform",
+    scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit",
     iat: now,
     exp: now + 3500
   }));
@@ -119,9 +119,14 @@ async function verifySyntheticEmail(user) {
   assert.equal(serviceAccount.project_id,"speakout-portal-staging");
   const res=await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:update`,{
     method:"POST",headers:{authorization:"Bearer "+adminToken,"content-type":"application/json"},
-    body:JSON.stringify({localId:user.localId,emailVerified:true,returnSecureToken:false})
+    body:JSON.stringify({localId:user.localId,emailVerified:true,returnSecureToken:true})
   });
-  assert.equal(res.ok,true,"Isolated synthetic email verification requires existing staging Identity Platform user-update permission; no permission changes attempted.");
+  if(!res.ok){
+    const body=await res.json().catch(()=>({}));
+    const status=/^[A-Z_]{1,64}$/.test(body?.error?.status||"")?body.error.status:"UNSPECIFIED";
+    // Never log response bodies, tokens, emails or provider credentials.
+    throw Error("Stage-only synthetic identity verification rejected: HTTP "+res.status+" ("+status+"). No permission changes attempted.");
+  }
   const signin=await fetch(authUrl("signInWithPassword"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:user.email,password,returnSecureToken:true})});
   const fresh=await signin.json();
   assert.equal(signin.ok,true,"Synthetic reauthentication failed.");
