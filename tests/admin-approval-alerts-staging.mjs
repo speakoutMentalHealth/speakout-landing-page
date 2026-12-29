@@ -37,6 +37,7 @@ try{
  });
  // Optional sign-in metrics are separate and disabled for this fixture.
  await context.route("**/js/sign-in-metrics.js",route=>route.fulfill({contentType:"application/javascript",body:"export async function recordSignIn(){}"}));
+ page=await context.newPage();
  await page.goto(origin+"/approval-alerts-stage-bootstrap.html");
  const identity=await page.evaluate(async({email,password,projectId})=>{
   const {auth,app}=await import("/js/firebase-config.js");
