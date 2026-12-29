@@ -1,0 +1,48 @@
+name: SpeakOut public media
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/public-media.yml', 'scripts/public-media.mjs', 'images/mobile/**']
+  pull_request:
+    paths: ['.github/workflows/public-media.yml', 'scripts/public-media.mjs', 'images/mobile/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-media-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix workers/platform-api
+      - run: node scripts/public-media.mjs "$RUNNER_TEMP/media"
+      - run: workers/platform-api/node_modules/.bin/wrangler deploy --dry-run --config "$RUNNER_TEMP/media/wrangler.json"
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix workers/platform-api
+      - run: node scripts/public-media.mjs "$RUNNER_TEMP/media"
+      - name: Publish isolated static files
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || exit 1
+          workers/platform-api/node_modules/.bin/wrangler deploy --config "$RUNNER_TEMP/media/wrangler.json"
+      - run: node scripts/public-media.mjs --verify
