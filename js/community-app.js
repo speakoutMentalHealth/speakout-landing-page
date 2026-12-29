@@ -37,21 +37,29 @@
   const preferenceKey='speakout-community-low-data';
   const photos=[...document.querySelectorAll('img[data-community-photo]')];
   function readPreference(){
-    try{return localStorage.getItem(preferenceKey)==='1';}catch{return false;}
+    try{const value=localStorage.getItem(preferenceKey);return value===null?Boolean(navigator.connection?.saveData):value==='1';}catch{return false;}
   }
   function savePreference(enabled){
-    try{if(enabled)localStorage.setItem(preferenceKey,'1');else localStorage.removeItem(preferenceKey);}catch{/* storage may be disabled */}
+    try{localStorage.setItem(preferenceKey,enabled?'1':'0');}catch{/* storage may be disabled */}
   }
   function applyLowData(enabled){
     document.body.classList.toggle('low-data',enabled);
     lowData?.setAttribute('aria-pressed',String(enabled));
     for(const photo of photos){
       if(enabled){photo.removeAttribute('src');continue;}
-      if(!photo.hasAttribute('src'))photo.src=photo.dataset.communityPhoto;
+      if(!photo.hasAttribute('src')){
+        const original=photo.dataset.communityPhoto;
+        photo.src=window.matchMedia('(max-width: 768px)').matches
+          ? original.replace('images/','images/mobile/') : original;
+      }
     }
   }
   for(const photo of photos){
-    photo.addEventListener('error',()=>{photo.hidden=true;});
+    photo.addEventListener('error',()=>{
+      if(document.body.classList.contains('low-data'))return;
+      if(photo.getAttribute('src')?.startsWith('images/mobile/'))photo.src=photo.dataset.communityPhoto;
+      else photo.hidden=true;
+    });
     photo.addEventListener('load',()=>{photo.hidden=false;});
   }
   applyLowData(readPreference());
