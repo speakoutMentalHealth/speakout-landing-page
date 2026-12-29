@@ -286,7 +286,7 @@
         <button type="button" id="liveFullscreenButton" class="live-view-control live-expand-primary">⛶ Expand video</button>
       </div>
       <div class="ios-player live-v2-player" id="livePlayer">
-        <iframe src="https://player.twitch.tv/?channel=speakoutmentalhealth&amp;parent=speakoutmentalhealth.org&amp;autoplay=false&amp;muted=true" title="SpeakOut TV live broadcast on Twitch" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="width:100%;height:100%;min-height:260px;border:0;aspect-ratio:16/9"></iframe>
+        <div class="live-offline-state"><strong>SpeakOut TV Live</strong><small>The live player loads when you open Live.</small><a href="https://www.twitch.tv/speakoutmentalhealth" target="_blank" rel="noopener noreferrer">Open channel on Twitch ↗</a></div>
       </div>
     </div>
 
@@ -414,7 +414,7 @@ html.tv-immersive-active,body.tv-immersive-active{overflow:hidden!important;over
 #liveCinemaShell.tv-immersive #livePlayer iframe{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;border:0!important}
 #liveCinemaShell.tv-immersive .live-info-card{display:none!important}
 </style>
-<script type="module" src="js/speakout-tv.js?v=20"></script>
+<script type="module" src="js/speakout-tv.js?v=21"></script>
 <script>
 (function(){
 const shell=document.getElementById("liveCinemaShell"),theater=document.getElementById("liveTheaterButton"),full=document.getElementById("liveFullscreenButton");

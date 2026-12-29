@@ -14,7 +14,7 @@ try{
   await ctx.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(url.href===base+'/js/platform-config.js')return route.fulfill({contentType:'text/javascript',body:'export const PLATFORM_API_BASE='+JSON.stringify(base+'/fixture')+';'});
-   if(url.href===base+'/js/speakout-tv.js?v=20'){await mainGate;return route.continue();}
+   if(url.href===base+'/js/speakout-tv.js?v=21'){await mainGate;return route.continue();}
    if(url.href===base+'/fixture/v1/media/tv'){
     catalogueRequests++;
     requestStarted();
@@ -51,6 +51,25 @@ try{
   const after=await page.locator('#tell-my-story').evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(Math.abs(after-before)<230, 'Recommendation loading shifts the next section by '+Math.abs(after-before)+'px at '+width);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  // Home must not build the hidden full catalogue or insert the live third-party frame.
+  await page.locator('#seriesRail > *').first().waitFor({state:'attached'});
+  assert.equal(await page.locator('#latestRail .ios-episode-card').count(),0);
+  assert.equal(await page.locator('#livePlayer iframe').count(),0);
+  await page.locator('.youth-nav [data-view="watch"]').click();
+  await page.locator('#latestRail .ios-episode-card').first().waitFor({state:'attached'});
+  assert.ok(await page.locator('#latestRail .ios-episode-card').count()>=12);
+  await page.locator('.youth-nav [data-view="live"]').click();
+  await page.locator('#livePlayer iframe').waitFor({state:'attached'});
+  assert.equal(await page.locator('#livePlayer iframe').count(),1);
+  assert.equal(catalogueRequests,1);
+  if(width===390){
+    await page.goto(base+'/tv.html?episode=synthetic-3#watch',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>document.querySelector('#episodeTitle')?.textContent==='Synthetic recommended video 3');
+    assert.ok(await page.locator('#latestRail .ios-episode-card').count()>=12);
+    await page.goto(base+'/tv.html#live',{waitUntil:'domcontentloaded'});
+    await page.locator('#livePlayer iframe').waitFor({state:'attached'});
+    assert.equal(await page.locator('#latestRail .ios-episode-card').count(),0);
+  }
   console.log('TV placeholders and prioritized visible cards at '+width+'px; next-section displacement '+Math.round(Math.abs(after-before))+'px.');
   await ctx.close();
  }
