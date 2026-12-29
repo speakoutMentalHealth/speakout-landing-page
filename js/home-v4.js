@@ -1,3 +1,16 @@
+// Keep the same-origin fallback usable if the image host is unavailable.
+for (const image of document.querySelectorAll('picture > img')) {
+  const picture = image.parentElement;
+  const sources = [...picture.querySelectorAll('source')];
+  if (!sources.length || !sources.every(s => s.srcset.startsWith('https://speakout-public-media.speakout-platform-api.workers.dev/images/'))) continue;
+  function retryLocal() {
+    if (!image.currentSrc.startsWith('https://speakout-public-media.speakout-platform-api.workers.dev/images/')) return;
+    for (const source of sources) source.srcset = source.srcset.slice('https://speakout-public-media.speakout-platform-api.workers.dev/'.length);
+  }
+  image.addEventListener('error', retryLocal, { once: true });
+  if (image.complete && !image.naturalWidth) retryLocal();
+}
+
 const menuBtn = document.querySelector(".menu");
 const nav = document.getElementById("siteNav");
 
