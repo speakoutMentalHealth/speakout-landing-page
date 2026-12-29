@@ -407,22 +407,30 @@ const mathsOpeners={
     "A negative product requires opposite signs. Choose −4 and 3 because their sum is −1. Expanding (x − 4)(x + 3) confirms both the middle term and the constant."
   ]
 };
-let nurseryBook, nurseryRequest;
+let nurseryBook;
+const nurseryLoaders={
+  1:()=>import('./nursery-one-first-term.js?v=1'),
+  2:()=>import('./nursery-one-second-term.js?v=1'),
+  3:()=>import('./nursery-one-third-term.js?v=1')
+};
+const nurseryCache=new Map();
 function lesson(){
- if(grade==='Nursery 1' && Number(state.term)===1 && !nurseryBook){
-   const slot=el('p','Opening your picture lesson…');
-   view.append(slot);
-   nurseryRequest??=import('./nursery-one-first-term.js?v=1').then(module=>module.default);
-   nurseryRequest.then(book=>{
-     nurseryBook=book;
-     if(slot.isConnected && !lifecycle.signal.aborted){slot.remove();showLesson();}
-   },()=>{
-     nurseryRequest=null;
-     if(slot.isConnected && !lifecycle.signal.aborted){slot.remove();showLesson();}
-   });
-   return;
- }
- showLesson();
+ const termNumber=Number(state.term);
+ const load=grade==='Nursery 1' && nurseryLoaders[termNumber];
+ nurseryBook=nurseryCache.get(termNumber);
+ if(!load || nurseryBook){showLesson();return;}
+ const slot=el('p','Opening your picture lesson…');
+ view.append(slot);
+ const finish=book=>{
+   if(!slot.isConnected || lifecycle.signal.aborted || Number(state.term)!==termNumber)return;
+   nurseryBook=book;
+   slot.remove();
+   showLesson();
+ };
+ load().then(module=>{
+   nurseryCache.set(termNumber,module.default);
+   finish(module.default);
+ },()=>finish(undefined));
 }
 function showLesson(){
  const units=getUnits(state),item=units[state.index];if(!item){term();return;}
