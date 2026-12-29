@@ -2,16 +2,18 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v31'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v32'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
   'community.html','community-departments.html','community-campus.html','community-offline.html','community-skills.html','community-school-partners.html','community-digital-inclusion.html','manifest.webmanifest',
   'css/pages/community-app.css','css/pages/community-pwa.css','js/community-app.js','js/community-pwa.js','js/legacy-page-links.js',
-  'images/logo.png','images/logo-256.webp','images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp',
+  'images/logo.png','images/logo-256.webp',
   'images/pwa/icon-192.png','images/pwa/icon-512.png','images/pwa/icon-maskable-512.png','images/pwa/apple-touch-icon.png'
 ]);
+// Optional photography is available after an explicit offline download, not automatic shell installation.
 const LEARNING_PATHS = Object.freeze([
+  'images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp',
   'js/community-entry-links.js','js/community-entry-policy.js','js/profile-approval.js','community-curriculum.html','community-classroom.html','community-school-nursery.html','community-school-primary.html','community-school-junior.html','community-school-senior.html','images/speakout-school-corridor.webp','images/speakout-classroom-interiors.webp','css/pages/campus-journey.css','css/pages/community-journey-system.css','css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
   'early-years-counting-pack.html','primary-home-learning-packs.html','upper-primary-home-learning-packs.html','junior-secondary-home-learning-packs.html','senior-secondary-home-learning-packs.html',
   'primary-science-home-learning-packs.html','secondary-science-home-learning-packs.html','social-civic-home-learning-packs.html',
@@ -70,6 +72,10 @@ function cacheFor(request){
   const url=new URL(request.url);
   // Fragments are browser-only navigation state, not network or cache identity.
   url.hash='';
+  if(url.search==='?v=20261229-lowdata1'){
+    const path=url.href.split('?')[0];
+    if(['js/community-app.js','css/pages/community-app.css'].some(asset=>path===new URL(asset,SCOPE).href))return {name:SHELL,url:path};
+  }
   if(url.search==='?v=20261229-contrast1' && url.href.split('?')[0]===new URL('css/pages/community-app.css',SCOPE).href)return {name:SHELL,url:new URL('css/pages/community-app.css',SCOPE).href};
   if(url.search==='?v=20261227-journey1' && url.href.split('?')[0]===new URL('css/pages/community-journey-system.css',SCOPE).href)return {name:LEARNING,url:new URL('css/pages/community-journey-system.css',SCOPE).href};
   if(url.search==='?v=20261225' && url.href.split('?')[0]===CONTINUITY_CSS)return {name:LEARNING,url:CONTINUITY_CSS};

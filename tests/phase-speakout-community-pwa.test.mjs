@@ -22,6 +22,10 @@ test('cache policy is an explicit complete public-only inventory with anonymous 
     assert.ok(existsSync(resolve(p)),p);assert.doesNotMatch(p,/(?:auth|account|admin|dashboard|credential-passport|book-reader|payments|records|firestore|api|firebase)[./-]/i,p);
     assert.doesNotMatch(p,/^\/|https?:|\?|\.\./);
   }
+  for(const photo of ['images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp']){
+    assert.ok(!shell.includes(photo),photo+' must not download on shell install');
+    assert.ok(learning.includes(photo),photo+' available for explicit offline learning');
+  }
   assert.match(worker,/credentials:'omit'/);assert.match(worker,/redirect:'error'/);assert.match(worker,/response\.redirected/);assert.match(worker,/no-store/);assert.match(worker,/url\.search/);assert.match(worker,/request\.method!=='GET'/);assert.match(worker,/request\.headers\.has\('Authorization'\)/);
   assert.match(worker,/Never write them to Cache Storage/);
   assert.match(worker,/fetch\(event\.request,\{cache:'no-store'\}\)/);
@@ -78,6 +82,10 @@ test('service-worker execution rejects protected and arbitrary query requests an
   assert.equal(run('cacheFor(input)',new Request(scope+'virtual-lab-activity.html?lab=fractions')).url,scope+'virtual-lab-activity.html');
   const contrastAsset=scope+'css/pages/community-app.css';
   assert.equal(run('cacheFor(input)',new Request(contrastAsset+'?v=20261229-contrast1')).url,contrastAsset);
+  for(const asset of ['css/pages/community-app.css','js/community-app.js']){
+    assert.equal(run('cacheFor(input)',new Request(scope+asset+'?v=20261229-lowdata1')).url,scope+asset);
+    assert.equal(run('cacheFor(input)',new Request(scope+asset+'?v=20261229-lowdata1&token=x')),null);
+  }
   assert.equal(run('cacheFor(input)',new Request(contrastAsset+'?v=20261229-contrast1&token=x')),null);
   assert.equal(run('cacheFor(input)',new Request(scope+'community.html?v=20261229-contrast1')),null);
   const version='?v=20261223-course6';
