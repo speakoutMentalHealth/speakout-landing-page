@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {examsRoute} from "../workers/platform-api/src/exams.js";
 import {talentRoute} from "../workers/platform-api/src/talent.js";
+import {nationalCutoff,nationalPodium} from "../workers/platform-api/src/talent-progression.js";
 import {base,digest,memoryStore} from "./exams-fixture.mjs";
 import {COLLABORATION,DEFAULT_WEIGHTS,TEAM,candidateScores,institutionalScore,moderation,ranks} from "../workers/platform-api/src/talent-scoring.js";
 
@@ -437,4 +438,176 @@ test("national delegations use only their school's top two released qualifiers a
   await f.set(reviewPath,review);
   await f.set(source + "/candidates/second",{uid:"second",schoolId:"a",category:"junior",withdrawn:false});
   assert.deepEqual(await delegate("first","second"),{members:["first","second"]});
+});
+
+test("approved national progression follows school, LGA, state, regional and national scopes without substituting candidates",async()=>{
+  const f=await fixture();
+  const categories={junior:{classes:["JSS 2"],ageBands:["early-teen"]}};
+  const p=key=>"talentEditions/"+editionId+"/stages/"+key;
+  const round=(level,scopeId,sourceStageIds,quota)=>({level,scopeId,sourceStageIds,quotaByCategory:{junior:quota},
+    approvalRef:"synthetic-approved-rules",institutionalAcceptanceRef:"synthetic-accepted-schools",reviewed:true});
+  const setup=(stageId,nationalRound,index)=>f.run("central","configure-stage",{...config,stageId,categories,nationalRound,
+    opensAt:appealUntil+index*360000,closesAt:appealUntil+index*360000+60000,appealUntil:appealUntil+index*360000+120000});
+  await f.run("central","edition",{title:"Synthetic edition",active:true,approvalRef:"synthetic-approval",nationalPathwayRequired:true});
+  await f.run("central","edition",{title:"Synthetic edition",active:true,approvalRef:"synthetic-approval",nationalPathwayRequired:false});
+  assert.equal((await f.get("talentEditions/"+editionId)).nationalPathwayRequired,true);
+  await assert.rejects(f.run("central","configure-stage",{...config,stageId:"skip-round",categories}),{status:400});
+  const geo={a:["zone","state","lga"],b:["zone","state","lga2"]};
+  const activate=(stageId,schoolId,locations=geo[schoolId])=>f.run("central","activate-school",{stageId,schoolId,active:true,locations});
+  const selection=(actor,stageId)=>f.run(actor,"qualification",{stageId});
+  const delegate=(actor,stageId,...uids)=>f.run(actor,"delegation",{stageId,members:uids.map(uid=>nomination(uid,"junior","early-teen"))});
+  const ranks=(...rows)=>rows.map(([candidateId,schoolId,score],i)=>({candidateId,schoolId,score,rank:i+1}));
+  const seal=async(stageId,schoolId,rows)=>{
+    for(const row of rows)await f.set(p(stageId)+"/candidates/"+row.candidateId,{uid:row.candidateId,schoolId,category:"junior",withdrawn:false,consentVersion:"notice-v1",ageBand:"early-teen",extraMinutes:0,recognition:false});
+    await f.set(p(stageId)+"/schoolReviews/"+schoolId,{schoolId,sealed:true,hold:false,pendingAppeals:0,pendingCorrections:0,candidates:rows.map(row=>({uid:row.candidateId,category:"junior",composite:row.score,validAttempts:1}))});
+  };
+  const release=async(stageId,rows)=>{const previous=await f.get(p(stageId));await f.set(p(stageId),{...previous,status:"released"});await f.set(p(stageId)+"/publication/official",{releasedAt:previous.appealUntil,categoryRanks:{junior:rows}});};
+  await f.run("central","location",{level:"lga",locationId:"lga2",parent:"state",label:"Synthetic LGA two",active:true,sourceRef:"fixture-verified"});
+  await f.run("central","configure-stage",{...config,stageId:"q",kind:"qualifier",schoolAccess:true,categories});
+  for(const schoolId of ["a","b"]){await activate("q",schoolId);for(const no of [1,2,3])await f.candidate(schoolId+no,schoolId,"JSS 2");}
+  await assert.rejects(setup("lga-a",round("lga","lga",["q"],1),1),{status:400});
+  await assert.rejects(setup("lga-a",{...round("lga","lga",["q"],2),reviewed:false},1),{status:400});
+  await setup("lga-a",round("lga","lga",["q"],2),1);
+  await setup("lga-b",round("lga","lga2",["q"],2),1);
+  await assert.rejects(activate("lga-a","b"),{status:403});
+  await activate("lga-a","a");await activate("lga-b","b");
+  await assert.rejects(selection("admin","lga-a"),{status:409});
+  const a=ranks(["a1","a",95],["a2","a",90],["a3","a",80]);
+  const b=ranks(["b1","b",94],["b2","b",88],["b3","b",79]);
+  await seal("q","a",a);await seal("q","b",b);await release("q",[...a,...b]);
+  assert.deepEqual((await selection("admin","lga-a")).categories.junior,{status:"qualified",candidates:["a1","a2"]});
+  const firstReviewPath=p("q")+"/schoolReviews/a", firstReview=await f.get(firstReviewPath);
+  await f.set(firstReviewPath,{...firstReview,candidates:firstReview.candidates.map(row=>row.uid==="a2"?{...row,validAttempts:2}:row)});
+  assert.deepEqual((await selection("admin","lga-a")).categories.junior,{status:"review",candidates:[]});
+  await assert.rejects(f.run("admin","sync-qualifiers",{stageId:"lga-a"}),{status:409});
+  await f.set(firstReviewPath,firstReview);
+  const prior=await f.get(p("q")+"/candidates/a2");await f.set(p("q")+"/candidates/a2",{...prior,withdrawn:true});
+  assert.deepEqual((await selection("admin","lga-a")).categories.junior,{status:"review",candidates:[]});
+  await assert.rejects(delegate("admin","lga-a","a1","a3"),{status:403});
+  await f.set(p("q")+"/candidates/a2",prior);
+  await assert.rejects(delegate("admin","lga-a","a1","a2"),{status:403});
+  const sync=(actor,stageId,extra={})=>f.run(actor,"sync-qualifiers",{stageId,...extra});
+  await assert.rejects(sync("admin","lga-a",{members:[nomination("a3")]}),{status:400});
+  assert.deepEqual((await sync("admin","lga-a")).members,["a1","a2"]);
+  assert.deepEqual((await sync("central","lga-b",{schoolId:"b"})).members,["b1","b2"]);
+  assert.deepEqual((await sync("admin","lga-a")).members,["a1","a2"]);
+  await assert.rejects(setup("wrong",round("zone","zone",["lga-a"],2),2),{status:400});
+  await assert.rejects(setup("duplicate",round("state","state",["lga-a","lga-a"],2),2),{status:400});
+  await assert.rejects(setup("wrong-quota",round("state","state",["lga-a","lga-b"],1),2),{status:400});
+  await assert.rejects(f.run("central","configure-stage",{...config,stageId:"category-change",categories:{junior:{classes:["JSS 3"],ageBands:["early-teen"]}},
+    nationalRound:round("state","state",["lga-a","lga-b"],2),opensAt:appealUntil+720000,closesAt:appealUntil+780000,appealUntil:appealUntil+840000}),{status:400});
+  await setup("state-round",round("state","state",["lga-a","lga-b"],2),2);
+  await activate("state-round","a");await activate("state-round","b");
+  await assert.rejects(selection("admin","state-round"),{status:409});
+  await seal("lga-a","a",a.slice(0,2));await seal("lga-b","b",b.slice(0,2));
+  await release("lga-a",a.slice(0,2));await release("lga-b",b.slice(0,2));
+  assert.deepEqual((await selection("admin","state-round")).categories.junior,{status:"qualified",candidates:["a1","a2"]});
+  const laterReviewPath=p("lga-a")+"/schoolReviews/a", laterReview=await f.get(laterReviewPath);
+  await f.set(laterReviewPath,{...laterReview,candidates:laterReview.candidates.map(row=>row.uid==="a1"?{...row,validAttempts:2}:row)});
+  assert.deepEqual((await selection("admin","state-round")).categories.junior,{status:"review",candidates:[]});
+  await assert.rejects(sync("admin","state-round"),{status:409});
+  await f.set(laterReviewPath,laterReview);
+  assert.deepEqual((await selection("admin-b","state-round")).categories.junior,{status:"qualified",candidates:["b1","b2"]});
+  await assert.rejects(f.run("central","advance",{stageId:"state-round",to:"scheduled"}),{status:409});
+  await sync("admin","state-round");await sync("admin-b","state-round");
+  await f.run("central","advance",{stageId:"state-round",to:"scheduled"});
+  await setup("zone-round",round("zone","zone",["state-round"],2),3);
+  await activate("zone-round","a");await activate("zone-round","b");
+  const tied=ranks(["a1","a",95],["b1","b",94],["a2","a",94],["b2","b",88]);
+  await seal("state-round","a",tied.filter(row=>row.schoolId==="a"));await seal("state-round","b",tied.filter(row=>row.schoolId==="b"));
+  await release("state-round",tied);
+  assert.deepEqual((await selection("admin","zone-round")).categories.junior,{status:"tied",candidates:[]});
+  await assert.rejects(sync("admin","zone-round"),{status:409});
+  await seal("state-round","a",a.slice(0,2));await seal("state-round","b",b.slice(0,2));await release("state-round",[a[0],b[0],a[1],b[1]]);
+  assert.deepEqual((await sync("admin","zone-round")).members,["a1"]);
+  assert.deepEqual((await sync("admin-b","zone-round")).members,["b1"]);
+  await setup("national-round",round("national",null,["zone-round"],2),4);
+  await activate("national-round","a");await activate("national-round","b");
+  await seal("zone-round","a",a.slice(0,1));await seal("zone-round","b",b.slice(0,1));await release("zone-round",[a[0],b[0]]);
+  assert.deepEqual((await sync("admin","national-round")).members,["a1"]);
+  assert.deepEqual((await sync("admin-b","national-round")).members,["b1"]);
+  await assert.rejects(sync("foreign","national-round"),{status:403});
+});
+
+test("controlled national qualifier admits all verified candidates at approved physical venues and seals actual examination results",async()=>{
+  const f=await fixture();
+  const q="controlled-school",r="controlled-lga",p="talentEditions/"+editionId+"/stages/"+q;
+  const categories={junior:{classes:["JSS 2"],ageBands:["early-teen"]}};
+  await f.run("central","edition",{title:"Synthetic controlled rules",active:true,approvalRef:"fixture-rules",nationalPathwayRequired:true});
+  await f.run("central","configure-stage",{...config,stageId:q,kind:"qualifier",schoolAccess:true,categories});
+  await f.run("central","activate-school",{stageId:q,schoolId:"a",active:true,locations:["zone","state","lga"]});
+  for(const uid of ["learner1","learner2","learner3"])await f.candidate(uid,"a","JSS 2");
+  for(const suffix of ["form1","form2"]){
+    await f.exam("teacher","import-bank",{bankId:suffix,title:suffix,questions:[1,2,3].map(i=>({domain:"abstract",question:"Fixture "+suffix+" question "+i,options:["wrong","correct"],answer:1}))});
+    await f.exam("teacher","create",{examId:suffix,bankId:suffix,title:suffix,classLevel:"JSS 2",minutes:1,count:3,opensAt,closesAt});
+  }
+  await f.run("central","bind-forms",{stageId:q,schoolId:"a",category:"junior",slot1:"form1",slot2:"form2",equivalenceReviewed:true,equivalenceRef:"fixture educator"});
+  for(const examId of ["form1","form2"])await f.exam("admin","approve",{examId});
+  const venue={stageId:q,schoolId:"a",venueId:"local-centre",kind:"partner-ict",label:"Synthetic approved ICT centre",approvalRef:"fixture venue",active:true};
+  await assert.rejects(f.run("admin","venue",venue),{status:403});
+  await f.run("central","venue",venue);
+  await f.run("central","assign-invigilator",{stageId:q,schoolId:"a",invigilator:"teacher",active:true});
+  await assert.rejects(f.run("admin","device",{stageId:q,deviceId:"desk",venueId:"local-centre",invigilator:"teacher",active:true}),{status:403});
+  await assert.rejects(f.run("central","device",{stageId:q,schoolId:"a",deviceId:"desk",venueId:"unapproved",invigilator:"teacher",active:true}),{status:403});
+  await f.run("central","device",{stageId:q,schoolId:"a",deviceId:"desk",venueId:"local-centre",invigilator:"teacher",active:true});
+  await f.run("central","advance",{stageId:q,to:"scheduled"});
+  f.advance(opensAt);
+  for(const [i,uid] of ["learner1","learner2","learner3"].entries()){
+    const details={stageId:q,candidateId:uid,slot:1,deviceId:"desk",physicallySupervised:true,identityChecked:true,guardianOrAdultPermission:true,participantAssent:true,ageBand:"early-teen",consentVersion:"notice-v1"};
+    await assert.rejects(f.run("teacher","admit",{...details,physicallySupervised:false}),{status:403});
+    await assert.rejects(f.run("teacher","admit",{...details,identityChecked:false}),{status:403});
+    await assert.rejects(f.exam(uid,"start",{examId:"form1",key:"00000000-0000-0000-0000-000000000000"}),{status:403});
+    const code=await f.run("teacher","admit",details);
+    await f.run("central","venue",{...venue,active:false});
+    await assert.rejects(f.exam(uid,"start",{examId:"form1",key:code.key}),{status:403});
+    await f.run("central","venue",venue);
+    const attempt=await f.exam(uid,"start",{examId:"form1",key:code.key});
+    assert.equal(attempt.status,"in_progress");
+    await f.exam(uid,"submit",{examId:"form1",revision:0,answers:{0:1,1:i<2?1:0,2:i===0?1:0}});
+    await assert.rejects(f.run("teacher","admit",{...details,slot:2}),{status:409});
+  }
+  assert.deepEqual((await f.get(p+"/delegations/a")).members,["learner1","learner2","learner3"]);
+  await assert.rejects(f.run("admin","withdraw",{stageId:q,candidateId:"learner1"}),{status:403});
+  f.advance(closesAt);
+  await f.run("central","advance",{stageId:q,to:"closed"});
+  const duplicatePath="examSchools/a/exams/form2/attempts/learner1";
+  await f.set(duplicatePath,await f.get("examSchools/a/exams/form1/attempts/learner1"));
+  await assert.rejects(f.run("central","seal-school",{stageId:q,schoolId:"a",incompleteReviewed:false}),{status:409});
+  assert.equal(await f.get(p+"/schoolReviews/a"),null);
+  await f.set(duplicatePath,null);
+  await f.run("central","seal-school",{stageId:q,schoolId:"a",incompleteReviewed:false});
+  await f.run("central","advance",{stageId:q,to:"reviewed"});
+  f.advance(appealUntil);
+  await f.run("central","advance",{stageId:q,to:"released"});
+  const publication=await f.get(p+"/publication/official");
+  assert.deepEqual(publication.categoryRanks.junior.map(row=>row.candidateId),["learner1","learner2","learner3"]);
+  await f.run("central","configure-stage",{...config,stageId:r,categories,opensAt:appealUntil+60000,closesAt:appealUntil+180000,appealUntil:appealUntil+240000,
+    nationalRound:{level:"lga",scopeId:"lga",sourceStageIds:[q],quotaByCategory:{junior:2},reviewed:true,approvalRef:"fixture rules",institutionalAcceptanceRef:"fixture acceptance"}});
+  await f.run("central","activate-school",{stageId:r,schoolId:"a",active:true,locations:["zone","state","lga"]});
+  await assert.rejects(f.run("admin","delegation",{stageId:r,members:[nomination("learner1"),nomination("learner3")]}),{status:403});
+  assert.deepEqual((await f.run("central","sync-qualifiers",{stageId:r,schoolId:"a"})).members,["learner1","learner2"]);
+  await f.run("central","advance",{stageId:r,to:"scheduled"});
+});
+
+test("national grand finale awards a unique champion, runner-up and third place; medal ties hold",()=>{
+  const official=[{candidateId:"first",rank:1},{candidateId:"second",rank:2},{candidateId:"third",rank:3},{candidateId:"fourth",rank:4}];
+  assert.deepEqual(nationalPodium(official),{status:"determined",awards:[
+    {candidateId:"first",award:"National category champion"},
+    {candidateId:"second",award:"National category runner-up"},
+    {candidateId:"third",award:"National category third place"}
+  ]});
+  assert.deepEqual(nationalPodium([{candidateId:"first",rank:1},{candidateId:"second",rank:1},{candidateId:"third",rank:3}]),{status:"tied",awards:[]});
+  assert.deepEqual(nationalPodium([...official.slice(0,3),{candidateId:"fourth",rank:3}]),{status:"tied",awards:[]});
+});
+
+
+test("large synthetic ranking preserves the top-two cutoff and holds ties independent of input order",()=>{
+  const rows=Array.from({length:10000},(_,i)=>({candidateId:"candidate-"+i,schoolId:"school-"+(i%500),score:50+(i%4000)/100}));
+  rows[50].score=99;rows[9999].score=98;
+  const expected={status:"qualified",candidates:[{candidateId:"candidate-50",schoolId:"school-50",score:9900},{candidateId:"candidate-9999",schoolId:"school-499",score:9800}]};
+  assert.deepEqual(nationalCutoff(rows,2,50),expected);
+  assert.deepEqual(nationalCutoff([...rows].reverse(),2,50),expected);
+  rows[500].score=98;
+  assert.deepEqual(nationalCutoff(rows,2,50),{status:"tied",candidates:[]});
+  assert.throws(()=>nationalCutoff([...rows,rows[0]],2,50),{status:409});
 });

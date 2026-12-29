@@ -32,3 +32,8 @@ The existing qualification endpoint covers school-to-championship delegates only
 - Have educational specialists validate item equivalence, domain blueprints, accessibility, qualifying thresholds, delegation-size fairness and rubric calibration. Use synthetic accounts for staging and run concurrent seating and submission load tests.
 - Document staff training, approved-device operational checks, supervisor appointments, incident reporting, score corrections outside collaboration appeals, and data retention and deletion. Mentor and fellowship case management, paid awards and consented public recognition remain outside the pilot.
 - Secure staging and production release approval, and record the exact checked revisions. No production records are needed to pass the pilot test suite.
+
+
+## Controlled-national pathway update (27 December 2026)
+The preceding legacy operating instructions are retained for historical exhibitions only. The approved owner direction for new national rounds is the [controlled-national acceptance specification](national-talent-progression-acceptance.md): all verified eligible learners can take supervised exams, exactly two qualifiers per category per preceding geographic scope, automatically selected by released scores, no school nominations or substitutions, one official sitting per round, and centrally approved venues/device/invigilator authorization. Formal institutional ratification, tie-break rules and managed on-site anti-relay acceptance remain outstanding. Do not activate live delivery based on this candidate.
+

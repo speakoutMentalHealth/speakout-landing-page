@@ -30,6 +30,8 @@ async function run() {
       const pathway=publicPath.locator("#national-pathway");
       assert.deepEqual(await pathway.locator("ol li strong").allTextContents(),["School","Local government (LGA)","State","Regional","National grand finale"]);
       assert.match(await pathway.textContent(),/top two eligible candidates per entered category/);
+      assert.match(await pathway.textContent(),/Schools do not nominate winners/);
+      assert.match(await pathway.textContent(),/two qualifiers per category at every level/);
       assert.match(await pathway.textContent(),/Later rounds.*require programme approval/);
       assert.equal(await pathway.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
       for(const width of [390,768,320]){
@@ -420,3 +422,4 @@ async function run() {
   } finally { await browser.close(); }
 }
 run().catch(error => {console.error(error);process.exitCode=1;});
+
