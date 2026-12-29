@@ -71,3 +71,7 @@ body[data-campus-flow] .campus-further a{display:grid;gap:5px;padding:15px;borde
 .campus-tertiary-welcome a:not(.campus-primary){color:inherit;text-decoration:underline;text-underline-offset:3px}
 .campus-tertiary-caution{color:#526760;font-size:.9rem;line-height:1.55;margin:24px 0}
 @media(max-width:600px){.campus-tertiary-entry{align-items:flex-start;flex-direction:column;gap:8px;padding:14px}.campus-tertiary-entry>span{font-size:.87rem}}
+
+@media (prefers-reduced-data: reduce) {
+  body[data-campus-flow] .campus-welcome, .campus-destination.campus-classroom::before { background-image: none; background-color: #103b40; }
+}

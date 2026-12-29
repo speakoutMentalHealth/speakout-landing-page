@@ -21,3 +21,7 @@ main{width:min(1440px,calc(100% - 36px));margin:auto}.welcome-room{isolation:iso
 .welcome-header .welcome-account .speakout-account-action:hover{background:#28545a}
 .welcome-header .welcome-account [hidden]{display:none!important}
 @media(max-width:650px){.welcome-header .welcome-account .speakout-account-action,.welcome-account .welcome-login{font-size:.76rem;padding:7px 10px}}
+
+@media (prefers-reduced-data: reduce) {
+  .welcome-architecture { display:none; background-image:none; }
+}
