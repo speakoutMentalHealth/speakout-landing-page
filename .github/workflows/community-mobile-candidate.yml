@@ -35,5 +35,18 @@ jobs:
         run: |
           npx expo config --type public --json > /tmp/speakout-candidate.json
           node -e 'const c=require("/tmp/speakout-candidate.json");const a=require("node:assert/strict");a.equal(c.android.package,"org.speakoutmentalhealth.community.candidate");a.equal(c.ios.bundleIdentifier,"org.speakoutmentalhealth.community.candidate");a.equal(c.android.allowBackup,false);'
+      - name: Test platform-specific store preflight without signing
+        run: bash scripts/test-store-preflight.sh
+      - name: Verify Android-only Expo store config with no iOS build number
+        env:
+          EXPO_PUBLIC_SPEAKOUT_STORE_RELEASE: '1'
+          SPEAKOUT_BUILD_PROFILE: store-release
+          SPEAKOUT_RELEASE_PLATFORM: android
+          SPEAKOUT_RELEASE_VERSION: '1.0.0'
+          SPEAKOUT_ANDROID_VERSION_CODE: '1'
+        run: |
+          unset SPEAKOUT_IOS_BUILD_NUMBER
+          npx --no-install expo config --type public --json > /tmp/speakout-android-store-config.json
+          node -e 'const a=require("node:assert/strict");const c=require("/tmp/speakout-android-store-config.json");a.deepEqual(c.platforms,["android"]);a.equal(c.android.package,"org.speakoutmentalhealth.community");a.equal(c.android.versionCode,1);a.equal(c.ios?.bundleIdentifier,undefined);'
       - name: Compile both native bundles without signing or accessing member records
         run: npm run bundle:check

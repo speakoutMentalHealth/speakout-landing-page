@@ -14,6 +14,8 @@ import { nativeAuthEnvironment, PRODUCTION_FIREBASE_CONFIG } from './native-envi
 export const NATIVE_ENVIRONMENT = nativeAuthEnvironment(process.env.EXPO_PUBLIC_SPEAKOUT_STAGE_AUTH,process.env.EXPO_PUBLIC_SPEAKOUT_PRODUCTION_AUTH);
 export const STAGING_AUTH_ENABLED = NATIVE_ENVIRONMENT === 'staging';
 export const PRODUCTION_CANDIDATE = NATIVE_ENVIRONMENT === 'production-candidate';
+export const PRODUCTION_STORE_RELEASE = process.env.EXPO_PUBLIC_SPEAKOUT_STORE_RELEASE === '1';
+if(PRODUCTION_STORE_RELEASE&&!PRODUCTION_CANDIDATE)throw new Error('Store builds must use the authorized production environment.');
 export const NATIVE_AUTH_ENABLED = STAGING_AUTH_ENABLED || PRODUCTION_CANDIDATE;
 const app = STAGING_AUTH_ENABLED ? initializeApp(STAGING_FIREBASE_CONFIG, 'speakout-community-staging') :
   PRODUCTION_CANDIDATE ? initializeApp(PRODUCTION_FIREBASE_CONFIG,'speakout-community-production-candidate') : null;
@@ -83,3 +85,4 @@ export async function loadStageMindCheckStatus(user:User):Promise<MindCheckStatu
   if(previous.role!==current.role)throw new PlatformError('Your account role changed. Sign in again.',401);
   return result;
 }
+

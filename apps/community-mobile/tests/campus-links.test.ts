@@ -21,3 +21,14 @@ test('existing school and account handoff targets are preserved',()=>{
     assert.equal(new URL(campusWebURL(target as CampusLink)!).pathname,path);
   }
 });
+
+test("deletion-request handoff is synthetic staging only and carries no native credential",()=>{
+  assert.equal(campusWebURL("account-deletion-pilot"),undefined);
+  assert.equal(campusWebURL("account-deletion-pilot",false),undefined);
+  const route=new URL(campusWebURL("account-deletion-pilot",true)!);
+  assert.equal(route.origin,"https://speakout-portal-staging.web.app");
+  assert.equal(route.pathname,"/account-deletion-request.html");
+  assert.equal(route.search,"");assert.equal(route.hash,"");
+  assert.equal(route.username,"");assert.equal(route.password,"");
+  assert.equal(campusWebURL("account-deletion-pilot?uid=sample" as CampusLink,true),undefined);
+});
