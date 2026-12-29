@@ -7,13 +7,20 @@ module.exports=({config})=>{
   if(stage&&prod)throw new Error("Staging and production authentication may not coexist.");
   if(profile==="store-release"){
     if(!prod||stage||!store)throw new Error("Store release requires mutually exclusive production authentication and explicit store mode.");
+    const platform=process.env.SPEAKOUT_RELEASE_PLATFORM;
     const version=process.env.SPEAKOUT_RELEASE_VERSION;
-    const android=process.env.SPEAKOUT_ANDROID_VERSION_CODE;
-    const ios=process.env.SPEAKOUT_IOS_BUILD_NUMBER;
-    if(!/^\d+\.\d+\.\d+$/.test(version||"")||!/^\d{1,10}$/.test(android||"")||Number(android)<1||Number(android)>2100000000||!/^\d{1,9}$/.test(ios||"")||Number(ios)<1)throw new Error("Supply valid approved store version and build numbers.");
-    return {...config,name:"SpeakOut Community",slug:"speakout-community",scheme:"speakout-community",version,
-      ios:{...config.ios,bundleIdentifier:"org.speakoutmentalhealth.community",buildNumber:ios},
-      android:{...config.android,package:"org.speakoutmentalhealth.community",versionCode:Number(android),allowBackup:false}};
+    if(platform!=="android"&&platform!=="ios")throw new Error("Select the approved Android or iOS store release platform.");
+    if(!/^\d+\.\d+\.\d+$/.test(version||""))throw new Error("Supply a valid approved store version.");
+    const {android:androidDefaults,ios:iosDefaults,...common}=config;
+    const release={...common,name:"SpeakOut Community",slug:"speakout-community",scheme:"speakout-community",version,platforms:[platform]};
+    if(platform==="android"){
+      const build=process.env.SPEAKOUT_ANDROID_VERSION_CODE;
+      if(!/^[1-9]\d{0,9}$/.test(build||"")||Number(build)>2100000000)throw new Error("Supply a valid approved Android version code.");
+      return {...release,android:{...androidDefaults,package:"org.speakoutmentalhealth.community",versionCode:Number(build),allowBackup:false}};
+    }
+    const build=process.env.SPEAKOUT_IOS_BUILD_NUMBER;
+    if(!/^[1-9]\d{0,8}$/.test(build||""))throw new Error("Supply a valid approved iOS build number.");
+    return {...release,ios:{...iosDefaults,bundleIdentifier:"org.speakoutmentalhealth.community",buildNumber:build}};
   }
   if(store)throw new Error("Store mode is unavailable in development or candidate profiles.");
   if(profile==="development"&&!prod)return config;

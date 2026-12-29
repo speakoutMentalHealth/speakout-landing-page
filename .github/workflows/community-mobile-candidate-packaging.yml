@@ -1,7 +1,7 @@
 name: Native production candidate packaging
 on:
   pull_request:
-    branches: [test/native-production-auth-candidate]
+    branches: [test/native-production-auth-candidate, test/native-talent-discovery-public-route]
     types: [opened, synchronize, reopened]
     paths:
       - 'apps/community-mobile/**'
@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   android:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'test/native-production-packaging-2027'
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'test/native-production-packaging-2027' || github.event.pull_request.head.ref == 'test/native-store-identity-and-signing-preparation')
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 65
     defaults:
       run:
         working-directory: apps/community-mobile
@@ -43,6 +43,7 @@ jobs:
         run: |
           npm ci
           npm run check
+          python3 scripts/test-native-page-size.py -v
           npx expo install --check
       - name: Install exact Android toolchain
         run: |
@@ -94,6 +95,54 @@ jobs:
           if grep -Ei '^META-INF/[^/]+\.(SF|RSA|DSA|EC)$' artifacts/android/bundle-entries.txt; then echo 'Unexpected signature'; exit 1; fi
           sha256sum "$bundle" > artifacts/android/aab-sha256.txt
           printf 'Unsigned unpublished candidate; not eligible for store upload.\nCommit: %s\n' "$PILOT_COMMIT" > artifacts/android/BUILD-INFO.txt
+      - name: Verify target SDK, packaged permissions, ELF and bundle/APK 16 KiB alignment
+        run: |
+          set -euo pipefail
+          bundletool="$RUNNER_TEMP/bundletool-1.18.3.jar"
+          curl --fail --location --retry 3 --silent --show-error https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar --output "$bundletool"
+          printf 'a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  %s\n' "$bundletool" | sha256sum -c -
+          bash scripts/verify-android-bundle-candidate.sh artifacts/android/SpeakOut-Community-Candidate-Unsigned.aab artifacts/android "$bundletool" "$RUNNER_TEMP/speakout-candidate-test.apk"
+      - name: Boot a verified 16 KiB emulator and exercise public guest entry
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libpulse0 libnss3 libxkbcommon0 libdbus-1-3 libgl1 libegl1 libxcb1 libx11-6 libxrender1 libxrandr2 libxi6 libxcursor1 libxfixes3 libxcomposite1 libxcb-cursor0 libxkbcommon-x11-0 libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0
+          # Official Google APIs x86_64 16 KiB image; never silently substitute a 4 KiB image.
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          image='system-images;android-36;google_apis_ps16k;x86_64'
+          ( set +o pipefail; yes | "$sdkmanager" --licenses >/dev/null )
+          "$sdkmanager" --install "platform-tools" "emulator" "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
+          emulator -accel-check
+          export ANDROID_SDK_HOME="$RUNNER_TEMP/speakout-16k"
+          export ANDROID_USER_HOME="$ANDROID_SDK_HOME/.android"
+          export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME" artifacts/android/guest-16k
+          ( set +o pipefail; printf 'no\n' | "$avdmanager" create avd --name speakout-candidate-16k --package "$image" --path "$ANDROID_AVD_HOME/speakout-candidate-16k.avd" --force )
+          emulator -list-avds | grep -Fx speakout-candidate-16k
+          export ANDROID_SERIAL=emulator-5554
+          adb start-server
+          emulator -avd speakout-candidate-16k -port 5554 -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -skin 1080x1920 -memory 3072 > artifacts/android/guest-16k/emulator-startup.txt 2>&1 &
+          emulator_pid=$!
+          cleanup() {
+            local status=$?
+            if [ "$status" -ne 0 ]; then tail -n 80 artifacts/android/guest-16k/emulator-startup.txt || true; fi
+            timeout 10 adb emu kill >/dev/null 2>&1 || true
+            kill "$emulator_pid" >/dev/null 2>&1 || true
+            rm -f "$RUNNER_TEMP/speakout-candidate-test.apk"
+            exit "$status"
+          }
+          trap cleanup EXIT
+          deadline=$((SECONDS + 360))
+          until [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ] && timeout 5 adb shell cmd package list packages >/dev/null 2>&1; do
+            kill -0 "$emulator_pid" 2>/dev/null || { echo '16 KiB emulator exited before boot'; exit 1; }
+            if [ "$SECONDS" -ge "$deadline" ]; then echo '16 KiB emulator boot timed out'; exit 1; fi
+            sleep 5
+          done
+          bash scripts/android-candidate-16k-smoke.sh "$RUNNER_TEMP/speakout-candidate-test.apk" artifacts/android/guest-16k
       - uses: actions/upload-artifact@v4
         with:
           name: speakout-community-android-candidate-unsigned
