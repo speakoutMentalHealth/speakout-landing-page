@@ -51,6 +51,7 @@ export function bank(c){
   if(c.units.filter(x=>x.example===u.example).length===1||i%2===0)add('Example','Which lesson introduced this example? '+u.example,u.title,pool.map(x=>x.title));
   if(c.units.filter(x=>x.answer===u.answer).length===1)add('Response','Which response was given in the lesson for this task? '+u.practice,u.answer,pool.map(x=>x.answer));
   if(c.units.filter(x=>x.explanation===u.explanation).length===1&&!u.explanation.startsWith('Revisit the concept:'))add('Idea','Which lesson contains this explanation? '+u.explanation,u.title,pool.map(x=>x.title));
+  if(!rows.some(q=>q.week===i+1))add('Task','Which weekly topic sets this task? '+u.practice,u.title,pool.map(x=>x.title));
  }
  return rows;
 }
