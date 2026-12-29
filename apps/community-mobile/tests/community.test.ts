@@ -21,6 +21,23 @@ test('department catalog: ten stable, unique physical facility mappings; no inve
   assert.equal(departmentWebUrl('recreation'),undefined);
 });
 
+test('native integration preserves the current canonical community department journeys',()=>{
+  const paths={
+    reception:'/entrances/reception.html',
+    academy:'/school-without-walls.html',
+    library:'/library-welcome.html',
+    children:'/entrances/children.html',
+    wellbeing:'/mindcheck-community.html',
+    welfare:'/community-welfare.html',
+    media:'/community-media.html',
+    events:'/community-events.html',
+    contribution:'/community-contribution.html',
+  };
+  for(const [id,path] of Object.entries(paths))
+    assert.equal(departmentWebUrl(id),'https://speakoutmentalhealth.org'+path);
+  assert.equal(departmentWebUrl('recreation'),undefined);
+});
+
 test('custom links resolve public departments and only public departments', ()=>{
   for (const department of DEPARTMENTS) assert.deepEqual(parseDepartmentLink('speakout-community-dev://department/'+department.id),{tab:'explore',department:department.id});
   for(const url of ['https://evil.example/department/academy','speakout-community-dev://passport','speakout-community-dev://department/admin','speakout-community-dev://department/academy?token=abc','speakout-community-dev://department/academy#private','speakout-community-dev://department/%61cademy','speakout-community-dev://department/academy/']) assert.equal(parseDepartmentLink(url),null);

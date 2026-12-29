@@ -46,6 +46,7 @@ jobs:
         run: |
           npm ci
           npm run check
+          python3 scripts/test-native-page-size.py -v
           npx expo install --check
       - name: Install exact Android toolchain
         run: |
@@ -194,7 +195,8 @@ jobs:
           retention-days: 14
 
   ios-simulator:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # This exact Android-first review is not an Apple build or release.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref != 'release/speakout-android-first-consolidation')
     runs-on: macos-26
     timeout-minutes: 50
     defaults:

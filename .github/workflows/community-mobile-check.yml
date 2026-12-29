@@ -30,6 +30,7 @@ jobs:
           cache-dependency-path: apps/community-mobile/package-lock.json
       - run: npm ci
       - run: npm run check
+      - run: python3 scripts/test-native-page-size.py -v
       - run: npx expo install --check
       - run: npm run bundle:check
       - name: Check staging-auth-enabled bundling
