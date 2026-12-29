@@ -1199,3 +1199,23 @@ test("approval digest recipient consent and delivery state cannot be read or for
     }
   }
 });
+
+test("deletion requests and independent reviewer grants are server-only even for central admins",async()=>{
+ await seed("users/reviewer",profile("reviewer","volunteer"));
+ await seed("users/central",profile("central","super_admin"));
+ await seed("users/learner",profile("learner","student"));
+ const paths=["accountDeletionRequests/learner","accountDeletionRequests/learner/audits/1","accountDeletionReviewGrants/reviewer"];
+ for(const path of paths)await seed(path,{synthetic:true});
+ for(const uid of ["reviewer","central","learner"]){
+  const db=testEnv.authenticatedContext(uid).firestore();
+  for(const path of paths){
+   await assertFails(getDoc(doc(db,path)));
+   await assertFails(updateDoc(doc(db,path),{synthetic:false}));
+   await assertFails(deleteDoc(doc(db,path)));
+  }
+  for(const name of ["accountDeletionRequests","accountDeletionReviewGrants"]){
+   await assertFails(getDocs(collection(db,name)));
+   await assertFails(setDoc(doc(db,name+"/new"),{synthetic:true}));
+  }
+ }
+});

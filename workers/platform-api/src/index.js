@@ -1,3 +1,4 @@
+import { accountDeletionRequestRoute } from "./account-deletion-request.js";
 import { schoolCommercialRoute } from "./school-commercial.js";
 import { signedBookstoreWebhook, reconcileTestRefund } from "./bookstore-reconciliation.js";
 import { playgroundPilotRoute } from "./playground-pilot-route.js";
@@ -4495,6 +4496,12 @@ async function accountEmail(env,uid,kind,options={}){
  }
 }
 async function route(request, env, path, data, ctx) {
+  if(path==="/v1/account-deletion-request"){
+    const enabled=env.FIREBASE_PROJECT_ID==="speakout-portal-staging"&&env.ACCOUNT_DELETION_REQUEST_PILOT==="true";
+    if(!enabled)return accountDeletionRequestRoute({enabled:false,data});
+    const identity=await verifiedIdentity(request,env);
+    return accountDeletionRequestRoute({enabled,identity,data,transaction:op=>runTransaction(env,op),get:p=>getDocument(env,p),list:cursor=>listDocuments(env,"accountDeletionRequests",50,cursor)});
+  }
   if(path==="/v1/school-commercial"){
     const enabled=env.FIREBASE_PROJECT_ID==="speakout-portal-staging"||env.SCHOOL_COMMERCIAL_ENABLED==="true";
     if(!enabled)return schoolCommercialRoute({enabled:false,data});
@@ -5968,6 +5975,7 @@ export default {
     const path = new URL(request.url).pathname;
     if(path==="/v1/student-workspace/page"||path==="/v1/academy-workspace/page"||path==="/v1/academy-workspace/native")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"});
+    if(path==="/v1/account-deletion-request")Object.assign(headers,{"cache-control":"private, no-store","pragma":"no-cache","expires":"0","vary":"Authorization, Origin"});
     if(path==="/v1/school-commercial")Object.assign(headers,{"cache-control":"private, no-store, no-cache, max-age=0, must-revalidate","pragma":"no-cache","expires":"0","vary":"Authorization, Origin"});
     if(path==="/v1/learning/dashboard")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path.startsWith("/v1/admin/approval-alerts/"))Object.assign(headers,{"cache-control":"private, no-store, max-age=0","pragma":"no-cache","vary":"Authorization, Origin"});
@@ -6033,6 +6041,10 @@ export default {
           429,
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
+      }
+      if(path==="/v1/account-deletion-request"){
+        const status=[400,401,403,404,409,429,503].includes(error.status)?error.status:503;
+        return json({error:status>=500?"Account deletion request service unavailable. No change confirmed.":error.message},status,headers);
       }
       if(path==="/v1/school-commercial"){
         const status=[400,401,403,404,409,429,503].includes(error.status)?error.status:503;
