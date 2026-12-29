@@ -32,6 +32,27 @@ test("Firestore transactions commit one final exam submission under concurrent r
     assert.equal((await get(examPath + "/attempts/student")).objective,6);
     assert.equal((await list(root + "/audit")).documents.filter(row => row.event === "exam_started").length,1);
     assert.equal((await list(root + "/audit")).documents.filter(row => row.event === "exam_submitted").length,1);
+    f.advance(base+181000);
+    const {theory}=await f.run("teacher","theory",{studentId:"student"});
+    await f.run("teacher","grade",{studentId:"student",marks:{[theory[0].position]:3}});
+    await f.run("schoolAdmin","approve-result",{studentId:"student"});
+    assert.deepEqual((await f.run("student","report-card")).results,[]);
+    await Promise.all([1,2].map(()=>f.run("schoolAdmin","release-result",{studentId:"student"})));
+    const fresh=initializeApp({projectId:"demo-speakout-rules"},"exam-snapshot-reader");
+    try {
+      const snapshot=await getFirestore(fresh).collection(root+"/candidateResults/student/records").get();
+      assert.equal(snapshot.size,1);
+      const row=snapshot.docs[0].data();
+      assert.equal(row.score,9);
+      assert.equal(row.written,3);
+      assert.equal(row.objective,6);
+      assert.equal(row.gradedBy,"teacher");
+      assert.equal(row.releasedBy,"schoolAdmin");
+      const [report]=(await f.run("student","report-card")).results;
+      assert.equal(report.score,9);
+      assert.equal(report.gradedBy,undefined);
+      assert.deepEqual((await f.run("alternate","report-card")).results,[]);
+    } finally { await deleteApp(fresh); }
   } finally {
     await deleteApp(app);
   }
