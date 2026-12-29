@@ -1,0 +1,45 @@
+// Isolated TV first-load UX. No production records, live requests or playback.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const base=process.env.COMMUNITY_UI_BASE_URL||'http://127.0.0.1:8176';
+const browser=await chromium.launch(process.env.COMMUNITY_CHROMIUM_BIN?{executablePath:process.env.COMMUNITY_CHROMIUM_BIN,args:['--no-sandbox']}:{});
+try{
+ for(const width of [320,390,1440]){
+  const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
+  let release;
+  const gate=new Promise(r=>release=r);
+  await ctx.route('**/*',async route=>{
+   const url=new URL(route.request().url());
+   if(url.href===base+'/js/platform-config.js')return route.fulfill({contentType:'text/javascript',body:'export const PLATFORM_API_BASE='+JSON.stringify(base+'/fixture')+';'});
+   if(url.href===base+'/fixture/v1/media/tv'){
+    await gate;
+    const episodes=Array.from({length:12},(_,i)=>({id:'synthetic-'+i,title:'Synthetic recommended video '+i,show:'Learning studio',description:'A short educational conversation for this test.',thumbnailUrl:base+'/images/hero-africa.webp',format:'episode',status:'published',url:'https://example.test/video/'+i}));
+    return route.fulfill({contentType:'application/json',body:JSON.stringify({episodes,shows:[]})});
+   }
+   if(url.href===base+'/fixture/v1/media/audio')return route.fulfill({contentType:'application/json',body:'{"items":[]}'});
+   if(url.origin===new URL(base).origin)return route.continue();
+   return route.abort();
+  });
+  const page=await ctx.newPage();
+  await page.goto(base+'/tv.html',{waitUntil:'domcontentloaded'});
+  await page.locator('#forYouRail[aria-busy="true"]').waitFor();
+  assert.equal(await page.locator('#forYouRail .tv-rec-skeleton').count(),6);
+  assert.match(await page.locator("#tvRecommendationStatus").textContent(),/Loading/);
+  assert.ok(await page.locator('#forYouRail').evaluate(el=>el.getBoundingClientRect().height>100));
+  const before=await page.locator('#tell-my-story').evaluate(el=>el.getBoundingClientRect().top);
+  release();
+  await page.locator('#forYouRail .youth-content-card').first().waitFor();
+  assert.equal(await page.locator('#forYouRail .youth-content-card').count(),6);
+  assert.equal(await page.locator('#forYouRail .tv-rec-skeleton').count(),0);
+  assert.ok(await page.locator('#forYouRail').getAttribute('aria-busy')===null);
+  assert.equal(await page.locator("#tvRecommendationStatus").textContent(),"Showing 6 recommended videos.");
+  const images=await page.locator('#forYouRail img').evaluateAll(els=>els.map(x=>({loading:x.loading,priority:x.fetchPriority})));
+  assert.ok(images.length>=2&&images[0].loading==='eager'&&images[0].priority==='high');
+  assert.equal(await page.locator('#for-you a[href="tv-search.html"]').count(),1);
+  const after=await page.locator('#tell-my-story').evaluate(el=>el.getBoundingClientRect().top);
+  assert.ok(Math.abs(after-before)<230, 'Recommendation loading shifts the next section by '+Math.abs(after-before)+'px at '+width);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  console.log('TV placeholders and prioritized visible cards at '+width+'px; next-section displacement '+Math.round(Math.abs(after-before))+'px.');
+  await ctx.close();
+ }
+}finally{await browser.close();}

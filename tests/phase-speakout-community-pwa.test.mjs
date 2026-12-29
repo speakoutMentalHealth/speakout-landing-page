@@ -17,7 +17,7 @@ test('installable app has stable relative identity, scope, entry, and genuine PN
 });
 test('cache policy is an explicit complete public-only inventory with anonymous verified downloads',()=>{
   const all=[...shell,...learning];assert.equal(new Set(all).size,all.length);
-  assert.ok(shell.includes('community.html'));assert.ok(shell.includes('community-offline.html'));assert.ok(learning.includes('virtual-labs.html'));
+  assert.ok(shell.includes('community.html'));assert.ok(shell.includes('images/logo-256.webp'),'the compact logo is available offline');assert.ok(shell.includes('community-offline.html'));assert.ok(learning.includes('virtual-labs.html'));
   for(const p of all){
     assert.ok(existsSync(resolve(p)),p);assert.doesNotMatch(p,/(?:auth|account|admin|dashboard|credential-passport|book-reader|payments|records|firestore|api|firebase)[./-]/i,p);
     assert.doesNotMatch(p,/^\/|https?:|\?|\.\./);

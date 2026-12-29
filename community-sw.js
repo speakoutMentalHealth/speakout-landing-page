@@ -2,13 +2,13 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v30'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v31'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
   'community.html','community-departments.html','community-campus.html','community-offline.html','community-skills.html','community-school-partners.html','community-digital-inclusion.html','manifest.webmanifest',
   'css/pages/community-app.css','css/pages/community-pwa.css','js/community-app.js','js/community-pwa.js','js/legacy-page-links.js',
-  'images/logo.png','images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp',
+  'images/logo.png','images/logo-256.webp','images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp',
   'images/pwa/icon-192.png','images/pwa/icon-512.png','images/pwa/icon-maskable-512.png','images/pwa/apple-touch-icon.png'
 ]);
 const LEARNING_PATHS = Object.freeze([

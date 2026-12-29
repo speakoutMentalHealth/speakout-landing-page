@@ -20,6 +20,11 @@ on:
       - 'js/account-controls.js'
       - 'css/account-controls.css'
       - 'course-player.html'
+      - 'tv.html'
+      - 'tv-sw.js'
+      - 'js/speakout-tv.js'
+      - 'css/tv/card-clarity.css'
+      - 'tests/tv-first-load-browser.mjs'
       - 'school-without-walls.html'
       - 'campus-tertiary.html'
       - 'community-skills.html'
@@ -112,6 +117,7 @@ jobs:
           node tests/community-ui-browser.mjs
           node tests/community-public-readability-browser.mjs
           node tests/community-public-accessibility-browser.mjs
+          node tests/tv-first-load-browser.mjs
           node tests/community-canonical-journey-browser.mjs
           node tests/community-department-surface-browser.mjs
           node tests/community-entrance-curriculum-browser.mjs
