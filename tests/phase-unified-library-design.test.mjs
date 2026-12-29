@@ -7,7 +7,8 @@ test("every library journey page explicitly opts into the same scoped shell",()=
  for(const path of pages){
   const html=read(path);
   assert.match(html,/<body[^>]*data-so-experience="library"/,path);
-  assert.match(html,/href="css\/pages\/library-unified-experience\.css"/,path);
+  if(path==="library-welcome.html")assert.ok(html.includes('href="css/pages/library-unified-experience.css?v=20261229-nav1"'),path);
+  else assert.match(html,/href="css\/pages\/library-unified-experience\.css"/,path);
  }
  const shell=read("css/pages/library-unified-experience.css");
  assert.match(shell,/@import url\("\.\.\/design-system\.css"\)/);

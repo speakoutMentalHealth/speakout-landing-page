@@ -364,3 +364,6 @@ body.tv-video-subpage .discovery-media-copy strong{line-height:1.4}
   body.tv-video-subpage :is(.search-topic-rail,.search-kind-tabs) button{font-size:.79rem;min-height:37px;padding:7px 12px}
   body.tv-clean #live .live-info-card{padding:14px!important}
 }
+
+/* The video-first series selector has an ID, so pair its text with the dark card surface at matching specificity. */
+.tv-clean #series .original-copy>span{color:#bdcadc}

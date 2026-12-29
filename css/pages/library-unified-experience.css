@@ -113,3 +113,12 @@ body[data-so-experience="library"]{
     padding-inline: 6px;
   }
 }
+
+/* The public library entrance previously split brand, navigation and sign-in across three rows. */
+@media(max-width:650px){
+ body[data-so-experience="library"] .welcome-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding-block:9px}
+ body[data-so-experience="library"] .welcome-header>.welcome-brand{grid-column:1;grid-row:1}
+ body[data-so-experience="library"] .welcome-header>.welcome-account{grid-column:2;grid-row:1;justify-self:end}
+ body[data-so-experience="library"] .welcome-header>nav{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.16fr) minmax(0,1.05fr) minmax(0,1fr);gap:3px;width:100%}
+ body[data-so-experience="library"] .welcome-header>nav a{justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere;padding:4px 2px;line-height:1.2;background:var(--so-ui-surface-soft);font-size:.76rem}
+}
