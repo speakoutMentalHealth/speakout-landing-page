@@ -76,6 +76,10 @@ test('service-worker execution rejects protected and arbitrary query requests an
   assert.equal(run('cacheFor(input)',new Request(scope+'community.html',{method:'POST'})),null);
   assert.equal(run('cacheFor(input)',new Request('https://other.test/community.html')),null);
   assert.equal(run('cacheFor(input)',new Request(scope+'virtual-lab-activity.html?lab=fractions')).url,scope+'virtual-lab-activity.html');
+  const contrastAsset=scope+'css/pages/community-app.css';
+  assert.equal(run('cacheFor(input)',new Request(contrastAsset+'?v=20261229-contrast1')).url,contrastAsset);
+  assert.equal(run('cacheFor(input)',new Request(contrastAsset+'?v=20261229-contrast1&token=x')),null);
+  assert.equal(run('cacheFor(input)',new Request(scope+'community.html?v=20261229-contrast1')),null);
   const version='?v=20261223-course6';
   const releaseAssets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js"];
   for(const path of releaseAssets){

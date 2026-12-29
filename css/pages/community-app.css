@@ -70,8 +70,10 @@ body.low-data .hero-visual,body.low-data .feature-image img,body.low-data .passp
 .journey-department-grid .department-visual+.department-top .tile{display:none}
 .journey-department-grid .department-about summary{display:flex;justify-content:space-between;gap:8px}
 
-/* Unified community entrance: real destinations rather than a second curriculum directory. */
-body[data-community-journey]{--journey-green:#173f3a;--journey-ink:#173c39;--journey-muted:#536b63;--journey-line:#d9e0d6;background:#f5f4ed;color:var(--journey-ink)}
+/* Unified community entrance: this light editorial shell has its own paired palette.
+   Keep these tokens separate from the adaptive breadcrumb/toolkit palette in
+   community-journey-system.css, which can be dark on a light shell. */
+body[data-community-journey]{color-scheme:light;--community-shell-green:#173f3a;--community-shell-ink:#173c39;--community-shell-muted:#536b63;--community-shell-line:#d9e0d6;background:#f5f4ed;color:var(--community-shell-ink)}
 body[data-community-journey] .home-section{gap:16px}
 body[data-community-journey] .hero{background:#153e39;border-radius:22px;min-height:285px;box-shadow:0 12px 30px #163e391a}
 body[data-community-journey] .hero-copy{padding:clamp(22px,3.8vw,45px);gap:12px}
@@ -79,22 +81,22 @@ body[data-community-journey] .hero-copy h2{font-family:Georgia,serif;font-weight
 body[data-community-journey] .hero-copy p:not(.hero-kicker){font-size:1rem;color:#e7f1e9;line-height:1.5}
 body[data-community-journey] .hero-kicker{color:#edca92}
 body[data-community-journey] .hero-button{background:#eed096;color:#173e39}
-body[data-community-journey] .section-top h1{color:var(--journey-ink)}
-body[data-community-journey] .section-top h2,.as-other h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.025em;font-size:clamp(1.5rem,3vw,2.2rem);color:var(--journey-ink)}
-body[data-community-journey] .feature{border:1px solid var(--journey-line);border-radius:16px;box-shadow:0 6px 16px #193e3710;min-width:0}
+body[data-community-journey] .section-top h1{color:var(--community-shell-ink)}
+body[data-community-journey] .section-top h2,.as-other h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.025em;font-size:clamp(1.5rem,3vw,2.2rem);color:var(--community-shell-ink)}
+body[data-community-journey] .feature{border:1px solid var(--community-shell-line);border-radius:16px;box-shadow:0 6px 16px #193e3710;min-width:0}
 body[data-community-journey] .feature-image{height:clamp(105px,14vw,180px)}
 body[data-community-journey] .feature-copy{gap:5px}
-body[data-community-journey] .feature-copy h3{color:var(--journey-ink);font-weight:750;font-size:1.08rem;line-height:1.22}
-body[data-community-journey] .feature-copy p{color:var(--journey-muted);font-size:.88rem;line-height:1.4}
+body[data-community-journey] .feature-copy h3{color:var(--community-shell-ink);font-weight:750;font-size:1.08rem;line-height:1.22}
+body[data-community-journey] .feature-copy p{color:var(--community-shell-muted);font-size:.88rem;line-height:1.4}
 body[data-community-journey] .feature-link,body[data-community-journey] .inline-link{color:#216557}
 .as-quick{margin:0 0 4px}
 .as-quick a{display:inline-flex;align-items:center;min-height:44px;gap:8px;color:#216557;font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .as-other{display:grid;gap:12px;margin:4px 0}
 .as-other h2{margin:5px 0}
 .as-places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.as-place{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:92px;padding:17px 18px;border:1px solid var(--journey-line,#d9e0d6);border-radius:13px;color:var(--journey-ink,#173c39);background:white;min-width:0;text-decoration:none}
+.as-place{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:92px;padding:17px 18px;border:1px solid var(--community-shell-line,#d9e0d6);border-radius:13px;color:var(--community-shell-ink,#173c39);background:white;min-width:0;text-decoration:none}
 .as-place h3{font-size:1rem;line-height:1.3;color:inherit;margin:0 0 5px}
-.as-place p{font-size:.87rem;line-height:1.4;color:var(--journey-muted,#536b63);margin:0}
+.as-place p{font-size:.87rem;line-height:1.4;color:var(--community-shell-muted,#536b63);margin:0}
 .as-place>span{font-weight:750;font-size:1.25rem;color:#216557;flex:none}
 .as-place:hover,.as-place:focus-visible{border-color:#528779;box-shadow:0 4px 12px #173e3915}
 .as-destination{display:grid;gap:22px;width:100%;max-width:1060px;justify-self:center}
@@ -123,3 +125,24 @@ body[data-community-journey].low-data .feature-image{height:6px;background:#8ca9
 }
 @media(max-width:500px){.as-places{grid-template-columns:1fr}.as-destination{gap:16px}}
 @media(prefers-reduced-motion:reduce){.as-place{transition:none}}
+
+/* Keep focused destinations clear of the bottom mobile navigation. */
+@media(max-width:780px){html:has(body[data-community-page]){scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))}}
+
+/* The earlier two-column override was more specific than the small-phone
+   fallback. Keep long names readable even at 320px and with text zoom. */
+body[data-community-journey] .feature-copy :is(h3,p),body[data-community-journey] .as-place :is(h3,p){overflow-wrap:anywhere}
+@media(max-width:780px){
+ body[data-community-journey] .feature-copy p{font-size:.875rem;line-height:1.45}
+}
+@media(max-width:355px){
+ body[data-community-journey] .feature-grid{grid-template-columns:minmax(0,1fr)}
+ body[data-community-journey] .feature{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:stretch}
+ body[data-community-journey] .feature-image{height:100%;min-height:112px}
+ body[data-community-journey] .feature-copy{padding:12px}
+ body[data-community-journey].low-data .feature{grid-template-columns:minmax(0,1fr)}
+ body[data-community-journey].low-data .feature-image{min-height:0;height:6px}
+ .topbar{padding-inline:10px}
+ .topbar .mobile-brand img{width:34px;height:34px}
+ .topbar .mobile-brand strong{font-size:1.2rem}
+}

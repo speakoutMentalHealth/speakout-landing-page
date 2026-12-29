@@ -118,7 +118,7 @@ button,input,select,textarea{font:inherit}
 
 .brand small{
   display:block;
-  color:#d98200;
+  color:#905000;
   font-size:.48rem;
   font-weight:900;
   text-transform:uppercase;
@@ -675,7 +675,7 @@ textarea{
   right:16px;
   bottom:16px;
   z-index:999;
-  background:#25d366;
+  background:#12783e;
   color:#fff;
   padding:11px 16px;
   border-radius:999px;

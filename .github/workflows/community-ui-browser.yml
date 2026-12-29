@@ -3,6 +3,13 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'speakhub.html'
+      - 'css/home-v4.css'
+      - 'css/speakout-main.css'
+      - 'css/action-pages-extra.css'
+      - 'pages/contact.html'
+      - 'community-sw.js'
+      - 'tests/community-public-readability-browser.mjs'
       - 'school-without-walls.html'
       - 'campus-tertiary.html'
       - 'community-skills.html'
@@ -93,6 +100,7 @@ jobs:
           done
           node tests/independent-navigation-browser.mjs
           node tests/community-ui-browser.mjs
+          node tests/community-public-readability-browser.mjs
           node tests/community-canonical-journey-browser.mjs
           node tests/community-department-surface-browser.mjs
           node tests/community-entrance-curriculum-browser.mjs
