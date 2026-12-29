@@ -562,8 +562,10 @@ async function verifyCertificatePublicly(browser) {
 
 async function logoutAndRecover(page) {
   await page.goto(`${baseUrl}/student-dashboard.html`, { waitUntil: "domcontentloaded" });
-  await page.locator("#logoutBtn").waitFor({ timeout: 30000 });
-  await page.locator("#logoutBtn").click();
+  const sharedLogout = page.getByRole("navigation",{name:"Account",exact:true}).getByRole("button",{name:"Logout",exact:true});
+  await sharedLogout.waitFor({timeout:30000});
+  assert.equal(await page.locator("#logoutBtn").isVisible(),false,"legacy action must not duplicate shared logout");
+  await sharedLogout.click();
   await waitForPath(page, "auth.html");
   await page.locator("#loginMsg").getByText("You have been logged out successfully.", { exact: true }).waitFor({ timeout: 30000 });
 
@@ -618,7 +620,7 @@ async function logoutAndRecover(page) {
   });
   assert.equal(replay.status, 400, "Consumed reset code was accepted again");
   await browserLogin(page, recoveredPassword);
-  await page.locator("#logoutBtn").waitFor({ timeout: 30000 });
+  await page.getByRole("navigation",{name:"Account",exact:true}).getByRole("button",{name:"Logout",exact:true}).waitFor({timeout:30000});
   await page.screenshot({ path: `${artifactsDir}/recovered-learner-dashboard.png`, fullPage: true });
 }
 
