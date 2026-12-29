@@ -36,11 +36,15 @@
   // Do not fetch optional images before reading that preference.
   const preferenceKey='speakout-community-low-data';
   const photos=[...document.querySelectorAll('img[data-community-photo]')];
+  // An explicit photo request overrides device data saving for this page only.
+  let showOnThisPage=false;
   function readPreference(){
-    try{const value=localStorage.getItem(preferenceKey);return value===null?Boolean(navigator.connection?.saveData):value==='1';}catch{return false;}
+    const deviceSaving=!showOnThisPage && Boolean(navigator.connection?.saveData);
+    try{return localStorage.getItem(preferenceKey)==='1'||deviceSaving;}catch{return deviceSaving;}
   }
   function savePreference(enabled){
-    try{localStorage.setItem(preferenceKey,enabled?'1':'0');}catch{/* storage may be disabled */}
+    showOnThisPage=!enabled;
+    try{if(enabled)localStorage.setItem(preferenceKey,'1');else localStorage.removeItem(preferenceKey);}catch{/* storage may be disabled */}
   }
   function applyLowData(enabled){
     document.body.classList.toggle('low-data',enabled);
