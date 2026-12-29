@@ -4494,7 +4494,7 @@ async function accountEmail(env,uid,kind,options={}){
   return {status:"unavailable"};
  }
 }
-async function route(request, env, path, data) {
+async function route(request, env, path, data, ctx) {
   if(path==="/v1/school-commercial"){
     const enabled=env.FIREBASE_PROJECT_ID==="speakout-portal-staging"||env.SCHOOL_COMMERCIAL_ENABLED==="true";
     if(!enabled)return schoolCommercialRoute({enabled:false,data});
@@ -4872,7 +4872,8 @@ async function route(request, env, path, data) {
       user,action:path.slice("/v1/admin/approval-alerts/".length),data,env,
       get:documentPath=>getDocument(env,documentPath),
       transaction:operation=>runTransaction(env,operation),
-      query:structuredQuery=>approvalAlertIdentifiers(env,structuredQuery)
+      query:structuredQuery=>approvalAlertIdentifiers(env,structuredQuery),
+      retain:promise=>ctx?.waitUntil(promise.catch(()=>{}))
     });
   }
 
@@ -5961,7 +5962,7 @@ export default {
     ctx.waitUntil(refreshStoredYouTubeMetadata(env, "maintenance-cron", METADATA_REFRESH_BATCH_SIZE)
       .catch(()=>console.error("TV metadata maintenance unavailable.")));
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
@@ -6014,7 +6015,7 @@ export default {
         const form = await request.formData();
         data = Object.fromEntries(form.entries());
       }
-      const result = await route(request, env, path, data);
+      const result = await route(request, env, path, data, ctx);
       if (result instanceof Response) {
         const responseHeaders = new Headers(result.headers);
         Object.entries(headers).forEach(([key, value]) => responseHeaders.set(key, value));

@@ -8,6 +8,7 @@ export const APPROVAL_ALERT_SUMMARY_TTL=30*60*1000;
 const RECIPIENT_CAP=2, DIGEST_INTERVAL=6*HOUR, REMINDER_INTERVAL=DAY, MAX_ATTEMPTS=4;
 const REGISTRY="adminApprovalAlertRecipients/registry";
 const SUMMARY_CACHE="adminApprovalAlertRecipients/queueSummary";
+export const APPROVAL_ALERT_CACHE_VERSION=2;
 const preferencePath=uid=>"adminApprovalAlertPreferences/"+uid;
 const validUid=uid=>typeof uid==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(uid);
 const normalizeEmail=value=>String(value||"").trim().toLowerCase();
@@ -126,7 +127,7 @@ function publicSnapshot(snapshot){
 // isolates. A failed/crashed scan cannot cause an immediate retry storm. Counts only;
 // request names and fingerprints never enter the dashboard cache.
 function cachedSummary(doc,t){
- if(doc?.version!==1||!Number.isFinite(doc.reservedAt)||doc.reservedAt>t||t-doc.reservedAt>=APPROVAL_ALERT_SUMMARY_TTL)return null;
+ if(doc?.version!==APPROVAL_ALERT_CACHE_VERSION||!Number.isFinite(doc.reservedAt)||doc.reservedAt>t||t-doc.reservedAt>=APPROVAL_ALERT_SUMMARY_TTL)return null;
  const rows=APPROVAL_ALERT_QUEUES.map(({key})=>{
   const row=doc.counts?.[key];
   if(!row||!Number.isSafeInteger(row.count)||row.count<0||row.count>APPROVAL_ALERT_SAMPLE)return {key,unavailable:true};
@@ -143,7 +144,7 @@ export async function readBoundedApprovalSummary({get,transaction,query,now=Date
  const reservation=await transaction(async tx=>{
   const t=now(),existing=cachedSummary(await tx.get(SUMMARY_CACHE),t);
   if(existing)return {cached:existing};
-  tx.set(SUMMARY_CACHE,{version:1,reservedAt:t,state:"scanning",lease});
+  tx.set(SUMMARY_CACHE,{version:APPROVAL_ALERT_CACHE_VERSION,reservedAt:t,state:"scanning",lease});
   return {reservedAt:t};
  });
  if(reservation.cached)return reservation.cached;
@@ -151,15 +152,19 @@ export async function readBoundedApprovalSummary({get,transaction,query,now=Date
  const counts=Object.fromEntries(snapshot.rows.map(row=>[row.key,row.unavailable?{}:{count:row.count,atLeast:row.atLeast}]));
  await transaction(async tx=>{
   const current=await tx.get(SUMMARY_CACHE);
-  if(current?.lease===lease)tx.set(SUMMARY_CACHE,{version:1,reservedAt:reservation.reservedAt,state:"complete",checkedAt:snapshot.checkedAt,counts});
+  if(current?.lease===lease)tx.set(SUMMARY_CACHE,{version:APPROVAL_ALERT_CACHE_VERSION,reservedAt:reservation.reservedAt,state:"complete",checkedAt:snapshot.checkedAt,counts});
  });
  return {...publicSnapshot(snapshot),cached:false,refreshInProgress:false,nextCheckAt:iso(reservation.reservedAt+APPROVAL_ALERT_SUMMARY_TTL)};
 }
-export async function approvalAlertsRoute({user,action,data={},env,get,transaction,query,now=Date.now}){
+export async function approvalAlertsRoute({user,action,data={},env,get,transaction,query,now=Date.now,retain=()=>{}}){
  requireApprovalAlertActor(user);
  const available=approvalAlertEmailAvailable(env);
  if(action==="summary"){
-  const [snapshot,preference]=await Promise.all([readBoundedApprovalSummary({get,transaction,query,now}),get(preferencePath(user.uid))]);
+  // Retain the complete authenticated scan promise before awaiting it: a browser
+  // navigation or closed tab must not strand the shared 30-minute reservation.
+  const summary=readBoundedApprovalSummary({get,transaction,query,now});
+  retain(summary);
+  const [snapshot,preference]=await Promise.all([summary,get(preferencePath(user.uid))]);
   return { ...snapshot,preference:publicPreference(preference,user,available,now())};
  }
  if(action!=="preference")fail("Unknown approval alert operation.",404);

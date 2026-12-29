@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {
- APPROVAL_ALERT_QUEUES,APPROVAL_ALERT_SAMPLE,APPROVAL_ALERT_CHECK_CRON,APPROVAL_ALERT_SUMMARY_TTL,
+ APPROVAL_ALERT_QUEUES,APPROVAL_ALERT_SAMPLE,APPROVAL_ALERT_CHECK_CRON,APPROVAL_ALERT_SUMMARY_TTL,APPROVAL_ALERT_CACHE_VERSION,
  approvalAlertQuery,approvalAlertEmailAvailable,approvalAlertsRoute,
  deliverApprovalDigest,readApprovalAlertSnapshot,runApprovalAlertDigest
 } from "../workers/platform-api/src/approval-alerts.js";
@@ -34,7 +34,7 @@ function fixture(){
  };
  const send=async data=>{sent.push(data);return sender(data);};
  const uuid=()=>"digest-"+(++n);
- const route=(action,data={},user=actor(),config=env)=>approvalAlertsRoute({action,data,user,env:config,get,query,transaction,now});
+ const route=(action,data={},user=actor(),config=env,retain)=>approvalAlertsRoute({action,data,user,env:config,get,query,transaction,now,retain});
  const run=(config=env)=>runApprovalAlertDigest({env:config,get,query,transaction,send,now,uuid});
  const snap=()=>readApprovalAlertSnapshot({query,now});
  const deliver=async snapshot=>deliverApprovalDigest({uid:"central",snapshot:snapshot||await snap(),get,transaction,send,now,uuid});
@@ -102,9 +102,17 @@ test("shared dashboard budget reserves a single scan, stores only aggregate coun
  assert.equal((await f.route("summary")).lowerBound,1);assert.equal(f.queryCalls(),20);
  f.advance(1);assert.equal((await f.route("summary")).lowerBound,0);assert.equal(f.queryCalls(),40);
 });
+test("authenticated summary retains the full reserved scan independently of the browser response",async()=>{
+ const f=fixture(),retained=[];
+ await assert.rejects(f.route("summary",{},actor(profile("student")),env,p=>retained.push(p)),{status:403});
+ assert.equal(retained.length,0);
+ const result=await f.route("summary",{},actor(),env,p=>retained.push(p));
+ assert.equal(retained.length,1);assert.equal((await retained[0]).checkedAt,result.checkedAt);
+ assert.equal((await f.get("adminApprovalAlertRecipients/queueSummary")).state,"complete");
+});
 test("in-progress or abandoned dashboard reservation cannot appear as an all-clear or cause duplicate reads",async()=>{
  const f=fixture(),path="adminApprovalAlertRecipients/queueSummary";
- f.set(path,{version:1,reservedAt:f.now(),state:"scanning",lease:"synthetic"});
+ f.set(path,{version:APPROVAL_ALERT_CACHE_VERSION,reservedAt:f.now(),state:"scanning",lease:"synthetic"});
  const active=await f.route("summary");assert.equal(active.refreshInProgress,true);assert.equal(active.checkedAt,null);
  assert.equal(active.incomplete,true);assert.equal(f.queryCalls(),0);
  f.advance(100000);const stale=await f.route("summary");

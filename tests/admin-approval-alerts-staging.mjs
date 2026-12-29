@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {randomBytes} from "node:crypto";
 import {initializeApp,applicationDefault,deleteApp} from "firebase-admin/app";
 import {getFirestore,FieldPath} from "firebase-admin/firestore";
-import {APPROVAL_ALERT_QUEUES} from "../workers/platform-api/src/approval-alerts.js";
+import {APPROVAL_ALERT_QUEUES,APPROVAL_ALERT_CACHE_VERSION} from "../workers/platform-api/src/approval-alerts.js";
 import {chromium} from "playwright";
 if(process.env.SPEAKOUT_APPROVAL_ALERT_STAGING_TEST!=="1")throw Error("Use only the approved staging acceptance job.");
 const projectId="speakout-portal-staging";
@@ -66,7 +66,23 @@ try{
  const actual=await responsePromise;
  assert.equal(actual.status(),200,"Central queue API denied");
  assert.match(actual.headers()["cache-control"]||"",/no-store/);
- const summary=await actual.json();
+ let summary=await actual.json();
+ // A dashboard opened by the earlier approval matrix may have already reserved
+ // the scan. Wait briefly for its retained completion; these requests use the
+ // existing shared reservation and cannot create a fresh scan within 30m.
+ for(let i=0;summary.refreshInProgress&&i<3;i++){
+  await new Promise(resolve=>setTimeout(resolve,2000));
+  const refreshed=await probe("summary");assert.equal(refreshed.status,200);
+  summary=await refreshed.json();
+ }
+ const cache=await db.doc("adminApprovalAlertRecipients/queueSummary").get();
+ const aggregate=cache.data()||{};
+ console.log("Shared staging summary state:",aggregate.state||"missing","cache version:",aggregate.version||0,"has completion timestamp:",Number.isFinite(aggregate.checkedAt));
+ assert.equal(aggregate.version,APPROVAL_ALERT_CACHE_VERSION);
+ if(aggregate.state==="complete"){
+  assert.equal(Object.keys(aggregate.counts||{}).length,20);
+  for(const row of Object.values(aggregate.counts))assert.ok(Object.keys(row).every(key=>["count","atLeast"].includes(key)));
+ }
  assert.equal(summary.queues.length,20);
  if(summary.incomplete){
   const missing=summary.queues.filter(q=>q.count===null).map(q=>q.key);
@@ -84,6 +100,7 @@ try{
   }
  }
  assert.equal(summary.incomplete,false,"A monitored actual staging query was unavailable");
+ assert.equal(aggregate.state,"complete","The retained scan did not persist the aggregate");
  assert.equal(summary.preference.emailAvailable,false);
  assert.doesNotMatch(JSON.stringify(summary),/fingerprints|@example\.test|receipt|providerMessageId/);
  await page.locator("#approval-alerts").waitFor({state:"visible",timeout:30000});
