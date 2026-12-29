@@ -1,4 +1,5 @@
-/** Read-only native adapter for the existing Cloudflare Worker, restricted to staging. */
+/** Fixed-origin read-only native adapter for the existing Cloudflare Worker. */
+import {dashboardOrigin} from './native-environment.ts';
 export const STAGING_API = 'https://speakout-platform-api-staging.speakout-platform-api.workers.dev';
 export const LEARNING_DASHBOARD_PATH = '/v1/learning/dashboard';
 import {projectDashboard, type Dashboard} from './passport-model.js';
@@ -29,7 +30,8 @@ export function statusMessage(status: number): string {
 export async function readDashboard(
   tokenProvider: () => Promise<string>,
   uid: string,
-  request: typeof fetch = fetch
+  request: typeof fetch = fetch,
+  environment: 'staging'|'production-candidate' = 'staging'
 ): Promise<Dashboard> {
   if (!uid) throw new PlatformError('Sign in first.', 401);
   const token = await tokenProvider();
@@ -39,7 +41,7 @@ export async function readDashboard(
   try {
     let response: Response;
     try {
-      response = await request(STAGING_API + LEARNING_DASHBOARD_PATH, {
+      response = await request(dashboardOrigin(environment) + LEARNING_DASHBOARD_PATH, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: '{}',

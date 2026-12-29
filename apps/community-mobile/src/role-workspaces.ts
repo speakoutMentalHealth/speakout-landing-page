@@ -34,6 +34,12 @@ export function stagingWorkspaceURL(role: Role): string {
   return STAGING_WEB_ORIGIN+'/'+ROLE_WORKSPACES[role].path;
 }
 
+/** Fixed production browser route; no identity or token is transferred. */
+export function productionWorkspaceURL(role: Role): string {
+  if (!Object.hasOwn(ROLE_WORKSPACES,role)) throw new Error('Unknown workspace.');
+  return 'https://speakoutmentalhealth.org/'+ROLE_WORKSPACES[role].path;
+}
+
 /** Preserve the existing student-only device record pilot. Other roles never query records. */
 export async function resolveStageWorkspace<T>(readRole: () => Promise<Workspace>, readOwnLearning: () => Promise<T>): Promise<{workspace: Workspace; dashboard: T|null}> {
   const workspace = await readRole();
