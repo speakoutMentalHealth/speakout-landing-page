@@ -93,7 +93,8 @@ test("curator refreshes stored YouTube metadata before the 30-day policy window"
   assert.match(worker,/metadataExpired[^\n]+30\*24\*60\*60\*1000/u);
   assert.match(worker,/status: "unavailable"/u);
   assert.match(worker,/status: "hidden"/u);
-  assert.deepEqual(production.triggers.crons,["17 2 * * *"]);
+  assert.deepEqual(production.triggers.crons,["17 2 * * *","0 * * * *"]);
+  assert.equal(production.vars.APPROVAL_ALERT_EMAIL_ENABLED,"false");
 });
 
 test("curator refresh preserves editor-owned display metadata after TV Studio edits",()=>{
