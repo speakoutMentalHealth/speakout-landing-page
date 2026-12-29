@@ -35,11 +35,15 @@ function lesson(){
   E(panel,'b',early?'Play and notice':'Think it through');
   E(panel,'p',extra);
  }
- let b=E(a,'article');E(b,'b',early?'Show together':'Worked example');E(b,'p',u.example);
- E(a,'h3',early?'Invite a response':'Try without looking back');E(a,'p',u.practice);
+ const apply=u.stage==='Apply';
+ let b=E(a,'article');
+ E(b,'b',apply?'Application case':early?'Show together':'Worked example');
+ E(b,'p',apply?u.practice:u.id==='weekly-p3-t3-l-w5'?'“I found the map,” said Fola. The comma belongs inside the closing speech mark.':u.example);
+ E(a,'h3',early?'Invite a response':'Try without looking back');
+ E(a,'p',apply?(early?'Let the child show a response before you give a clue. Try again with a familiar object or gesture.':'Solve the case above. Explain which details guided your decision. Change one condition and describe how your answer would change.'):u.practice);
  if(!early){let x=E(a,'textarea');x.setAttribute('aria-label','Practice response');x.placeholder='Show your steps or explain your reasoning.'}
  reveal(a,early?'Adult guide':'Compare with the model',u.answer);E(a,'p',u.activity);
- if(c.paper.length){let other=c.units[week%2?week-1:week+1];reveal(a,week%2?'Revisit the first example':'Apply the idea',other.practice);reveal(a,'Check the paired task',other.answer)}
+ if(c.paper.length){btn(a,apply?'Review the concept':'Try the application case',()=>{week+=apply?-1:1;lesson();window.scrollTo(0,0)})}
  else if(week>0)reveal(a,'Recall last week',c.units[week-1].practice+' — '+c.units[week-1].answer);
  const more=extend(c,week);
  const lab=E(v,'section');E(lab,'h3',more.title);
