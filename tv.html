@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/tv/video-first.css?v=17">
 <link rel="stylesheet" href="css/tv/dark-readable.css?v=19">
 <link rel="stylesheet" href="css/account-controls.css?v=19">
-<link rel="stylesheet" href="css/tv/card-clarity.css?v=20">
+<link rel="stylesheet" href="css/tv/card-clarity.css?v=21">
 
 <link rel="dns-prefetch" href="//www.youtube-nocookie.com"><link rel="dns-prefetch" href="//open.spotify.com">
 <link rel="canonical" href="https://speakoutmentalhealth.org/tv.html">
@@ -38,7 +38,7 @@
 <a class="tv-skip-link" href="#mainContent">Skip to content</a>
 <header class="ios-topbar youth-topbar">
   <div class="tv-container ios-topbar-inner">
-    <a class="ios-brand" href="tv.html" aria-label="SpeakOut TV home"><img src="images/logo.png" width="36" height="36" alt=""><span class="ios-brand-wordmark">SpeakOut <b>TV</b></span></a>
+    <a class="ios-brand" href="tv.html" aria-label="SpeakOut TV home"><img src="images/logo-256.webp" width="36" height="36" alt=""><span class="ios-brand-wordmark">SpeakOut <b>TV</b></span></a>
     <form class="tv-search-form" role="search" method="get" action="tv-search.html">
       <label class="sr-only" for="tvSearchQuery">Search SpeakOut TV</label>
       <input id="tvSearchQuery" type="search" name="q" placeholder="Search videos, voices and topics" autocomplete="off">
@@ -75,7 +75,7 @@
     <div><span>DISCOVER</span><h2>Recommended videos</h2><p id="forYouSub">Videos selected for discovery and everyday life.</p></div>
     <a href="tv-search.html">Browse all</a>
   </div>
-  <div class="content-rail" id="forYouRail"></div><p id="tvCatalogueNotice" class="so-media-notice" role="status" hidden></p>
+  <p class="sr-only" id="tvRecommendationStatus" role="status">Loading recommended videos.</p><noscript><style>#forYouRail{display:none!important}</style><p>Enable JavaScript to view recommended videos.</p></noscript><div class="content-rail" id="forYouRail" aria-busy="true" aria-label="Recommended videos"><div class="tv-rec-skeleton" aria-hidden="true"><span class="tv-rec-thumb"></span><span></span><span></span></div><div class="tv-rec-skeleton" aria-hidden="true"><span class="tv-rec-thumb"></span><span></span><span></span></div><div class="tv-rec-skeleton" aria-hidden="true"><span class="tv-rec-thumb"></span><span></span><span></span></div><div class="tv-rec-skeleton" aria-hidden="true"><span class="tv-rec-thumb"></span><span></span><span></span></div><div class="tv-rec-skeleton" aria-hidden="true"><span class="tv-rec-thumb"></span><span></span><span></span></div><div class="tv-rec-skeleton" aria-hidden="true"><span class="tv-rec-thumb"></span><span></span><span></span></div></div><p id="tvCatalogueNotice" class="so-media-notice" role="status" hidden></p>
 </section>
 
 <section class="tv-container youth-section home-only" id="tell-my-story" aria-labelledby="tmsHomeTitle">
@@ -412,7 +412,7 @@ html.tv-immersive-active,body.tv-immersive-active{overflow:hidden!important;over
 #liveCinemaShell.tv-immersive #livePlayer iframe{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;border:0!important}
 #liveCinemaShell.tv-immersive .live-info-card{display:none!important}
 </style>
-<script type="module" src="js/speakout-tv.js?v=18"></script>
+<script type="module" src="js/speakout-tv.js?v=19"></script>
 <script>
 (function(){
 const shell=document.getElementById("liveCinemaShell"),theater=document.getElementById("liveTheaterButton"),full=document.getElementById("liveFullscreenButton");

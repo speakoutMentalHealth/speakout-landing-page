@@ -44,7 +44,7 @@ test("all video routes load card clarity after the base and dark theme",()=>{
   const paths=["tv.html","tv-search.html","watch.html","show.html","radio.html","pages/tell-my-story.html"];
   for(const path of paths){
     const html=read(path);
-    assert.match(html,/card-clarity\.css\?v=20/);
+    assert.match(html,path==="tv.html"?/card-clarity\.css\?v=21/:/card-clarity\.css\?v=20/);
     assert.ok(html.indexOf("card-clarity.css")>html.indexOf("dark-readable.css"),path);
     assert.match(html,/account-controls\.js/);
   }
@@ -52,7 +52,7 @@ test("all video routes load card clarity after the base and dark theme",()=>{
 
 test("TV service worker caches card stylesheet without claiming other applications",()=>{
   const sw=read("tv-sw.js");
-  assert.match(sw,/speakout-tv-v21/);
+  assert.match(sw,/speakout-tv-v22/);
   assert.match(sw,/\.\/css\/tv\/card-clarity\.css/);
   assert.match(sw,/TV_PATHS\.has\(url\.pathname\)/);
   assert.match(sw,/key\.startsWith\("speakout-tv-"\)/);

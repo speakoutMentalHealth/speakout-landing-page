@@ -269,3 +269,10 @@ body.tv-clean .content-save{min-width:44px;min-height:44px;width:44px;height:44p
 body.tv-clean .feature-btn{min-height:48px;border-radius:15px}
 body.tv-clean .youth-section-head a{display:inline-flex;align-items:center;min-height:44px}
 @media(prefers-reduced-motion:reduce){body.tv-clean *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Reserve the first catalogue grid before asynchronous data arrives. No fake
+   links or playback affordances while loading. Real cards keep the same copy rhythm. */
+body.tv-clean #forYouRail .tv-rec-skeleton{display:grid;align-content:start;gap:8px;padding:10px;border:1px solid var(--tv-card-border,#435672);border-radius:12px;background:var(--tv-card-bg,#172336);min-width:0}
+body.tv-clean #forYouRail .tv-rec-skeleton>span{display:block;height:12px;width:85%;border-radius:5px;background:#34465d}
+body.tv-clean #forYouRail .tv-rec-skeleton>span:last-child{width:65%;margin-bottom:32px}
+body.tv-clean #forYouRail .tv-rec-skeleton .tv-rec-thumb{height:auto;width:100%;aspect-ratio:16/9;border-radius:10px}

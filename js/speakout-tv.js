@@ -89,14 +89,15 @@ const learningCategoryLabel=value=>({
  research_academic:"RESEARCH & ACADEMIC",career_skills:"CAREER SKILLS",personal_development:"PERSONAL DEVELOPMENT",
  psychology:"PSYCHOLOGY",history_culture:"HISTORY & CULTURE",general:"GENERAL LEARNING"
 }[String(value||"general").toLowerCase()]||"GENERAL LEARNING");
-function contentCard(x){
+function contentCard(x, options=null){
  const img=imageFor(x),saved=isSaved(x.id);
+ const eager=options?.eager===true, priority=options?.priority===true;
  const source=x.sourceType==="youtube-curated"&&x.sourceChannelTitle?'<span class="tv-source-attribution">YouTube · '+esc(x.sourceChannelTitle)+'</span>':"";
  const learning=String(x.learningType||"standard").toLowerCase();
  const category=learningCategoryLabel(x.learningCategory);
  const regional=["nigeria","africa"].includes(String(x.regionFocus||"").toLowerCase())?" · "+String(x.regionFocus).toUpperCase():"";
  const label=learning==="course"?"CRASH COURSE · "+category+regional:learning==="audiobook"?"BOOK / AUDIOBOOK · "+category+regional:(x.show||"SpeakOut TV");
- return '<div class="youth-content-card" data-episode-id="'+esc(x.id)+'"><button class="content-save'+(saved?' is-saved':'')+'" type="button" data-save-id="'+esc(x.id)+'" aria-label="'+(saved?'Remove from saved':'Save for later')+'">'+(saved?'✓':'＋')+'</button><button class="youth-content-open" type="button" data-episode-open="'+esc(x.id)+'"><div class="youth-content-thumb '+artClass(x)+'">'+(img?'<img src="'+esc(img)+'" alt="" width="320" height="180" loading="lazy" decoding="async" fetchpriority="low">':artFallback(x))+artOverlay(x)+source+'</div><small>'+esc(label)+'</small><strong>'+esc(x.title||"SpeakOut TV")+'</strong><p>'+esc(x.description||"Watch on SpeakOut TV.")+'</p></button></div>';
+ return '<div class="youth-content-card" data-episode-id="'+esc(x.id)+'"><button class="content-save'+(saved?' is-saved':'')+'" type="button" data-save-id="'+esc(x.id)+'" aria-label="'+(saved?'Remove from saved':'Save for later')+'">'+(saved?'✓':'＋')+'</button><button class="youth-content-open" type="button" data-episode-open="'+esc(x.id)+'"><div class="youth-content-thumb '+artClass(x)+'">'+(img?'<img src="'+esc(img)+'" alt="" width="320" height="180" loading="'+(eager?"eager":"lazy")+'" decoding="async" fetchpriority="'+(priority?"high":eager?"auto":"low")+'">':artFallback(x))+artOverlay(x)+source+'</div><small>'+esc(label)+'</small><strong>'+esc(x.title||"SpeakOut TV")+'</strong><p>'+esc(x.description||"Watch on SpeakOut TV.")+'</p></button></div>';
 }
 function episodeCard(x){
  const img=imageFor(x);
@@ -230,7 +231,7 @@ function pickSomething(){
  if(item)playEpisode(item,true);
 }
 
-let regularEpisodes=[],currentEpisode=null;
+let regularEpisodes=[],currentEpisode=null,tvRecommendationsLoaded=false;
 const shelfKey="speakout-tv-shelf-v1";
 function readShelf(){try{const raw=JSON.parse(localStorage.getItem(shelfKey)||"{}");return {recent:Array.isArray(raw.recent)?raw.recent:[],saved:Array.isArray(raw.saved)?raw.saved:[]}}catch{return {recent:[],saved:[]}}}
 function writeShelf(data){try{localStorage.setItem(shelfKey,JSON.stringify({recent:data.recent.slice(0,8),saved:data.saved.slice(0,24)}))}catch{}}
@@ -259,11 +260,15 @@ function playEpisode(item,autoplay=true){
  showView("watch",{push:true});
 }
 function renderForYou(topic="all"){
+ if(!tvRecommendationsLoaded)return;
  const homePool=regularEpisodes.filter(discoveryEligible);
  let picks=homePool.filter(x=>topicMatch(x,topic));
  if(!picks.length)picks=homePool;
- picks=diverseItems(picks,12);
- $("#forYouRail").innerHTML=picks.map(contentCard).join("")||'<div class="ios-audio-empty">More SpeakOut content is coming.</div>';
+ picks=diverseItems(picks,6);
+ $("#forYouRail").innerHTML=picks.map((item,index)=>contentCard(item,{eager:index<4,priority:index<2})).join("")||'<div class="ios-audio-empty">More SpeakOut content is coming.</div>';
+ $("#forYouRail").removeAttribute("aria-busy");
+ const recommendationStatus=$("#tvRecommendationStatus");
+ if(recommendationStatus)recommendationStatus.textContent=picks.length?"Showing "+picks.length+" recommended videos.":"No recommended videos available.";
  $("#forYouSub").textContent=topic==="all"?"A mix of stories, conversations and ideas worth your time.":"Showing content connected to what you picked for this visit.";
 }
 
@@ -499,6 +504,7 @@ async function load(){
  renderLiveExperience(episodes);
 
  regularEpisodes=episodes.filter(x=>String(x.format||x.type||"").toLowerCase()!=="live");
+ tvRecommendationsLoaded=true;
  const homeEpisodes=regularEpisodes.filter(discoveryEligible);
  renderDailyProgramming();
  renderFresh();
