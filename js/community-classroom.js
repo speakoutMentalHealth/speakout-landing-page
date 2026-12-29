@@ -407,7 +407,24 @@ const mathsOpeners={
     "A negative product requires opposite signs. Choose −4 and 3 because their sum is −1. Expanding (x − 4)(x + 3) confirms both the middle term and the constant."
   ]
 };
+let nurseryBook, nurseryRequest;
 function lesson(){
+ if(grade==='Nursery 1' && Number(state.term)===1 && !nurseryBook){
+   const slot=el('p','Opening your picture lesson…');
+   view.append(slot);
+   nurseryRequest??=import('./nursery-one-first-term.js?v=1').then(module=>module.default);
+   nurseryRequest.then(book=>{
+     nurseryBook=book;
+     if(slot.isConnected && !lifecycle.signal.aborted){slot.remove();showLesson();}
+   },()=>{
+     nurseryRequest=null;
+     if(slot.isConnected && !lifecycle.signal.aborted){slot.remove();showLesson();}
+   });
+   return;
+ }
+ showLesson();
+}
+function showLesson(){
  const units=getUnits(state),item=units[state.index];if(!item){term();return;}
  const extra=mathsOpeners[item.id];
  const names=['Learn','Example','Try it','Finish'];
@@ -426,6 +443,7 @@ function lesson(){
  outline.append(outlineContent);layout.append(outline,workspace);view.append(layout);
  const steps=el('ol','','learner-steps');names.forEach((name,i)=>{const li=el('li');const b=action(name,()=>go('lesson',{step:i}),'signature-step');li.append(b);if(i===state.step)li.setAttribute('aria-current','step');if(i<state.step)li.dataset.done='true';steps.append(li);});steps.setAttribute('aria-label','Lesson steps');workspace.append(steps);
  const panel=el('section','','learner-lesson');
+ const story=nurseryBook?.[item.id];
  const local=localLessons[item.id],young=grade.startsWith('Nursery');
  const last=units[state.index-1];
  const goal=item.objective||item.title;
@@ -437,7 +455,17 @@ function lesson(){
    for(const part of parts)box.append(el('p',part));
    panel.append(box);
  }
- if(state.step===0){panel.append(el('h2','Let’s understand'));{const objective=el('div','','signature-objective');objective.append(el('strong','Learning goal'),el('p',goal));panel.append(objective);}panel.append(el('h3','Before you begin'),el('p',starter),el('h3','Key idea'),el('p',item.explanation));if(extra)panel.append(el('h3','Explore the idea'),el('p',extra[0]));listenControl(panel);}
+ if(story && state.step===0){
+   panel.append(el('h2','Learning goal'),el('p',story[0]),el('h3','Begin together'),el('p',story[1]),el('h3','Key idea'),el('p',story[2]));
+   listenControl(panel);
+ }else if(story && state.step===1){
+   const cue=el('pre',story[4]);cue.style.whiteSpace='pre-wrap';cue.style.overflowWrap='anywhere';
+   panel.append(el('h2','Picture story'),el('p',story[3]),cue,el('h3','Show how'));
+   const demo=el('ol');
+   for(const sentence of story[5].split(/(?<=\.) /))demo.append(el('li',sentence));
+   panel.append(demo,el('h3','Notice and correct'),el('p',story[6]));
+   listenControl(panel);
+ }else if(state.step===0){panel.append(el('h2','Let’s understand'));{const objective=el('div','','signature-objective');objective.append(el('strong','Learning goal'),el('p',goal));panel.append(objective);}panel.append(el('h3','Before you begin'),el('p',starter),el('h3','Key idea'),el('p',item.explanation));if(extra)panel.append(el('h3','Explore the idea'),el('p',extra[0]));listenControl(panel);}
  else if(state.step===1){panel.append(el('h2','See how it works'),el('p',item.example));const visual=renderTeachingVisual(item.id,el)||(item.relatedLesson?renderTeachingVisual(item.relatedLesson,el):null);if(visual)panel.append(visual);
  if(local){
    panel.append(el('h3','A Nigerian classroom example'),el('p',local[1]));
@@ -448,27 +476,29 @@ function lesson(){
    fold('Work through the example',young?'Ask an adult to read the example slowly. Point to the part you recognise.':'Identify the part of the example that illustrates this idea.',item.explanation,young?'Show it again together.':'Cover the example and reconstruct it. Compare each part with the original.');
    fold('Find and correct an error',young?'Ask an adult to change one detail. Can you spot the change?':'Change one detail in the example. Does it still fit the key idea? Explain why, then restore the original detail.');
  }if(extra)panel.append(el("h3","Work through it"),el("p",extra[1]));listenControl(panel);}
- else if(state.step===2){panel.append(el('h2','Your turn'),el('p',grade.startsWith('Nursery')?'Try it together with an adult. You can point, draw, speak or simply observe.':'Try on paper or say your answer. Then check the worked answer. No answer is submitted.'));if(local){panel.append(el('h3','Guided practice'),el('p',local[1]));fold('Check each step',...local.slice(3,6));}
+ else if(state.step===2){panel.append(el('h2','Your turn'),el('p',grade.startsWith('Nursery')?'Try it together with an adult. You can point, draw, speak or simply observe.':'Try on paper or say your answer. Then check the worked answer. No answer is submitted.'));if(story){panel.append(el('h3','Together, then independently'),el('p',story[7]),el('h3','Check understanding'),renderCheck({question:story[8],answer:story[9]},0));}else {if(local){panel.append(el('h3','Guided practice'),el('p',local[1]));fold('Check each step',...local.slice(3,6));}
  else fold('Guided practice',item.practice,item.example,item.explanation);
  panel.append(el('h3','Independent practice'));
  if(item.id==='weekly-p1-t1-m-w1')panel.append(countingPractice());(item.checks?.length?item.checks:[{question:item.practice,answer:item.answer}]).forEach((check,i)=>panel.append(renderCheck(check,i)));
    if(extra){panel.append(el('h3','Check your understanding'),renderCheck({question:extra[2],answer:extra[3]},item.checks?.length||1));}
  else fold('Check your reasoning',item.explanation,young?'Ask an adult to show you how the answer fits the example.':'Which part of your answer uses that idea? If your answer differs, identify the first step you would change.');
+   }
    // Revisit the last lesson and, later, one from four weeks ago.
    for(const gap of [1,4]){
      const previous=units[state.index-gap];
-     const check=previous?.checks?.[0]||{question:previous?.practice,answer:previous?.answer};
+     const prior=nurseryBook?.[previous?.id];
+     const check=prior?{question:prior[8],answer:prior[9]}:previous?.checks?.[0]||{question:previous?.practice,answer:previous?.answer};
      if(!check.question||!check.answer||check.question===item.practice)continue;
      const recall=el('details');
      recall.append(el('summary','Recall week '+previous.week+' · '+previous.title),el('p',check.question));
      const model=el('details');
-     model.append(el('summary','Check your thinking'),el('p',check.answer),el('p',previous.explanation));
+     model.append(el('summary','Check your thinking'),el('p',check.answer),el('p',prior?.[2]||previous.explanation));
      recall.append(model);
      panel.append(recall);
    }
  }
- else {panel.append(el('h2',hasPractised(item)?'Lesson practised!':'Nice work getting here.'),el('p',item.activity||'Explain what you learned in your own words.'),el('p','Mark this lesson when you have practised it. This is not a score.'));const mark=action(account&&saving&&!visitOnly(item)?'Saving practice…':hasPractised(item)?'Practised ✓ · Undo':'I have practised this lesson',()=>{if(account&&!visitOnly(item)){void saveAccountMarker(item);return;}markLesson(item);render();focusView();});mark.disabled=Boolean(account&&saving&&!visitOnly(item));if(account)panel.append(el('p',visitOnly(item)?'This lesson is practice for this visit only.':'This marker is saved to your approved account, not your grades.','learner-small'));mark.setAttribute('aria-pressed',String(hasPractised(item)));panel.append(mark);panel.append(el('h3','Revision and homework'),el('p',local?.[7]||(young?'With an adult, revisit the picture or example tomorrow. Point, speak or watch together.':'Tomorrow, without opening the example, answer this again on paper. '+item.practice+' Compare your reasoning with the model and correct one gap.')));
- fold('For teachers and caregivers',...[item.teacherNote,local?.[8]||(young?'Model the example once. Offer two choices and allow the child to watch or respond by pointing.':'Ask the learner to justify the answer to “'+item.practice+'” using the example. If they need help, model the first step and let them finish independently.')].filter(Boolean));panel.append(progress(units,'Your term practice'));}
+ else {panel.append(el('h2',hasPractised(item)?'Lesson practised!':'Nice work getting here.'),el('p',story?.[0]||item.activity||'Explain what you learned in your own words.'),el('p','Mark this lesson when you have practised it. This is not a score.'));const mark=action(account&&saving&&!visitOnly(item)?'Saving practice…':hasPractised(item)?'Practised ✓ · Undo':'I have practised this lesson',()=>{if(account&&!visitOnly(item)){void saveAccountMarker(item);return;}markLesson(item);render();focusView();});mark.disabled=Boolean(account&&saving&&!visitOnly(item));if(account)panel.append(el('p',visitOnly(item)?'This lesson is practice for this visit only.':'This marker is saved to your approved account, not your grades.','learner-small'));mark.setAttribute('aria-pressed',String(hasPractised(item)));panel.append(mark);panel.append(el('h3','Revision and homework'),el('p',story?.[10]||local?.[7]||(young?'With an adult, revisit the picture or example tomorrow. Point, speak or watch together.':'Tomorrow, without opening the example, answer this again on paper. '+item.practice+' Compare your reasoning with the model and correct one gap.')));
+ fold('For teachers and caregivers',...[item.teacherNote,story?.[11]||local?.[8]||(young?'Model the example once. Offer two choices and allow the child to watch or respond by pointing.':'Ask the learner to justify the answer to “'+item.practice+'” using the example. If they need help, model the first step and let them finish independently.')].filter(Boolean));panel.append(progress(units,'Your term practice'));}
  workspace.append(panel);
  const controls=el('div','','learner-lesson-controls');
  if(state.step>0)controls.append(action('← Previous step',()=>go('lesson',{step:state.step-1}),'learner-secondary'));
