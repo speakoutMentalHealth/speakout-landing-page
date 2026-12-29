@@ -453,3 +453,8 @@ body.course-player-page .completion-card{max-width:72ch;margin:0 auto}
 @media(prefers-reduced-motion:reduce){
   .course-module-card,.module-group summary::after,body.course-player-page .sidebar{transition:none!important}
 }
+
+/* The premium cover's display:flex!important must not override a hidden pane
+   when the learner has moved into an assessment or earned a certificate. */
+body.course-player-page #lessonCover[hidden],
+body.course-player-page #lessonContent[hidden]{display:none!important}
