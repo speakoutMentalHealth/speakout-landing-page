@@ -291,7 +291,7 @@ test("Discover renders starter content immediately and media loading is bounded"
   assert.match(data,/cache:"default"/u);
   assert.match(search,/items=\[\.\.\.shows,\.\.\.episodes\];\s*render\(\);/u);
   assert.match(search,/Promise\.allSettled\(\[loadTvEpisodes\(\),loadTvAudio\(\),loadTvShows\(\)\]\)/u);
-  assert.match(workerCache,/speakout-tv-v23/u);
+  assert.match(workerCache,/speakout-tv-v24/u);
   assert.match(workerCache,/tv-rail-controls\.js/u);
 });
 

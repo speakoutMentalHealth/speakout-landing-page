@@ -228,7 +228,7 @@ test("SpeakOut TV final viewer journey keeps navigation and interactions consist
 
   assert.match(styles, /:focus-visible/u);
   assert.match(styles, /prefers-reduced-motion:reduce/u);
-  assert.match(sw, /speakout-tv-v23/u);
+  assert.match(sw, /speakout-tv-v24/u);
 });
 
 test("SpeakOut TV browser modules pass JavaScript syntax checks", () => {
@@ -604,7 +604,7 @@ test("SpeakOut TV visual system uses a readable youth-first type hierarchy", () 
 
 test("SpeakOut TV cache refreshes for the new visual system", () => {
   const sw=read("tv-sw.js");
-  assert.match(sw, /speakout-tv-v23/u);
+  assert.match(sw, /speakout-tv-v24/u);
   for(const asset of ["./css/tv/tokens.css","./css/tv/base.css","./css/tv/art.css","./css/tv/home.css","./css/tv/media.css","./css/tv/discover.css","./css/tv/video-first.css","./css/tv/tell-my-story-channel.css","./css/tv/video-subpages.css","./js/tv-art.js","./js/tv-data.js","./js/platform-config.js"]) {
     assert.ok(sw.includes(asset),asset);
   }
@@ -637,11 +637,14 @@ test("Live keeps a cinematic player, honest offline guidance and next-session in
   const script=read("js/speakout-tv.js");
   const styles=read("css/tv/media.css");
   assert.match(page,/class="live-cinema-shell"/u);
-  assert.match(page,/id="livePlayer"[\s\S]*?https:\/\/player\.twitch\.tv\//u);
+  assert.match(page,/id="livePlayer"[\s\S]*?https:\/\/www\.twitch\.tv\/speakoutmentalhealth/u);
+  assert.doesNotMatch(page,/src="https:\/\/player\.twitch\.tv\//u);
+  assert.match(script,/https:\/\/player\.twitch\.tv\/\?channel=speakoutmentalhealth/u);
+  assert.match(script,/if\(chosen==="live"\)openLiveExperience\(\)/u);
   assert.match(page,/id="liveStatus">Standby<\/span>/u);
   assert.match(script,/The player may show offline between events\./u);
   assert.match(script,/encodeURIComponent\(parent\)/u);
-  assert.match(page,/allowfullscreen/u);
+  assert.match(script,/allowfullscreen/u);
   assert.doesNotMatch(page,/id="liveScheduleSection"|id="livePreviousSection"/u);
   assert.doesNotMatch(script,/scheduleSection\.hidden|previousSection\.hidden/u);
   assert.match(script,/status\.textContent=nextLive\?"Upcoming":"Standby"/u);

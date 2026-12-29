@@ -231,10 +231,12 @@ function pickSomething(){
  if(item)playEpisode(item,true);
 }
 
-let regularEpisodes=[],currentEpisode=null,tvRecommendationsLoaded=false;
+let regularEpisodes=[],currentEpisode=null,tvRecommendationsLoaded=false,watchCatalogueRendered=false,tvEpisodesForLive=null,liveExperienceRendered=false;
 const shelfKey="speakout-tv-shelf-v1";
-function readShelf(){try{const raw=JSON.parse(localStorage.getItem(shelfKey)||"{}");return {recent:Array.isArray(raw.recent)?raw.recent:[],saved:Array.isArray(raw.saved)?raw.saved:[]}}catch{return {recent:[],saved:[]}}}
-function writeShelf(data){try{localStorage.setItem(shelfKey,JSON.stringify({recent:data.recent.slice(0,8),saved:data.saved.slice(0,24)}))}catch{}}
+let shelfSnapshot=null;
+function readShelf(){if(shelfSnapshot)return shelfSnapshot;try{const raw=JSON.parse(localStorage.getItem(shelfKey)||"{}");shelfSnapshot={recent:Array.isArray(raw.recent)?raw.recent:[],saved:Array.isArray(raw.saved)?raw.saved:[]}}catch{shelfSnapshot={recent:[],saved:[]}}return shelfSnapshot;}
+function writeShelf(data){shelfSnapshot={recent:data.recent.slice(0,8),saved:data.saved.slice(0,24)};try{localStorage.setItem(shelfKey,JSON.stringify(shelfSnapshot))}catch{}}
+addEventListener("storage",event=>{if(event.key===shelfKey||event.key===null){shelfSnapshot=null;if(tvRecommendationsLoaded){renderShelf();renderForYou(document.querySelector(".mood-chip.active")?.dataset.topic||"all");}}});
 function isSaved(id){return readShelf().saved.includes(id)}
 function markRecent(id){if(!id)return;const s=readShelf();s.recent=[id,...s.recent.filter(x=>x!==id)].slice(0,8);writeShelf(s);renderShelf()}
 function toggleSaved(id){const s=readShelf();s.saved=s.saved.includes(id)?s.saved.filter(x=>x!==id):[id,...s.saved];writeShelf(s);renderShelf();renderForYou(document.querySelector(".mood-chip.active")?.dataset.topic||"all");return s.saved.includes(id)}
@@ -467,6 +469,21 @@ function renderLiveExperience(allEpisodes){
 
 }
 
+function renderWatchCatalogue(){
+ if(watchCatalogueRendered||!tvRecommendationsLoaded)return;
+ watchCatalogueRendered=true;
+ $("#latestRail").innerHTML=regularEpisodes.map(episodeCard).join("")||'<div class="ios-audio-empty">Published TV episodes will appear here.</div>';
+ $$("#latestRail [data-episode-id]").forEach(el=>el.classList.toggle("active",el.dataset.episodeId===currentEpisode?.id));
+}
+function openLiveExperience(){
+ if(liveExperienceRendered||!tvEpisodesForLive)return;
+ liveExperienceRendered=true;
+ renderLiveExperience(tvEpisodesForLive);
+}
+// Give the browser time to paint and respond between independent content shelves.
+function yieldTvRender(){
+ return new Promise(resolve=>{const fallback=setTimeout(resolve,80);requestAnimationFrame(()=>{clearTimeout(fallback);setTimeout(resolve,0);});});
+}
 const viewGroups={
  home:["home","featured","today-focus","for-you","topic-journeys","fresh","courses","books","regional-learning","shelf","reset","series","tell-my-story","stories"],
  watch:["episodes"],
@@ -483,7 +500,8 @@ function showView(view,{push=false}={}){
    el.hidden=id?!viewGroups[chosen].includes(id):chosen!=="home";
  });
  $$(".youth-nav a").forEach(a=>{const active=a.dataset.view===chosen;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- if(chosen==="watch"&&currentEpisode&&!$("#episodePlayer iframe"))setFrame($("#episodePlayer"),currentEpisode,false);
+ if(chosen==="watch"){renderWatchCatalogue();if(currentEpisode&&!$("#episodePlayer iframe"))setFrame($("#episodePlayer"),currentEpisode,false);}
+ if(chosen==="live")openLiveExperience();
  if(chosen==="listen")ensureDefaultAudioPlayer();
  if(push){
    const next=chosen==="home"?"tv.html":"#"+chosen;
@@ -503,29 +521,34 @@ async function load(){
 
  regularEpisodes=episodes.filter(x=>String(x.format||x.type||"").toLowerCase()!=="live");
  tvRecommendationsLoaded=true;
+ tvEpisodesForLive=episodes;
  const homeEpisodes=regularEpisodes.filter(discoveryEligible);
- // Begin above-the-fold image requests before the lower catalogue sections render.
- renderForYou(document.querySelector(".mood-chip.active")?.dataset.topic||"all");
- // Yield one rendering opportunity without changing catalogue or selection logic.
- await new Promise(resolve=>{const fallback=setTimeout(resolve,80);requestAnimationFrame(()=>{clearTimeout(fallback);setTimeout(resolve,0);});});
- renderLiveExperience(episodes);
- renderDailyProgramming();
- renderFresh();
- renderLearningSections();
  const featured=pickFeatured();
  const first=regularEpisodes[0]||featured;
  if(first){
    currentEpisode=first;renderEpisodePreview($("#episodePlayer"),first);$("#episodeTitle").textContent=first.title||"SpeakOut TV";$("#episodeDescription").textContent=first.description||"";
  }
+ if(document.body.dataset.tvView==="watch")renderWatchCatalogue();
+ if(document.body.dataset.tvView==="live")openLiveExperience();
+ // Begin above-the-fold requests, never construct the hidden watch catalogue or live embed on Home.
+ renderForYou(document.querySelector(".mood-chip.active")?.dataset.topic||"all");
+ await yieldTvRender();
+ renderDailyProgramming();
+ await yieldTvRender();
+ renderFresh();
+ await yieldTvRender();
+ renderLearningSections();
+ await yieldTvRender();
  if(featured){
    $("#featured")?.classList.remove("feature-empty");
    $("#introTitle").textContent=featured.title||"Worth watching now.";$("#introDescription").textContent=featured.description||"Original SpeakOut stories and conversations.";
    const img=imageFor(featured,"hqdefault"),backdrop=$("#introBackdrop");deferFeatureBackdrop(backdrop,img)
    $("#introPlay")?.addEventListener("click",()=>playEpisode(featured,true));
  }
- $("#latestRail").innerHTML=regularEpisodes.map(episodeCard).join("")||'<div class="ios-audio-empty">Published TV episodes will appear here.</div>';
  renderShelf();
+ await yieldTvRender();
  $("#storiesRail").innerHTML=homeEpisodes.filter(x=>normalize(x.show).includes("stories")||x.archive).slice(0,10).map(contentCard).join("")||homeEpisodes.slice(0,5).map(contentCard).join("");
+ await yieldTvRender();
  let seriesItems=[];
  try{seriesItems=await loadTvShows()}catch{catalogueIncomplete=true}
  const knownSeries=new Set(seriesItems.map(x=>normalize(x.slug||x.title).replace(/ /g,"-")));
