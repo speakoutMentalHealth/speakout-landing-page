@@ -16,7 +16,10 @@ if(header){
   account.className = "speakout-account";
   account.setAttribute("aria-label", "Account");
   account.innerHTML = `<a class="speakout-account-action" href="${loginUrl}">Login</a><button class="speakout-account-action" type="button" data-logout hidden>Logout</button><span class="speakout-account-status" role="status" aria-live="polite"></span>`;
-  const accountSlot = header.querySelector?.("[data-account-slot]");
+  const explicitAccountSlot = header.querySelector?.("[data-account-slot]");
+  const roleNavigation = header.querySelector?.("#roleNav");
+  const accountSlot = explicitAccountSlot || roleNavigation?.parentElement;
+  if(!explicitAccountSlot && roleNavigation) account.setAttribute("data-role-account", "");
   if(accountSlot) accountSlot.append(account);
   else header.insertAdjacentElement("afterend", account);
   const login = account.querySelector("a");
@@ -39,7 +42,9 @@ if(header){
       link.hidden = signedIn;
     });
     header.querySelectorAll("[data-logout],#logoutBtn,#logoutButton,#logoutLink,.logout").forEach(control=>{
-      control.hidden = !signedIn;
+      // The shared account action remains outside collapsible role menus. Hide
+      // duplicate legacy logout buttons only once the shared control is mounted.
+      control.hidden = control !== logout || !signedIn;
     });
   }
   new MutationObserver(updateHeaderActions).observe(header, {childList:true,subtree:true});

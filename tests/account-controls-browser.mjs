@@ -30,12 +30,20 @@ async function fixture(user,fail=false){
 }
 try{
   for(const width of [320,390,1280]){
-    for(const path of ['index.html','auth.html','contributor.html','my-learning.html','course-player.html','profile.html','student-dashboard.html','admin-dashboard.html','admin-traffic.html','learning/index.html','pages/academy-native-lessons.html']){
+    for(const path of ['index.html','auth.html','contributor.html','my-learning.html','course-player.html','profile.html','student-dashboard.html','parent-results.html','school-results.html','admin-dashboard.html','admin-traffic.html','learning/index.html','pages/academy-native-lessons.html']){
       const context=await fixture({uid:'qa-contributor'}),page=await context.newPage();
       await page.setViewportSize({width,height:844});await page.goto(`${base}/${path}`);
       const account=page.getByRole('navigation',{name:'Account',exact:true});
       const logout=account.getByRole('button',{name:'Logout',exact:true});await logout.waitFor({state:'visible'});
       assert.equal(await account.getByRole('link',{name:'Login',exact:true}).isVisible(),false);
+      if(["parent-results.html","school-results.html"].includes(path)){
+        assert.ok(await account.evaluate(el=>Boolean(el.closest("header"))),path+" account control should stay in the role header");
+        if(await page.locator("#roleNav").count()){
+          await page.locator("#roleNav").evaluate(el=>{const button=document.createElement("button");button.id="logoutBtn";button.textContent="Logout";el.append(button);});
+          await page.locator("#roleNav #logoutBtn").last().waitFor({state:"hidden"});
+        }
+        assert.equal(await page.getByRole("button",{name:"Logout",exact:true}).count(),1,path+" visible duplicate logout");
+      }
       const box=await logout.boundingBox();assert.ok(box&&box.width>=44&&box.height>=44&&box.x>=0&&box.x+box.width<=width+1,path);
       await logout.focus();assert.equal(await logout.evaluate(el=>el===document.activeElement),true);
       if(path==='contributor.html')await page.screenshot({path:`${evidence}/contributor-${width}.png`,fullPage:false});

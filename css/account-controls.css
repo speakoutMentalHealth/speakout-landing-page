@@ -44,3 +44,7 @@ body.tms-page .speakout-account .speakout-account-action:focus-visible{
 }
 body.tv-ios .speakout-account .speakout-account-status,
 body.tms-page .speakout-account .speakout-account-status{color:#d8e3ef}
+
+/* Role navigation has one visible account action instead of a duplicated logout strip. */
+header .speakout-account[data-role-account]{width:auto;min-width:0;flex:0 0 auto;padding:0;background:transparent;border:0;box-shadow:none;align-self:center}
+header :is([data-logout],#logoutBtn,#logoutButton,#logoutLink,.logout)[hidden]{display:none!important}

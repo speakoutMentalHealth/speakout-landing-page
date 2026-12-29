@@ -447,6 +447,7 @@ async function completeCourse(page) {
   await page.locator("#lessonTitle").getByText("Independent Learning Lesson", { exact: true }).waitFor({ timeout: 30000 });
   await page.locator("#completeButton").click();
   await page.locator("#submitAssessmentBtn").waitFor({ timeout: 30000 });
+    assert.equal(await page.locator("#lessonCover").isVisible(),false,"assessment must not have an empty media cover");
 
   // Leave the course after lesson completion and reopen it to prove persisted progress.
   await searchCatalogue(page);
@@ -519,6 +520,8 @@ async function completeCourse(page) {
   await page.locator('input[name="q-0"][value="0"]').check();
   await page.locator("#submitAssessmentBtn").click();
   await page.locator("#lessonTitle").getByText("Course Completed", { exact: true }).waitFor({ timeout: 30000 });
+  assert.equal(await page.locator("#lessonCover").isVisible(),false,"completion must not have an empty media cover");
+  assert.equal(await page.locator("#lessonContent").isVisible(),false,"completion must not reserve blank lesson space");
   await page.locator("#assessmentArea .completion-card").getByText(
     `Congratulations, ${fullName}`,
     { exact: true }
@@ -559,8 +562,10 @@ async function verifyCertificatePublicly(browser) {
 
 async function logoutAndRecover(page) {
   await page.goto(`${baseUrl}/student-dashboard.html`, { waitUntil: "domcontentloaded" });
-  await page.locator("#logoutBtn").waitFor({ timeout: 30000 });
-  await page.locator("#logoutBtn").click();
+  const sharedLogout = page.getByRole("navigation",{name:"Account",exact:true}).getByRole("button",{name:"Logout",exact:true});
+  await sharedLogout.waitFor({timeout:30000});
+  assert.equal(await page.locator("#logoutBtn").isVisible(),false,"legacy action must not duplicate shared logout");
+  await sharedLogout.click();
   await waitForPath(page, "auth.html");
   await page.locator("#loginMsg").getByText("You have been logged out successfully.", { exact: true }).waitFor({ timeout: 30000 });
 
@@ -615,7 +620,7 @@ async function logoutAndRecover(page) {
   });
   assert.equal(replay.status, 400, "Consumed reset code was accepted again");
   await browserLogin(page, recoveredPassword);
-  await page.locator("#logoutBtn").waitFor({ timeout: 30000 });
+  await page.getByRole("navigation",{name:"Account",exact:true}).getByRole("button",{name:"Logout",exact:true}).waitFor({timeout:30000});
   await page.screenshot({ path: `${artifactsDir}/recovered-learner-dashboard.png`, fullPage: true });
 }
 

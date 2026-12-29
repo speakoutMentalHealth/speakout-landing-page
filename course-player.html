@@ -33,6 +33,7 @@ a{text-decoration:none;color:inherit}.container{width:min(1320px,95%);margin:aut
 .lesson-item.locked:after{content:"🔒";position:absolute;right:10px;top:10px}.lesson-meta{display:block;font-size:.73rem;opacity:.74;margin-top:3px}
 .assessment-item{background:var(--goldSoft);border-color:#f8d79d;color:#704800}.final-item{background:#f3e8ff;border-color:#d8b4fe;color:#6b21a8}
 .slide-image{min-height:250px;background:linear-gradient(135deg,#07152b,#0a5fbf);display:flex;align-items:flex-end;padding:30px;color:#fff;position:relative;overflow:hidden;isolation:isolate}
+.slide-image[hidden],.lesson-content[hidden]{display:none!important}
 .slide-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.slide-image::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(7,21,43,.9),rgba(7,21,43,.1))}
 .slide-image h2{position:relative;z-index:2;margin:0;max-width:100%;min-width:0;overflow-wrap:anywhere;font-size:clamp(1.5rem,3vw,2.35rem)}
 .cover-art{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 75% 25%,rgba(255,255,255,.2),transparent 21%),radial-gradient(circle at 26% 75%,rgba(244,162,28,.38),transparent 23%),linear-gradient(135deg,#07152b,#0a5fbf);font-size:clamp(5rem,15vw,9rem);z-index:-1}.cover-art span{filter:drop-shadow(0 16px 22px rgba(0,0,0,.25));transform:rotate(-5deg)}
@@ -519,6 +520,7 @@ function renderSidebar(){
 function renderLesson(){
  const l=lessons[currentView.lessonIndex];
  if(!l){return}
+ lessonCover.hidden=false;lessonContent.hidden=false;
  const m=modules[l.moduleIndex];
  const lessonVisuals=Array.isArray(l.visuals)?l.visuals.filter(v=>v&&v.src):[];
  const heroVisual=lessonVisuals.at(-1)||null;
@@ -564,6 +566,7 @@ function renderLesson(){
 }
 
 async function renderAssessment(metadata,type,moduleIndex=null){
+ lessonCover.hidden=true;lessonContent.hidden=true;
  lessonSnapshot.style.display="none";reflectionCard.style.display="none";
  assessmentArea.className="";
  if(previewMode){
@@ -686,6 +689,7 @@ async function ensureCertificate(){
 
 async function showCompletion(){
  const cid=await ensureCertificate();
+ lessonCover.hidden=true;lessonContent.hidden=true;
  lessonTitle.textContent="Course Completed";
  lessonEyebrow.textContent="Completion";lessonMeta.innerHTML="<span>Final assessment passed</span><span>Certificate eligible</span>";
  lessonCover.innerHTML="<h2>Congratulations — Course Completed</h2>";
