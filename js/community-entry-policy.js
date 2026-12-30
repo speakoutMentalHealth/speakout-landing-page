@@ -1,7 +1,13 @@
 // Public previews remain public. These named doors express a fixed, local
 // destination: never accept a URL, user-controlled redirect, or role override.
 import { isApprovedProfile } from "./profile-approval.js";
+import { getSession } from "./speakout-live-catalogue.js";
 const entries = {
+  "live": {
+    "path": "speakout-live.html#registration",
+    "label": "SpeakOut Live",
+    "back": "speakout-live.html"
+  },
   "nursery": {
     "path": "community-school-nursery.html",
     "label": "Nursery",
@@ -182,7 +188,12 @@ export function requestedCommunityEntry(search) {
   const params = new URLSearchParams(search);
   if (params.getAll("communityEntry").length !== 1 ||
       ["forumReturn","libraryReturn","studentReturn","academyReturn","schoolInvite","next","school"].some(key=>params.has(key))) return null;
-  return communityEntry(params.get("communityEntry"));
+  const id=params.get("communityEntry"),entry=communityEntry(id);
+  if(id!=="live") return params.has("liveEvent") ? null : entry;
+  if(!params.has("liveEvent")) return entry;
+  if(params.getAll("liveEvent").length!==1) return null;
+  const session=getSession(params.get("liveEvent"));
+  return session ? Object.freeze({...entry,path:"speakout-live.html?event="+encodeURIComponent(session.id)+"#registration"}) : null;
 }
 export function communityReturn(search, profile) {
   return isApprovedProfile(profile) ? requestedCommunityEntry(search)?.path || "" : "";
