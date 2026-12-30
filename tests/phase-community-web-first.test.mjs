@@ -98,7 +98,7 @@ test('visual aids map to real lessons, and service pages provide direct practica
 test('release assets are explicitly versioned together and revalidated without broad caching',()=>{
  const version='?v=20261223-course6',assets=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js"],page=read('community-curriculum.html'),worker=read('community-sw.js'),hosting=JSON.parse(read('firebase.json')).hosting;
  assert.ok(page.includes(assets[0]+version));
- for(const asset of assets.slice(1,3))assert.ok(page.includes(asset+"?v=20261225-pathways1"));
+ for(const asset of assets.slice(1,3))assert.ok(page.includes(asset+"?v=20261230-reviewed013"));
  assert.ok(read('js/community-curriculum.js').includes('./'+assets[3].split('/').pop()+'?v=20261225-pathways1'));
  for(const asset of [assets[5],assets[9]])assert.ok(read('js/community-curriculum.js').includes('./'+asset.split('/').pop()+version));
  for(const asset of [assets[4],assets[6],assets[7],assets[8],assets[10]])assert.ok(read('js/community-curriculum-model.js').includes('./'+asset.split('/').pop()+version));
