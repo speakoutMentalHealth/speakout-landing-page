@@ -35,3 +35,11 @@ test('public and admin pages refer to present controls and scripts',()=>{
   assert.match(source,/name="viewport"/);assert.ok(source.includes('src="'+js+'"'));assert.ok(!script.includes('innerHTML'));
  }
 });
+
+test('admin console delegates authentication and approved-role access to the canonical guard',()=>{
+ const source=read('js/admin-live.js');
+ assert.match(source,/import \{requireRoles\} from '\.\.\/launch-role-guard\.js'/);
+ assert.match(source,/requireRoles\(\['admin','super_admin'\]/);
+ assert.match(source,/profile\.supportMode/);
+ assert.match(source,/onAuthStateChanged\(auth,u=>\{lock\(\)/);
+});

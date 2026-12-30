@@ -1,9 +1,10 @@
 import {auth,db} from './firebase-config.js';
+import {requireRoles} from '../launch-role-guard.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js';
 import {doc,getDoc,setDoc,getDocs,collection,query,orderBy,documentId,limit,startAfter,updateDoc,runTransaction,writeBatch,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js';
 import {sessions,getSession,dateLabel,allowedVideoURL,csvCell} from './speakout-live-catalogue.js';
 const $=id=>document.getElementById(id),node=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value||'';if(cls)e.className=cls;return e;};
-let actor=null,selection=sessions[0],generation=0,authGeneration=0,records=[],last=null,busy=false,loaded=false;
+let actor=null,selection=sessions[0],generation=0,records=[],last=null,busy=false,loaded=false;
 function status(t,bad=false){$('status').textContent=t;$('status').className='notice'+(bad?' error':'');}
 function refs(id=selection.id){return [doc(db,'liveEvents',id),doc(db,'liveEvents',id,'private','meeting')];}
 function clearRoster(){records=[];last=null;$('rows').replaceChildren();$('roster-status').textContent='';$('next').hidden=true;$('csv').disabled=true;}
@@ -20,8 +21,12 @@ async function loadSession(){
  status('Session loaded. '+(event.exists()?'Review and update its current settings.':'No public session has been published.'));
  }catch{if(gen===generation)status('Could not read session configuration. Do not overwrite unknown data. Retry by selecting the session again.',true);}
 }
-onAuthStateChanged(auth,async u=>{const check=++authGeneration;lock();if(!u){status('Sign in using your authorised SpeakOut administrator account.');return;}
- try{const p=await getDoc(doc(db,'users',u.uid));if(check!==authGeneration)return;const d=p.data();if(!p.exists()||d.status!=='approved'||!['admin','super_admin'].includes(d.role)){status('Approved administrator access required.',true);return;}if(localStorage.getItem('speakoutSupportSchoolId')){status('Exit school support mode before opening webinar administration.',true);return;}actor=u;$('workspace').hidden=false;await loadSession();}catch{if(check===authGeneration)status('Administrator access could not be verified.',true);}
+onAuthStateChanged(auth,u=>{lock();if(!u)status('Sign in using your authorised SpeakOut administrator account.');});
+requireRoles(['admin','super_admin'],async (u,profile)=>{
+ if(auth.currentUser?.uid!==u.uid)return;
+ if(profile.status!=='approved'||!['admin','super_admin'].includes(profile.role)){status('Approved administrator access required.',true);return;}
+ if(profile.supportMode||localStorage.getItem('speakoutSupportSchoolId')){status('Exit school support mode before opening webinar administration.',true);return;}
+ actor=u;$('workspace').hidden=false;await loadSession();
 });
 $('session').onchange=()=>{selection=getSession($('session').value);if(actor)void loadSession();};
 $('publish').onsubmit=async e=>{e.preventDefault();if(!actor||busy||!loaded)return;
