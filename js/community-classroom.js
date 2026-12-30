@@ -1,3 +1,4 @@
+import {isReviewedLesson,loadReviewedLesson,renderReviewedLesson} from './community-reviewed-lessons-013.js';
 import {GRADES,gradeSlug,offerings,LESSONS,getWeeklyLesson,getSubjectWeeklyLesson,getSubjectPathways,getPathwayLabel,getLesson} from './community-curriculum-model.js?v=20261225-pathways1';
 import {renderTeachingVisual} from './community-teaching-visuals.js?v=20261223-course6';
 import {browserPracticeStore,PRACTICE_KEY} from './community-practice-store.js?v=20261223-course6';
@@ -437,7 +438,24 @@ function lesson(){
    for(const part of parts)box.append(el('p',part));
    panel.append(box);
  }
- if(state.step===0){panel.append(el('h2','Let’s understand'));{const objective=el('div','','signature-objective');objective.append(el('strong','Learning goal'),el('p',goal));panel.append(objective);}panel.append(el('h3','Before you begin'),el('p',starter),el('h3','Key idea'),el('p',item.explanation));if(extra)panel.append(el('h3','Explore the idea'),el('p',extra[0]));listenControl(panel);}
+ if(isReviewedLesson(item.id)){
+   const step=state.step,loading=el('p','Loading reviewed lesson…');loading.setAttribute('role','status');panel.append(loading);
+   void loadReviewedLesson(item.id).then(lesson=>{
+     if(!panel.isConnected)return;
+     panel.replaceChildren();
+     panel.append(el('h2',lesson.title,'reviewed-title'));
+     renderReviewedLesson(panel,lesson,step);
+     if(step<2)listenControl(panel);
+     if(step===3){
+       panel.append(el('p','Mark this lesson when you have practised it. This is not a score.'));
+       const mark=action(account&&saving&&!visitOnly(item)?'Saving practice…':hasPractised(item)?'Practised ✓ · Undo':'I have practised this lesson',()=>{if(account&&!visitOnly(item)){void saveAccountMarker(item);return;}markLesson(item);render();focusView();});
+       mark.disabled=Boolean(account&&saving&&!visitOnly(item));mark.setAttribute('aria-pressed',String(hasPractised(item)));panel.append(mark);
+       if(account)panel.append(el('p',visitOnly(item)?'This lesson is practice for this visit only.':'This marker is saved to your approved account, not your grades.','learner-small'));
+       panel.append(progress(units,'Your term practice'));
+     }
+   }).catch(()=>{if(panel.isConnected){panel.replaceChildren(el('p','The reviewed lesson is not available on this device. Reconnect and reload, or download the public learning collection for offline use.'));}});
+ }
+ else if(state.step===0){panel.append(el('h2','Let’s understand'));{const objective=el('div','','signature-objective');objective.append(el('strong','Learning goal'),el('p',goal));panel.append(objective);}panel.append(el('h3','Before you begin'),el('p',starter),el('h3','Key idea'),el('p',item.explanation));if(extra)panel.append(el('h3','Explore the idea'),el('p',extra[0]));listenControl(panel);}
  else if(state.step===1){panel.append(el('h2','See how it works'),el('p',item.example));const visual=renderTeachingVisual(item.id,el)||(item.relatedLesson?renderTeachingVisual(item.relatedLesson,el):null);if(visual)panel.append(visual);
  if(local){
    panel.append(el('h3','A Nigerian classroom example'),el('p',local[1]));

@@ -187,8 +187,10 @@ try{
   await page.locator('[data-week="3"] summary').click();
   await page.locator('[data-anchor="weekly-s3-t1-m-w3"]').click();
   await waitText('#reader-title','Solve quadratic inequalities');
-  await page.locator('.practice-list summary').first().click();assert.match(await page.locator('.practice-list details p').first().textContent(),/1<x<4/);
-  assert.ok(await page.locator('.teaching-visual').isVisible());
+  await page.getByRole('heading',{name:'Independent practice',exact:true}).waitFor();
+  assert.match(await page.locator('.reviewed-section').last().innerText(),/Recall|revision|homework/i);
+  assert.ok(await page.locator('.reviewed-diagram-text').isVisible());
+  assert.match(await page.locator('#reader-content').innerText(),/Solve \(x \+ 2\)\(x − 5\) ≥ 0/);
   await page.locator('#return-to-list').click();
   await page.locator('#plan-subject').selectOption('Physics');
   assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons/);

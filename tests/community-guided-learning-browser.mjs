@@ -57,6 +57,14 @@ try{
   assert.match(await page.locator('.learner-progress-label').innerText(),/1 of 10 practised/);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),PRACTICE_KEY),null);
   await button('Next lesson →').click();assert.equal(await page.locator('#classroom-heading').innerText(),getWeeklyLesson('Primary 1',1,2,'M').title);
+  // Reviewed week 2 is a new learner edition; it keeps the original navigation ID.
+  await page.getByRole('heading',{name:'Learning objective',exact:true}).waitFor();
+  assert.equal(await page.locator('.reviewed-title').innerText(),'Match numerals to quantities');await layout(page,width);
+  await button('Next: see an example →').click();
+  await page.getByRole('heading',{name:'Illustration or diagram',exact:true}).waitFor();await layout(page,width);
+  await button('Next: try it yourself →').click();
+  await page.getByRole('heading',{name:'Independent practice',exact:true}).waitFor();
+  assert.match(await page.locator('.reviewed-section').last().innerText(),/label 16/);await layout(page,width);
   await button('← Lessons').click();await button('← Subjects').click();
   await page.getByRole('button',{name:/English Studies/}).click();await button('Term 2').click();
   assert.equal(await page.locator('.learner-week').count(),10);

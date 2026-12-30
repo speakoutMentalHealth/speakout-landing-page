@@ -101,3 +101,21 @@ body[data-learning-stage="senior"]{--learn-accent:#4d387b;--learn-tint:#f1ecfa}
 
 /* Pathway controls are absent from the layout and keyboard order until applicable. */
 #plan-pathway-label[hidden],#subject-pathway-label[hidden]{display:none!important}
+
+/* Educator-reviewed public learner edition. */
+.reviewed-section,.reviewed-safety{margin:1rem 0;padding:.6rem 0;overflow-wrap:anywhere}
+.reviewed-section h2,.reviewed-safety h2{font-size:1.15rem;line-height:1.4;margin:.4rem 0}
+.reviewed-safety{border-left:4px solid #28594f;padding:.5rem .9rem;background:#eef7f0;color:#183f32}
+.reviewed-safety li{margin:.35rem 0;line-height:1.55}
+.reviewed-diagram-text{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.reviewed-visual-row{margin:.75rem 0}
+.reviewed-visual-row summary{cursor:pointer;min-height:44px;padding:.5rem}
+.reviewed-visual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:.5rem;align-items:center}
+.reviewed-visual-grid img{width:100%;height:auto;max-height:180px;object-fit:contain;background:white;border:1px solid #cbd8df;border-radius:8px}
+.reviewed-table-wrap{overflow-x:auto;margin:.75rem 0}
+.reviewed-table-wrap table{width:100%;border-collapse:collapse}
+.reviewed-table-wrap td,.reviewed-table-wrap th{border:1px solid #94a3b8;padding:.5rem;text-align:start;min-width:5rem}
+.reviewed-table-wrap caption{text-align:start;font-weight:700;padding:.5rem 0}
+.reviewed-section p{white-space:pre-wrap;unicode-bidi:plaintext}
+.reviewed-small{font-size:.92rem;color:#324862}
+.reviewed-title{overflow-wrap:anywhere}

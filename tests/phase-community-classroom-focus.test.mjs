@@ -9,7 +9,7 @@ test('Both dedicated classrooms have one clear permanent exit with safe static f
   assert.equal([...html.matchAll(/id="classroom-exit"/g)].length,1);
   assert.match(html,/id="classroom-exit"[^>]*href="community-curriculum.html"[^>]*>.*Exit class/);
   assert.match(html,/id="classroom-focus-title"/);
-  assert.match(html,/classroom\.css\?v=20261227-focus1/);
+  assert.match(html,/classroom\.css\?v=20261230-reviewed013/);
  }
 });
 test('Focused workspace hides campus chrome and keeps lesson and privacy controls',()=>{
