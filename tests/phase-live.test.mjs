@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {sessions,getSession,dateLabel,allowedVideoURL,calendarText,csvCell} from '../js/speakout-live-catalogue.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('104 distinct planned dates and titles, 52 per track, correct inaugural session',()=>{
+ assert.equal(sessions.length,104);assert.equal(new Set(sessions.map(s=>s.id)).size,104);assert.equal(new Set(sessions.map(s=>s.title)).size,104);
+ assert.equal(sessions.filter(s=>s.track==='Education').length,52);assert.equal(sessions.filter(s=>s.track==='Wellbeing').length,52);
+ assert.equal(sessions[0].id,'2027-01-06');assert.match(sessions[0].title,/Transforming Education/);assert.match(dateLabel(sessions[0].start),/WAT/);
+ assert.equal(getSession('invalid'),undefined);assert.ok(sessions.every(s=>s.title&&s.start.startsWith('2027-')));
+});
+test('valid meeting and YouTube URLs normalize; deceptive and unsafe URLs denied',()=>{
+ assert.equal(allowedVideoURL('https://meet.google.com/abc-defg-hij?x=y','meet'),'https://meet.google.com/abc-defg-hij');
+ assert.equal(allowedVideoURL('https://youtu.be/abcdefghijk','youtube'),'https://www.youtube.com/watch?v=abcdefghijk');
+ for(const u of ['javascript:alert(1)','https://meet.google.com.evil.test/abc-defg-hij','https://evil.test/?v=abcdefghijk','https://youtube.com@evil.test/watch?v=abcdefghijk','http://youtube.com/watch?v=abcdefghijk','https://www.youtube.com:444/watch?v=abcdefghijk'])assert.equal(allowedVideoURL(u,'youtube'),'');
+ assert.equal(allowedVideoURL('https://meet.google.com/abc','meet'),'');
+});
+test('calendar uses UTC equivalent of WAT and one-hour duration',()=>{
+ const ics=calendarText(sessions[0]);assert.match(ics,/DTSTART:20270106T180000Z/);assert.match(ics,/DTEND:20270106T190000Z/);assert.match(ics,/BEGIN:VEVENT/);assert.match(ics,/END:VCALENDAR\r\n$/);
+});
+test('CSV formula injection mitigation and escaped quotes',()=>{
+ assert.equal(csvCell('=CMD()'),'"\'=CMD()"');assert.equal(csvCell('  +1'),'"\'  +1"');assert.equal(csvCell('A "B"'),'"A ""B"""');
+});
+test('community and administrator entry points and no wildcard security fallback',()=>{
+ for(const path of ['community.html','community-events.html'])assert.match(read(path),/href="speakout-live.html"/);
+ assert.match(read('admin-dashboard.html'),/href="admin-live.html"/);
+ const rules=read('firebase/firestore.rules');assert.match(rules,/match \/liveEvents\/\{eventId\}/);assert.match(rules,/match \/liveCertificateChecks\/\{code\}/);
+ const fallback=rules.slice(rules.indexOf('match /{collection}/{document=**}'));
+ assert.equal((fallback.match(/!\(collection in \["liveEvents", "liveCertificateChecks", "liveCertificateClaims"\]\)/g)||[]).length,4);
+ assert.match(rules,/request.auth.token.email_verified == true/);assert.match(rules,/allow list: if isSuperAdmin\(\) && request.query.limit != null && request.query.limit <= 100/);
+});
+test('public and admin pages refer to present controls and scripts',()=>{
+ for(const [html,js] of [['speakout-live.html','js/speakout-live.js'],['admin-live.html','js/admin-live.js']]){
+  const source=read(html),script=read(js);for(const m of script.matchAll(/\$\('([a-zA-Z0-9-]+)'\)/g))assert.ok(source.includes('id="'+m[1]+'"'),html+': missing '+m[1]);
+  assert.match(source,/name="viewport"/);assert.ok(source.includes('src="'+js+'"'));assert.ok(!script.includes('innerHTML'));
+ }
+});
