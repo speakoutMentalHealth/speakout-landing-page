@@ -6,7 +6,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('104 distinct planned dates and titles, 52 per track, correct inaugural session',()=>{
  assert.equal(sessions.length,104);assert.equal(new Set(sessions.map(s=>s.id)).size,104);assert.equal(new Set(sessions.map(s=>s.title)).size,104);
  assert.equal(sessions.filter(s=>s.track==='Education').length,52);assert.equal(sessions.filter(s=>s.track==='Wellbeing').length,52);
- assert.equal(sessions[0].id,'2027-01-06');assert.match(sessions[0].title,/Transforming Education/);assert.match(dateLabel(sessions[0].start),/WAT/);
+ assert.equal(sessions[0].id,'2027-01-01');assert.match(sessions[0].title,/24 Hours to Live/);assert.equal(sessions[1].id,'2027-01-06');assert.equal(sessions[2].id,'2027-01-09');assert.equal(getSession('2027-01-02'),undefined);assert.equal(getSession('2027-12-25'),undefined);assert.ok(getSession('2027-12-28'));assert.match(dateLabel(sessions[0].start),/WAT/);
  assert.equal(getSession('invalid'),undefined);assert.ok(sessions.every(s=>s.title&&s.start.startsWith('2027-')));
 });
 test('valid meeting and YouTube URLs normalize; deceptive and unsafe URLs denied',()=>{
@@ -16,7 +16,7 @@ test('valid meeting and YouTube URLs normalize; deceptive and unsafe URLs denied
  assert.equal(allowedVideoURL('https://meet.google.com/abc','meet'),'');
 });
 test('calendar uses UTC equivalent of WAT and one-hour duration',()=>{
- const ics=calendarText(sessions[0]);assert.match(ics,/DTSTART:20270106T180000Z/);assert.match(ics,/DTEND:20270106T190000Z/);assert.match(ics,/BEGIN:VEVENT/);assert.match(ics,/END:VCALENDAR\r\n$/);
+ const ics=calendarText(sessions[0]);assert.match(ics,/DTSTART:20270101T180000Z/);assert.match(ics,/DTEND:20270101T190000Z/);assert.match(ics,/BEGIN:VEVENT/);assert.match(ics,/END:VCALENDAR\r\n$/);
 });
 test('CSV formula injection mitigation and escaped quotes',()=>{
  assert.equal(csvCell('=CMD()'),'"\'=CMD()"');assert.equal(csvCell('  +1'),'"\'  +1"');assert.equal(csvCell('A "B"'),'"A ""B"""');
