@@ -17,9 +17,9 @@ try{
   assert.equal(await page.locator('#cards article').count(),8);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.screenshot({path:'artifacts/community-participation-browser/live-'+width+'.png'});
-  await page.locator('#track').selectOption('Wellbeing');await page.locator('#month').selectOption('01');assert.equal(await page.locator('#cards article').count(),4);
-  await page.locator('#cards button').first().click();await page.waitForFunction(()=>document.querySelector('#event-title').textContent==='Understanding Your Mental Health');
-  const download=page.waitForEvent('download');await page.locator('#calendar').click();assert.equal((await download).suggestedFilename(),'speakout-live-2027-01-09.ics');
+  await page.locator('#track').selectOption('Wellbeing');await page.locator('#month').selectOption('01');assert.equal(await page.locator('#cards article').count(),5);
+  await page.locator('#cards button').first().click();await page.waitForFunction(()=>document.querySelector('#event-title').textContent==='If You Had Just 24 Hours to Live, What Would You Do Differently?');
+  const download=page.waitForEvent('download');await page.locator('#calendar').click();assert.equal((await download).suggestedFilename(),'speakout-live-2027-01-01.ics');
   assert.equal(await page.locator('#register').isHidden(),true);
   await page.goto(base+'/admin-live.html');assert.equal(await page.locator('#workspace').isHidden(),true);
   await page.close();console.log('PASS '+width+'px public catalogue, filters, selected session, ICS and fail-closed admin.');
