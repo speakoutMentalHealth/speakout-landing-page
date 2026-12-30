@@ -11,7 +11,7 @@ try{
   const releaseQuery='?v=20261223-course6',versioned=["css/pages/community-entrance.css", "css/pages/community-curriculum.css", "js/community-curriculum.js", "js/community-curriculum-model.js", "js/community-weekly-data.js", "js/community-teaching-visuals.js", "js/community-core-practice-data.js", "js/community-subject-bank.js", "js/community-course-data.js", "js/community-practice-store.js", "js/community-course-expansion-data.js", "js/community-course-pathway-data.js", "js/community-entrance-activity.js"],requested=new Set();
   // Block the old same-path URLs as a regression for stale returning-browser module caches.
   await page.route(url=>versioned.some(path=>url.pathname==='/'+path)&&!url.search,route=>route.abort());
-  page.on('request',request=>{const url=new URL(request.url());if([releaseQuery,'?v=20261225-pathways1'].includes(url.search))requested.add(url.pathname.slice(1));});
+  page.on('request',request=>{const url=new URL(request.url());if([releaseQuery,'?v=20261225-pathways1','?v=20261230-reviewed013'].includes(url.search))requested.add(url.pathname.slice(1));});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   for(const slug of slugs){
    await page.goto(base+'/entrances/'+slug+'.html',{waitUntil:'networkidle'});
