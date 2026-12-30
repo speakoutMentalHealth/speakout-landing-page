@@ -2,7 +2,7 @@
 'use strict';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'speakout-community-'+encodeURIComponent(SCOPE.pathname)+'-';
-const VERSION = 'v32'; // Bump whenever the shell or offline collection changes.
+const VERSION = 'v33'; // Bump whenever the shell or offline collection changes.
 const SHELL = PREFIX+VERSION+'-shell';
 const LEARNING = PREFIX+VERSION+'-learning';
 const SHELL_PATHS = Object.freeze([
@@ -13,6 +13,89 @@ const SHELL_PATHS = Object.freeze([
 ]);
 // Optional photography is available after an explicit offline download, not automatic shell installation.
 const LEARNING_PATHS = Object.freeze([
+  'js/community-reviewed-lessons-013.js',
+  'js/community-reviewed-013/017.js',
+  'js/community-reviewed-013/018.js',
+  'js/community-reviewed-013/019.js',
+  'js/community-reviewed-013/020.js',
+  'js/community-reviewed-013/021.js',
+  'js/community-reviewed-013/022.js',
+  'js/community-reviewed-013/023.js',
+  'js/community-reviewed-013/024.js',
+  'js/community-reviewed-013/025.js',
+  'js/community-reviewed-013/026.js',
+  'js/community-reviewed-013/027.js',
+  'js/community-reviewed-013/028.js',
+  'js/community-reviewed-013/029.js',
+  'js/community-reviewed-013/030.js',
+  'js/community-reviewed-013/031.js',
+  'js/community-reviewed-013/032.js',
+  'js/community-reviewed-013/033.js',
+  'js/community-reviewed-013/034.js',
+  'js/community-reviewed-013/035.js',
+  'js/community-reviewed-013/036.js',
+  'js/community-reviewed-013/037.js',
+  'js/community-reviewed-013/038.js',
+  'js/community-reviewed-013/039.js',
+  'js/community-reviewed-013/040.js',
+  'js/community-reviewed-013/041.js',
+  'js/community-reviewed-013/042.js',
+  'js/community-reviewed-013/043.js',
+  'js/community-reviewed-013/044.js',
+  'js/community-reviewed-013/045.js',
+  'js/community-reviewed-013/046.js',
+  'js/community-reviewed-013/047.js',
+  'js/community-reviewed-013/048.js',
+  'js/community-reviewed-013/049.js',
+  'js/community-reviewed-013/050.js',
+  'js/community-reviewed-013/051.js',
+  'js/community-reviewed-013/052.js',
+  'js/community-reviewed-013/053.js',
+  'js/community-reviewed-013/054.js',
+  'js/community-reviewed-013/055.js',
+  'js/community-reviewed-013/056.js',
+  'js/community-reviewed-013/057.js',
+  'js/community-reviewed-013/058.js',
+  'js/community-reviewed-013/059.js',
+  'js/community-reviewed-013/060.js',
+  'js/community-reviewed-013/061.js',
+  'js/community-reviewed-013/062.js',
+  'js/community-reviewed-013/063.js',
+  'js/community-reviewed-013/064.js',
+  'js/community-reviewed-013/065.js',
+  'js/community-reviewed-013/066.js',
+  'js/community-reviewed-013/067.js',
+  'js/community-reviewed-013/068.js',
+  'js/community-reviewed-013/069.js',
+  'js/community-reviewed-013/070.js',
+  'js/community-reviewed-013/071.js',
+  'js/community-reviewed-013/072.js',
+  'js/community-reviewed-013/073.js',
+  'js/community-reviewed-013/074.js',
+  'js/community-reviewed-013/075.js',
+  'js/community-reviewed-013/163.js',
+  'js/community-reviewed-013/164.js',
+  'js/community-reviewed-013/165.js',
+  'js/community-reviewed-013/166.js',
+  'js/community-reviewed-013/167.js',
+  'js/community-reviewed-013/307.js',
+  'js/community-reviewed-013/308.js',
+  'js/community-reviewed-013/309.js',
+  'js/community-reviewed-013/310.js',
+  'js/community-reviewed-013/311.js',
+  'js/community-reviewed-013/505.js',
+  'js/community-reviewed-013/506.js',
+  'js/community-reviewed-013/507.js',
+  'js/community-reviewed-013/508.js',
+  'js/community-reviewed-013/619.js',
+  'js/community-reviewed-013/620.js',
+  'js/community-reviewed-013/621.js',
+  'js/community-reviewed-013/622.js',
+  'js/community-reviewed-013/733.js',
+  'js/community-reviewed-013/734.js',
+  'js/community-reviewed-013/735.js',
+  'js/community-reviewed-013/736.js',
+  'js/community-reviewed-013/738.js',
   'images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp',
   'js/community-entry-links.js','js/community-entry-policy.js','js/profile-approval.js','community-curriculum.html','community-classroom.html','community-school-nursery.html','community-school-primary.html','community-school-junior.html','community-school-senior.html','images/speakout-school-corridor.webp','images/speakout-classroom-interiors.webp','css/pages/campus-journey.css','css/pages/community-journey-system.css','css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
   'early-years-counting-pack.html','primary-home-learning-packs.html','upper-primary-home-learning-packs.html','junior-secondary-home-learning-packs.html','senior-secondary-home-learning-packs.html',
@@ -65,6 +148,8 @@ const LEARNER_QUERY='?v=20261226-learner1';
 const SCHOOL_QUERY='?v=20261226-school1';
 const PLAYER_QUERY='?v=20261226-player1';
 const FOCUS_QUERY='?v=20261227-focus1';
+const REVIEWED_QUERY='?v=20261230-reviewed013';
+const reviewedUrls=new Set(['css/pages/community-classroom.css','css/pages/community-curriculum.css','js/community-classroom.js','js/community-curriculum.js'].map(path=>new URL(path,SCOPE).href));
 const playerUrls=new Set(['css/pages/community-classroom.css','js/community-classroom.js'].map(path=>new URL(path,SCOPE).href));
 const learnerUrls=new Set(['css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js'].map(path=>new URL(path,SCOPE).href));
 function cacheFor(request){
@@ -85,7 +170,7 @@ function cacheFor(request){
   if(url.origin!==SCOPE.origin)return null;
   if(url.search){
     const clean=url.origin+url.pathname;
-    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean))&&!((url.search===LEARNER_QUERY||url.search===SCHOOL_QUERY)&&learnerUrls.has(clean))&&!((url.search===PLAYER_QUERY||url.search===FOCUS_QUERY)&&playerUrls.has(clean)))return null;
+    if(!(LAB_QUERIES.has(url.search)&&clean===labActivityUrl)&&!(url.search===RELEASE_QUERY&&releaseUrls.has(clean))&&!(url.search===PATHWAY_RELEASE_QUERY&&pathwayReleaseUrls.has(clean))&&!(url.search===REVIEWED_QUERY&&reviewedUrls.has(clean))&&!((url.search===LEARNER_QUERY||url.search===SCHOOL_QUERY)&&learnerUrls.has(clean))&&!((url.search===PLAYER_QUERY||url.search===FOCUS_QUERY)&&playerUrls.has(clean)))return null;
     url.search='';
   }
   if(shellUrls.has(url.href))return {name:SHELL,url:url.href};

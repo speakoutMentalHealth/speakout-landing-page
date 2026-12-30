@@ -1,3 +1,4 @@
+import {isReviewedLesson,loadReviewedLesson,renderReviewedLesson} from './community-reviewed-lessons-013.js';
 import {GRADES,GRADE_GROUPS,gradeSlug,offerings,LESSONS,WEEKLY_PLANS,filterLessons,countSubject,getLesson,getTermPlan,getWeeklyLesson,getTermReview,getSubjectTerm,COURSE_PLANS,getSubjectPlan,getSubjectWeeklyLesson,getSubjectReview,getAssessmentDraft,getIndependentAssessment,getSubjectPathways,getPathwayLabel} from './community-curriculum-model.js?v=20261225-pathways1';
 import {renderTeachingVisual} from './community-teaching-visuals.js?v=20261223-course6';
 import {browserPracticeStore,PRACTICE_KEY} from './community-practice-store.js?v=20261223-course6';
@@ -179,6 +180,19 @@ function openLesson(id,source){
  q('mark-practised').hidden=Boolean(account&&!item.pathway&&!account.canMark(item.id));updateReaderStatus();
 
  showReader(source,item.title,item.grade+' · '+chosenLabel(item.subject,item.pathway)+' · '+(item.term?'Proposed term '+item.term:'Additional practice pack')+(item.week?' · Week '+item.week:''),notice(item.grade)+(item.pathway?' This pathway’s choice and practice markers stay in this visit only.':'')+(item.format==='subject-starter'?' Shared grade-band starter; this does not constitute the complete subject term.':item.format==='focused-practice'?' Focused weekly lesson: use with an educator for extended teaching.':item.format==='subject-weekly'?' Original subject concept/application draft; the paired weeks build on one authored concept and must be reviewed by an educator.':''));
+ if(isReviewedLesson(item.id)){
+  const target=q('reader-content'),loading=el('p','Loading reviewed lesson…');loading.setAttribute('role','status');target.append(loading);
+  const marker=q('mark-practised'),wasHidden=marker.hidden;marker.hidden=true;
+  void loadReviewedLesson(item.id).then(lesson=>{
+   if(!loading.isConnected||activeLesson!==item||reader.hidden)return;
+   target.replaceChildren();
+   q('reader-title').textContent=lesson.title;
+   q('reader-review').textContent=notice(item.grade)+' Educator-reviewed supplementary lesson. Teacher-only assessment materials are separate.';
+   renderReviewedLesson(target,lesson);
+   marker.hidden=wasHidden;updateReaderStatus();
+  }).catch(()=>{if(loading.isConnected){loading.textContent='The reviewed lesson is not available on this device. Reconnect and reload, or download the public learning collection for offline use.';}});
+  return;
+ }
  if(item.kind==='lesson'){
   if(item.format==='subject-weekly')addSection('Weekly learning objective',block(item.objective));
   else if(item.week!==null&&item.week!==undefined){const week=getTermPlan(item.grade,item.term)?.weeks.find(w=>w.week===item.week);if(week)addSection('Weekly learning objective',block(item.strand==='M'?week.math:week.language));}
