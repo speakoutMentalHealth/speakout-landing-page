@@ -43,3 +43,24 @@ test('admin console delegates authentication and approved-role access to the can
  assert.match(source,/profile\.supportMode/);
  assert.match(source,/onAuthStateChanged\(auth,u=>\{lock\(\)/);
 });
+
+test('webinar sign-in return uses the approved canonical Community gate and a known session only',async()=>{
+ const {communityReturn,requestedCommunityEntry}=await import('../js/community-entry-policy.js');
+ const approved={status:'approved'};
+ assert.equal(communityReturn('?communityEntry=live&liveEvent=2027-01-01',approved),'speakout-live.html?event=2027-01-01#registration');
+ assert.equal(communityReturn('?communityEntry=live&liveEvent=2027-01-09',approved),'speakout-live.html?event=2027-01-09#registration');
+ assert.equal(communityReturn('?communityEntry=live&liveEvent=2027-01-01',{status:'pending'}),'');
+ for(const bad of ['?communityEntry=live&liveEvent=https%3A%2F%2Fevil.test','?communityEntry=live&liveEvent=2027-01-02','?communityEntry=live&liveEvent=2027-01-01&liveEvent=2027-01-09','?communityEntry=library&liveEvent=2027-01-01','?communityEntry=live&liveEvent=2027-01-01&next=https://evil.test']){
+  assert.equal(requestedCommunityEntry(bad),null,bad);
+ }
+});
+test('registration, sharing and hosting controls preserve public/private link separation',()=>{
+ const p=read('speakout-live.html'),a=read('admin-live.html'),j=read('js/speakout-live.js'),admin=read('js/admin-live.js');
+ assert.match(p,/id="event-cta" href="#registration"/);assert.match(p,/id="register" hidden/);
+ assert.match(a,/id="open-registration" type="submit" disabled/);assert.match(a,/id="public-url" readonly/);
+ assert.match(j,/function publicURL\(s=selected\)/);assert.match(j,/registration\.status|r\.status/);
+ assert.match(admin,/e\.submitter\?\.id==='open-registration'\?'open'/);
+ assert.match(admin,/!\$\('ready'\)\.checked\|\|start\.getTime\(\)<=Date\.now\(\)\|\|\(!meet&&!watch\)/);
+ assert.match(admin,/function publicURL\(s=selection\)/);
+ assert.ok(readFileSync(new URL('../images/speakout-live-conversation.webp',import.meta.url)).length<160000);
+});

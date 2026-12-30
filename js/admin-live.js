@@ -4,20 +4,38 @@ import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.14.0/fir
 import {doc,getDoc,setDoc,getDocs,collection,query,orderBy,documentId,limit,startAfter,updateDoc,runTransaction,writeBatch,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js';
 import {sessions,getSession,dateLabel,allowedVideoURL,csvCell} from './speakout-live-catalogue.js';
 const $=id=>document.getElementById(id),node=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value||'';if(cls)e.className=cls;return e;};
-let actor=null,selection=sessions[0],generation=0,records=[],last=null,busy=false,loaded=false;
+let actor=null,selection=sessions[0],generation=0,records=[],last=null,busy=false,loaded=false,savedState=null;
 function status(t,bad=false){$('status').textContent=t;$('status').className='notice'+(bad?' error':'');}
+function stateLabel(state){return ({draft:'Draft — registration closed',open:'Registration open',closed:'Registration closed',completed:'Completed',cancelled:'Cancelled'})[state]||'Not published';}
+function publicURL(s=selection){return 'https://speakoutmentalhealth.org/speakout-live.html?event='+encodeURIComponent(s.id)+'#event';}
+function showSavedState(state){savedState=state;$('session-state').textContent=stateLabel(state);$('session-state').dataset.state=state||'draft';}
+function updateSetup(){
+ const s=selection,url=publicURL(s);
+ $('public-url').value=url;$('preview-public').href=url;
+ const title=$('title').value.trim()||s.title,start=new Date($('start').value+'+01:00');
+ const fmt=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+ if(Number.isFinite(start.getTime())){
+  const q=new URLSearchParams({action:'TEMPLATE',text:title,dates:fmt(start)+'/'+fmt(new Date(start.getTime()+3600000)),ctz:'Africa/Lagos',details:'SpeakOut Live. Add Google Meet video conferencing using the authorised host account. Public event: '+url});
+  $('create-meet').href='https://calendar.google.com/calendar/render?'+q.toString();
+ }else $('create-meet').href='https://calendar.google.com/calendar/';
+ const hasLink=!!(allowedVideoURL($('meet').value.trim(),'meet')||allowedVideoURL($('watch').value.trim(),'youtube'));
+ const future=Number.isFinite(start.getTime())&&start.getTime()>Date.now()&&$('start').value.startsWith('2027-');
+ const ready=!!(actor&&loaded&&!busy&&hasLink&&future&&$('ready').checked&&$('title').value.trim()&&$('host').value.trim());
+ $('open-registration').disabled=!ready||savedState==='open';$('copy-public').disabled=!loaded;$('reminder').disabled=!loaded;
+ $('publish-hint').textContent=!loaded?'Load the selected session first.':savedState==='open'?'Registration is already open. Share the public link; use Save to change the state.':!hasLink?'Add a valid Meet or YouTube viewing link.':!future?'Choose a future date and time in 2027.':!$('ready').checked?'Confirm the meeting arrangements using the checkbox.':!$('title').value.trim()||!$('host').value.trim()?'Enter a title and host.':'Ready to open registration. Click Open registration.';
+}
 function refs(id=selection.id){return [doc(db,'liveEvents',id),doc(db,'liveEvents',id,'private','meeting')];}
 function clearRoster(){records=[];last=null;$('rows').replaceChildren();$('roster-status').textContent='';$('next').hidden=true;$('csv').disabled=true;}
-function lock(){actor=null;generation++;loaded=false;$('workspace').hidden=true;clearRoster();for(const id of ['title','host','start','watch','meet','replay'])$(id).value='';}
+function lock(){actor=null;generation++;loaded=false;$('workspace').hidden=true;clearRoster();for(const id of ['title','host','start','watch','meet','replay'])$(id).value='';showSavedState(null);updateSetup();}
 function localWAT(value){return new Date(new Date(value).getTime()+3600000).toISOString().slice(0,16);}
 for(const s of sessions)$('session').append(new Option(dateLabel(s.start)+' — '+s.title,s.id));
 $('session').value=selection.id;
 async function loadSession(){
- const gen=++generation,s=selection;loaded=false;$('save').disabled=true;clearRoster();
- $('title').value=s.title;$('host').value='Jerry Offorka';$('event-track').value=s.track;$('start').value=localWAT(s.start);$('state').value='draft';$('ready').checked=false;for(const id of ['watch','meet','replay'])$(id).value='';
+ const gen=++generation,s=selection;loaded=false;$('save').disabled=true;clearRoster();showSavedState(null);
+ $('title').value=s.title;$('host').value='Jerry Offorka';$('event-track').value=s.track;$('start').value=localWAT(s.start);$('state').value='draft';$('ready').checked=false;for(const id of ['watch','meet','replay'])$(id).value='';$('copy-status').textContent='';updateSetup();
  try{const [event,meeting]=await Promise.all(refs(s.id).map(p=>getDoc(p)));if(gen!==generation)return;
  if(event.exists()){const d=event.data();$('title').value=d.title;$('host').value=d.host;$('event-track').value=d.track;$('start').value=localWAT(d.startAt.toDate());$('state').value=d.state;$('watch').value=d.watchUrl;$('replay').value=d.replayUrl;}
- if(meeting.exists())$('meet').value=meeting.data().meetUrl;loaded=true;$('save').disabled=false;
+ if(meeting.exists())$('meet').value=meeting.data().meetUrl;loaded=true;$('save').disabled=false;showSavedState(event.exists()?event.data().state:null);updateSetup();
  status('Session loaded. '+(event.exists()?'Review and update its current settings.':'No public session has been published.'));
  }catch{if(gen===generation)status('Could not read session configuration. Do not overwrite unknown data. Retry by selecting the session again.',true);}
 }
@@ -29,16 +47,17 @@ requireRoles(['admin','super_admin'],async (u,profile)=>{
  actor=u;$('workspace').hidden=false;await loadSession();
 });
 $('session').onchange=()=>{selection=getSession($('session').value);if(actor)void loadSession();};
+for(const id of ['title','host','start','meet','watch','ready','state'])$(id).addEventListener(['ready','state'].includes(id)?'change':'input',updateSetup);
 $('publish').onsubmit=async e=>{e.preventDefault();if(!actor||busy||!loaded)return;
- const s=selection,input=$('start').value,state=$('state').value,title=$('title').value.trim(),host=$('host').value.trim(),start=new Date(input+'+01:00');
+ const s=selection,input=$('start').value,state=e.submitter?.id==='open-registration'?'open':$('state').value,title=$('title').value.trim(),host=$('host').value.trim(),start=new Date(input+'+01:00');
  const watch=allowedVideoURL($('watch').value.trim(),'youtube'),meet=allowedVideoURL($('meet').value.trim(),'meet'),replay=allowedVideoURL($('replay').value.trim(),'youtube');
  if(!title||!host||!Number.isFinite(start.getTime())||!input.startsWith('2027-'))return status('Enter the title, host and a valid 2027 time.',true);
  if([['watch',watch],['meet',meet],['replay',replay]].some(([id,value])=>$(id).value.trim()&&!value))return status('Enter valid Google Meet or YouTube video links. No other URL is accepted.',true);
  if(state==='open'&&(!$('ready').checked||start.getTime()<=Date.now()||(!meet&&!watch)))return status('Before opening registration, confirm arrangements, a future start time, and at least one genuine meeting or viewing link.',true);
  if(state==='completed'&&Date.now()<start.getTime()+3600000)return status('Cannot mark the session completed before its scheduled end.',true);
- busy=true;$('save').disabled=true;
- try{const batch=writeBatch(db),[eventRef,meetRef]=refs(s.id);batch.set(eventRef,{title,host,track:$('event-track').value,state,startAt:Timestamp.fromDate(start),endAt:Timestamp.fromMillis(start.getTime()+3600000),watchUrl:watch,replayUrl:replay,updatedAt:serverTimestamp()});batch.set(meetRef,{meetUrl:meet});await batch.commit();if(s===selection){status('Session settings saved. Public availability reflects the selected state.');$('ready').checked=false;}}
- catch{if(s===selection)status('Settings were not confirmed. Check permissions and connectivity; reload before retrying.',true);}finally{busy=false;$('save').disabled=!loaded;}
+ busy=true;$('save').disabled=true;updateSetup();
+ try{const batch=writeBatch(db),[eventRef,meetRef]=refs(s.id);batch.set(eventRef,{title,host,track:$('event-track').value,state,startAt:Timestamp.fromDate(start),endAt:Timestamp.fromMillis(start.getTime()+3600000),watchUrl:watch,replayUrl:replay,updatedAt:serverTimestamp()});batch.set(meetRef,{meetUrl:meet});await batch.commit();if(s===selection){$('state').value=state;showSavedState(state);status(state==='open'?'Registration is open. Preview the public event, then share the public invitation link.':'Session settings saved. Public availability reflects the selected state.');$('ready').checked=false;}}
+ catch{if(s===selection)status('Settings were not confirmed. Check permissions and connectivity; reload before retrying.',true);}finally{busy=false;$('save').disabled=!loaded;updateSetup();}
 };
 function button(label,click){const b=node('button',label,'button secondary');b.type='button';b.onclick=click;return b;}
 function renderRoster(){
@@ -60,4 +79,7 @@ async function issue(s,r){if(!actor||busy||s!==selection||!confirm('Issue a cert
 async function revoke(s,r){if(!actor||busy||!confirm('Revoke this certificate? Verification will report it inactive.'))return;busy=true;try{await updateDoc(doc(db,'liveCertificateChecks',r.certificateCode),{active:false});status('Certificate revoked.');}catch{status('Revocation was not confirmed.',true);}finally{busy=false;if(selection===s)await loadRoster();}}
 $('reload').onclick=()=>void loadRoster();$('next').onclick=()=>void loadRoster(true);
 $('csv').onclick=()=>{if(!actor||!records.length)return;const data=[['Name','Email','Status','Certificate code'],...records.map(r=>[r.name,r.email,r.status,r.certificateCode||''])].map(row=>row.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='private-speakout-live-'+selection.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('reminder').onclick=async()=>{const message='Reminder: '+$('title').value+' — '+dateLabel($('start').value+'+01:00')+'. Visit https://speakoutmentalhealth.org/speakout-live.html?event='+selection.id+' to confirm status and access the session. Please do not share private meeting links.';try{await navigator.clipboard.writeText(message);$('copy-status').textContent='Reminder copied. Send through your authorised mailbox or announcement channel.';}catch{$('copy-status').textContent=message;}};
+$('copy-public').onclick=async()=>{if(!actor||!loaded)return;const url=publicURL();try{await navigator.clipboard.writeText(url);$('copy-status').textContent='Public event link copied.';}catch{$('public-url').select();$('copy-status').textContent='Select and copy the public event link above.';}};
+$('reminder').onclick=async()=>{if(!actor||!loaded)return;const message='Reminder: '+$('title').value+' — '+dateLabel($('start').value+'+01:00')+'. Visit '+publicURL(selection)+' to confirm status and access the session. Please do not share private meeting links.';try{await navigator.clipboard.writeText(message);$('copy-status').textContent='Reminder copied. Send through your authorised mailbox or announcement channel.';}catch{$('copy-status').textContent=message;}};
+
+updateSetup();
