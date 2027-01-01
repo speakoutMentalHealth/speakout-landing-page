@@ -38,7 +38,7 @@ function nextIndex(s){const units=getUnits(s);const i=units.findIndex(u=>!hasPra
 function stopSpeaking(){if(canSpeak&&utterance){window.speechSynthesis.cancel();utterance=null;}}
 function focusView(){q('classroom-heading')?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 function go(screen,changes={}){
-  if(account&&!account.active())return;
+  if(account&&(!account.active()||(changes.term??state.term)>(account.maximumTerm??3)))return;
   stopSpeaking();state={...state,...changes,screen};
   historyViews.set(++sequence,{...state});
   // URL/history contain a public class and generic screen name only. Subject or faith choice
@@ -111,7 +111,7 @@ function pathways(){
 function term(){
   view.append(backButton('Subjects','subjects'),heading(labelOf(state),'Choose a term, then a lesson. Start anywhere you feel comfortable.'));
   const tabs=el('div','','learner-term-tabs');tabs.setAttribute('aria-label','Select school term');
-  for(const value of [1,2,3]){const count=getUnits({...state,term:value}).length;const b=action('Term '+value,()=>go('term',{term:value,index:0,step:0}),'learner-term');b.title=count+' available weekly lessons';b.setAttribute('aria-pressed',String(state.term===value));tabs.append(b);}
+  for(const value of [1,2,3]){const count=getUnits({...state,term:value}).length;const b=action('Term '+value,()=>go('term',{term:value,index:0,step:0}),'learner-term');b.title=count+' available weekly lessons';b.setAttribute('aria-pressed',String(state.term===value));if(value>(account?.maximumTerm??3)){b.disabled=true;b.textContent='Term '+value+' · Locked';b.title='Complete your current term to unlock';}tabs.append(b);}
   view.append(tabs);
   const units=getUnits(state);
   if(!units.length){view.append(el('p','No linked weekly lessons for this selection.'),resourceHint());return;}
@@ -522,6 +522,7 @@ async function saveAccountMarker(item){
 }
 function render(){
  if(lifecycle.signal.aborted||(account&&!account.active()))return;
+ if(state.term>(account?.maximumTerm??3)){state={screen:'home',subject:null,pathway:null,term:1,index:0,step:0};}
  stopSpeaking();view.replaceChildren();document.body.dataset.schoolWing=wing;document.body.dataset.classroomScreen=state.screen;q('classroom-crumb').textContent=grade;
  document.body.dataset.classroomActive='true';q('classroom-focus-title').textContent=grade+' classroom';
  const exit=q('classroom-exit');exit.href=account?'community-member-classroom.html':'community-school-'+wing+'.html';
