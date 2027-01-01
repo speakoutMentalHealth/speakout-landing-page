@@ -159,61 +159,23 @@ try{
   await waitText('#reader-notice','Adult supervision required');
   await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
 
-  await page.locator('a[href="community-curriculum.html"]').click();
-  await waitText('#guided-heading','Welcome to your school.');
-  await page.waitForFunction(()=>document.querySelector('a[data-community-entry="primary"]')?.dataset.entrySession==='offline-public');
-  await page.getByRole('link',{name:'Primary',exact:true}).click();
-  try{await waitText('.school-section-heading h2','Choose your classroom');}
-  catch(error){console.error('Offline primary diagnostics',page.url(),(await page.locator('body').innerText()).slice(0,900));throw error;}
-  await page.getByRole('link',{name:'Primary 1',exact:true}).click();
-  try{await waitText('#classroom-heading','Welcome to Primary 1!');}
-  catch(error){console.error('Offline classroom diagnostics',page.url(),await page.locator('body').innerText());throw error;}
-  await page.getByRole('button',{name:'Start my first lesson →',exact:true}).click();
-  await waitText('#classroom-heading','Count sets to twenty');
-  await page.getByRole('button',{name:'Next: see an example →',exact:true}).click();
-  await page.getByRole('button',{name:'Next: try it yourself →',exact:true}).click();
-  await page.getByRole('button',{name:'20',exact:true}).click();
-  await waitText('.learner-feedback','Well done!');
-  await page.getByRole('link',{name:'Exit class',exact:true}).click();
-  try{await waitText('.school-section-heading h2','Choose your classroom');}
-  catch(error){console.error('Offline primary diagnostics',page.url(),(await page.locator('body').innerText()).slice(0,900));throw error;}
-  await page.getByRole('link',{name:'Browse all resources',exact:true}).click();
-  await waitText('#lesson-count','9422');
-  await page.locator('#grade-select').selectOption('SS 3');
-  await page.locator('#subject-filter').selectOption('General Mathematics');
-  await page.locator('#term-filter').selectOption('1');
-  await page.locator('[data-lesson="s3-t1-general-mathematics"]').click();
-  await waitText('#reader-title','Logarithms and equations');
-  await page.locator('.reader-section summary').click();
-  assert.match(await page.locator('.reader-section details p').textContent(),/64/);
-  await page.screenshot({path:resolve(out,'curriculum-offline.png')});
-  await page.locator('#return-to-list').click();
-  await page.locator('[data-week="3"] summary').click();
-  await page.locator('[data-anchor="weekly-s3-t1-m-w3"]').click();
-  await waitText('#reader-title','Solve quadratic inequalities');
-  await page.getByRole('heading',{name:'Independent practice',exact:true}).waitFor();
-  assert.match(await page.locator('.reviewed-section').last().innerText(),/Recall|revision|homework/i);
-  assert.ok(await page.locator('.reviewed-diagram-text').isVisible());
-  assert.match(await page.locator('#reader-content').innerText(),/Solve \(x \+ 2\)\(x − 5\) ≥ 0/);
-  await page.locator('#return-to-list').click();
-  await page.locator('#plan-subject').selectOption('Physics');
-  assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons/);
-  await page.locator('[data-week="1"] summary').click();await page.locator('[data-week="1"] [data-anchor]').click();
-  assert.match(await page.locator('#reader-review').textContent(),/Original subject concept/);
-  await page.locator('#reader-next').click();assert.match(await page.locator('#reader-title').textContent(),/^Apply:/);
-  await page.locator('#return-to-list').click();await page.locator('#grade-select').selectOption('Nursery 1');await page.locator('#plan-subject').selectOption('Health and social habits');
-  await page.locator('#continue-plan').click();assert.match(await page.locator('#reader-title').textContent(),/Recognise a familiar caregiver/);assert.ok(await page.locator('.pictogram-card').first().isVisible());
-  await page.locator('#return-to-list').click();await page.locator('#open-exam').click();assert.equal(await page.locator('.assessment-list li').count(),5);assert.equal(await page.locator('.paper-marks').count(),0);
-  await page.locator('#return-to-list').click();await page.locator('#grade-select').selectOption('Primary 4');await page.locator('#plan-subject').selectOption('Basic Digital Literacy');
-  await page.locator('#open-exam').click();assert.equal(await page.locator('.assessment-list li').count(),5);await page.locator('.paper-mode').click();assert.equal(await page.locator('.paper-answer').count(),5);
-
-  // Independently authored language pathway is present in the saved public release.
-  await page.locator('#return-to-list').click();await page.locator('#grade-select').selectOption('Primary 1');
-  await page.locator('#plan-subject').selectOption('One Nigerian language');await page.locator('#plan-pathway').selectOption('yoruba');
-  assert.match(await page.locator('#plan-summary').innerText(),/10 linked lessons · 0 planned only/);
-  await page.locator('#continue-plan').click();assert.match(await page.locator('#reader-meta').innerText(),/Yoruba/i);
-  await page.goto(base+'community-offline.html',{waitUntil:'domcontentloaded'});
-    await page.locator('a[href="guided-study-studio.html"]').click();
+  // The school account is online-only; no retired classroom is in the active offline collection.
+  const retired=JSON.parse(readFileSync(resolve(root,'firebase.json'),'utf8')).hosting.redirects.filter(r=>r.destination==='/structured-school.html').map(r=>r.source.slice(1));
+  assert.equal(retired.length,18);
+  assert.equal(await page.locator('a[href="structured-school.html"]').count(),1);
+  assert.equal(await page.locator('a[href="library-welcome.html"]').count(),1);
+  const exposed=await page.evaluate(async routes=>{
+    const cached=(await Promise.all((await caches.keys()).map(async name=>(await (await caches.open(name)).keys()).map(r=>new URL(r.url).pathname)))).flat();
+    const matches=routes.filter(path=>cached.some(url=>url.endsWith('/'+path)));
+    const linked=routes.filter(path=>[...document.querySelectorAll('a')].some(a=>new URL(a.href).pathname.endsWith('/'+path)));
+    const fetched=[];
+    for(const path of routes)for(const query of ['', '?grade=ss-3']){
+      try{const r=await fetch(path+query);if(r.ok)fetched.push(path+query);}catch{}
+    }
+    return {matches,linked,fetched};
+  },retired);
+  assert.deepEqual(exposed,{matches:[],linked:[],fetched:[]});
+  await page.locator('a[href="guided-study-studio.html"]').click();
   await waitText('#lesson-title','Equivalent fractions');
   await page.locator('input[name=answer][value="1"]').check();await page.locator('#check').click();
   assert.match(await page.locator('#feedback').textContent(),/^Correct\./);
@@ -245,5 +207,5 @@ try{
   await page.screenshot({path:resolve(out,'after-removal-offline.png')});
   assert.equal(page.url(),base+'community-offline.html');await page.getByRole('heading',{name:'Learn anywhere.'}).waitFor();
   console.log('Offline fixture: blocked '+offlineAttempts+' attempted network requests; no response served.');
-  console.log('PASS: installability, anonymous public downloads, protected/query bypass, 320px/390px/desktop, offline guided practice, four labs, planner, eight packs, private-data-free classroom presentation and large reading text, download removal and missing-pack fallback.');
+  console.log('PASS: installability, anonymous public downloads, protected/query bypass, 320px/390px/desktop, offline guided practice, four labs, planner, eight packs, retired-classroom offline denial and independent reference reading, download removal and missing-pack fallback.');
 }finally{await context?.close();await browser?.close();await new Promise(r=>server.close(r));}

@@ -72,8 +72,8 @@ test('curriculum studio stays public, explicit about its limits, and isolated fr
  assert.match(page,/Nursery levels are flexible readiness groupings/);
  assert.match(js,/textContent/);assert.match(js,/reveal after practice/);
  assert.doesNotMatch(js+model,/innerHTML|localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|firebase|Authorization/);
- for(const path of ['community-curriculum.html','css/pages/community-curriculum.css','css/pages/community-entrance.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js'])assert.ok(worker.includes("'"+path+"'"),path);
- assert.match(read('community-offline.html'),/href="community-curriculum.html"/);
+ for(const path of ['css/pages/community-curriculum.css','css/pages/community-entrance.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js'])assert.ok(worker.includes("'"+path+"'"),path);
+ assert.doesNotMatch(read('community-offline.html'),/href="community-curriculum.html"/);assert.match(read('community-offline.html'),/href="structured-school.html"/);assert.ok(!worker.includes("'community-curriculum.html'"));
 });
 
 test('45 proposed core term plans are complete as plans, with explicit extended lesson links and no false review claims',()=>{
