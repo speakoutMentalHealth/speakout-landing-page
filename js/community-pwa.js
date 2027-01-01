@@ -6,7 +6,7 @@
   const $=id=>document.getElementById(id);
   const install=$('pwa-install'),help=$('pwa-install-help'),save=$('pwa-save'),remove=$('pwa-remove'),offlineStatus=$('pwa-offline-status'),status=$('pwa-status');
   panel.hidden=false;
-  let prompt=null,registration=null,busy=false,saved=false;
+  let prompt=null,registration=null,busy=false,saved=false,availabilityUnknown=false;
   const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const secure=window.isSecureContext;
   function message(text,state=''){status.textContent=text;status.dataset.state=state;status.hidden=!text;}
@@ -17,11 +17,12 @@
   }
   function updateNetwork(){
     $('pwa-network').hidden=navigator.onLine!==false;
-    save.disabled=busy||!registration||navigator.onLine===false;
-    remove.disabled=busy||!registration;
+    save.disabled=busy||!registration||(!availabilityUnknown&&navigator.onLine===false);
+    remove.disabled=busy||!registration||availabilityUnknown;
   }
   function setSaved(value){
     saved=Boolean(value);
+    availabilityUnknown=false;
     remove.hidden=!saved;
     save.textContent=saved?'Refresh offline collection':'Save offline collection';
     offlineStatus.textContent=saved?'Public learning collection saved on this browser.':'Not saved. Save while connected before using the learning tools offline.';
@@ -47,7 +48,7 @@
       const worker=registration?.active;
       if(!worker){reject(new Error('Offline worker unavailable'));return;}
       const channel=new MessageChannel();
-      const timeout=setTimeout(()=>{channel.port1.close();reject(new Error('Offline operation timed out'));},90000);
+      const timeout=setTimeout(()=>{channel.port1.close();const error=new Error('Offline operation timed out');error.name='OfflineTimeout';reject(error);},90000);
       channel.port1.onmessage=event=>{
         clearTimeout(timeout);channel.port1.close();
         if(event.data?.ok===true)resolve(event.data.saved===true);else reject(new Error('Offline operation failed'));
@@ -56,22 +57,45 @@
       catch(error){clearTimeout(timeout);channel.port1.close();reject(error);}
     });
   }
+  function setUnknown(){
+    availabilityUnknown=true;
+    remove.hidden=true;
+    save.textContent='Check offline availability';
+    offlineStatus.textContent='Offline availability is not yet confirmed.';
+    message('The offline operation may still be running. Check availability before starting another download.','');
+    updateNetwork();
+  }
+  function reportResult(action,available,error){
+    setSaved(available);
+    if(action==='save'){
+      if(available){
+        if(error&&error.name!=='OfflineTimeout')message('Your existing offline collection is ready, but it could not be refreshed.','error');
+        else message('Offline learning collection is ready.','ready');
+      }else message('Could not save the complete collection. Check your connection or available storage and try again.','error');
+    }
+    if(action==='remove'){
+      if(available)message('Could not confirm removal. Try again.','error');
+      else message('Offline learning download removed.','ready');
+    }
+    if(action==='status'&&available)message('Offline learning collection is ready.','ready');
+  }
   async function operation(action){
     if(busy)return;
     busy=true;updateNetwork();message('');
     offlineStatus.textContent=action==='save'?'Saving public resources…':action==='remove'?'Removing offline resources…':'Checking offline availability…';
     try{
-      setSaved(await send(action));
-      if(action==='save')message('Offline learning collection is ready.','ready');
-      if(action==='remove')message('Offline learning download removed.','ready');
-    }catch{
-      // Do not claim success if one resource failed or storage was unavailable.
-      try{setSaved(await send('status'));}catch{remove.hidden=true;offlineStatus.textContent='Offline availability could not be checked.';}
-      if(action==='save')message('Could not save the complete collection. Check your connection or available storage and try again.','error');
-      if(action==='remove')message('Could not confirm removal. Try again.','error');
+      reportResult(action,await send(action));
+    }catch(error){
+      // A timed-out message does not cancel the worker. Its queued status reply
+      // can prove the collection is available without another download.
+      if(action==='status')setUnknown();
+      else{
+        try{reportResult(action,await send('status'),error);}
+        catch{setUnknown();}
+      }
     }finally{busy=false;updateNetwork();}
   }
-  save.addEventListener('click',()=>operation('save'));remove.addEventListener('click',()=>operation('remove'));
+  save.addEventListener('click',()=>operation(availabilityUnknown?'status':'save'));remove.addEventListener('click',()=>operation('remove'));
   updateInstall();updateNetwork();
   // Keep public preview frames and staging design captures separate from the installable application.
   if(window.top!==window.self){
