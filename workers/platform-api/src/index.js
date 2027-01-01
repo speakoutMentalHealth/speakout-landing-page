@@ -4800,7 +4800,7 @@ async function route(request, env, path, data, ctx) {
       return json({error:status===429?"Database capacity temporarily unavailable.":status===400?"Invalid preview request.":"Synthetic preview unavailable or not assigned."},status,{...privateHeaders,...(capacity?{"retry-after":"300"}:{})});
     }
   }
-  if (path.startsWith("/v1/community-progression/")) return communityProgressionRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key,normalizeRegistration:normalizedRegistrationNumber});
+  if (path.startsWith("/v1/community-progression/")) return communityProgressionRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key,normalizeRegistration:normalizedRegistrationNumber,listApplications:cursor=>listDocuments(env,"communityAcademic/v1/structuredApplications",25,cursor)});
   if (path.startsWith("/v1/community-enrolment/")) return communityEnrolmentRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
   if (path.startsWith("/v1/programme-materials/")) {
     return programmeMaterialsRoute({path, data, user, env, getDocument, queryDocumentsByField, transactionalSet, runTransaction, sha1Hex, sha1Base64Url});

@@ -21,9 +21,10 @@ async function currentStudent(tx,uid,schoolId,digest,normalizeRegistration,grade
  check(stageProfile(student)&&student.role==="student"&&student.schoolId===schoolId&&schoolScope(student,school),403,"Active synthetic student and verified institution required.");
  const registration=normalizeRegistration(student.registrationNumber||student.admissionNumber);
  check(typeof registration==="string"&&registration.length>0&&registration.length<=100,403,"Verified roster required.");
- const roster=await tx.get("schoolStudentRoster/"+await digest(schoolId+":"+registration));
+ const rosterId=await digest(schoolId+":"+registration);
+ const roster=await tx.get("schoolStudentRoster/"+rosterId);
  check(roster?.schoolId===schoolId&&roster.linkedUserId===uid&&roster.status==="active"&&roster.linkedUserStatus==="approved"&&classSlug(roster.classLevel)===grade,403,"Current school roster class required.");
- return student;
+ return {student,school,roster,rosterId};
 }
 async function enrolment(tx,uid,grade,version,term,now){
  const [grant,record]=await Promise.all([tx.get(root+"progressionGrants/"+uid),tx.get(root+"progressionEnrollments/"+uid)]);
@@ -43,6 +44,7 @@ function subjectPlanValid(plan,subjects,t){
  return unique(ids,62);
 }
 function examIds(plan){return [plan.termExamId,...(plan.promotionExamId?[plan.promotionExamId]:[]),...Object.values(plan.subjects).flatMap(x=>[x.continuousExamId,x.subjectExamId])];}
+const objReplacements=v=>object(v)&&Object.keys(v).length>0&&Object.keys(v).length<=62&&Object.entries(v).every(([k,val])=>id(k)&&id(val));
 const actorOk=(p,role)=>stageProfile(p)&&p.role===role;
 export async function progressionOperator({action,data,user,transaction,digest,normalizeRegistration,now,levels,validatePolicy}){
  check(typeof digest==="function"&&typeof normalizeRegistration==="function",503,"Academic integration unavailable.");
@@ -77,11 +79,23 @@ export async function progressionOperator({action,data,user,transaction,digest,n
   const policy=validatePolicy(await tx.get(pPath),grade,version);
   if(action==="operator-place"){
    check(exact(data,["grade","version","studentId","schoolId","placementRef","expiresAt"])&&id(data.studentId)&&id(data.schoolId)&&id(data.placementRef)&&Number.isSafeInteger(data.expiresAt)&&data.expiresAt>now&&data.expiresAt<=now+366*86400000,400,"Valid placement and expiry required.");
-   await currentStudent(tx,data.studentId,data.schoolId,digest,normalizeRegistration,grade);
+   const scope=await currentStudent(tx,data.studentId,data.schoolId,digest,normalizeRegistration,grade);
+   const appPath=root+"structuredApplications/"+data.studentId,app=await tx.get(appPath);
+   if(app){
+    check(app.uid===data.studentId&&app.grade===grade&&app.status==="placement-review"&&id(app.requestId),409,"Current reviewed placement application required.");
+    if(app.mode==="independent"){
+     const centre=await tx.get(root+"enrolmentPilotCentres/"+data.schoolId),consentRef=scope.roster.managedLearner?.consentRef;
+     check(scope.school.institutionType==="community_learning_centre"&&scope.school.communityLearning?.approved===true&&scope.school.communityLearning?.safeguardingReady===true&&scope.roster.source==="community_managed"&&centre?.schoolId===data.schoolId&&centre.syntheticOnly===true&&centre.status==="approved"&&centre.expiresAt>now&&id(centre.programmeId)&&scope.roster.managedLearner?.programmeId===centre.programmeId&&id(consentRef),403,"Approved supervised learning centre and verified managed roster required.");
+     const [consent,programme]=await Promise.all([tx.get(root+"consents/"+consentRef),tx.get("programmes/"+centre.programmeId)]);
+     check(programme?.schoolId===data.schoolId&&programme.status==="active",403,"Current supervised centre programme required.");
+     check(consent?.status==="verified"&&consent.syntheticOnly===true&&consent.scope==="academic-records"&&consent.schoolId===data.schoolId&&consent.programmeId===centre.programmeId&&consent.rosterId===scope.rosterId&&consent.expiresAt>now&&id(consent.verifiedBy)&&consent.verifiedBy!==actor&&classSlug(consent.classLevel)===grade,403,"Current independent consent evidence required.");
+    }else check(app.mode==="school",409,"Unknown application route.");
+   }
    const grantPath=root+"progressionGrants/"+data.studentId;
    const [previous,record]=await Promise.all([tx.get(grantPath),tx.get(root+"progressionEnrollments/"+data.studentId)]);
    check(!previous&&!record,409,"Existing placement cannot be changed by this action.");
    tx.set(grantPath,{uid:data.studentId,schoolId:data.schoolId,initialGrade:grade,version,active:true,syntheticOnly:true,expiresAt:data.expiresAt,placementRef:data.placementRef,approvedBy:actor,approvedAt:now});
+   if(app){tx.set(appPath,{...app,status:"placed",updatedAt:now});tx.set(root+"structuredApplicationAudits/"+data.studentId+"/events/"+app.requestId+"--placed",{uid:data.studentId,grade,action:"placed",actor,at:now});}
    return {status:"placed",grade,version};
   }
   check(termNumber(t),400,"Valid term required.");
@@ -106,6 +120,36 @@ export async function progressionOperator({action,data,user,transaction,digest,n
   await currentStudent(tx,uid,schoolId,digest,normalizeRegistration,grade);
   const rKey=recordKey(uid,grade,version,t),subPath=root+"progressionSubmissions/"+rKey,ePath=root+"progressionEvidence/"+rKey;
   const [prior,previousEvidence]=await Promise.all([tx.get(subPath),tx.get(ePath)]);
+  if(action==="operator-reassessment-plan"){
+   check(!observational&&exact(data,["grade","version","term","studentId","reviewId","replacements"])&&id(data.reviewId)&&objReplacements(data.replacements),400,"Valid reassessment plan required.");
+   check(previousEvidence?.status==="verified"&&previousEvidence.uid===uid&&previousEvidence.schoolId===schoolId,409,"Review the current released results before reassessment.");
+   const initial=await tx.get(root+"progressionAssessmentPlans/"+planKey(schoolId,grade,version,t));
+   const rp=root+"progressionReassessmentPlans/"+rKey,priorPlan=await tx.get(rp);
+   const original=priorPlan?.plan||initial?.plan;
+   check(initial?.schoolId===schoolId&&subjectPlanValid(original,req.subjects,t),409,"Approved original assessment required.");
+   const slots=new Map();
+   const overall=req.subjects.reduce((sum,s)=>sum+(Number(previousEvidence.subjectScores?.[s])||0),0)/req.subjects.length;
+   for(const subject of req.subjects){
+    if(previousEvidence.continuousScores?.[subject]<policy.minimumCA)slots.set(original.subjects[subject].continuousExamId,{subject,key:"continuousExamId"});
+    if(previousEvidence.subjectScores?.[subject]<policy.minimumSubject||overall<policy.minimumOverall)slots.set(original.subjects[subject].subjectExamId,{subject,key:"subjectExamId"});
+   }
+   if(previousEvidence.examScore<policy.minimumExam)slots.set(original.termExamId,{key:"termExamId"});
+   if(t===3&&previousEvidence.promotionScore<policy.minimumExam)slots.set(original.promotionExamId,{key:"promotionExamId"});
+   const oldIds=Object.keys(data.replacements),newIds=Object.values(data.replacements);
+   check(oldIds.every(eid=>slots.has(eid))&&unique(newIds,62)&&newIds.length>0&&newIds.every(eid=>!examIds(original).includes(eid)),409,"Replace only failed assessment slots with distinct new examinations.");
+   const records=await getMany(tx,newIds.flatMap(eid=>["examSchools/"+schoolId+"/exams/"+eid,root+"progressionExamBindings/"+schoolId+"/records/"+eid]));
+   check(newIds.every((eid,i)=>validExam(records[2*i],grade)&&!records[2*i+1]),409,"Replacement examination is already bound or not approved.");
+   const audit=root+"progressionReviewAudit/"+uid+"/events/"+data.reviewId;
+   check(!await tx.get(audit),409,"Reassessment reference already used.");
+   const plan=structuredClone(original);
+   for(const oldId of oldIds){const {subject,key}=slots.get(oldId);if(subject)plan.subjects[subject][key]=data.replacements[oldId];else plan[key]=data.replacements[oldId];}
+   check(subjectPlanValid(plan,req.subjects,t),409,"Invalid reassessment bindings.");
+   tx.set(rp,{uid,schoolId,grade,version,term:t,plan,reviewId:data.reviewId,approvedBy:actor,approvedAt:now});
+   for(const eid of newIds)tx.set(root+"progressionExamBindings/"+schoolId+"/records/"+eid,{grade,version,term:t,schoolId,studentId:uid,reassessment:true});
+   tx.set(ePath,{...previousEvidence,status:"revoked",revokedBy:actor,revokedAt:now});
+   tx.set(audit,{action:"reassessment",uid,grade,version,term:t,actor,at:now,oldPlan:original,replacements:data.replacements,previousEvidence});
+   return {status:"reassessment-assigned",grade,term:t};
+  }
   if(action==="staff-submit"){
    const fields=["grade","version","term","studentId","submissionId","completedLessons","submittedAssignments","attestationRef",...(observational?["observedSubjects","readinessConfirmed"]:[])];
    check(exact(data,fields)&&id(data.submissionId)&&id(data.attestationRef)&&unique(data.completedLessons)&&unique(data.submittedAssignments)&&data.completedLessons.every(v=>req.lessons.includes(v))&&data.submittedAssignments.every(v=>req.assignments.includes(v)),400,"Only pinned activities and a reviewable attestation may be submitted.");
@@ -138,7 +182,9 @@ export async function progressionOperator({action,data,user,transaction,digest,n
    else{
     const assigned=await tx.get(root+"progressionAssessmentPlans/"+planKey(schoolId,grade,version,t));
     check(assigned?.schoolId===schoolId&&assigned.grade===grade&&assigned.version===version&&assigned.term===t&&subjectPlanValid(assigned.plan,req.subjects,t),409,"Approved assessment plan required.");
-    const plan=assigned.plan,ids=examIds(plan);
+    const retake=await tx.get(root+"progressionReassessmentPlans/"+rKey);
+    if(retake)check(retake.uid===uid&&retake.schoolId===schoolId&&retake.grade===grade&&retake.version===version&&retake.term===t&&subjectPlanValid(retake.plan,req.subjects,t),409,"Invalid learner reassessment plan.");
+    const plan=retake?.plan||assigned.plan,ids=examIds(plan);
     const examRoot="examSchools/"+schoolId,docs=await getMany(tx,ids.flatMap(eid=>[examRoot+"/exams/"+eid,examRoot+"/exams/"+eid+"/attempts/"+uid,examRoot+"/candidateResults/"+uid+"/records/"+eid]));
     const scores=new Map(ids.map((eid,i)=>[eid,releasedExam(docs[3*i],docs[3*i+1],docs[3*i+2],uid,grade,now)]));
     result={...base,source:"released-exams-v1",subjectScores:Object.fromEntries(req.subjects.map(s=>[s,scores.get(plan.subjects[s].subjectExamId)])),continuousScores:Object.fromEntries(req.subjects.map(s=>[s,scores.get(plan.subjects[s].continuousExamId)])),examReleased:true,examResultId:plan.termExamId,examScore:scores.get(plan.termExamId),...(t===3?{promotionReleased:true,promotionResultId:plan.promotionExamId,promotionScore:scores.get(plan.promotionExamId)}:{}),sourceExamIds:ids};

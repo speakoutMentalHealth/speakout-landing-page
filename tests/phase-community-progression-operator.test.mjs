@@ -51,3 +51,37 @@ test("released but failing results remain verified, not eligible; revocation per
 test("approval is atomic, rejects a changed submission and cannot overwrite previous review audit",async()=>{const f=await fixture();await f.prepare();await f.bind(1,await f.createExams(1));await f.submit(1);await f.submit(1,{submissionId:"replacement"});await assert.rejects(f.review(1),{status:409});const runs=await Promise.allSettled([f.review(1,{submissionId:"replacement"}),f.review(1,{submissionId:"replacement"})]);assert.equal(runs.filter(r=>r.status==="fulfilled").length,1);});
 test("nursery advances through reviewed observation, with no scored exam, and refuses incomplete readiness",async()=>{const f=await fixture("nursery-1");await f.prepare();await f.submit(1,{readinessConfirmed:false});await f.review(1);assert.equal((await f.call("status")).readiness.passed,false);await f.call("operator-revoke",{...f.base(1),reviewId:"revoke"},"admin-a");await f.submit(1,{submissionId:"replacement",readinessConfirmed:true});await f.review(1,{submissionId:"replacement",reviewId:"review-replacement"});assert.equal((await f.evidence(1)).source,"educator-observation-v1");assert.equal((await f.evidence(1)).examScore,undefined);assert.equal((await f.call("advance",{grade:f.grade,term:1})).record.term,2);});
 test("rejected staff submission creates no academic credit",async()=>{const f=await fixture();await f.prepare();await f.submit(1);await f.review(1,{decision:"rejected"});assert.equal(await f.evidence(1),null);assert.equal((await f.call("status")).readiness.passed,false);});
+
+test("independent applicant requires separately reviewed application and verified managed centre consent",async()=>{
+ const f=await fixture();await f.publish(f.grade);
+ await f.set("users/"+uid,profile("student"));
+ const request=await f.call("admission-request",{grade:f.grade,requestId:"independent-request"});
+ assert.equal(request.application.mode,"independent");
+ await assert.rejects(f.place(),{status:403});
+ await f.call("admission-review",{studentId:uid,decision:"placement-review"},"admin-b");
+ await f.set("users/"+uid,profile("student",{schoolId:school,schoolVerificationStatus:"verified",registrationNumber:"ABC"}));
+ await assert.rejects(f.place(),{status:403});
+ const rosterId=await digest(school+":ABC");
+ await f.set("schools/"+school,{status:"approved",institutionType:"community_learning_centre",communityLearning:{approved:true,safeguardingReady:true}});
+ await f.set("schoolStudentRoster/"+rosterId,{schoolId:school,linkedUserId:uid,status:"active",linkedUserStatus:"approved",classLevel:"Primary 1",source:"community_managed",managedLearner:{programmeId:"approved-programme",consentRef:"consent-a"}});
+ await f.set(root+"enrolmentPilotCentres/"+school,{schoolId:school,programmeId:"approved-programme",syntheticOnly:true,status:"approved",expiresAt:now+100000});
+ await f.set("programmes/approved-programme",{schoolId:school,status:"active"});
+ await f.set(root+"consents/consent-a",{schoolId:school,programmeId:"approved-programme",scope:"academic-records",rosterId,syntheticOnly:true,status:"verified",verifiedBy:"admin-b",expiresAt:now+100000,classLevel:"Primary 1"});
+ assert.equal((await f.place()).status,"placed");assert.equal((await f.call("school-status")).application.status,"placed");await f.call("enrol");
+});
+test("reassessment replaces only failed slots and reads new released results; original plan and result audit are preserved",async()=>{
+ const f=await fixture();await f.prepare();const plan=await f.createExams(1);await f.bind(1,plan);
+ const path="examSchools/"+school+"/exams/"+plan.termExamId,projection="examSchools/"+school+"/candidateResults/"+uid+"/records/"+plan.termExamId;
+ const oldAttempt=await f.get(path+"/attempts/"+uid),oldResult=await f.get(projection);
+ await f.set(path+"/attempts/"+uid,{...oldAttempt,total:45});await f.set(projection,{...oldResult,score:45});
+ await f.submit(1);await f.review(1);assert.equal((await f.call("status")).readiness.passed,false);
+ const fresh="reassessment-term-exam",fpath="examSchools/"+school+"/exams/"+fresh;
+ await f.set(fpath,{title:fresh,classLevel:"Primary 1",status:"scheduled",createdBy:"exam-teacher",approvedBy:"exam-manager"});
+ await f.set(fpath+"/attempts/"+uid,{...oldAttempt,total:85});await f.set("examSchools/"+school+"/candidateResults/"+uid+"/records/"+fresh,{...oldResult,score:85});
+ await assert.rejects(f.call("operator-reassessment-plan",{...f.base(1),reviewId:"wrong-slot",replacements:{[plan.subjects.math.continuousExamId]:fresh}},"admin-a"),{status:409});
+ const assigned=await f.call("operator-reassessment-plan",{...f.base(1),reviewId:"retake",replacements:{[plan.termExamId]:fresh}},"admin-a");assert.equal(assigned.status,"reassessment-assigned");
+ assert.equal((await f.evidence(1)).status,"revoked");assert.equal((await f.get(root+"progressionAssessmentPlans/"+school+"/records/primary-1--"+version+"--1")).plan.termExamId,plan.termExamId);
+ assert.equal((await f.get(root+"progressionReviewAudit/"+uid+"/events/retake")).previousEvidence.examScore,45);
+ await f.submit(1,{submissionId:"retake-submission"});await f.review(1,{submissionId:"retake-submission",reviewId:"retake-review"});
+ assert.equal((await f.evidence(1)).examScore,85);assert.equal((await f.call("advance",{grade:f.grade,term:1})).record.term,2);
+});

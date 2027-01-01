@@ -1,0 +1,173 @@
+// Structured School admission and protected study workspace. Open Learning is unaffected.
+// Live admissions are requests only. Official tracking/content remain isolated to the
+// synthetic progression environment until reviewed curriculum and release admission.
+import {isApprovedProfile} from "../../../js/profile-approval.js";
+const root="communityAcademic/v1/";
+const id=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v)&&!/^__.*__$/.test(v)&&!["constructor","prototype"].includes(v);
+const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+const exact=(v,keys)=>obj(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const check=(ok,status,message)=>{if(!ok)throw Object.assign(new Error(message),{status});};
+const student=p=>isApprovedProfile(p)&&p.role==="student"&&!p.supportMode;
+const central=p=>isApprovedProfile(p)&&p.role==="super_admin"&&!p.supportMode;
+const staff=p=>isApprovedProfile(p)&&p.role==="school_admin"&&!p.supportMode&&p.schoolVerificationStatus==="verified"&&id(p.schoolId);
+const validTerm=t=>Number.isInteger(t)&&t>=1&&t<=3;
+const applicationPath=uid=>root+"structuredApplications/"+uid;
+const grantPath=uid=>root+"progressionGrants/"+uid;
+const enrolPath=uid=>root+"progressionEnrollments/"+uid;
+const policyPath=(grade,version)=>root+"progressionPolicies/"+grade+"--"+version;
+const termKey=(uid,grade,version,term)=>uid+"/records/"+grade+"--"+version+"--"+term;
+const studyPath=(uid,grade,version,term)=>root+"structuredStudy/"+termKey(uid,grade,version,term);
+const evidencePath=(uid,grade,version,term)=>root+"progressionEvidence/"+termKey(uid,grade,version,term);
+const submissionPath=(uid,grade,version,term)=>root+"progressionSubmissions/"+termKey(uid,grade,version,term);
+const contentPath=(grade,version,term,lessonId)=>root+"structuredLessons/"+grade+"--"+version+"--"+term+"/items/"+lessonId;
+const safeApplication=a=>a?{grade:a.grade,mode:a.mode,status:a.status,createdAt:a.createdAt,updatedAt:a.updatedAt}:null;
+const liveProject=e=>["speaakout-portal","speakout-portal-staging"].includes(e?.FIREBASE_PROJECT_ID);
+export const STRUCTURED_ACTIONS=Object.freeze(["school-status","admission-request","admission-withdraw","admission-review","school-record","school-queue","learner-study","learner-mark","revision-plan","private-lesson","private-lesson-propose","private-lesson-approve"]);
+function scopeRecord(grant,record,uid,now,levels){
+ return grant?.uid===uid&&grant.active===true&&grant.syntheticOnly===true&&grant.expiresAt>now&&record?.uid===uid&&record.syntheticOnly===true&&levels.includes(record.grade)&&id(record.version)&&record.version===grant.version&&validTerm(record.term);
+}
+const safeSet=(values,required)=>Array.isArray(values)?[...new Set(values.filter(v=>required.includes(v)))]:[];
+async function academicSummary(tx,uid,now,levels,validatePolicy,stage){
+ if(!stage)return null;
+ const [grant,record]=await Promise.all([tx.get(grantPath(uid)),tx.get(enrolPath(uid))]);
+ if(!scopeRecord(grant,record,uid,now,levels))return null;
+ const policy=validatePolicy(await tx.get(policyPath(record.grade,record.version)),record.grade,record.version);
+ const req=policy.terms[record.term-1];
+ const [study,evidence,submission]=await Promise.all([tx.get(studyPath(uid,record.grade,record.version,record.term)),tx.get(evidencePath(uid,record.grade,record.version,record.term)),tx.get(submissionPath(uid,record.grade,record.version,record.term))]);
+ return {grade:record.grade,term:record.term,graduated:record.graduated===true,version:record.version,lessons:{total:req.lessons.length,reported:safeSet(study?.lessons,req.lessons).length,verified:evidence?.status==="verified"?safeSet(evidence.completedLessons,req.lessons).length:0},assignments:{total:req.assignments.length,reported:safeSet(study?.assignments,req.assignments).length,verified:evidence?.status==="verified"?safeSet(evidence.submittedAssignments,req.assignments).length:0},reviewStatus:submission?.status||"not-submitted",evidenceStatus:evidence?.status||"not-verified"};
+}
+async function scopedReader(tx,p,actor,uid,digest){
+ const target=await tx.get("users/"+uid);
+ check(student(target),404,"Approved learner record unavailable.");
+ if(central(p))return target;
+ check(id(target.schoolId)&&target.schoolVerificationStatus==="verified"&&target.schoolId===p.schoolId,403,"Verified school scope required.");
+ const school=await tx.get("schools/"+target.schoolId);
+ check(["approved","active"].includes(school?.status),403,"Current institution required.");
+ if(staff(p))return target;
+ check(p.role==="parent"&&isApprovedProfile(p)&&!p.supportMode&&p.schoolVerificationStatus==="verified",403,"Approved parent required.");
+ const link=await tx.get("parentStudentLinks/"+await digest(actor+":"+uid));
+ // A learner's self-approved link does not confer Structured School guardian access.
+ check(link?.parentId===actor&&link.studentId===uid&&link.schoolId===p.schoolId&&link.status==="approved"&&link.reviewSource==="school"&&id(link.reviewedBy)&&![actor,uid].includes(link.reviewedBy),403,"School-verified parent-child link required.");
+ const reviewer=await tx.get("users/"+link.reviewedBy);
+ check(central(reviewer)||(staff(reviewer)&&reviewer.schoolId===p.schoolId),403,"Current school reviewer required.");
+ return target;
+}
+function validateBody(body){
+ check(exact(body,["title","sections"])&&typeof body.title==="string"&&body.title.trim().length>0&&body.title.length<=160&&Array.isArray(body.sections)&&body.sections.length>0&&body.sections.length<=16,400,"Approved lesson text required.");
+ check(body.sections.every(s=>exact(s,["heading","text"])&&typeof s.heading==="string"&&s.heading.trim().length>0&&s.heading.length<=160&&typeof s.text==="string"&&s.text.trim().length>0&&s.text.length<=4000)&&JSON.stringify(body).length<=32000,400,"Private lesson content exceeds the allowed format.");
+}
+export async function structuredSchool({action,data,user,env,transaction,listApplications,digest,now,levels,validatePolicy,stage}){
+ check(liveProject(env)&&id(user?.uid)&&!user?.supportMode&&!user?.profile?.supportMode&&obj(data),403,"Approved academic account required.");
+ const actor=user.uid;
+ if(action==="school-queue"){
+  check(exact(data,["cursor"])&&typeof data.cursor==="string"&&data.cursor.length<=1024&&typeof listApplications==="function",400,"Invalid queue cursor.");
+  await transaction(async tx=>check(central(await tx.get("users/"+actor)),403,"Central academic administrator required."));
+  const page=await listApplications(data.cursor);
+  return {items:page.documents.filter(a=>id(a.id)&&a.uid===a.id).map(a=>({studentId:a.id,...safeApplication(a)})),nextCursor:page.nextCursor||""};
+ }
+ return transaction(async tx=>{
+  const profile=await tx.get("users/"+actor);
+  check(isApprovedProfile(profile)&&!profile.supportMode,403,"Current approved account required.");
+  if(action==="school-record"){
+   check(exact(data,["studentId"])&&id(data.studentId),400,"Valid learner identifier required.");
+   await scopedReader(tx,profile,actor,data.studentId,digest);
+   return {application:safeApplication(await tx.get(applicationPath(data.studentId))),academic:await academicSummary(tx,data.studentId,now,levels,validatePolicy,stage)};
+  }
+  if(action==="admission-review"){
+   check(central(profile)&&exact(data,["studentId","decision"])&&id(data.studentId)&&["placement-review","closed"].includes(data.decision),403,"Central admission review required.");
+   const uid=data.studentId,app=await tx.get(applicationPath(uid));
+   check(student(await tx.get("users/"+uid))&&app?.uid===uid&&["requested","placement-review"].includes(app.status),409,"Current application required.");
+   // No application-review action creates an enrollment or promotes a learner.
+   check(!await tx.get(grantPath(uid))&&!await tx.get(enrolPath(uid)),409,"Existing placement must be managed separately.");
+   if(app.status===data.decision)return {application:safeApplication(app)};
+   tx.set(applicationPath(uid),{...app,status:data.decision,updatedAt:now,reviewedBy:actor,reviewedAt:now});
+   tx.set(root+"structuredApplicationAudits/"+uid+"/events/"+app.requestId+"--"+data.decision,{uid,grade:app.grade,action:data.decision,actor,at:now});
+   return {application:safeApplication({...app,status:data.decision,updatedAt:now})};
+  }
+  if(action==="private-lesson-propose"||action==="private-lesson-approve"){
+   check(stage&&central(profile)&&profile.syntheticOnly===true,403,"Approved synthetic content operator required.");
+   const {grade,version,term,lessonId}=data;
+   check(levels.includes(grade)&&id(version)&&validTerm(term)&&id(lessonId),400,"Valid pinned lesson required.");
+   const p=validatePolicy(await tx.get(policyPath(grade,version)),grade,version);
+   check(p.terms[term-1].lessons.includes(lessonId),409,"Lesson is not part of the approved requirements.");
+   const path=contentPath(grade,version,term,lessonId),prior=await tx.get(path);
+   if(action==="private-lesson-propose"){
+    check(exact(data,["grade","version","term","lessonId","sourceCommit","reviewRef","body"])&&/^[a-f0-9]{40}$/.test(data.sourceCommit)&&data.sourceCommit===p.sourceCommit&&id(data.reviewRef),400,"Pinned source and review required.");
+    validateBody(data.body);
+    check(!prior,409,"Lesson version already exists; do not overwrite reviewed content.");
+    tx.set(path,{grade,version,term,lessonId,sourceCommit:data.sourceCommit,reviewRef:data.reviewRef,body:data.body,syntheticOnly:true,status:"pending",proposedBy:actor,createdAt:now});
+    return {status:"pending"};
+   }
+   check(exact(data,["grade","version","term","lessonId"])&&prior?.status==="pending"&&prior.syntheticOnly===true&&prior.proposedBy!==actor&&prior.sourceCommit===p.sourceCommit,409,"Independent source-matched approval required.");
+   validateBody(prior.body);
+   tx.set(path,{...prior,status:"approved",approvedBy:actor,approvedAt:now});
+   return {status:"approved"};
+  }
+  check(student(profile),403,"Approved student required.");
+  if(action==="school-status"){
+   check(exact(data,[]),400,"Invalid status request.");
+   return {mode:"structured-school",application:safeApplication(await tx.get(applicationPath(actor))),academic:await academicSummary(tx,actor,now,levels,validatePolicy,stage),officialProgressionAvailable:stage};
+  }
+  if(action==="admission-request"||action==="admission-withdraw"){
+   check(action==="admission-request"?exact(data,["grade","requestId"])&&levels.includes(data.grade)&&id(data.requestId):exact(data,[]),400,"Valid class request required.");
+   const [app,grant,record]=await Promise.all([tx.get(applicationPath(actor)),tx.get(grantPath(actor)),tx.get(enrolPath(actor))]);
+   check(!grant&&!record,409,"You already have an academic placement. Contact your institution for changes.");
+   if(action==="admission-withdraw"){
+    check(app?.uid===actor&&["requested","placement-review"].includes(app.status),409,"No current request to withdraw.");
+    tx.set(applicationPath(actor),{...app,status:"withdrawn",updatedAt:now});
+    tx.set(root+"structuredApplicationAudits/"+actor+"/events/"+app.requestId+"--withdrawn",{uid:actor,grade:app.grade,action:"withdrawn",actor,at:now});
+    return {application:safeApplication({...app,status:"withdrawn",updatedAt:now})};
+   }
+   if(app?.uid===actor&&app.requestId===data.requestId&&app.grade===data.grade&&["requested","placement-review"].includes(app.status))return {application:safeApplication(app)};
+   check(!app||["withdrawn","closed"].includes(app.status),409,"A current application already exists. Withdraw it before requesting a different class.");
+   check(!app||Number.isSafeInteger(app.updatedAt)&&now-app.updatedAt>=60000,409,"Wait at least one minute before submitting a new placement request.");
+   const audit=root+"structuredApplicationAudits/"+actor+"/events/"+data.requestId+"--requested";
+   check(!await tx.get(audit),409,"Request identifier already used.");
+   let mode="independent";
+   if(profile.schoolVerificationStatus==="verified"&&id(profile.schoolId)){
+    const school=await tx.get("schools/"+profile.schoolId);
+    if(["approved","active"].includes(school?.status))mode="school";
+   }
+   const next={uid:actor,grade:data.grade,mode,status:"requested",requestId:data.requestId,createdAt:now,updatedAt:now};
+   tx.set(applicationPath(actor),next);tx.set(audit,{uid:actor,grade:data.grade,action:"requested",actor,at:now});
+   return {application:safeApplication(next)};
+  }
+  check(stage,503,"Official learning is not yet admitted for this account.");
+  const [grant,record]=await Promise.all([tx.get(grantPath(actor)),tx.get(enrolPath(actor))]);
+  check(scopeRecord(grant,record,actor,now,levels)&&profile.syntheticOnly===true,403,"Current synthetic placement required.");
+  const {grade,term}=data,version=record.version;
+  check(levels.includes(grade)&&validTerm(term),400,"Class and term required.");
+  const current=grade===record.grade&&term===record.term&&!record.graduated;
+  const revision=levels.indexOf(grade)<levels.indexOf(record.grade)||grade===record.grade&&(term<record.term||record.graduated);
+  check(current||(["private-lesson","revision-plan"].includes(action)&&revision),403,"Complete current requirements to unlock this class or term; revision does not earn current-term credit.");
+  const policy=validatePolicy(await tx.get(policyPath(grade,version)),grade,version),req=policy.terms[term-1];
+  if(action==="revision-plan"){
+   check(exact(data,["grade","term"])&&revision,403,"Only previously unlocked classes or terms are available for revision.");
+   return {grade,term,requiredLessons:req.lessons,revision:true};
+  }
+  if(action==="private-lesson"){
+   check(exact(data,["grade","term","lessonId"])&&req.lessons.includes(data.lessonId),403,"Pinned lesson required.");
+   const lesson=await tx.get(contentPath(grade,version,term,data.lessonId));
+   check(lesson?.status==="approved"&&lesson.syntheticOnly===true&&lesson.grade===grade&&lesson.version===version&&lesson.term===term&&lesson.lessonId===data.lessonId&&lesson.sourceCommit===policy.sourceCommit&&id(lesson.approvedBy)&&lesson.approvedBy!==lesson.proposedBy,404,"Reviewed private lesson unavailable.");
+   validateBody(lesson.body);
+   return {lessonId:lesson.lessonId,body:lesson.body,revision:!current};
+  }
+  check(current,403,"Revision does not earn credit for the current term.");
+  const path=studyPath(actor,grade,version,term),prior=await tx.get(path);
+  const lessons=safeSet(prior?.lessons,req.lessons),assignments=safeSet(prior?.assignments,req.assignments);
+  const response=()=>({grade,term,version,requiredLessons:req.lessons,requiredAssignments:req.assignments,reportedLessons:lessons,reportedAssignments:assignments,verified:false});
+  if(action==="learner-study"){
+   check(exact(data,["grade","term"]),400,"Invalid study request.");
+   return response();
+  }
+  check(action==="learner-mark"&&exact(data,["grade","term","kind","activityId","marked"])&&["lesson","assignment"].includes(data.kind)&&id(data.activityId)&&typeof data.marked==="boolean",400,"Valid study activity required.");
+  const required=data.kind==="lesson"?req.lessons:req.assignments,values=data.kind==="lesson"?lessons:assignments;
+  check(required.includes(data.activityId),403,"Only pinned activities may be reported.");
+  const before=values.includes(data.activityId);
+  if(before!==data.marked){
+   if(data.marked)values.push(data.activityId);else values.splice(values.indexOf(data.activityId),1);
+   tx.set(path,{uid:actor,grade,version,term,lessons,assignments,updatedAt:now,syntheticOnly:true,kind:"learner-reported-v1"});
+  }
+  return response();
+ });
+}

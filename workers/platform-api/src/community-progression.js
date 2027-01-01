@@ -1,6 +1,7 @@
 // Academic progression is distinct from unreviewed personal practice.
 // All placement, curriculum policy and assessment evidence are server-owned records.
 import {isApprovedProfile} from "../../../js/profile-approval.js";
+import {structuredSchool,STRUCTURED_ACTIONS} from "./community-structured-school.js";
 import {progressionOperator} from "./community-progression-operator.js";
 export const LEVELS=Object.freeze([...Array.from({length:3},(_,i)=>"nursery-"+(i+1)),...Array.from({length:6},(_,i)=>"primary-"+(i+1)),...Array.from({length:3},(_,i)=>"jss-"+(i+1)),...Array.from({length:3},(_,i)=>"ss-"+(i+1))]);
 const root="communityAcademic/v1/";
@@ -62,9 +63,10 @@ function publicState(record,grant,ready){
  return {enabled:true,placement:grant.initialGrade,record:record?{grade:record.grade,term:record.term,graduated:record.graduated}:null,
   readiness:ready??{passed:false,missing:[]},classes:LEVELS.map(grade=>({grade,state:!record?"placement":record.graduated||LEVELS.indexOf(grade)<LEVELS.indexOf(record.grade)?"revision":grade===record.grade?"current":"locked"}))};
 }
-export async function communityProgressionRoute({path,data,user,env,transaction,digest,normalizeRegistration,now=Date.now()}){
+export async function communityProgressionRoute({path,data,user,env,transaction,digest,normalizeRegistration,listApplications,now=Date.now()}){
  const action=path.slice("/v1/community-progression/".length);
- if(["operator-policy-propose","operator-policy-approve","operator-place","operator-assessment-plan","staff-submit","operator-review","operator-revoke"].includes(action)){
+ if(STRUCTURED_ACTIONS.includes(action))return structuredSchool({action,data,user,env,transaction,digest,listApplications,now,levels:LEVELS,validatePolicy,stage:enabled(env)});
+ if(["operator-policy-propose","operator-policy-approve","operator-place","operator-assessment-plan","staff-submit","operator-review","operator-revoke","operator-reassessment-plan"].includes(action)){
   check(enabled(env),503,"Academic progression is not enabled.");
   return progressionOperator({action,data,user,transaction,digest,normalizeRegistration,now,levels:LEVELS,validatePolicy});
  }

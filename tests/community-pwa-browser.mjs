@@ -24,7 +24,7 @@ const server=createServer(async(req,res)=>{
     if(!u.pathname.startsWith(basePath)){res.writeHead(404);res.end();return;}
     const relative=decodeURIComponent(u.pathname.slice(basePath.length));
     observed.push({path:relative,query:u.search,cookie:req.headers.cookie||'',method:req.method,authorization:req.headers.authorization||''});
-    if(['credential-passport.html','pages/academy-native-catalogue.html','e-library.html','book-reader.html'].includes(relative)){
+    if(['credential-passport.html','pages/academy-native-catalogue.html','e-library.html','book-reader.html','structured-school.html'].includes(relative)){
       res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store, private'});res.end('<h1>SYNTHETIC PRIVATE RECORD — never cached</h1>');return;
     }
     if(['js/account-controls.js','js/community-identity.js'].includes(relative)){res.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'});res.end('/* Fixture: no real account or backend initialization. */');return;}
@@ -103,6 +103,7 @@ try{
   assert.match(academyOnline,/SYNTHETIC PRIVATE RECORD/);
   const libraryOnline=await page.evaluate(async()=>Promise.all([fetch("e-library.html").then(r=>r.text()),fetch("book-reader.html?id=synthetic").then(r=>r.text())]));
   assert.ok(libraryOnline.every(html=>html.includes("SYNTHETIC PRIVATE RECORD")));
+  assert.match(await page.evaluate(async()=>await (await fetch('structured-school.html?account=1')).text()),/SYNTHETIC PRIVATE RECORD/);
   await page.evaluate(async()=>{await fetch('community.html?token=synthetic');await fetch('community.html',{headers:{Authorization:'Bearer synthetic'}});});
   assert.deepEqual(Object.values(await inventory()).flat().sort(),cached);
   // Desktop and compact web app views share the same working PWA controls.
@@ -122,8 +123,10 @@ try{
     fetch('book-reader.html?id=synthetic').then(()=>true,()=>false),
     fetch('community.html?token=synthetic').then(()=>true,()=>false),
     fetch('community.html',{headers:{Authorization:'Bearer synthetic'}}).then(()=>true,()=>false),
-    fetch('virtual-lab-activity.html?lab=fractions&token=synthetic').then(()=>true,()=>false)
-  ]));assert.deepEqual(online,[false,false,false,false,false,false,false]);
+    fetch('virtual-lab-activity.html?lab=fractions&token=synthetic').then(()=>true,()=>false),
+    fetch('structured-school.html').then(()=>true,()=>false),
+    fetch('structured-school.html?account=1').then(()=>true,()=>false)
+  ]));assert.deepEqual(online,[false,false,false,false,false,false,false,false,false]);
   await page.goto(base+'community.html',{waitUntil:'domcontentloaded'});
   await waitText('#pwa-offline-status','saved on this browser.');
   await page.getByRole('link',{name:'Learning tools',exact:true}).click();
@@ -158,6 +161,7 @@ try{
 
   await page.locator('a[href="community-curriculum.html"]').click();
   await waitText('#guided-heading','Welcome to your school.');
+  await page.waitForFunction(()=>document.querySelector('a[data-community-entry="primary"]')?.dataset.entrySession==='offline-public');
   await page.getByRole('link',{name:'Primary',exact:true}).click();
   try{await waitText('.school-section-heading h2','Choose your classroom');}
   catch(error){console.error('Offline primary diagnostics',page.url(),(await page.locator('body').innerText()).slice(0,900));throw error;}
