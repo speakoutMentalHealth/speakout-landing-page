@@ -31,7 +31,7 @@ test('ten differentiated static public entrances and preserved directory service
  assert.equal(titles.size,10);assert.equal(images.size,10);
  assert.equal((directory.match(/data-department="/g)||[]).length,10);
  assert.match(home,/href="community-departments.html"/);assert.match(home,/href="school-without-walls.html"/);assert.doesNotMatch(home,/href="community-curriculum.html"/);
- assert.match(read('school-without-walls.html'),/href="community-curriculum.html"/);
+ assert.match(read('school-without-walls.html'),/href="structured-school.html"/);
 });
 test('original content and public supplementary packs have valid, nonduplicate IDs, no approval claims and meaningful independent practice',()=>{
  assert.equal(GRADES.length,15);assert.equal(GRADE_GROUPS.length,5);

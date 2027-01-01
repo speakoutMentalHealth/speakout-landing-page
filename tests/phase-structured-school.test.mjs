@@ -100,10 +100,12 @@ test("draft manifest checks explicit core, chosen pathway, linked weeks, actual 
  assert.throws(()=>buildPolicyDraft(model,{...draft,assignments:{}}),/assignment/);
  assert.throws(()=>buildPolicyDraft({...model,getSubjectWeeklyLesson:()=>null},draft),/missing/);
 });
-test("routes remain distinct and protected server-only data inherits deny rules",()=>{
+test("single school admission route and separate library; server-only data inherits deny rules",()=>{
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
- assert.match(read("school-without-walls.html"),/href="structured-school.html">Structured School/);
- assert.match(read("structured-school.html"),/href="community-curriculum.html">Explore learning resources/);
+ assert.match(read("school-without-walls.html"),/href="structured-school.html">Enter School Campus/);
+ assert.doesNotMatch(read("school-without-walls.html"),/Open Learning|href="community-curriculum.html"/);
+ assert.match(read("structured-school.html"),/href="library-welcome.html">Community Library/);
+ assert.doesNotMatch(read("structured-school.html")+read("js/structured-school.js"),/Open Learning|href="community-curriculum.html"/);
  assert.match(read("structured-school.html"),/academyReturn=%2Fstructured-school.html%3Faccount%3D1/);
  assert.match(read("firebase/firestore.rules"),/match \/communityAcademic\/\{document=\*\*\} \{ allow read, write: if false; \}/);
  assert.match(read("js/structured-school.js"),/cache:"no-store"/);
