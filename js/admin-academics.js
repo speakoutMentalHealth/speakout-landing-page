@@ -1,3 +1,4 @@
+import {mountAcademicRecords} from "./school-records-ui.js";
 /* Single central inbox. All authorization and progression decisions are server-side. */
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const button=(text,action,cls="aa-button")=>{const b=el("button",text,cls);b.type="button";b.addEventListener("click",action);return b;};
@@ -52,12 +53,17 @@ export function mountAdminAcademics({root,user,profile,isCurrent,request,listAcc
   form.addEventListener("submit",e=>{e.preventDefault();void execute(()=>api("admission-approve",{studentId:a.studentId,requestId:a.requestId,safeguard:select.value,consentRef:select.value==="guardian-consent"?ref.value.trim():""}),grade+" admission approved. No future class was unlocked.");});
   card.append(form,button("Close request",()=>{if(confirm("Close this placement request without admitting the learner?"))void execute(()=>api("admission-review",{studentId:a.studentId,decision:"closed",requestId:a.requestId}),"Request closed.");},"aa-button aa-quiet"));return card;
  }
- function recordView(record){
+ function recordView(record,studentId,e){
   const app=record.application,academic=record.academic;
   const card=nameCard(app?labelGrade(app.grade):"No starting class",academic?"Term "+academic.term+" · "+academic.version:"Verified academic record",app?readable(app.status):"Not admitted");
   if(academic){for(const [key,v] of [["Lessons",academic.lessons],["Assignments",academic.assignments]]){const line=el("p",key+": "+v.verified+" of "+v.total+" verified");const progress=el("progress");progress.max=Math.max(1,v.total);progress.value=v.verified;progress.setAttribute("aria-label",key+" verified");card.append(line,progress);}card.append(el("p","Evidence: "+readable(academic.evidenceStatus)+" · Review: "+readable(academic.reviewStatus)));}
   else card.append(el("p","No verified learning record yet. Admission does not create passing grades, assessment credit or promotion.","aa-note"));
   if(record.classes?.length){const grid=el("div",undefined,"aa-class-grid");for(const c of record.classes){const item=el("div",undefined,"aa-class aa-"+c.state);item.append(el("strong",labelGrade(c.grade)),el("small",c.state==="revision-pending"?"Revision pending":c.state==="admitted"?"Admitted":readable(c.state)));grid.append(item);}card.append(grid);}
+  if(record.officialProgressionAvailable&&academic){
+   const grades=[...Array.from({length:3},(_,i)=>"nursery-"+(i+1)),...Array.from({length:6},(_,i)=>"primary-"+(i+1)),...Array.from({length:3},(_,i)=>"jss-"+(i+1)),...Array.from({length:3},(_,i)=>"ss-"+(i+1))];
+   const first=grades.indexOf(academic.initialGrade),last=grades.indexOf(academic.grade);
+   if(first>=0&&last>=first)mountAcademicRecords(card,{request:api,studentId,grades:grades.slice(first,last+1),currentGrade:academic.grade,isCurrent:()=>valid(e)});
+  }
   return card;
  }
  async function load(preserveMessage=false){
@@ -79,7 +85,7 @@ export function mountAdminAcademics({root,user,profile,isCurrent,request,listAcc
    }else{
     heading("Academic progression","Review learner status, verified completion and class access. Promotion requires verified evidence and assessment results.");
     const form=el("form",undefined,"aa-form"),label=el("label","Learner account reference"),input=el("input"),submit=el("button","Find learner","aa-button aa-primary"),output=el("div");input.required=true;input.maxLength=128;label.append(input);submit.type="submit";form.append(label,submit);content.append(form,output,link("Curriculum coverage and review tools","structured-school.html?account=1#ss-account"));
-    form.addEventListener("submit",async ev=>{ev.preventDefault();if(!authorized()||busy)return;busy=true;submit.disabled=true;output.replaceChildren();state("Retrieving verified record…");try{const record=await api("school-record",{studentId:input.value.trim()});if(valid(e)){output.replaceChildren(recordView(record));state("Current record retrieved.");}}catch(err){if(valid(e))state(err?.message||"Record unavailable.");}finally{if(valid(e)){submit.disabled=false;busy=false;}}});state("Enter a learner reference from a placement record.");
+    form.addEventListener("submit",async ev=>{ev.preventDefault();if(!authorized()||busy)return;busy=true;submit.disabled=true;output.replaceChildren();state("Retrieving verified record…");try{const studentId=input.value.trim(),record=await api("school-record",{studentId});if(valid(e)){output.replaceChildren(recordView(record,studentId,e));state("Current record retrieved.");}}catch(err){if(valid(e))state(err?.message||"Record unavailable.");}finally{if(valid(e)){submit.disabled=false;busy=false;}}});state("Enter a learner reference from a placement record.");
    }
    return true;
   }catch(err){if(valid(e)){state(err?.message||"Could not load the academic workspace.");content.replaceChildren(button("Retry",()=>void load()));}}

@@ -48,3 +48,16 @@ export function buildPolicyDraft(model,{grade,version,sourceCommit,reviewRef,sub
  if(!["minimumCA","minimumSubject","minimumOverall","minimumExam"].every(k=>typeof limits[k]==="number"&&Number.isFinite(limits[k])&&limits[k]>=0&&limits[k]<=100))throw Error("Invalid policy thresholds.");
  return {status:"draft-review-required",grade:slug(grade),version,sourceCommit,reviewRef,policy:{assessmentMode:grade.startsWith("Nursery")?"observation":"exam",minimumCA:limits.minimumCA,minimumSubject:limits.minimumSubject,minimumOverall:limits.minimumOverall,minimumExam:limits.minimumExam,terms}};
 }
+
+// Convert only a selected, linked curriculum lesson into a review proposal.
+// This never includes the independent assessment bank or fabricates missing text.
+export function buildLessonProposal(model,draft,term,lessonId,lessonReviewRef){
+ if(draft?.status!=="draft-review-required"||!id(draft.version)||!id(lessonReviewRef)||!/^[a-f0-9]{40}$/.test(draft.sourceCommit)||![1,2,3].includes(term)||!id(lessonId)||!draft.policy?.terms?.[term-1]?.lessons?.includes(lessonId))throw Error("Choose a pinned lesson from the selected curriculum draft.");
+ const lesson=model.getLesson?.(lessonId);
+ if(!lesson||lesson.id!==lessonId||slug(lesson.grade)!==draft.grade||lesson.term!==term||typeof lesson.title!=="string"||!lesson.title.trim()||lesson.title.length>160)throw Error("The linked lesson is missing or mismatched.");
+ const fields=[["Learning notes","explanation"],["Worked example","example"],["Practice activity","practice"],["Practice explanation","answer"],["Independent learning activity","activity"]];
+ const sections=fields.map(([heading,k])=>{const text=lesson[k];if(typeof text!=="string"||!text.trim()||text.length>4000)throw Error("The linked lesson requires educator editing before publication: "+heading+".");return {heading,text};});
+ const body={title:lesson.title,sections};
+ if(JSON.stringify(body).length>32000)throw Error("The lesson exceeds the protected lesson format.");
+ return {grade:draft.grade,version:draft.version,term,lessonId,sourceCommit:draft.sourceCommit,reviewRef:lessonReviewRef,body};
+}

@@ -102,8 +102,9 @@ test("draft manifest checks explicit core, chosen pathway, linked weeks, actual 
 });
 test("single school admission route and separate library; server-only data inherits deny rules",()=>{
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
- assert.match(read("school-without-walls.html"),/href="structured-school.html">Enter School Campus/);
+ assert.match(read("school-without-walls.html"),/href="structured-school.html">My school/);
  assert.doesNotMatch(read("school-without-walls.html"),/Open Learning|href="community-curriculum.html"/);
+ assert.match(read("school-without-walls.html"),/Enroll as a student/);assert.match(read("school-without-walls.html"),/Sign in as a student/);
  assert.match(read("structured-school.html"),/href="library-welcome.html">Community Library/);
  assert.doesNotMatch(read("structured-school.html")+read("js/structured-school.js"),/Open Learning|href="community-curriculum.html"/);
  assert.match(read("structured-school.html"),/academyReturn=%2Fstructured-school.html%3Faccount%3D1/);

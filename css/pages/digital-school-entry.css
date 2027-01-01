@@ -1,0 +1,49 @@
+/* Digital School: campus entrance, scoped enrollment and academic workspace. */
+body[data-campus-flow][data-education-page="campus"]{background:#f4f6f1;color:#123b3c}
+body[data-campus-flow][data-education-page="campus"] .campus-home{width:min(1120px,calc(100% - 32px));margin:16px auto 44px}
+body[data-campus-flow][data-education-page="campus"] .campus-welcome{position:relative;isolation:isolate;padding:clamp(24px,5vw,64px);min-height:460px;border-radius:28px;background:linear-gradient(90deg,#092c30 0%,#092d32eb 44%,#092e3470 72%,#092e3428),url("../../images/speakout-school-corridor.webp") center right/cover;box-shadow:0 20px 45px #153a3822}
+body[data-campus-flow][data-education-page="campus"] .school-hero-content{max-width:585px}
+body[data-campus-flow][data-education-page="campus"] .campus-welcome h1{font-size:clamp(39px,6vw,68px);line-height:1.02;letter-spacing:-.045em}
+.school-hero-content h1 em{display:block}
+.school-admission-actions{display:grid;gap:10px;max-width:360px;margin-top:25px}
+body[data-campus-flow] .school-admission-actions a{display:flex;align-items:center;justify-content:space-between;min-height:56px;border-radius:15px;padding:12px 18px;text-decoration:none;font-size:1rem;font-weight:780;transition:transform .18s ease,box-shadow .18s}
+body[data-campus-flow] .school-admission-actions .campus-primary{background:linear-gradient(115deg,#f4da9a,#e6bd70);color:#14383a;box-shadow:0 8px 22px #0003}
+.school-sign-in{background:#ffffff13;border:1px solid #fff8;color:white!important;backdrop-filter:blur(12px)}
+.school-admission-actions a:hover,.school-resource:hover{transform:translateY(-2px)}
+.school-admission-actions a:active,.school-resource:active{transform:scale(.985)}
+.school-admission-actions a:focus-visible,.school-resource:focus-visible,.school-more summary:focus-visible{outline:3px solid #c99f49;outline-offset:4px}
+.school-journey{margin:18px 0 0;padding:clamp(20px,3vw,34px);border:1px solid #dce5db;border-radius:24px;background:white;box-shadow:0 8px 28px #143a3509}
+.school-section-heading h2{font:650 clamp(23px,4vw,32px)/1.12 system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 8px;color:#163d3d}
+.school-section-heading p{margin:0;color:#516d68;font-size:.96rem}
+.school-steps{list-style:none;margin:24px 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.school-steps li{position:relative;display:grid;gap:10px;min-width:0;border-radius:16px;background:#f3f7f3;padding:15px}
+.school-steps li>span{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:#175c55;color:white;font-weight:800}
+.school-steps strong{font-size:1.02rem;color:#133e3e}.school-steps p{margin:4px 0 0;font-size:.9rem;line-height:1.45;color:#526c65}
+.school-availability{font-size:.86rem;line-height:1.5;background:#faf4e5;border:1px solid #ead9af;padding:12px 14px;border-radius:12px;color:#574722}
+.school-account-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-weight:750;color:#165b53;text-decoration:none}
+body[data-campus-flow][data-education-page="campus"] .campus-places{padding-top:28px}
+.school-resources{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.school-resource{display:grid;grid-template-columns:42% 1fr;min-height:170px;background:white;border:1px solid #dce5db;border-radius:19px;overflow:hidden;color:#163d3d!important;text-decoration:none;transition:transform .18s,box-shadow .18s;box-shadow:0 8px 20px #123c3509}
+.school-resource>div:last-child{padding:16px;align-self:center}.school-resource h3{margin:0 0 6px;font-size:1.17rem;line-height:1.15}.school-resource p{font-size:.88rem;line-height:1.48;margin:0 0 10px;color:#526c65}.school-resource strong{font-size:.88rem;color:#12665b}
+.school-resource-image{background-size:cover;background-position:center}.library-image{background-image:url("../../images/elibrary.png")}.careers-image{background-image:url("../../academy-hero.webp")}
+.school-more{margin-top:18px;background:#fff;border:1px solid #dce5db;border-radius:17px;padding:0 16px}.school-more summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;font-weight:750;cursor:pointer;list-style:none}.school-more summary::after{content:"+";font-size:1.5rem;color:#176459}.school-more[open] summary::after{content:"−"}.school-more-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:15px}.school-more-links a{padding:10px;min-height:44px;border-radius:9px;background:#f0f6f1;color:#185d54}
+@media(max-width:680px){body[data-campus-flow][data-education-page="campus"] .campus-home{width:calc(100% - 24px);margin-top:12px}body[data-campus-flow][data-education-page="campus"] .campus-welcome{min-height:0;padding:28px 20px 24px;border-radius:23px;background:linear-gradient(180deg,#092d32ad,#092d32f5 63%),url("../../images/speakout-school-corridor.webp") 69% top/cover}.school-admission-actions{max-width:none}.school-steps{grid-template-columns:1fr;gap:9px;margin:18px 0}.school-steps li{grid-template-columns:35px 1fr;align-items:start;gap:12px;padding:12px}.school-resources{grid-template-columns:1fr}.school-resource{min-height:138px;grid-template-columns:35% 1fr}.school-more-links{grid-template-columns:1fr}.school-journey{padding:18px}}
+/* Only the Digital School auth context changes; all other roles retain the shared gateway. */
+.native-access[data-school-entry] .gateway-copy{background:linear-gradient(100deg,#103e3bee,#103e3baf),url("../../images/speakout-school-corridor.webp") center/cover;border-radius:23px;box-shadow:0 12px 34px #103e3b24}
+.native-access[data-school-entry] .gateway-copy h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em}
+.native-access[data-school-entry] .gateway-head aside{display:none}.native-access[data-school-entry] .gateway-head{display:block}.native-access[data-school-entry] .gateway-card{border-radius:23px;border:1px solid #d3e3dc}
+.native-access[data-school-entry]{background:linear-gradient(150deg,#edf4ee,#faf5e9)}
+.native-access[data-school-entry] .access-tab.active{background:#165c53;color:white}
+.native-access[data-school-entry] .registration-stage span{background:#def0e7;color:#15584e}
+.native-access[data-school-entry] .btn.primary{background:#17645a;color:white}
+.native-access[data-school-entry] .btn.gold{background:#eac77d;color:#153e39}
+.native-access[data-school-entry] .registration-navigation .btn{background:#17645a;color:white;border-color:#17645a}
+.native-access[data-school-entry] .school-term-note{padding:12px;border-radius:13px;background:#e9f4ed;color:#184e45;font-size:.9rem}
+.native-access[data-school-entry] .school-grade-field{grid-column:1/-1}
+.native-access[data-school-entry] .entry-back{color:white;display:inline-flex;align-items:center;min-height:44px}
+@media(prefers-reduced-motion:reduce){.school-admission-actions a,.school-resource{transition:none}}
+.native-access[data-school-entry] .nav{position:relative;top:auto}
+.native-access[data-school-entry] .gateway-copy,.native-access[data-school-entry] .gateway-card{overflow-wrap:anywhere}
+.native-access[data-school-entry].school-registration-received #joinPanel>[data-google-signin],.native-access[data-school-entry].school-registration-received #joinPanel>.help-text{display:none}
+.native-access[data-school-entry].school-registration-received #registrationNextSteps{background:#e8f5eb;border:1px solid #b9d9c4;border-radius:15px;padding:16px}
+@media(max-width:680px){body[data-campus-flow][data-education-page="campus"] .so-campus-global{display:none}}

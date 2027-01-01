@@ -2,6 +2,7 @@
 // Direct class admission is distinct from formal academic release. Official tracking/content remain isolated to the
 // synthetic progression environment until reviewed curriculum and release admission.
 import {isApprovedProfile} from "../../../js/profile-approval.js";
+import {academicRecords,RECORD_ACTIONS} from "./community-academic-records.js";
 const root="communityAcademic/v1/";
 const id=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v)&&!/^__.*__$/.test(v)&&!["constructor","prototype"].includes(v);
 const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
@@ -24,7 +25,7 @@ const ageBands=["adult","minor","unspecified"];
 const safeApplication=a=>a?{grade:a.grade,mode:a.mode,status:a.status,requestId:a.requestId,ageBand:a.ageBand||"unspecified",createdAt:a.createdAt,updatedAt:a.updatedAt,...(a.status==="admitted"?{admittedAt:a.admittedAt,initialGrade:a.grade,term:1}: {})}:null;
 const classesFor=(levels,a,academic=null)=>academic?levels.map(grade=>({grade,state:academic.graduated||levels.indexOf(grade)<levels.indexOf(academic.grade)?"revision":grade===academic.grade?"current":"locked"})):a?.status==="admitted"?levels.map(grade=>({grade,state:grade===a.grade?"admitted":levels.indexOf(grade)<levels.indexOf(a.grade)?"revision-pending":"locked"})):[];
 const liveProject=e=>["speaakout-portal","speakout-portal-staging"].includes(e?.FIREBASE_PROJECT_ID);
-export const STRUCTURED_ACTIONS=Object.freeze(["school-status","admission-request","admission-withdraw","admission-review","admission-approve","school-record","school-queue","learner-study","learner-mark","revision-plan","private-lesson","private-lesson-propose","private-lesson-approve"]);
+export const STRUCTURED_ACTIONS=Object.freeze([...RECORD_ACTIONS,"school-status","admission-request","admission-withdraw","admission-review","admission-approve","school-record","school-queue","learner-study","learner-mark","revision-plan","private-lesson","private-lesson-propose","private-lesson-approve"]);
 function scopeRecord(grant,record,uid,now,levels){
  return grant?.uid===uid&&grant.active===true&&grant.syntheticOnly===true&&grant.expiresAt>now&&record?.uid===uid&&record.syntheticOnly===true&&levels.includes(record.grade)&&id(record.version)&&record.version===grant.version&&validTerm(record.term);
 }
@@ -36,7 +37,7 @@ async function academicSummary(tx,uid,now,levels,validatePolicy,stage){
  const policy=validatePolicy(await tx.get(policyPath(record.grade,record.version)),record.grade,record.version);
  const req=policy.terms[record.term-1];
  const [study,evidence,submission]=await Promise.all([tx.get(studyPath(uid,record.grade,record.version,record.term)),tx.get(evidencePath(uid,record.grade,record.version,record.term)),tx.get(submissionPath(uid,record.grade,record.version,record.term))]);
- return {grade:record.grade,term:record.term,graduated:record.graduated===true,version:record.version,lessons:{total:req.lessons.length,reported:safeSet(study?.lessons,req.lessons).length,verified:evidence?.status==="verified"?safeSet(evidence.completedLessons,req.lessons).length:0},assignments:{total:req.assignments.length,reported:safeSet(study?.assignments,req.assignments).length,verified:evidence?.status==="verified"?safeSet(evidence.submittedAssignments,req.assignments).length:0},reviewStatus:submission?.status||"not-submitted",evidenceStatus:evidence?.status||"not-verified"};
+ return {grade:record.grade,initialGrade:grant.initialGrade,term:record.term,graduated:record.graduated===true,version:record.version,lessons:{total:req.lessons.length,reported:safeSet(study?.lessons,req.lessons).length,verified:evidence?.status==="verified"?safeSet(evidence.completedLessons,req.lessons).length:0},assignments:{total:req.assignments.length,reported:safeSet(study?.assignments,req.assignments).length,verified:evidence?.status==="verified"?safeSet(evidence.submittedAssignments,req.assignments).length:0},reviewStatus:submission?.status||"not-submitted",evidenceStatus:evidence?.status||"not-verified"};
 }
 async function scopedReader(tx,p,actor,uid,digest){
  const target=await tx.get("users/"+uid);
@@ -58,7 +59,7 @@ function validateBody(body){
  check(exact(body,["title","sections"])&&typeof body.title==="string"&&body.title.trim().length>0&&body.title.length<=160&&Array.isArray(body.sections)&&body.sections.length>0&&body.sections.length<=16,400,"Approved lesson text required.");
  check(body.sections.every(s=>exact(s,["heading","text"])&&typeof s.heading==="string"&&s.heading.trim().length>0&&s.heading.length<=160&&typeof s.text==="string"&&s.text.trim().length>0&&s.text.length<=4000)&&JSON.stringify(body).length<=32000,400,"Private lesson content exceeds the allowed format.");
 }
-export async function structuredSchool({action,data,user,env,transaction,listApplications,digest,now,levels,validatePolicy,stage}){
+export async function structuredSchool({action,data,user,env,transaction,listApplications,digest,now,levels,validatePolicy,evaluate,stage}){
  check(liveProject(env)&&id(user?.uid)&&!user?.supportMode&&!user?.profile?.supportMode&&obj(data),403,"Approved academic account required.");
  const actor=user.uid;
  if(action==="school-queue"){
@@ -81,6 +82,14 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
  return transaction(async tx=>{
   const profile=await tx.get("users/"+actor);
   check(isApprovedProfile(profile)&&!profile.supportMode,403,"Current approved account required.");
+  if(RECORD_ACTIONS.includes(action)){
+   const report=action==="school-results",self=student(profile);
+   const fields=[...(self?[]:["studentId"]),...(report?["grade"]:[])];
+   check(exact(data,fields)&&(self||id(data.studentId))&&(!report||levels.includes(data.grade)),400,"Valid scoped academic record request required.");
+   check(stage,503,"Official academic records await reviewed curriculum and assessment release.");
+   const uid=self?actor:data.studentId,target=self?profile:await scopedReader(tx,profile,actor,uid,digest);
+   return academicRecords({action,data,tx,uid,profile:target,levels,now,validatePolicy,evaluate,digest,stage,self});
+  }
   if(action==="school-record"){
    check(exact(data,["studentId"])&&id(data.studentId),400,"Valid learner identifier required.");
    await scopedReader(tx,profile,actor,data.studentId,digest);

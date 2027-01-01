@@ -41,9 +41,12 @@ try {
         await page.screenshot({path:evidence+"/education-v2-"+file.replace(".html","")+"-"+width+".png",fullPage:true});
       }
       await page.goto(base+"/school-without-walls.html");
-      assert.equal(await page.locator(".campus-destination").count(),6);
+      assert.equal(await page.locator(".school-resource").count(),2);
+      assert.ok(await page.getByRole("link",{name:"Enroll as a student"}).isVisible());
+      assert.ok(await page.getByRole("link",{name:"Sign in as a student"}).isVisible());
       assert.equal(await page.locator(".department").count(),0);
-      await page.locator(".campus-further a[href=\"education-departments.html\"]").click();
+      await page.locator(".school-more summary").click();
+      await page.locator(".school-more-links a[href=\"education-departments.html\"]").click();
       await page.waitForURL("**/education-departments.html");
       assert.equal(await page.locator(".edu-department-detail").count(),15);
       assert.equal(await page.locator(".department:visible").count(),15);

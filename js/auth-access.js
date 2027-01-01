@@ -56,3 +56,37 @@ if(entry){
     document.getElementById("community-entry-new")?.removeAttribute("hidden");
   }
 }
+
+// Scoped context for Digital School, with no personal information in the return URL.
+import {SCHOOL_GRADES,schoolGradeLabel,schoolAccountTarget,SCHOOL_RETURN} from "./digital-school-intent.js";
+const schoolParams=new URLSearchParams(location.search);
+const schoolTarget=schoolAccountTarget(schoolParams.get("academyReturn"));
+if(schoolTarget?.startsWith("structured-school.html?account=1")&&!schoolParams.has("communityEntry")&&!schoolParams.has("schoolInvite")){
+ document.body.dataset.schoolEntry="true";
+ const title=document.getElementById("community-entry-title"),description=document.getElementById("community-entry-description"),back=document.getElementById("community-entry-back");
+ const grade=document.getElementById("schoolRequestedGrade"),field=document.getElementById("school-grade-field"),term=document.getElementById("school-term-note"),role=document.getElementById("role");
+ document.querySelector(".gateway-copy .kicker").textContent="SpeakOut Digital School";
+ title.textContent="Begin your school journey.";
+ description.textContent="Create one SpeakOut account, choose your class and request reviewed placement. Returning students sign in with their existing details.";
+ back.textContent="← Back to Digital School";back.href="school-without-walls.html";back.hidden=false;
+ document.getElementById("community-entry-new").hidden=false;
+ const joinTitle=document.querySelector("#joinPanel h2"),signTitle=document.querySelector("#loginPanel h2");
+ joinTitle.textContent="Enroll as a student";signTitle.textContent="Sign in as a student";
+ document.getElementById("joinTab").textContent="Enroll";document.getElementById("loginTab").textContent="Sign in";
+ document.querySelector("#registrationNextSteps p").textContent="Your account is awaiting review. Sign in here again after approval, confirm your class request and await reviewed placement. Do not register twice.";
+ document.querySelector("#registrationNextSteps p:nth-of-type(2)").textContent="You can read in the Community Library while waiting.";
+ const next=document.getElementById("registrationNextSteps");
+ for(const old of next.querySelectorAll("a"))old.hidden=true;
+ const resume=document.createElement("a");resume.className="small-link";resume.href="#login";resume.textContent="Sign in after approval";next.append(resume,document.createTextNode(" · "));
+ const library=document.createElement("a");library.className="small-link";library.href="library-welcome.html";library.textContent="Visit Community Library";next.append(library);
+ for(const g of SCHOOL_GRADES){const option=document.createElement("option");option.value=g;option.textContent=schoolGradeLabel(g);grade.append(option);}
+ const pref=new URLSearchParams(schoolTarget.split("?")[1]).get("grade");
+ if(pref)grade.value=pref;
+ const sync=()=>{const student=role.value==="student";field.hidden=!student;term.hidden=!student;grade.disabled=!student;grade.required=student;if(student&&SCHOOL_GRADES.includes(grade.value))schoolParams.set("academyReturn",SCHOOL_RETURN+"&grade="+grade.value);else schoolParams.set("academyReturn",SCHOOL_RETURN);
+ history.replaceState(null,"",location.pathname+"?"+schoolParams.toString()+location.hash);};
+ if(schoolParams.get("join")==="student"||location.hash==="#join")role.value="student";
+ role.addEventListener("change",sync);grade.addEventListener("change",sync);sync();
+ const registration=document.getElementById("registerForm"),message=document.getElementById("regMsg");
+ // Keep the confirmed pending receipt prominent; do not show an empty registration form beneath it.
+ new MutationObserver(()=>{const complete=message.classList.contains("ok");registration.hidden=complete;document.body.classList.toggle("school-registration-received",complete);}).observe(message,{attributes:true,attributeFilter:["class"]});
+}
