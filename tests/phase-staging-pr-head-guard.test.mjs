@@ -49,12 +49,18 @@ test("API failures and malformed PR input block staging, without echoing secret"
 test("PR guards precede each staging rollout; an outdated run cannot report pass", () => {
   const yaml=readFileSync(new URL("../.github/workflows/release-acceptance.yml",import.meta.url),"utf8");
   const positions=[...yaml.matchAll(/node tests\/staging-pr-head-guard\.mjs/g)].map(m=>m.index);
-  assert.equal(positions.length,3);
+  assert.equal(positions.length,4);
   assert.ok(positions[0] < yaml.indexOf("Check staging credentials"));
   assert.ok(positions[1] > yaml.indexOf("staging-capacity-preflight.mjs"));
   assert.ok(positions[1] < yaml.indexOf("Deploy branch Firestore rules to staging"));
-  assert.ok(positions[2] > yaml.indexOf("Academic results browser pilot"));
-  assert.ok(positions[2] < yaml.indexOf("Deploy Community web app to isolated Firebase staging Hosting"));
+  assert.ok(positions[2] > yaml.indexOf("Authenticated academic progression synthetic acceptance"));
+  assert.ok(positions[2] < yaml.indexOf("node tests/community-progression-staging.mjs"));
+  const progression=yaml.slice(yaml.indexOf("Authenticated academic progression synthetic acceptance"),yaml.indexOf("Install Playwright"));
+  assert.match(progression,/github\.event\.pull_request\.number == 699/);
+  assert.match(progression,/github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
+  assert.match(progression,/github\.event\.pull_request\.head\.ref == 'academic-progression-20270101'/);
+  assert.ok(positions[3] > yaml.indexOf("Academic results browser pilot"));
+  assert.ok(positions[3] < yaml.indexOf("Deploy Community web app to isolated Firebase staging Hosting"));
   const rollout=yaml.slice(yaml.indexOf("Recheck Community staging rollout admission"),yaml.indexOf("Record release result"));
   assert.equal([...rollout.matchAll(/github\.event\.pull_request\.number == 620/g)].length,4);
   assert.equal([...rollout.matchAll(/github\.event\.pull_request\.head\.repo\.full_name == github\.repository/g)].length,4);
