@@ -3,3 +3,30 @@
 .ss-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;min-width:0}.ss-header-actions [data-account-slot]{display:flex;align-items:center}.ss-header-actions a{font-size:14px}.ss-header-actions .speakout-account{margin:0!important;padding:0!important;max-width:100%}@media(max-width:400px){.ss-header{align-items:flex-start;flex-wrap:wrap}.ss-header-actions{justify-content:flex-start}}
 
 .ss-admission{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px;padding:clamp(18px,3vw,28px);background:#fff;border-color:#49a9a4}.ss-admission h2{margin:0 0 8px;line-height:1.25}.ss-admission p{color:var(--muted);margin:0 0 16px}.ss-admission-steps{margin:0;padding:0 0 0 26px;color:var(--ink);font-weight:650;display:grid;gap:10px}.ss-library-note{color:var(--muted);font-size:14px;margin:16px 0}.ss-library-note a{font-weight:700}@media(max-width:680px){.ss-admission{grid-template-columns:1fr;gap:18px}.ss-admission .ss-primary{width:100%}}
+/* Premium mobile student workspace: structured and calm, with priority on current work. */
+:root{--ink:#153c3a;--muted:#526d65;--line:#d8e6df;--accent:#17675c;--dark:#103e3e;--wash:#eff5f0}
+body{background:radial-gradient(circle at 90% 0,#e5eedb,transparent 35%),var(--wash)}
+.ss-header{box-shadow:0 4px 18px #1c40370b}
+.ss-hero{background:linear-gradient(115deg,#0d3438f7,#154b48c9),url("../../images/speakout-school-corridor.webp") center/cover;box-shadow:0 15px 33px #153c3a20;border-radius:26px}
+.ss-kicker{color:#eacf93!important}
+.ss-primary,.ss-secondary{border-radius:13px;min-height:49px}
+.ss-primary{background:linear-gradient(130deg,#196e60,#0e504b);box-shadow:0 5px 12px #113f3520}
+.ss-admission,.ss-panel,.ss-card{border-radius:21px}
+.ss-admission{border-color:#c3ded0;box-shadow:0 8px 25px #174e3e0a}
+.ss-auth-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.ss-auth-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+#ss-workspace{display:grid;gap:14px}.ss-card{background:#fff;border-color:#dce8e0;box-shadow:0 4px 16px #19463708}
+.ss-placement-card{border-left:4px solid #c69c4b}.ss-academic-card{border-left:4px solid #217a6a}
+.ss-current-grade{font-size:clamp(25px,5vw,35px);letter-spacing:-.035em;color:#176457;padding:10px 0}
+.ss-class-ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:14px}.ss-class-item{border:1px solid #dce6df;border-radius:13px;padding:12px;display:grid;gap:3px;background:#f4f7f4}.ss-class-item span{font-size:13px;text-transform:capitalize;color:#4f6761}.ss-class-item[data-state="current"]{border-color:#17675c;background:#e4f4e9}.ss-class-item[data-state="locked"]{background:#f0f1f0;color:#66736f}
+.ss-form input,.ss-form select,.ss-form textarea{border-color:#bdcfc3;border-radius:12px;min-height:49px;padding:11px 13px}
+.ss-form{max-width:100%}
+.ss-row{padding:10px 0;border-bottom:1px solid #e4eee8;overflow-wrap:anywhere}
+.ss-check{max-width:100%;overflow-wrap:anywhere}
+body[data-school-account="verified"] .ss-hero,body[data-school-account="verified"] .ss-admission,body[data-school-account="verified"] .ss-library-note{display:none}
+body[data-school-account="verified"] .ss-panel{margin-top:0}
+@media(max-width:680px){.ss-main{padding:12px 12px 32px}.ss-hero{padding:24px 18px}.ss-panel{padding:14px;background:#f8fbf8}.ss-card{padding:15px}.ss-ladder span{line-height:1.2;text-align:center}.ss-form .ss-primary{width:100%}.ss-auth-links{display:grid;gap:4px}.ss-row .ss-secondary{width:100%}}
+.ss-term-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 15px}
+.ss-term{padding:10px 8px;border:1px solid #dce6df;border-radius:12px;display:grid;gap:3px;background:#f3f6f3;text-align:center}
+.ss-term strong{font-size:14px}.ss-term span{font-size:12px;color:#51675e}
+.ss-term[data-state="current"]{background:#19665a;color:white;border-color:#19665a}.ss-term[data-state="current"] span{color:#d6f3e7}.ss-term[data-state="completed"]{background:#e6f2e7}
+.ss-assessment-result{border:1px solid #e7d9b8;background:#fbf6e8;padding:15px;border-radius:15px;margin-top:15px}.ss-assessment-result[data-ready="true"]{border-color:#aed9ba;background:#e7f5e9}.ss-assessment-result .ss-primary{width:100%;margin-top:10px}.ss-assessment-result ul{font-size:14px;padding-inline-start:20px}
