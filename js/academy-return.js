@@ -7,6 +7,7 @@ export function academyDestination(raw){
  const native=academyWorkspaceTarget(raw);if(native)return native.slice(1);
  const [path,query=""]=raw.split("?");
  if(raw.split("?").length>2)return "";
+ if(path==="/structured-school.html")return query==="account=1"?"structured-school.html?account=1":query?"":"structured-school.html";
  if(plain.has(path))return query?"":path.slice(1);
  if(!course.has(path))return "";
  const params=new URLSearchParams(query),id=params.get("id");

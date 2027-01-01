@@ -220,7 +220,7 @@ jobs:
 
 
       - name: Authenticated academic progression synthetic acceptance
-        if: github.event_name == 'pull_request' && github.event.pull_request.number == 699 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'academic-progression-20270101'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && ((github.event.pull_request.number == 699 && github.event.pull_request.head.ref == 'academic-progression-20270101') || github.event.pull_request.head.ref == 'structured-school-20270101')
         env:
           SPEAKOUT_PROGRESSION_STAGING: "1"
           GITHUB_TOKEN: ${{ github.token }}
@@ -234,6 +234,11 @@ jobs:
         run: |
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
+
+      - name: Structured School curriculum coverage and browser acceptance
+        run: |
+          node tests/structured-curriculum-audit.mjs
+          node tests/structured-school-browser.mjs
 
       - name: Start local portal
         shell: bash

@@ -79,10 +79,35 @@ try{
   await call(b,"operator-policy-approve",{grade,version});
  }
  checks.push("Independent curriculum approval");
+ const requestId=tag+"-application";
+ track(root+"structuredApplications/"+student.uid,root+"structuredApplicationAudits/"+student.uid+"/events/"+requestId+"--requested",root+"structuredApplicationAudits/"+student.uid+"/events/"+requestId+"--placement-review",root+"structuredApplicationAudits/"+student.uid+"/events/"+requestId+"--placed");
+ assert.equal((await call(student,"admission-request",{grade:"primary-1",requestId})).application.status,"requested");
+ await call(student,"admission-review",{studentId:student.uid,decision:"placement-review"},403);
+ await call(b,"admission-review",{studentId:student.uid,decision:"placement-review"});
+
  track(root+"progressionGrants/"+student.uid,root+"progressionEnrollments/"+student.uid,root+"progressionAudits/"+student.uid+"/events/enrol");
  await call(a,"operator-place",{grade:"primary-1",version,studentId:student.uid,schoolId:school,placementRef:tag+"-placement",expiresAt:Date.now()+3600000});
  await call(student,"enrol",{grade:"primary-6"},400);
  assert.equal((await call(student,"enrol")).record.grade,"primary-1");
+ assert.equal((await call(student,"school-status")).application.status,"placed");
+ const studyKey=root+"structuredStudy/"+student.uid+"/records/primary-1--"+version+"--1";
+ track(studyKey);
+ const marker={grade:"primary-1",term:1,kind:"lesson",activityId:"synthetic-lesson-1",marked:true};
+ assert.deepEqual((await call(student,"learner-mark",marker)).reportedLessons,["synthetic-lesson-1"]);
+ await call(student,"learner-mark",{...marker,term:2},403);
+ await call(student,"learner-mark",{...marker,activityId:"not-required"},403);
+ assert.equal((await call(student,"status")).readiness.passed,false);
+ const lesson={grade:"primary-1",version,term:1,lessonId:"synthetic-lesson-1"};
+ const lessonPath=root+"structuredLessons/primary-1--"+version+"--1/items/"+lesson.lessonId;
+ track(lessonPath);
+ await call(a,"private-lesson-propose",{...lesson,sourceCommit:commit,reviewRef:tag+"-lesson-review",body:{title:"Synthetic lesson",sections:[{heading:"Example",text:"Synthetic exercise for access verification."}]}});
+ await call(a,"private-lesson-approve",lesson,409);
+ await call(b,"private-lesson-approve",lesson);
+ assert.equal((await call(student,"private-lesson",{grade:"primary-1",term:1,lessonId:lesson.lessonId})).body.title,"Synthetic lesson");
+ await call(student,"private-lesson",{grade:"primary-1",term:2,lessonId:"synthetic-lesson-2"},403);
+ assert.equal((await request(firestore+"/"+lessonPath,"GET",undefined,student.token)).status,403);
+ checks.push("Reviewed application, protected study reporting and private lesson access");
+
  assert.equal((await call(student,"access",{grade:"nursery-3",term:3})).allowed,true);
  await call(student,"access",{grade:"primary-2",term:1},403);
  await call(student,"access",{grade:"primary-1",term:2},403);
