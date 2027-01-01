@@ -25,8 +25,10 @@ try{
    return route.fulfill({status:403,headers,json:{error:"Denied"}});
   }
   if(url.origin!==origin)return route.abort();
+  if(url.pathname==="/js/account-session.js")return route.fulfill({contentType:"text/javascript",body:"export const loginUrl='auth.html#login';export const logoutSession=async()=>window.fixture.set(null);"});
+  if(url.pathname==="/js/learner-appearance.js")return route.fulfill({contentType:"text/javascript",body:"export const enhanceAppearance=()=>{};"});
   if(url.pathname==="/js/firebase-config.js")return route.fulfill({contentType:"text/javascript",body:config});
-  if(!/^\/(structured-school\.html|js\/[a-z0-9-]+\.js|css\/pages\/[a-z0-9-]+\.css|images\/[a-z0-9/_.-]+)$/i.test(url.pathname))return route.abort();
+  if(!/^\/(structured-school\.html|js\/[a-z0-9-]+\.js|css\/(?:pages\/)?[a-z0-9-]+\.css|images\/[a-z0-9/_.-]+)$/i.test(url.pathname))return route.abort();
   try{return route.fulfill({contentType:types[extname(url.pathname)]||"application/octet-stream",body:await readFile(resolve(root,url.pathname.slice(1)))});}catch{return route.fulfill({status:404});}
  });
  await page.goto(origin+"/structured-school.html");

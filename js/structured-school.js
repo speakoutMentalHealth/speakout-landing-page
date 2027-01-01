@@ -75,6 +75,12 @@ async function studentWorkspace(){
   if(p.record){
    const locked=node("section",undefined,"ss-card");locked.append(node("h3","Class access"));
    for(const row of p.classes){const line=node("p",title(row.grade)+" · "+statusLabel(row.state));locked.append(line);}
+   const revisionGrades=p.classes.filter(c=>c.state==="revision"||c.state==="current"&&p.record.term>1);
+   if(revisionGrades.length)form(locked,"Revise an unlocked class or term","Private revision is read-only. Existing Open Learning remains available even if the reviewed private version has not been published.",[["Class","grade","select",revisionGrades.map(c=>[c.grade,title(c.grade)])],["Term","term","select",[["1","Term 1"],["2","Term 2"],["3","Term 3"]]]],"Open revision resources",async d=>{
+    const term=Number(d.term),revision=await api("revision-plan",{grade:d.grade,term});const output=node("div",undefined,"ss-card"),viewer=node("div");output.dataset.revisionResult="true";output.append(node("h3",title(revision.grade)+" · Term "+revision.term),node("p","Read-only revision · no current-term credit","ss-note"));
+    for(const lessonId of revision.requiredLessons){output.append(button("Read "+lessonId,async()=>{const item=await api("private-lesson",{grade:revision.grade,term:revision.term,lessonId});viewer.replaceChildren(node("h3",item.body.title));for(const sec of item.body.sections)viewer.append(node("h4",sec.heading),node("p",sec.text,"ss-lesson"));}));}
+    output.append(viewer);locked.querySelector("[data-revision-result]")?.remove();locked.append(output);
+   });
    workspace.append(locked);
   }
  }else academic.append(node("p","Official promotion is not active for real learners yet. Requests are accepted; enrolment and verified progression wait for approved requirements and supervised placement.","ss-note"));

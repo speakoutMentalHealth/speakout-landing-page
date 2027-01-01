@@ -22,7 +22,7 @@ const submissionPath=(uid,grade,version,term)=>root+"progressionSubmissions/"+te
 const contentPath=(grade,version,term,lessonId)=>root+"structuredLessons/"+grade+"--"+version+"--"+term+"/items/"+lessonId;
 const safeApplication=a=>a?{grade:a.grade,mode:a.mode,status:a.status,createdAt:a.createdAt,updatedAt:a.updatedAt}:null;
 const liveProject=e=>["speaakout-portal","speakout-portal-staging"].includes(e?.FIREBASE_PROJECT_ID);
-export const STRUCTURED_ACTIONS=Object.freeze(["school-status","admission-request","admission-withdraw","admission-review","school-record","school-queue","learner-study","learner-mark","private-lesson","private-lesson-propose","private-lesson-approve"]);
+export const STRUCTURED_ACTIONS=Object.freeze(["school-status","admission-request","admission-withdraw","admission-review","school-record","school-queue","learner-study","learner-mark","revision-plan","private-lesson","private-lesson-propose","private-lesson-approve"]);
 function scopeRecord(grant,record,uid,now,levels){
  return grant?.uid===uid&&grant.active===true&&grant.syntheticOnly===true&&grant.expiresAt>now&&record?.uid===uid&&record.syntheticOnly===true&&levels.includes(record.grade)&&id(record.version)&&record.version===grant.version&&validTerm(record.term);
 }
@@ -79,6 +79,7 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
    check(student(await tx.get("users/"+uid))&&app?.uid===uid&&["requested","placement-review"].includes(app.status),409,"Current application required.");
    // No application-review action creates an enrollment or promotes a learner.
    check(!await tx.get(grantPath(uid))&&!await tx.get(enrolPath(uid)),409,"Existing placement must be managed separately.");
+   if(app.status===data.decision)return {application:safeApplication(app)};
    tx.set(applicationPath(uid),{...app,status:data.decision,updatedAt:now,reviewedBy:actor,reviewedAt:now});
    tx.set(root+"structuredApplicationAudits/"+uid+"/events/"+app.requestId+"--"+data.decision,{uid,grade:app.grade,action:data.decision,actor,at:now});
    return {application:safeApplication({...app,status:data.decision,updatedAt:now})};
@@ -119,6 +120,7 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
    }
    if(app?.uid===actor&&app.requestId===data.requestId&&app.grade===data.grade&&["requested","placement-review"].includes(app.status))return {application:safeApplication(app)};
    check(!app||["withdrawn","closed"].includes(app.status),409,"A current application already exists. Withdraw it before requesting a different class.");
+   check(!app||Number.isSafeInteger(app.updatedAt)&&now-app.updatedAt>=60000,409,"Wait at least one minute before submitting a new placement request.");
    const audit=root+"structuredApplicationAudits/"+actor+"/events/"+data.requestId+"--requested";
    check(!await tx.get(audit),409,"Request identifier already used.");
    let mode="independent";
@@ -137,8 +139,12 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
   check(levels.includes(grade)&&validTerm(term),400,"Class and term required.");
   const current=grade===record.grade&&term===record.term&&!record.graduated;
   const revision=levels.indexOf(grade)<levels.indexOf(record.grade)||grade===record.grade&&(term<record.term||record.graduated);
-  check(current||(action==="private-lesson"&&revision),403,"Complete current requirements to unlock this class or term; revision does not earn current-term credit.");
+  check(current||(["private-lesson","revision-plan"].includes(action)&&revision),403,"Complete current requirements to unlock this class or term; revision does not earn current-term credit.");
   const policy=validatePolicy(await tx.get(policyPath(grade,version)),grade,version),req=policy.terms[term-1];
+  if(action==="revision-plan"){
+   check(exact(data,["grade","term"])&&revision,403,"Only previously unlocked classes or terms are available for revision.");
+   return {grade,term,requiredLessons:req.lessons,revision:true};
+  }
   if(action==="private-lesson"){
    check(exact(data,["grade","term","lessonId"])&&req.lessons.includes(data.lessonId),403,"Pinned lesson required.");
    const lesson=await tx.get(contentPath(grade,version,term,data.lessonId));

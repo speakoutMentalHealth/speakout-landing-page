@@ -33,6 +33,7 @@ test("real production can receive a placement request, never grant formal progre
  await assert.rejects(f.call("enrol"),{status:503});await assert.rejects(f.call("operator-place",{},"admin-a"),{status:503});
  assert.equal(await f.get(root+"progressionGrants/"+uid),null);
  await f.call("admission-withdraw");assert.equal((await f.call("school-status")).application.status,"withdrawn");
+ await assert.rejects(f.call("admission-request",{grade:"primary-2",requestId:"req-b"}),{status:409});
 });
 test("no self-approval, fabricated grade, unapproved user, or support impersonation",async()=>{
  const f=await fixture(prod);await assert.rejects(f.call("admission-request",{grade:"primary-8",requestId:"bad"}),{status:400});
@@ -83,6 +84,10 @@ test("private content needs pinned independent approval, current/earlier access 
  await assert.rejects(f.call("private-lesson",{grade,term:2,lessonId:"lesson-2"}),{status:403});
  await assert.rejects(f.call("private-lesson",{grade:"primary-2",term:1,lessonId:"lesson-1"}),{status:403});
  await assert.rejects(f.call("private-lesson-propose",{...d,sourceCommit:commit,reviewRef:"ref",body},"admin-a"),{status:409});
+ await assert.rejects(f.call("revision-plan",{grade,term:1}),{status:403});
+ const priorGrade="nursery-3";await f.set(root+"progressionPolicies/"+priorGrade+"--"+version,{...policy,grade:priorGrade,assessmentMode:"observation"});
+ const revision=await f.call("revision-plan",{grade:priorGrade,term:3});assert.equal(revision.revision,true);
+ await assert.rejects(f.call("revision-plan",{grade:"primary-2",term:1}),{status:403});
  assert.equal((await f.call("status")).readiness.passed,false);
 });
 const model={GRADES:["Primary 1"],offerings:()=>[{name:"Core subject framework",subjects:["Mathematics","English Studies","One Nigerian language"]}],getSubjectPathways:(g,s)=>s==="One Nigerian language"?[{id:"hausa",label:"Hausa"},{id:"igbo",label:"Igbo"}]:[],getWeeklyLesson:(grade,term,week,strand)=>({grade,term,week,subject:strand==="M"?"Mathematics":"English Studies",id:"core-"+strand+"-"+term+"-"+week}),getSubjectWeeklyLesson:(grade,subject,term,week,pathway)=>({grade,subject,term,week,pathway,id:"path-"+pathway+"-"+term+"-"+week}),getIndependentAssessment:()=>null};
