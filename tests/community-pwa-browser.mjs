@@ -47,7 +47,7 @@ try{
   await context.route(url=>url.origin!==origin,route=>route.abort());
   const page=await context.newPage();
   page.on('pageerror',e=>console.error('Browser error:',e.message));
-  page.on('requestfailed',r=>{if(r.url().includes('community-classroom')||r.url().includes('community-curriculum-model'))console.error('Classroom request failed:',r.url(),r.failure());});
+  page.on('requestfailed',r=>{if(['community-classroom','community-curriculum-model','community-entry-policy','community-entry-links','speakout-live-catalogue'].some(p=>r.url().includes(p)))console.error('Classroom request failed:',r.url(),r.failure());});
   const waitText=(selector,text,timeout=25000)=>page.waitForFunction(([sel,expected])=>(document.querySelector(sel)?.textContent||'').includes(expected),[selector,text],{timeout});
   await page.goto(base+'community.html',{waitUntil:'domcontentloaded'});
   await waitText('#pwa-offline-status','Not saved.');
@@ -158,9 +158,17 @@ try{
 
   await page.locator('a[href="community-curriculum.html"]').click();
   await waitText('#guided-heading','Welcome to your school.');
+  // Verify the school module graph ran before clicking: a missing static dependency
+  // must not silently leave an offline learner pointed at the sign-in gateway.
+  await page.waitForFunction(()=>document.querySelector('[data-community-entry="primary"]')?.dataset.entrySession==='offline-public');
+  assert.equal(await page.getByRole('link',{name:'Primary',exact:true}).getAttribute('href'),'community-school-primary.html');
+  assert.equal(await page.locator('[data-community-entry="tertiary"]').getAttribute('data-entry-session'),'gateway');
+  assert.equal(await page.locator('[data-community-entry="tertiary"]').getAttribute('href'),'auth.html?communityEntry=tertiary#login');
   await page.getByRole('link',{name:'Primary',exact:true}).click();
   try{await waitText('.school-section-heading h2','Choose your classroom');}
   catch(error){console.error('Offline primary diagnostics',page.url(),(await page.locator('body').innerText()).slice(0,900));throw error;}
+  await page.waitForFunction(()=>document.querySelector('[data-community-entry="primary-1"]')?.dataset.entrySession==='offline-public');
+  assert.equal(await page.getByRole('link',{name:'Primary 1',exact:true}).getAttribute('href'),'community-classroom.html#primary-1');
   await page.getByRole('link',{name:'Primary 1',exact:true}).click();
   try{await waitText('#classroom-heading','Welcome to Primary 1!');}
   catch(error){console.error('Offline classroom diagnostics',page.url(),await page.locator('body').innerText());throw error;}
