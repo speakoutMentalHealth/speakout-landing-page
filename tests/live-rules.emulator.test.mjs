@@ -82,6 +82,10 @@ test('invitation membership requires separate explicit owner consent; private co
  const saved=(await assertSucceeds(getDoc(ref(owner)))).data();
  assert.equal(saved.emailOptIn,true);
  await assertSucceeds(getDoc(ref(admin)));
+ await assertFails(getDoc(ref(ctx('liveadmin',false))));
+ await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),'users/schooladmin'),{role:'school_admin',status:'approved'});});
+ await assertFails(getDoc(ref(ctx('schooladmin'))));
+ await assertFails(getDocs(query(collection(ctx('schooladmin'),'liveMembers'),limit(100))));
  await assertFails(getDocs(collection(admin,'liveMembers')));await assertFails(getDocs(query(collection(admin,'liveMembers'),limit(101))));
  await assertSucceeds(getDocs(query(collection(admin,'liveMembers'),limit(100))));
  await assertFails(updateDoc(ref(admin),{whatsappOptIn:true,whatsapp:'+2341234567890',updatedAt:serverTimestamp()}));

@@ -152,6 +152,7 @@ try{
  await host.getByRole('button',{name:'Prepare invite draft'}).click();
  await host.waitForFunction(()=>document.querySelector('#membership-admin-status').textContent.includes('no longer active'));
  assert.equal(await host.locator('#membership-draft-field').isHidden(),true);
+ assert.equal(await host.locator('#membership-roster').isHidden(),true);
  assert.equal(await host.locator('#membership-draft').inputValue(),'');
  await host.screenshot({path:'artifacts/community-participation-browser/live-host-studio.png',fullPage:true});
  await host.setViewportSize({width:390,height:900});assert.equal(await host.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

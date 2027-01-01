@@ -5,7 +5,7 @@ import {doc,getDoc,getDocFromServer,setDoc,getDocs,getDocsFromServer,collection,
 import {sessions,getSession,dateLabel,allowedVideoURL,csvCell} from './speakout-live-catalogue.js';
 import {summarizeGrowth,invitationDraft} from './speakout-live-growth.js';
 const $=id=>document.getElementById(id),node=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value||'';if(cls)e.className=cls;return e;};
-let actor=null,selection=sessions[0],generation=0,records=[],last=null,busy=false,loaded=false,savedState=null,savedEvent=null,growthSequence=0,memberListSequence=0,memberLast=null;
+let actor=null,selection=sessions[0],generation=0,records=[],last=null,busy=false,loaded=false,savedState=null,savedEvent=null,growthSequence=0,memberListSequence=0,draftSequence=0,memberLast=null;
 function status(t,bad=false){$('status').textContent=t;$('status').className='notice'+(bad?' error':'');}
 function stateLabel(state){return ({draft:'Draft — registration closed',open:'Registration open',closed:'Registration closed',completed:'Completed',cancelled:'Cancelled'})[state]||'Not published';}
 function publicURL(s=selection){return 'https://speakoutmentalhealth.org/speakout-live.html?event='+encodeURIComponent(s.id)+'#event';}
@@ -100,7 +100,7 @@ $('copy-hour').onclick=()=>void copyDraft('1h');
 $('copy-thank').onclick=()=>void copyDraft('thank');
 
 function clearGrowth(){
- growthSequence++;memberListSequence++;memberLast=null;
+ growthSequence++;memberListSequence++;draftSequence++;memberLast=null;
  $('growth-metrics').replaceChildren();$('growth-metrics').hidden=true;$('growth-note').hidden=true;
  $('growth-status').textContent='Select a session and load the report. No totals have been loaded.';
  $('growth-load').disabled=false;$('membership-load').disabled=false;$('membership-next').hidden=true;
@@ -139,7 +139,8 @@ $('growth-load').onclick=async()=>{
   const prior=hasPrior?await boundedRows(['liveEvents',previous.id,'registrations']):null;
   if(!current())return;
   const m=summarizeGrowth(rows,prior,members);
-  const cells=[['Current seat records',m.requests],['Awaiting decision',m.pending],['Confirmed or attended',m.confirmed],['Verified attendance',m.attended],['Declined',m.declined],['Returning from previous session',m.returning],['Referred by friend',m.referrals],['Social media',m.social],['Partner / organisation',m.partners],['SpeakOut website',m.website],['Other source',m.other],['No source reported',m.unknownSource],['Active opt-in members',m.members],['Email opt-ins',m.email],['WhatsApp opt-ins',m.whatsapp]];
+  const percent=(num,den)=>den>0?Math.round(100*num/den)+'%':null;
+  const cells=[['Current seat records',m.requests],['Awaiting decision',m.pending],['Confirmed or attended',m.confirmed],['Verified attendance',m.attended],['Confirmation share of stored requests',percent(m.confirmed,m.requests)],['Attendance share of confirmed records',percent(m.attended,m.confirmed)],['Declined',m.declined],['Returning from previous session',m.returning],['Referred by friend',m.referrals],['Social media',m.social],['Partner / organisation',m.partners],['SpeakOut website',m.website],['Other source',m.other],['No source reported',m.unknownSource],['Active opt-in members',m.members],['Email opt-ins',m.email],['WhatsApp opt-ins',m.whatsapp]];
   $('growth-metrics').replaceChildren(...cells.map(([label,value])=>showMetric(label,value)));$('growth-metrics').hidden=false;
   $('growth-note').textContent='Snapshot of current stored records, including retained cancellations/declines only where present. Withdrawn/deleted records and impressions are not counted. '+(hasPrior?'Returning = verified attendees in both this session and '+previous.id+'. Mark actual attendance in the host roster before interpreting this measure.':'No previous comparable session record; return count unavailable.')+' Invitation sources are voluntary self-reports. One member can choose both channels; refresh for the latest consent.';
   $('growth-note').hidden=false;
@@ -151,7 +152,7 @@ function renderMembers(rows){
  $('membership-rows').replaceChildren(...rows.map(r=>{
   const tr=node('tr'),name=node('td',r.name),channel=node('td'),actions=node('td');
   if(r.emailOptIn===true)channel.append(node('div','Email: '+r.email));
-  if(r.whatsappOptIn===true)channel.append(node('div','WhatsApp: '+r.whatsapp));
+  if(r.whatsappOptIn===true)channel.append(node('div','WhatsApp (member-declared): '+r.whatsapp));
   if(inviteReady())actions.append(button('Prepare invite draft',()=>void memberDraft(r.uid)));
   else actions.append(node('span','Open a future session to prepare invitations.','muted'));
   tr.append(name,channel,actions);return tr;
@@ -159,6 +160,7 @@ function renderMembers(rows){
 }
 async function loadMemberPage(next=false){
  if(!actor||!loaded||busy)return;
+ draftSequence++;
  const gen=generation,uid=actor.uid,run=++memberListSequence,current=()=>generation===gen&&actor?.uid===uid&&memberListSequence===run;
  $('membership-load').disabled=true;$('membership-next').disabled=true;$('membership-roster').hidden=true;$('membership-rows').replaceChildren();$('membership-draft-field').hidden=true;$('membership-draft').value='';
  if(!next)memberLast=null;
@@ -174,17 +176,21 @@ $('membership-load').onclick=()=>void loadMemberPage();
 $('membership-next').onclick=()=>void loadMemberPage(true);
 async function memberDraft(memberUid){
  if(!inviteReady())return;
- const gen=generation,uid=actor.uid,run=memberListSequence;
- const current=()=>generation===gen&&actor?.uid===uid&&memberListSequence===run&&inviteReady();
+ const gen=generation,uid=actor.uid,run=memberListSequence,draftRun=++draftSequence;
+ const current=()=>generation===gen&&actor?.uid===uid&&memberListSequence===run&&draftSequence===draftRun&&inviteReady();
  $('membership-draft-field').hidden=true;$('membership-draft').value='';
  try{
   const snap=await getDocFromServer(doc(db,'liveMembers',memberUid));if(!current())return;
   const member=snap.exists()?snap.data():null;
-  if(!member||(!member.emailOptIn&&!member.whatsappOptIn)){$('membership-admin-status').textContent='Membership is no longer active; do not send an invitation. Refresh the list.';return;}
-  const channels=[member.emailOptIn?'Email: '+member.email:'',member.whatsappOptIn?'WhatsApp: '+member.whatsapp:''].filter(Boolean);
+  if(!member||(!member.emailOptIn&&!member.whatsappOptIn)){
+   // Do not leave a known revoked contact visible in the earlier list snapshot.
+   $('membership-rows').replaceChildren();$('membership-roster').hidden=true;$('membership-next').hidden=true;
+   $('membership-admin-status').textContent='Membership is no longer active; do not send an invitation. Refresh the list.';return;
+  }
+  const channels=[member.emailOptIn?'Email: '+member.email:'',member.whatsappOptIn?'WhatsApp (verify channel ownership): '+member.whatsapp:''].filter(Boolean);
   $('membership-draft').value=channels.join('\n')+'\n\n'+currentDraft('invite',member.name);
-  $('membership-draft-field').hidden=false;$('membership-admin-status').textContent='Current consent checked. Draft prepared privately; nothing was sent. Use only the chosen channel(s).';
- }catch{if(current())$('membership-admin-status').textContent='Unable to verify current consent; invitation draft not prepared.';}
+  $('membership-draft-field').hidden=false;$('membership-admin-status').textContent='Recorded consent checked. Draft prepared privately; nothing was sent. Verify channel ownership and current consent before sending.';
+ }catch{if(current()){$('membership-rows').replaceChildren();$('membership-roster').hidden=true;$('membership-next').hidden=true;$('membership-admin-status').textContent='Unable to verify current consent; invitation draft not prepared. Refresh the list.';}}
 }
 
 updateSetup();

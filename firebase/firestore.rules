@@ -1701,6 +1701,9 @@ service cloud.firestore {
           request.auth.token.email is string &&
           (!userExists() || userDoc().data.status in ['approved','pending']);
       }
+      function invitationAdmin() {
+        return isSuperAdmin() && request.auth.token.email_verified == true;
+      }
       function validMembership() {
         let d = request.resource.data;
         let keys = ['name','email','emailOptIn','whatsappOptIn','whatsapp','adult','consentVersion','createdAt','updatedAt'];
@@ -1715,15 +1718,15 @@ service cloud.firestore {
           (d.whatsappOptIn ? d.whatsapp.matches('^[+][1-9][0-9]{7,14}$') : d.whatsapp == '') &&
           d.createdAt is timestamp && d.updatedAt == request.time;
       }
-      allow get: if self() || isSuperAdmin();
-      allow list: if isSuperAdmin() && request.query.limit != null && request.query.limit <= 100;
+      allow get: if self() || invitationAdmin();
+      allow list: if invitationAdmin() && request.query.limit != null && request.query.limit <= 100;
       allow create: if self() && verifiedAdultAccount() && validMembership() &&
         request.resource.data.createdAt == request.time;
       allow update: if self() && verifiedAdultAccount() && validMembership() &&
         request.resource.data.createdAt == resource.data.createdAt;
       // A member may revoke even if the profile has since been suspended; administrators
       // may remove a record for a privacy/erasure request but cannot create consent for others.
-      allow delete: if self() || isSuperAdmin();
+      allow delete: if self() || invitationAdmin();
     }
 
     // SpeakOut Live: public event details, private authenticated registration and admin-issued credentials.

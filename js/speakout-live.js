@@ -129,7 +129,7 @@ async function refreshMembership(){
   $('membership-name').value=member?.name||u.displayName||'';$('membership-account').textContent=u.email?'Account: '+u.email:'';
   $('membership-adult').checked=!!member;$('membership-email').checked=member?.emailOptIn===true;$('membership-whatsapp-optin').checked=member?.whatsappOptIn===true;$('membership-whatsapp').value=member?.whatsapp||'';phoneField();
   $('membership-form').hidden=false;$('membership-leave').hidden=!member;
-  $('membership-save').disabled=!u.emailVerified;
+  $('membership-save').disabled=!u.emailVerified;$('membership-leave').disabled=false;
   for(const id of ['membership-name','membership-adult','membership-email','membership-whatsapp-optin','membership-whatsapp'])$(id).disabled=!u.emailVerified;
   membershipStatus(!u.emailVerified?'Verify your account before joining or changing invitation choices. You may still leave an existing membership.':member?'Your invitation membership is active. Edit your choices or leave below.':'You are not a member yet. Choose your invitation preferences if you want to stay connected.');
   renderQuickSeat();
