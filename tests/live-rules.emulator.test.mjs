@@ -1,4 +1,5 @@
 import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
 import {doc,getDoc,getDocs,collection,query,limit,setDoc,updateDoc,deleteDoc,serverTimestamp,Timestamp,writeBatch} from 'firebase/firestore';
@@ -26,7 +27,9 @@ test('published event can be read, private registrations and verified attendance
  await assertFails(setDoc(doc(a,base+'/registrations/other'),reg('attendee')));
  await assertFails(setDoc(doc(a,base+'/registrations/attendee'),reg('attendee',{status:'attended'})));
  await assertFails(setDoc(doc(a,base+'/registrations/attendee'),reg('attendee',{email:'fake@example.test'})));
- await assertSucceeds(setDoc(doc(a,base+'/registrations/attendee'),reg('attendee')));
+ await assertFails(setDoc(doc(a,base+'/registrations/attendee'),reg('attendee',{source:'unvalidated'})));
+ await assertSucceeds(setDoc(doc(a,base+'/registrations/attendee'),reg('attendee',{source:'friend'})));
+ await assertFails(updateDoc(doc(admin,base+'/registrations/attendee'),{source:'social'}));
  await assertFails(getDoc(doc(a,base+'/private/meeting')));
  await assertSucceeds(getDoc(doc(a,base+'/registrations/attendee')));
  await assertFails(getDoc(doc(b,base+'/registrations/attendee')));
@@ -60,4 +63,41 @@ test('published event can be read, private registrations and verified attendance
  await assertFails(getDocs(collection(publicDb,'liveCertificateChecks')));
  await assertFails(updateDoc(doc(a,'liveCertificateChecks/'+code),{active:false}));
  await assertSucceeds(updateDoc(doc(admin,'liveCertificateChecks/'+code),{active:false}));
+});
+
+test('invitation membership requires separate explicit owner consent; private contacts and withdrawal protected',async()=>{
+ const pub=env.unauthenticatedContext().firestore(),owner=ctx('member'),other=ctx('other'),admin=ctx('liveadmin'),unverified=ctx('unverified',false);
+ const ref=(db,uid='member')=>doc(db,'liveMembers',uid);
+ const member=(uid,patch={})=>({name:'Synthetic member',email:uid+'@example.test',emailOptIn:true,whatsappOptIn:false,whatsapp:'',adult:true,consentVersion:'live-invitations-v1',createdAt:serverTimestamp(),updatedAt:serverTimestamp(),...patch});
+ await assertFails(getDoc(ref(pub)));await assertFails(getDoc(ref(other)));await assertFails(getDocs(query(collection(other,'liveMembers'),limit(100))));
+ await assertFails(setDoc(ref(pub),member('member')));
+ await assertFails(setDoc(ref(admin),member('member')));
+ await assertFails(setDoc(ref(unverified,'unverified'),member('unverified')));
+ await assertFails(setDoc(ref(ctx('suspended'),'suspended'),member('suspended')));
+ await assertFails(setDoc(ref(owner,'other'),member('member')));
+ for(const patch of [{adult:false},{email:'fake@example.test'},{emailOptIn:false},{whatsapp:'+2341234567890'},{whatsappOptIn:true,whatsapp:'not-a-number'},{consentVersion:'forged'},{metadata:'extra'},{createdAt:Timestamp.fromMillis(1)}]){
+  await assertFails(setDoc(ref(owner),member('member',patch)));
+ }
+ await assertSucceeds(setDoc(ref(owner),member('member')));
+ const saved=(await assertSucceeds(getDoc(ref(owner)))).data();
+ assert.equal(saved.emailOptIn,true);
+ await assertSucceeds(getDoc(ref(admin)));
+ await assertFails(getDocs(collection(admin,'liveMembers')));await assertFails(getDocs(query(collection(admin,'liveMembers'),limit(101))));
+ await assertSucceeds(getDocs(query(collection(admin,'liveMembers'),limit(100))));
+ await assertFails(updateDoc(ref(admin),{whatsappOptIn:true,whatsapp:'+2341234567890',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(ref(owner),{emailOptIn:false,email:'',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(ref(owner),{createdAt:serverTimestamp(),updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(ref(owner),{email:'',emailOptIn:false,whatsappOptIn:true,whatsapp:'+2341234567890',updatedAt:serverTimestamp()}));
+ await assertFails(deleteDoc(ref(other)));await assertSucceeds(deleteDoc(ref(owner)));
+ assert.equal((await assertSucceeds(getDoc(ref(admin)))).exists(),false);
+ // Attendance is neither a consent source nor a condition for membership. The
+ // original attendee's historical registration doesn't imply opt-in.
+ assert.equal((await assertSucceeds(getDoc(ref(admin,'attendee')))).exists(),false);
+ assert.equal((await assertSucceeds(getDoc(doc(admin,base+'/registrations/attendee')))).data().status,'attended');
+ // Revocation must remain available even after a profile has become suspended.
+ await env.withSecurityRulesDisabled(async c=>{ await setDoc(ref(c.firestore(),'suspended'),member('suspended')); });
+ await assertSucceeds(deleteDoc(ref(ctx('suspended'),'suspended')));
+ await assertSucceeds(setDoc(ref(owner),member('member')));
+ await assertSucceeds(deleteDoc(ref(admin)));
+ assert.equal((await assertSucceeds(getDoc(ref(owner)))).exists(),false);
 });

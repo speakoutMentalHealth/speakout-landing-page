@@ -21,13 +21,15 @@ export function doc(db,...parts){return parts.join('/')}
 export function collection(db,...parts){return parts.join('/')}
 const m=()=>globalThis.__liveMock;
 const snap=(d)=>({exists:()=>!!d,data:()=>d});
-export async function getDoc(path){if(path.endsWith('/private/meeting'))return snap(m().meeting);if(path.includes('/registrations/'))return snap(m().registration);return snap(m().event);}
-export async function setDoc(path,d){if(path.includes('/registrations/'))m().registration=d;}
-export async function deleteDoc(){m().registration=null;}
+export async function getDoc(path){if(path.startsWith('liveMembers/'))return snap(m().members[path.split('/').at(-1)]);if(path.endsWith('/private/meeting'))return snap(m().meeting);if(path.includes('/registrations/'))return snap(m().registration);return snap(m().events&&Object.hasOwn(m().events,path)?m().events[path]:m().event);}
+export const getDocFromServer=getDoc;
+export async function setDoc(path,d){if(path.startsWith('liveMembers/'))m().members[path.split('/').at(-1)]=d;else if(path.includes('/registrations/'))m().registration=d;}
+export async function deleteDoc(path){if(path.startsWith('liveMembers/'))delete m().members[path.split('/').at(-1)];else m().registration=null;}
 export function serverTimestamp(){return new Timestamp(Date.now())}
 export function writeBatch(){const operations=[];return {set:(p,d)=>operations.push([p,d]),commit:async()=>{for(const [p,d] of operations){if(p.endsWith('/private/meeting'))m().meeting=d;else m().event=d;}}}}
-export const query=(...a)=>a,orderBy=x=>x,documentId=()=>'',limit=x=>x,startAfter=x=>x;
-export async function getDocs(){return {docs:[],size:0}}
+export const query=(...a)=>a,orderBy=x=>({order:x}),documentId=()=>'',limit=x=>({limit:x}),startAfter=x=>({after:x.id});
+export async function getDocs(args){const [path,...opts]=args;const all=path==='liveMembers'?m().members:(m().rosters?.[path]||{});const after=opts.find(x=>x.after)?.after;const count=opts.find(x=>x.limit)?.limit||100;const keys=Object.keys(all).sort().filter(k=>!after||k>after).slice(0,count);const docs=keys.map(id=>({id,data:()=>all[id]}));return {docs,size:docs.length};}
+export const getDocsFromServer=getDocs;
 export async function updateDoc(){}export async function runTransaction(){}
 `;
 const configMock=`export const auth={get currentUser(){return globalThis.__liveMock.currentUser},set currentUser(v){globalThis.__liveMock.currentUser=v}};export const db={};`;
@@ -37,7 +39,7 @@ async function setupMock(page,admin=false){
   Date.now=()=>new Date('2026-12-31T18:00:00Z').getTime();
   const signedUser={uid:'synthetic-attendee',email:'test@example.test',displayName:'Synthetic attendee',emailVerified:true};
   const ts=iso=>({toMillis:()=>new Date(iso).getTime(),toDate:()=>new Date(iso)});
-  globalThis.__liveMock={callbacks:[],signedUser,currentUser:admin?{uid:'synthetic-admin',emailVerified:true}:null,registration:null,meeting:admin?null:{meetUrl:'https://meet.google.com/abc-defg-hij'},event:admin?null:{title,host:'Synthetic host',track:'Wellbeing',state:'open',startAt:ts('2027-01-01T18:00:00Z'),endAt:ts('2027-01-01T19:00:00Z'),watchUrl:'',replayUrl:''}};
+  globalThis.__liveMock={callbacks:[],signedUser,currentUser:admin?{uid:'synthetic-admin',emailVerified:true}:null,registration:null,members:{},rosters:{},events:null,meeting:admin?null:{meetUrl:'https://meet.google.com/abc-defg-hij'},event:admin?null:{title,host:'Synthetic host',track:'Wellbeing',state:'open',startAt:ts('2027-01-01T18:00:00Z'),endAt:ts('2027-01-01T19:00:00Z'),watchUrl:'',replayUrl:''}};
  },{title,admin});
  await page.route('**/*',route=>{
   const url=route.request().url();
@@ -53,7 +55,7 @@ async function setupMock(page,admin=false){
  });
 }
 try{
- browser=await chromium.launch({headless:true});await mkdir('artifacts/community-participation-browser',{recursive:true});
+ browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_BIN?{executablePath:process.env.CHROMIUM_BIN,args:['--no-sandbox']}: {})});await mkdir('artifacts/community-participation-browser',{recursive:true});
  for(const width of [360,768,1440]){
   const page=await browser.newPage({viewport:{width,height:900},acceptDownloads:true});
   await page.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
@@ -80,13 +82,42 @@ try{
  await attendee.locator('#register').waitFor({state:'visible'});assert.match(await attendee.locator('#event-state').innerText(),/Registration open/);
  assert.match(await attendee.locator('#member-sign-in').getAttribute('href'),/communityEntry=live&liveEvent=2027-01-01/);
  await attendee.locator('#google').click();await attendee.locator('#signed-fields').waitFor({state:'visible'});
- await attendee.locator('#adult').check();await attendee.locator('#submit').click();await attendee.locator('#registered').waitFor({state:'visible'});
+ await attendee.locator('#membership-form').waitFor({state:'visible'});
+ assert.equal(await attendee.evaluate(()=>Object.keys(globalThis.__liveMock.members).length),0);
+ // Existing event flow does not subscribe a participant, even after request.
+ await attendee.locator('#adult').check();await attendee.locator('#cert-consent').check();await attendee.locator('#registration-source').selectOption('friend');
+ await attendee.locator('#submit').click();await attendee.locator('#registered').waitFor({state:'visible'});
+ assert.equal(await attendee.evaluate(()=>globalThis.__liveMock.registration.certificateConsent),true);
+ assert.equal(await attendee.evaluate(()=>globalThis.__liveMock.registration.source),'friend');
+ assert.equal(await attendee.evaluate(()=>Object.keys(globalThis.__liveMock.members).length),0);
  assert.match(await attendee.locator('#registered-message').innerText(),/Request received/);assert.equal(await attendee.locator('#meet').isHidden(),true);
+ // Voluntary consent is separate from event registration.
+ await attendee.locator('#membership-adult').check();await attendee.locator('#membership-email').check();
+ await attendee.locator('#membership-save').click();await attendee.locator('#membership-leave').waitFor({state:'visible'});
+ assert.equal(await attendee.evaluate(()=>globalThis.__liveMock.members['synthetic-attendee'].emailOptIn),true);
+ assert.equal(await attendee.evaluate(()=>globalThis.__liveMock.members['synthetic-attendee'].whatsapp),'');
  // Simulate host approval from a server read; never share a meet link for a pending request.
  await attendee.evaluate(()=>{globalThis.__liveMock.registration.status='confirmed';globalThis.__liveMock.callbacks.forEach(cb=>cb(globalThis.__liveMock.currentUser));});
  await attendee.locator('#meet').waitFor({state:'visible'});assert.equal(await attendee.locator('#meet').getAttribute('href'),'https://meet.google.com/abc-defg-hij');
  assert.ok(!(await attendee.locator('#share-whatsapp').getAttribute('href')).includes('meet.google.com'));
- await attendee.screenshot({path:'artifacts/community-participation-browser/live-synthetic-confirmed.png',fullPage:true});await attendee.close();console.log('PASS synthetic attendee request, private join revealed only after confirmed state, public-safe share.');
+ await attendee.screenshot({path:'artifacts/community-participation-browser/live-synthetic-confirmed.png',fullPage:true});
+ // Simulate a new event record with the same verified account. The quick action
+ // explicitly agrees to this event alone and never automatically books a seat.
+ await attendee.evaluate(()=>{globalThis.__liveMock.registration=null;globalThis.__liveMock.callbacks.forEach(cb=>cb(globalThis.__liveMock.currentUser));});
+ await attendee.locator('#quick-seat-box').waitFor({state:'visible'});assert.equal(await attendee.evaluate(()=>globalThis.__liveMock.registration),null);
+ await attendee.locator('#quick-seat').click();await attendee.locator('#registered').waitFor({state:'visible'});
+ assert.equal(await attendee.evaluate(()=>globalThis.__liveMock.registration.certificateConsent),false);
+ assert.equal(await attendee.evaluate(()=>globalThis.__liveMock.registration.adult),true);
+ attendee.once('dialog',dialog=>dialog.accept());
+ await attendee.locator('#membership-leave').click();
+ await attendee.waitForFunction(()=>document.querySelector('#membership-status').textContent.includes('left the invitation membership'));
+ assert.equal(await attendee.evaluate(()=>Object.keys(globalThis.__liveMock.members).length),0);
+ assert.equal(await attendee.evaluate(()=>globalThis.__liveMock.registration.status),'requested');
+ assert.equal(await attendee.locator('#quick-seat-box').isHidden(),true);
+ await attendee.evaluate(()=>{globalThis.__liveMock.currentUser=null;globalThis.__liveMock.callbacks.forEach(cb=>cb(null));});
+ await attendee.locator('#membership-auth').waitFor({state:'visible'});assert.equal(await attendee.locator('#membership-form').isHidden(),true);assert.equal(await attendee.locator('#membership-account').innerText(),'');
+ assert.equal(await attendee.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await attendee.close();console.log('PASS synthetic attendee request, private join only after confirmation, no auto-subscription, voluntary membership, quick request and revoke.');
  const host=await browser.newPage({viewport:{width:1280,height:900}});await setupMock(host,true);await host.goto(base+'/admin-live.html');
  await host.locator('#workspace').waitFor({state:'visible'});await host.locator('#save').waitFor({state:'visible'});
  await host.waitForFunction(()=>!document.querySelector('#save').disabled);
@@ -98,5 +129,31 @@ try{
  assert.equal(await host.locator('#state').inputValue(),'open');assert.equal(await host.evaluate(()=>globalThis.__liveMock.event.state),'open');
  assert.ok(!(await host.locator('#public-url').inputValue()).includes('meet.google.com'));
  assert.equal(await host.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- await host.screenshot({path:'artifacts/community-participation-browser/live-host-studio.png',fullPage:true});await host.close();console.log('PASS synthetic host setup, readiness, publish, public link and state.');
+ // Same selected host view, synthetic-only aggregate counts and current-consent drafts.
+ await host.evaluate(()=>{
+  const m=globalThis.__liveMock;
+  m.rosters['liveEvents/2027-01-01/registrations']={a:{name:'Synthetic A',status:'attended',source:'friend'},b:{name:'Synthetic B',status:'confirmed',source:'social'},c:{name:'Synthetic C',status:'requested'}};
+  m.members.a={name:'Synthetic A',emailOptIn:true,email:'a@example.test',whatsappOptIn:false,whatsapp:''};
+ });
+ await host.locator('#growth-load').click();await host.locator('#growth-metrics').waitFor({state:'visible'});
+ assert.match(await host.locator('#growth-metrics').innerText(),/3\s+Current seat records/);
+ assert.match(await host.locator('#growth-metrics').innerText(),/1\s+Verified attendance/);
+ assert.match(await host.locator('#growth-metrics').innerText(),/1\s+Referred by friend/);
+ assert.equal((await host.locator('#growth-metrics').innerText()).includes('Synthetic A'),false);
+ assert.equal((await host.locator('#growth-metrics').innerText()).includes('a@example.test'),false);
+ assert.match(await host.locator('#growth-note').innerText(),/No previous comparable/);
+ await host.locator('#membership-load').click();await host.locator('#membership-roster').waitFor({state:'visible'});
+ assert.match(await host.locator('#membership-rows').innerText(),/a@example.test/);
+ await host.getByRole('button',{name:'Prepare invite draft'}).click();await host.locator('#membership-draft-field').waitFor({state:'visible'});
+ assert.match(await host.locator('#membership-draft').inputValue(),/a@example.test/);
+ assert.ok(!(await host.locator('#membership-draft').inputValue()).includes('meet.google.com'));
+ // A member leaving after the list was loaded must block the stale draft.
+ await host.evaluate(()=>{delete globalThis.__liveMock.members.a});
+ await host.getByRole('button',{name:'Prepare invite draft'}).click();
+ await host.waitForFunction(()=>document.querySelector('#membership-admin-status').textContent.includes('no longer active'));
+ assert.equal(await host.locator('#membership-draft-field').isHidden(),true);
+ assert.equal(await host.locator('#membership-draft').inputValue(),'');
+ await host.screenshot({path:'artifacts/community-participation-browser/live-host-studio.png',fullPage:true});
+ await host.setViewportSize({width:390,height:900});assert.equal(await host.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await host.close();console.log('PASS synthetic host setup, publish, private aggregate report, invitation consent recheck, mobile width.');
 }finally{await browser?.close();server.close();}
