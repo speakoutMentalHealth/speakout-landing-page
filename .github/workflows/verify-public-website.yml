@@ -28,7 +28,8 @@ permissions:
 
 concurrency:
   group: verify-public-website
-  cancel-in-progress: false
+  # A superseded commit must not delay live verification of the current release.
+  cancel-in-progress: true
 
 jobs:
   publication-check:
