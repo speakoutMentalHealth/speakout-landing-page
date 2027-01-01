@@ -33,6 +33,13 @@ async function academicSummary(tx,uid,now,levels,validatePolicy,stage){
  if(!scopeRecord(grant,record,uid,now,levels))return null;
  const policy=validatePolicy(await tx.get(policyPath(record.grade,record.version)),record.grade,record.version);
  const req=policy.terms[record.term-1];
+ if(record.academicMode==="independent-automation-v1"){
+  const key=record.grade+"--"+record.version+"--"+record.term;
+  const [state,plan,admission]=await Promise.all([tx.get(root+"automationStates/"+uid+"/terms/"+key),tx.get(root+"automationPlans/"+key),tx.get(root+"automationAdmissions/"+uid)]);
+  const valid=state?.uid===uid&&state?.grade===record.grade&&state?.version===record.version&&state?.term===record.term&&state?.syntheticOnly===true&&plan?.status==="approved"&&plan.sourceCommit===policy.sourceCommit&&admission?.status==="approved";
+  const counts=(ids,prefix)=>({total:ids.length,reported:0,verified:valid?ids.filter(activity=>typeof state.slots?.[prefix+":"+activity]?.best==="number"&&state.slots[prefix+":"+activity].best>=policy.minimumCA).length:0});
+  return {grade:record.grade,term:record.term,graduated:record.graduated===true,version:record.version,academicMode:record.academicMode,lessons:counts(req.lessons,"lesson"),assignments:counts(req.assignments,"assignment"),reviewStatus:admission?.status||"not-admitted",evidenceStatus:valid?"server-marked":"not-verified"};
+ }
  const [study,evidence,submission]=await Promise.all([tx.get(studyPath(uid,record.grade,record.version,record.term)),tx.get(evidencePath(uid,record.grade,record.version,record.term)),tx.get(submissionPath(uid,record.grade,record.version,record.term))]);
  return {grade:record.grade,term:record.term,graduated:record.graduated===true,version:record.version,lessons:{total:req.lessons.length,reported:safeSet(study?.lessons,req.lessons).length,verified:evidence?.status==="verified"?safeSet(evidence.completedLessons,req.lessons).length:0},assignments:{total:req.assignments.length,reported:safeSet(study?.assignments,req.assignments).length,verified:evidence?.status==="verified"?safeSet(evidence.submittedAssignments,req.assignments).length:0},reviewStatus:submission?.status||"not-submitted",evidenceStatus:evidence?.status||"not-verified"};
 }
