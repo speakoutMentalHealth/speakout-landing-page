@@ -82,7 +82,7 @@ export async function progressionOperator({action,data,user,transaction,digest,n
    const scope=await currentStudent(tx,data.studentId,data.schoolId,digest,normalizeRegistration,grade);
    const appPath=root+"structuredApplications/"+data.studentId,app=await tx.get(appPath);
    if(app){
-    check(app.uid===data.studentId&&app.grade===grade&&app.status==="placement-review"&&id(app.requestId),409,"Current reviewed placement application required.");
+    check(app.uid===data.studentId&&app.grade===grade&&["placement-review","admitted"].includes(app.status)&&id(app.requestId),409,"Current reviewed placement application required.");
     if(app.mode==="independent"){
      const centre=await tx.get(root+"enrolmentPilotCentres/"+data.schoolId),consentRef=scope.roster.managedLearner?.consentRef;
      check(scope.school.institutionType==="community_learning_centre"&&scope.school.communityLearning?.approved===true&&scope.school.communityLearning?.safeguardingReady===true&&scope.roster.source==="community_managed"&&centre?.schoolId===data.schoolId&&centre.syntheticOnly===true&&centre.status==="approved"&&centre.expiresAt>now&&id(centre.programmeId)&&scope.roster.managedLearner?.programmeId===centre.programmeId&&id(consentRef),403,"Approved supervised learning centre and verified managed roster required.");

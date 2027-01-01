@@ -51,14 +51,29 @@ function cardSummary(target,data){
 }
 async function studentWorkspace(){
  const reply=await api("school-status");workspace.replaceChildren();
- const app=reply.application,appCard=node("article",undefined,"ss-card");
- add(appCard,node("h3","Class placement"),node("p",app?title(app.grade)+" · "+statusLabel(app.mode)+" · "+statusLabel(app.status):"No current placement request."));
+ const app=reply.application,appCard=node("article",undefined,"ss-card ss-placement");
+ const approved=app?.status==="admitted";
+ const top=node("div",undefined,"ss-placement-head");
+ top.append(node("div",approved?"Class admission confirmed":app&&["requested","placement-review"].includes(app.status)?"Awaiting approval":"Choose your starting class","ss-eyebrow"),node("h3",app?title(app.grade):"No current placement request."));
+ if(app)top.append(node("span",approved?"Admitted · Term 1":statusLabel(app.status),"ss-state "+(approved?"ss-state-approved":"")));
+ appCard.append(top);
  if(!app||["withdrawn","closed"].includes(app.status)){
-  if(!reply.academic)form(appCard,"Request a starting class","Your chosen class is a request, not an official placement. Independent learners require an approved supervised centre and any required consent review.",[["Requested class","grade","select",grades.map(g=>[g,title(g)])]],"Submit placement request",async d=>{const requestId=crypto.randomUUID();await api("admission-request",{grade:d.grade,requestId});await studentWorkspace();status.textContent="Placement request received. It has not enrolled you or unlocked assessment credit.";});
+  if(!reply.academic)form(appCard,"Request a starting class","Choose the level that fits your learning needs, regardless of your age. Your chosen class becomes your starting point after approval.",[["Requested class","grade","select",grades.map(g=>[g,title(g)])],["Age band","ageBand","select",[["","Select your age band"],["adult","18 years or older"],["minor","Under 18"],["unspecified","Discuss privately with an administrator"]]]],"Submit placement request",async d=>{const requestId=crypto.randomUUID();await api("admission-request",{grade:d.grade,ageBand:d.ageBand,requestId});await studentWorkspace();status.textContent="Placement request received. It has not enrolled you or unlocked assessment credit.";});
  }else if(["requested","placement-review"].includes(app.status)){
-  add(appCard,node("p","A reviewer must verify your placement, curriculum requirements and supervised assessment arrangements. You can read independently in the Community Library while your request is reviewed.","ss-note"),button("Withdraw request",async()=>{await api("admission-withdraw");await studentWorkspace();status.textContent="Request withdrawn."; }));
+  add(appCard,node("p","Your request is with the central admissions team. They will verify adult status or guardian consent and confirm your chosen class. You can read books in the Community Library while you wait.","ss-note"),button("Withdraw request",async()=>{await api("admission-withdraw");await studentWorkspace();status.textContent="Request withdrawn."; }));
+ }else if(approved){
+  add(appCard,node("p","Your starting class is fixed. Higher classes stay locked until you complete the required work and pass verified assessments. Earlier classes are for revision when reviewed resources become available.","ss-note"),node("p",reply.academic?"Continue your verified academic record below.":"Your class has been approved. Reviewed lessons and assessed learning will open when the academic release is ready.","ss-release"));
  }
  workspace.append(appCard);
+ if(approved&&!reply.academic&&reply.classes?.length){
+  const path=node("section",undefined,"ss-card ss-class-path");path.append(node("h3","Your class pathway"),node("p","Your starting class is reserved. Future classes cannot be opened by changing a link or submitting a new application.","ss-note"));
+  const grid=node("div",undefined,"ss-class-grid");
+  for(const group of ["nursery","primary","jss","ss"]){
+   const groupCard=node("div",undefined,"ss-class-group");groupCard.append(node("h4",({nursery:"Nursery",primary:"Primary",jss:"Junior secondary",ss:"Senior secondary"})[group]));
+   for(const c of reply.classes.filter(c=>c.grade.startsWith(group+"-"))){const row=node("div",undefined,"ss-grade ss-grade-"+c.state);row.append(node("strong",title(c.grade)),node("small",c.state==="admitted"?"Your class":c.state==="revision-pending"?"Revision pending":"Locked"));groupCard.append(row);}
+   grid.append(groupCard);
+  }path.append(grid);workspace.append(path);
+ }
  const academic=node("section",undefined,"ss-card");academic.append(node("h3","Academic record"));
  cardSummary(academic,reply.academic);workspace.append(academic);
  if(reply.officialProgressionAvailable){
@@ -83,7 +98,7 @@ async function studentWorkspace(){
    });
    workspace.append(locked);
   }
- }else academic.append(node("p","Official promotion is not active for real learners yet. Requests are accepted; enrolment and verified progression wait for approved requirements and supervised placement.","ss-note"));
+ }else academic.append(node("p","Official learning and promotion require released curriculum, verified completion and assessment arrangements. Admission alone does not unlock lessons or assessment credit.","ss-note"));
  workspace.append(link("Community Library · independent reading","library-welcome.html"));
 }
 async function studyView(host,grade,term){
@@ -109,26 +124,10 @@ async function recordLookup(host,role){
   target.append(node("p",record.application?title(record.application.grade)+" · "+statusLabel(record.application.status):"No class placement request."));cardSummary(target,record.academic);const old=host.querySelector("[data-lookup-result]");if(old)old.remove();target.dataset.lookupResult="true";host.append(target);
  });
 }
-async function queue(host,cursor=""){
- const result=await api("school-queue",{cursor});host.replaceChildren(node("h3","Placement requests"));
- if(!result.items.length)host.append(node("p","No records in this page."));
- for(const x of result.items){
-  const card=node("article",undefined,"ss-card");add(card,node("h3",title(x.grade)+" · "+statusLabel(x.mode)),node("p","Account: "+x.studentId),node("p","Status: "+statusLabel(x.status)));
-  if(["requested","placement-review"].includes(x.status)){
-   const actions=node("div",undefined,"ss-row");
-   if(x.status==="requested")actions.append(button("Send to placement review",async()=>{await api("admission-review",{studentId:x.studentId,decision:"placement-review"});await queue(host,cursor);}));
-   actions.append(button("Close request",async()=>{await api("admission-review",{studentId:x.studentId,decision:"closed"});await queue(host,cursor);}));
-   card.append(actions);
-  }
-  host.append(card);
- }
- if(result.nextCursor)host.append(button("Next page",()=>queue(host,result.nextCursor)));
- if(cursor)host.append(button("First page",()=>queue(host)));
-}
 const parse=v=>JSON.parse(v);
 function stageOperations(host,role){
  const stage=location.hostname.startsWith("speakout-portal-staging.");
- if(!stage){host.append(node("p","Academic policy approval, supervised placement, assessment review and private content publication are not released for real accounts. The placement-review queue is available.","ss-note"));return;}
+ if(!stage){host.append(node("p","Academic policy approval, supervised placement, assessment review and private content publication are not released for real accounts. Direct class admission is available in the main admin dashboard.","ss-note"));return;}
  const choice=role==="school_admin"?[["staff-submit","Submit reviewed activity evidence"]]:[["operator-policy-propose","Propose pinned curriculum policy"],["operator-policy-approve","Approve curriculum policy"],["operator-place","Verify placement"],["operator-assessment-plan","Bind scheduled approved CBT exams"],["operator-review","Review released assessment evidence"],["operator-revoke","Revoke evidence for correction"],["operator-reassessment-plan","Assign new exam for failed slots"],["private-lesson-propose","Propose private lesson"],["private-lesson-approve","Approve private lesson"]];
  const operationForm=node("form",undefined,"ss-form");operationForm.append(node("h3","Verified academic operations"),node("p","Isolated staging operations require an authorised synthetic account. Reviewers remain independent; raw client scores are never accepted.","ss-note"));
  const op=labeled(operationForm,"Operation","action","select",choice),body=labeled(operationForm,"Structured request (reviewed identifiers and fields, JSON)","payload","textarea");body.rows=9;
@@ -150,7 +149,7 @@ async function renderUser(){
  workspace.replaceChildren();refreshButton.hidden=false;
  if(profile.role==="student")await studentWorkspace();
  else if(["parent","school_admin","super_admin"].includes(profile.role)){
-  if(profile.role==="super_admin"){const q=node("section",undefined,"ss-card");workspace.append(q);await queue(q);const curriculum=node("section",undefined,"ss-card");curriculum.append(button("Review curriculum coverage",()=>curriculumReview(curriculum),true));workspace.append(curriculum);}
+  if(profile.role==="super_admin"){const q=node("section",undefined,"ss-card ss-placement");q.append(node("h3","Student admissions"),node("p","Approve accounts and class placements directly in the main admin dashboard."),link("Open student admissions","admin-dashboard.html#academic-admissions"));workspace.append(q);const curriculum=node("section",undefined,"ss-card");curriculum.append(button("Review curriculum coverage",()=>curriculumReview(curriculum),true));workspace.append(curriculum);}
   await recordLookup(workspace,profile.role);
   if(profile.role!=="parent")stageOperations(workspace,profile.role);
  }else workspace.append(node("p","Structured School currently supports approved learner, verified parent, school administrator and central administrator accounts."));

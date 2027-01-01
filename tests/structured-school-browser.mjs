@@ -19,8 +19,8 @@ try{
    const headers={"access-control-allow-origin":origin,"access-control-allow-methods":"POST, OPTIONS","access-control-allow-headers":"Authorization, Content-Type","cache-control":"no-store"};
    if(route.request().method()==="OPTIONS")return route.fulfill({status:204,headers});
    const id=route.request().headers().authorization?.replace("Bearer ",""),action=url.pathname.split("/").at(-1),body=route.request().postDataJSON();calls.push({id,action});
-   if(action==="school-status")return route.fulfill({headers,json:{mode:"structured-school",application:records.get(id)||null,academic:null,officialProgressionAvailable:false}});
-   if(action==="admission-request"){assert.equal(body.grade,"primary-1");assert.deepEqual(Object.keys(body).sort(),["grade","requestId"]);const application={grade:body.grade,mode:"independent",status:"requested"};records.set(id,application);return route.fulfill({headers,json:{application}});}
+   if(action==="school-status"){const application=records.get(id)||null;return route.fulfill({headers,json:{mode:"structured-school",application,classes:application?.status==="admitted"?[{grade:"jss-3",state:"revision-pending"},{grade:"ss-1",state:"admitted"},{grade:"ss-2",state:"locked"},{grade:"ss-3",state:"locked"}]:[],academic:null,officialProgressionAvailable:false}});}
+   if(action==="admission-request"){assert.equal(body.grade,"primary-1");assert.deepEqual(Object.keys(body).sort(),["ageBand","grade","requestId"]);const application={grade:body.grade,mode:"independent",status:"requested"};records.set(id,application);return route.fulfill({headers,json:{application}});}
    if(action==="admission-withdraw"){const application={...records.get(id),status:"withdrawn"};records.set(id,application);return route.fulfill({headers,json:{application}});}
    return route.fulfill({status:403,headers,json:{error:"Denied"}});
   }
@@ -43,6 +43,7 @@ try{
  await page.evaluate(id=>window.fixture.set(id),"student-"+width);
  await page.getByRole("button",{name:"Submit placement request"}).waitFor();
  await page.getByLabel("Requested class").selectOption("primary-1");
+ await page.getByLabel("Age band").selectOption("adult");
  await page.getByRole("button",{name:"Submit placement request"}).click();
  await page.getByText("Placement request received. It has not enrolled you or unlocked assessment credit.",{exact:true}).waitFor();
  assert.equal(await page.getByRole("button",{name:"Advance when verified"}).count(),0);
@@ -50,6 +51,13 @@ try{
  await page.evaluate(()=>window.fixture.set("student-other"));
  await page.getByRole("button",{name:"Submit placement request"}).waitFor();
  assert.equal(await page.getByText("No current placement request.",{exact:true}).count(),1);
+ records.set("admitted-"+width,{grade:"ss-1",mode:"independent",status:"admitted"});
+ await page.evaluate(id=>window.fixture.set(id),"admitted-"+width);
+ await page.getByText("Class admission confirmed",{exact:true}).waitFor();
+ assert.equal(await page.locator(".ss-grade-locked").count(),2);
+ assert.equal(await page.getByRole("button",{name:"Withdraw request"}).count(),0);
+ assert.equal(await page.getByRole("button",{name:"Submit placement request"}).count(),0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.evaluate(()=>window.dispatchEvent(new Event("offline")));
  await page.getByText("Private records cleared. Reconnect to resume.",{exact:true}).waitFor();
  assert.equal(await page.locator("#ss-workspace").innerText(),"");
@@ -58,4 +66,43 @@ try{
  await ctx.close();
  }
  assert.ok(calls.some(c=>c.action==="admission-request"));
+ // Mount the production admin module inside the actual dashboard section with a
+ // controlled backend: no synthetic accounts or writes reach production.
+ for(const width of [320,390,820,1440]){
+  const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"}),page=await ctx.newPage();
+  const dashboard=await readFile(resolve(root,"admin-dashboard.html"),"utf8"),markup=dashboard.match(/<section id="academic-admissions"[\s\S]*?<\/section>/)[0];
+  await ctx.route("**/*",async route=>{
+   const url=new URL(route.request().url());if(url.origin!==origin)return route.abort();
+   if(url.pathname==="/fixture-admin")return route.fulfill({contentType:"text/html",body:`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/pages/admin-academics.css"><style>*{box-sizing:border-box}body{font:16px system-ui;margin:12px}</style>${markup}<script type="module">
+    import {mountAdminAcademics} from "/js/admin-academics.js";
+    const items=[{studentId:"learner-1",studentName:"Fixture Learner",grade:"ss-1",mode:"independent",status:"placement-review",requestId:"req1",ageBand:"adult",accountApproved:true},{studentId:"learner-2",studentName:"Fixture Minor",grade:"primary-1",mode:"independent",status:"requested",requestId:"req2",ageBand:"minor",accountApproved:true}];
+    let accounts=[{id:"pending-1",fullName:"Pending Student",status:"pending"}];window.actions=[];
+    window.stop=mountAdminAcademics({root:document.querySelector("#academic-admissions"),user:{uid:"admin"},profile:{role:"super_admin",status:"approved"},isCurrent:()=>true,
+     request:async(path,data)=>{const action=path.split("/").at(-1);window.actions.push({action,data});if(action==="school-queue")return {items,nextCursor:""};if(action==="admission-approve"){items.find(a=>a.studentId===data.studentId).status="admitted";return {};}if(action==="school-record")return {application:items[0],academic:null,classes:[{grade:"ss-1",state:"admitted"},{grade:"ss-2",state:"locked"}]};throw Error("Unexpected action");},
+     listAccounts:async()=>({items:accounts,nextCursor:null}),approveAccount:async id=>{window.actions.push({action:"account",id});accounts=[];}});
+   </script>`});
+   try{return route.fulfill({contentType:types[extname(url.pathname)]||"application/octet-stream",body:await readFile(resolve(root,url.pathname.slice(1)))});}catch{return route.fulfill({status:404});}
+  });
+  await page.goto(origin+"/fixture-admin");await page.getByText("Fixture Learner",{exact:true}).waitFor();
+  const adult=page.locator(".aa-card").filter({hasText:"Fixture Learner"}),minor=page.locator(".aa-card").filter({hasText:"Fixture Minor"});
+  await adult.getByLabel("Safeguarding confirmation").selectOption("adult-verified");
+  await adult.getByRole("button",{name:"Approve SS 1"}).click();
+  await page.getByText("SS 1 admission approved. No future class was unlocked.",{exact:true}).waitFor();
+  assert.equal(await adult.getByRole("button",{name:"Approve SS 1"}).count(),0);
+  await minor.getByLabel("Safeguarding confirmation").selectOption("guardian-consent");
+  assert.equal(await minor.getByLabel("Consent record reference (no personal details)").isVisible(),true);
+  await minor.getByLabel("Consent record reference (no personal details)").fill("verified-ref");
+  await minor.getByRole("button",{name:"Approve Primary 1"}).click();
+  await page.getByText("Primary 1 admission approved. No future class was unlocked.",{exact:true}).waitFor();
+  await page.getByRole("button",{name:"Student accounts",exact:true}).click();
+  await page.getByRole("button",{name:"Approve student account"}).click();
+  await page.getByText("Student account approved. They can now request a starting class.",{exact:true}).waitFor();
+  await page.getByRole("button",{name:"Progression",exact:true}).click();await page.getByLabel("Learner account reference").fill("learner-1");
+  await page.getByRole("button",{name:"Find learner"}).click();await page.locator(".aa-class.aa-locked").waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const actions=await page.evaluate(()=>window.actions);assert.ok(actions.some(x=>x.action==="admission-approve"&&x.data.requestId==="req1"&&x.data.consentRef===""));assert.ok(actions.some(x=>x.action==="admission-approve"&&x.data.consentRef==="verified-ref"));assert.ok(actions.some(x=>x.action==="account"));
+  await page.evaluate(()=>window.dispatchEvent(new Event("offline")));assert.equal(await page.locator("#aa-content").innerText(),"");
+  console.log("PASS: direct dashboard class approval, minor consent, account approval, locked progression and private clearing at "+width+"px");
+  await ctx.close();
+ }
 }finally{await browser.close();}

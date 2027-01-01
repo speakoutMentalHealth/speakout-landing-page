@@ -1,5 +1,5 @@
 // Structured School admission and protected study workspace. Open Learning is unaffected.
-// Live admissions are requests only. Official tracking/content remain isolated to the
+// Direct class admission is distinct from formal academic release. Official tracking/content remain isolated to the
 // synthetic progression environment until reviewed curriculum and release admission.
 import {isApprovedProfile} from "../../../js/profile-approval.js";
 const root="communityAcademic/v1/";
@@ -20,9 +20,11 @@ const studyPath=(uid,grade,version,term)=>root+"structuredStudy/"+termKey(uid,gr
 const evidencePath=(uid,grade,version,term)=>root+"progressionEvidence/"+termKey(uid,grade,version,term);
 const submissionPath=(uid,grade,version,term)=>root+"progressionSubmissions/"+termKey(uid,grade,version,term);
 const contentPath=(grade,version,term,lessonId)=>root+"structuredLessons/"+grade+"--"+version+"--"+term+"/items/"+lessonId;
-const safeApplication=a=>a?{grade:a.grade,mode:a.mode,status:a.status,createdAt:a.createdAt,updatedAt:a.updatedAt}:null;
+const ageBands=["adult","minor","unspecified"];
+const safeApplication=a=>a?{grade:a.grade,mode:a.mode,status:a.status,requestId:a.requestId,ageBand:a.ageBand||"unspecified",createdAt:a.createdAt,updatedAt:a.updatedAt,...(a.status==="admitted"?{admittedAt:a.admittedAt,initialGrade:a.grade,term:1}: {})}:null;
+const classesFor=(levels,a,academic=null)=>academic?levels.map(grade=>({grade,state:academic.graduated||levels.indexOf(grade)<levels.indexOf(academic.grade)?"revision":grade===academic.grade?"current":"locked"})):a?.status==="admitted"?levels.map(grade=>({grade,state:grade===a.grade?"admitted":levels.indexOf(grade)<levels.indexOf(a.grade)?"revision-pending":"locked"})):[];
 const liveProject=e=>["speaakout-portal","speakout-portal-staging"].includes(e?.FIREBASE_PROJECT_ID);
-export const STRUCTURED_ACTIONS=Object.freeze(["school-status","admission-request","admission-withdraw","admission-review","school-record","school-queue","learner-study","learner-mark","revision-plan","private-lesson","private-lesson-propose","private-lesson-approve"]);
+export const STRUCTURED_ACTIONS=Object.freeze(["school-status","admission-request","admission-withdraw","admission-review","admission-approve","school-record","school-queue","learner-study","learner-mark","revision-plan","private-lesson","private-lesson-propose","private-lesson-approve"]);
 function scopeRecord(grant,record,uid,now,levels){
  return grant?.uid===uid&&grant.active===true&&grant.syntheticOnly===true&&grant.expiresAt>now&&record?.uid===uid&&record.syntheticOnly===true&&levels.includes(record.grade)&&id(record.version)&&record.version===grant.version&&validTerm(record.term);
 }
@@ -63,7 +65,18 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
   check(exact(data,["cursor"])&&typeof data.cursor==="string"&&data.cursor.length<=1024&&typeof listApplications==="function",400,"Invalid queue cursor.");
   await transaction(async tx=>check(central(await tx.get("users/"+actor)),403,"Central academic administrator required."));
   const page=await listApplications(data.cursor);
-  return {items:page.documents.filter(a=>id(a.id)&&a.uid===a.id).map(a=>({studentId:a.id,...safeApplication(a)})),nextCursor:page.nextCursor||""};
+  // One bounded page and one current-role check; only central staff see learner identity.
+  return transaction(async tx=>{
+   check(central(await tx.get("users/"+actor)),403,"Central academic administrator required.");
+   const valid=page.documents.slice(0,25).filter(a=>id(a.id)&&a.uid===a.id);
+   const profiles=valid.length?(typeof tx.getMany==="function"?await tx.getMany(valid.map(a=>"users/"+a.id)):await Promise.all(valid.map(a=>tx.get("users/"+a.id)))):[];
+   const items=valid.map((a,i)=>{
+    const p=profiles[i];
+    const name=String(p?.fullName||p?.displayName||p?.name||"").trim().slice(0,120);
+    return {studentId:a.id,studentName:name,accountApproved:student(p),...safeApplication(a)};
+   });
+   return {items,nextCursor:page.nextCursor||""};
+  });
  }
  return transaction(async tx=>{
   const profile=await tx.get("users/"+actor);
@@ -71,12 +84,32 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
   if(action==="school-record"){
    check(exact(data,["studentId"])&&id(data.studentId),400,"Valid learner identifier required.");
    await scopedReader(tx,profile,actor,data.studentId,digest);
-   return {application:safeApplication(await tx.get(applicationPath(data.studentId))),academic:await academicSummary(tx,data.studentId,now,levels,validatePolicy,stage)};
+   const app=await tx.get(applicationPath(data.studentId));
+   const academic=await academicSummary(tx,data.studentId,now,levels,validatePolicy,stage);
+   return {application:safeApplication(app),classes:classesFor(levels,app,academic),academic,officialProgressionAvailable:stage};
+  }
+  if(action==="admission-approve"){
+   check(central(profile),403,"Central admission approval required.");
+   check(exact(data,["studentId","requestId","safeguard","consentRef"])&&id(data.studentId)&&id(data.requestId)&&["adult-verified","guardian-consent"].includes(data.safeguard)&&(data.safeguard==="guardian-consent"?id(data.consentRef):data.consentRef===""),400,"Verify adult status or provide a guardian consent record reference.");
+   const uid=data.studentId;
+   const [app,target,grant,record]=await Promise.all([tx.get(applicationPath(uid)),tx.get("users/"+uid),tx.get(grantPath(uid)),tx.get(enrolPath(uid))]);
+   check(student(target)&&app?.uid===uid&&app.requestId===data.requestId&&levels.includes(app.grade)&&id(app.requestId),409,"Current application and approved learner required.");
+   check(!grant&&!record,409,"Existing academic placement must be managed separately.");
+   check((app.ageBand!=="minor"||data.safeguard==="guardian-consent")&&(app.ageBand!=="adult"||data.safeguard==="adult-verified"),409,"Safeguarding confirmation must match the declared age band.");
+   if(app.status==="admitted"){
+    check(app.safeguard===data.safeguard&&app.consentRef===data.consentRef,409,"Admission already approved.");
+    return {application:safeApplication(app),classes:classesFor(levels,app)};
+   }
+   check(["requested","placement-review"].includes(app.status),409,"Current pending application required.");
+   const next={...app,status:"admitted",admittedAt:now,admittedBy:actor,safeguard:data.safeguard,consentRef:data.consentRef,updatedAt:now};
+   tx.set(applicationPath(uid),next);
+   tx.set(root+"structuredApplicationAudits/"+uid+"/events/"+app.requestId+"--admitted",{uid,grade:app.grade,action:"admitted",actor,at:now,safeguard:data.safeguard,consentRef:data.consentRef});
+   return {application:safeApplication(next),classes:classesFor(levels,next)};
   }
   if(action==="admission-review"){
-   check(central(profile)&&exact(data,["studentId","decision"])&&id(data.studentId)&&["placement-review","closed"].includes(data.decision),403,"Central admission review required.");
+   check(central(profile)&&(exact(data,["studentId","decision"])||exact(data,["studentId","decision","requestId"])&&id(data.requestId))&&id(data.studentId)&&["placement-review","closed"].includes(data.decision),403,"Central admission review required.");
    const uid=data.studentId,app=await tx.get(applicationPath(uid));
-   check(student(await tx.get("users/"+uid))&&app?.uid===uid&&["requested","placement-review"].includes(app.status),409,"Current application required.");
+   check(student(await tx.get("users/"+uid))&&app?.uid===uid&&(!data.requestId||app.requestId===data.requestId)&&["requested","placement-review"].includes(app.status),409,"Current application required.");
    // No application-review action creates an enrollment or promotes a learner.
    check(!await tx.get(grantPath(uid))&&!await tx.get(enrolPath(uid)),409,"Existing placement must be managed separately.");
    if(app.status===data.decision)return {application:safeApplication(app)};
@@ -106,10 +139,12 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
   check(student(profile),403,"Approved student required.");
   if(action==="school-status"){
    check(exact(data,[]),400,"Invalid status request.");
-   return {mode:"structured-school",application:safeApplication(await tx.get(applicationPath(actor))),academic:await academicSummary(tx,actor,now,levels,validatePolicy,stage),officialProgressionAvailable:stage};
+   const app=await tx.get(applicationPath(actor));
+   const academic=await academicSummary(tx,actor,now,levels,validatePolicy,stage);
+   return {mode:"structured-school",application:safeApplication(app),classes:classesFor(levels,app,academic),academic,officialProgressionAvailable:stage};
   }
   if(action==="admission-request"||action==="admission-withdraw"){
-   check(action==="admission-request"?exact(data,["grade","requestId"])&&levels.includes(data.grade)&&id(data.requestId):exact(data,[]),400,"Valid class request required.");
+   check(action==="admission-request"?(exact(data,["grade","requestId"])||exact(data,["grade","requestId","ageBand"])&&ageBands.includes(data.ageBand))&&levels.includes(data.grade)&&id(data.requestId):exact(data,[]),400,"Valid class request required.");
    const [app,grant,record]=await Promise.all([tx.get(applicationPath(actor)),tx.get(grantPath(actor)),tx.get(enrolPath(actor))]);
    check(!grant&&!record,409,"You already have an academic placement. Contact your institution for changes.");
    if(action==="admission-withdraw"){
@@ -118,8 +153,8 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
     tx.set(root+"structuredApplicationAudits/"+actor+"/events/"+app.requestId+"--withdrawn",{uid:actor,grade:app.grade,action:"withdrawn",actor,at:now});
     return {application:safeApplication({...app,status:"withdrawn",updatedAt:now})};
    }
-   if(app?.uid===actor&&app.requestId===data.requestId&&app.grade===data.grade&&["requested","placement-review"].includes(app.status))return {application:safeApplication(app)};
-   check(!app||["withdrawn","closed"].includes(app.status),409,"A current application already exists. Withdraw it before requesting a different class.");
+   if(app?.uid===actor&&app.requestId===data.requestId&&app.grade===data.grade&&(app.ageBand||"unspecified")===(data.ageBand||"unspecified")&&["requested","placement-review","admitted"].includes(app.status))return {application:safeApplication(app)};
+   check(!app||["withdrawn","closed"].includes(app.status),409,"You already have a class admission or pending request. Only pending requests may be withdrawn.");
    check(!app||Number.isSafeInteger(app.updatedAt)&&now-app.updatedAt>=60000,409,"Wait at least one minute before submitting a new placement request.");
    const audit=root+"structuredApplicationAudits/"+actor+"/events/"+data.requestId+"--requested";
    check(!await tx.get(audit),409,"Request identifier already used.");
@@ -128,7 +163,7 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
     const school=await tx.get("schools/"+profile.schoolId);
     if(["approved","active"].includes(school?.status))mode="school";
    }
-   const next={uid:actor,grade:data.grade,mode,status:"requested",requestId:data.requestId,createdAt:now,updatedAt:now};
+   const next={uid:actor,grade:data.grade,mode,status:"requested",ageBand:data.ageBand||"unspecified",requestId:data.requestId,createdAt:now,updatedAt:now};
    tx.set(applicationPath(actor),next);tx.set(audit,{uid:actor,grade:data.grade,action:"requested",actor,at:now});
    return {application:safeApplication(next)};
   }

@@ -3,3 +3,14 @@
 .ss-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;min-width:0}.ss-header-actions [data-account-slot]{display:flex;align-items:center}.ss-header-actions a{font-size:14px}.ss-header-actions .speakout-account{margin:0!important;padding:0!important;max-width:100%}@media(max-width:400px){.ss-header{align-items:flex-start;flex-wrap:wrap}.ss-header-actions{justify-content:flex-start}}
 
 .ss-admission{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px;padding:clamp(18px,3vw,28px);background:#fff;border-color:#49a9a4}.ss-admission h2{margin:0 0 8px;line-height:1.25}.ss-admission p{color:var(--muted);margin:0 0 16px}.ss-admission-steps{margin:0;padding:0 0 0 26px;color:var(--ink);font-weight:650;display:grid;gap:10px}.ss-library-note{color:var(--muted);font-size:14px;margin:16px 0}.ss-library-note a{font-weight:700}@media(max-width:680px){.ss-admission{grid-template-columns:1fr;gap:18px}.ss-admission .ss-primary{width:100%}}
+
+/* Admissions and learning pathway */
+.ss-hero{position:relative;background:radial-gradient(ellipse at 100% 0%,#147c78 0%,transparent 57%),linear-gradient(120deg,#10283d,#15536a);box-shadow:0 16px 38px #12364814}
+.ss-ladder span{position:relative;padding-left:19px;box-shadow:inset 3px 0 #7ad4c6}
+.ss-placement{background:#fff;border:1px solid #a9d6ce;box-shadow:0 5px 20px #173e4b08;padding:clamp(16px,3vw,25px)}
+.ss-placement-head{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px}.ss-placement-head h3{font-size:clamp(1.6rem,4vw,2.25rem);margin:0;letter-spacing:-.04em}
+.ss-eyebrow{width:100%;font-weight:750;color:#00665e;font-size:.86rem}.ss-state{padding:5px 11px;background:#edf1f4;color:#486477;border-radius:100px;font-size:.82rem;font-weight:750}.ss-state-approved{background:#dff3e9;color:#006047}
+.ss-release{padding:13px 15px;background:#edf5f4;border-radius:12px;color:#165752;font-weight:650}
+#ss-workspace{display:grid;gap:14px;margin-top:18px;min-width:0}.ss-class-path{background:white}.ss-class-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.ss-class-group{min-width:0;display:grid;gap:7px;align-content:start}.ss-class-group h4{font-size:.86rem;margin:0 0 4px;color:#496577}
+.ss-grade{display:flex;flex-direction:column;padding:12px;border-radius:10px;border:1px solid #dce6ec;background:#f2f5f7;line-height:1.35;min-width:0}.ss-grade small{font-size:.75rem;color:#587182}.ss-grade-admitted{background:#e1f5eb;border-color:#78bda3;color:#045a43;box-shadow:inset 3px 0 #16846a}.ss-grade-admitted small{color:#045a43;font-weight:750}.ss-grade-locked{color:#637786}.ss-grade-revision-pending{background:#f8fafb}
+@media(max-width:680px){.ss-class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-ladder span{padding-left:11px}.ss-placement-head{align-items:flex-start}.ss-card{padding:15px}.ss-form .ss-primary{width:100%}}
