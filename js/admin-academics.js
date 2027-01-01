@@ -5,7 +5,7 @@ const labelGrade=g=>typeof g==="string"?g.replace(/^(nursery|primary|jss|ss)-/,(
 const readable=s=>String(s||"Not available").replaceAll("-"," ");
 const pending=a=>["requested","placement-review"].includes(a.status);
 const link=(text,href)=>{const a=el("a",text,"aa-link");a.href=href;return a;};
-export function mountAdminAcademics({root,user,profile,isCurrent,request,listAccounts,approveAccount}){
+export function mountAdminAcademics({root,user,profile,isCurrent,request,listAccounts,approveAccount,auth,observeAuth}){
  if(!root||profile?.status!=="approved"||profile.role!=="super_admin"||profile.supportMode||!user?.uid||!isCurrent())return ()=>{};
  const $=id=>root.querySelector("#"+id),content=$("aa-content"),status=$("aa-status"),nav=document.getElementById("academic-admissions-nav"),tabs=[...root.querySelectorAll("[data-academic-tab]")];
  let active=true,epoch=0,busy=false,tab="placements",cursor="",previous=[];
@@ -90,5 +90,8 @@ export function mountAdminAcademics({root,user,profile,isCurrent,request,listAcc
  const refresh=()=>{if(!busy)void load();},visibility=()=>document.visibilityState==="visible"?refresh():wipe("Private records cleared while this page is hidden."),offline=()=>wipe("Private records cleared. Reconnect to resume."),hide=()=>wipe("Private records cleared.");
  $("aa-refresh").addEventListener("click",refresh);document.addEventListener("visibilitychange",visibility);window.addEventListener("online",refresh);window.addEventListener("offline",offline);window.addEventListener("pagehide",hide);
  root.hidden=false;if(nav)nav.hidden=false;void load();
- return ()=>{active=false;wipe("");root.hidden=true;if(nav)nav.hidden=true;handlers.forEach(([b,fn])=>b.removeEventListener("click",fn));$("aa-refresh").removeEventListener("click",refresh);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("online",refresh);window.removeEventListener("offline",offline);window.removeEventListener("pagehide",hide);};
+ // The shared role gate owns authorization. This listener only clears private
+ // rendered records on session changes; it never grants access or routes users.
+ const unsubscribe=typeof observeAuth==="function"?observeAuth(auth,account=>{if(account?.uid!==user.uid){wipe("Session changed. Private records cleared.");root.hidden=true;if(nav)nav.hidden=true;}}):()=>{};
+ return ()=>{active=false;unsubscribe();wipe("");root.hidden=true;if(nav)nav.hidden=true;handlers.forEach(([b,fn])=>b.removeEventListener("click",fn));$("aa-refresh").removeEventListener("click",refresh);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("online",refresh);window.removeEventListener("offline",offline);window.removeEventListener("pagehide",hide);};
 }
