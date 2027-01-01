@@ -23,7 +23,15 @@ async function run() {
         await publicPath.locator('.feature[href="school-without-walls.html"]').click();
         await publicPath.waitForURL("**/school-without-walls.html");
       }
+      // The Digital School entry keeps the competition in the explicit mobile More menu.
+      // Open the real disclosure first; still require exactly one accessible link and its full pathway.
+      const more=publicPath.locator("details.school-more");
+      if(await more.count()){
+        assert.equal(await more.count(),1);
+        if(!await more.evaluate(el=>el.open))await more.locator("summary").click();
+      }
       const link=publicPath.getByRole("link",{name:/National Talent Discovery/});
+      await link.waitFor({state:"visible"});
       assert.equal(await link.count(),1);
       await link.click();
       await publicPath.waitForURL("**/talent-school-start.html#national-pathway");
