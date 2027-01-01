@@ -9,6 +9,10 @@ on:
   push:
     branches: [main]
     paths:
+      - "firebase.json"
+      - "structured-school.html"
+      - "school-without-walls.html"
+      - "community-sw.js"
       - "index.html"
       - "pages/**.html"
       - "community*.html"
@@ -36,7 +40,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
+          import json
           import os
+          from urllib.parse import urljoin, urlparse
           import time
           import urllib.error
           import urllib.request
@@ -61,19 +67,14 @@ jobs:
               "/pages/resources.html": ("pages/resources.html", "href=\"resources-downloads.html\""),
               "/pages/resources-downloads.html": ("pages/resources-downloads.html", "Member Portal links open sign-in. Availability of individual handbooks is not confirmed here."),
               "/pages/resources-browse.html": ("pages/resources-browse.html", "Member Portal links open sign-in. Availability of individual handbooks is not confirmed here."),
+              "/structured-school.html": ("structured-school.html", "id=\"ss-admission-title\""),
+              "/community-offline.html": ("community-offline.html", "Structured School"),
               "/school-without-walls.html": ("school-without-walls.html", "data-campus-flow=\"20261226-connected-campus\""),
-              "/digital-school.html": ("digital-school.html", "Open classrooms"),
               "/education-pathways.html": ("education-pathways.html", "Curriculum planning &amp; further study"),
-              "/community-curriculum.html": ("community-curriculum.html", "data-community-entry=\"primary\""),
               "/auth.html": ("auth.html", "id=\"community-entry-title\""),
               "/js/community-entry-policy.js": ("js/community-entry-policy.js", "requestedCommunityEntry"),
               "/js/community-entry-links.js": ("js/community-entry-links.js", "data-community-entry"),
               "/library-welcome.html": ("library-welcome.html", "data-community-entry=\"library\""),
-              "/community-classroom.html": ("community-classroom.html", "data-signature-player=\"20261226-course-player\""),
-              "/community-school-nursery.html": ("community-school-nursery.html", "data-school-wing=\"nursery\""),
-              "/community-school-primary.html": ("community-school-primary.html", "data-community-entry=\"primary-1\""),
-              "/community-school-junior.html": ("community-school-junior.html", "data-school-wing=\"junior\""),
-              "/community-school-senior.html": ("community-school-senior.html", "data-school-wing=\"senior\""),
               "/learning-resources.html": ("learning-resources.html", "Explore the resource shelf"),
               "/learning-hub.html": ("learning-hub.html", "Nursery–SS3"),
               "/community.html": ("community.html", "data-community-journey=\"20261226-unified\""),
@@ -98,6 +99,9 @@ jobs:
           if stale:
               raise SystemExit("Stale verifier markers are absent from release source: " + ", ".join(stale))
           print(f"PASS: {len(checks)} markers match the checked-out release source", flush=True)
+          retired = [r for r in json.loads(Path("firebase.json").read_text())["hosting"]["redirects"] if r["destination"] == "/structured-school.html"]
+          if len(retired) != 18 or any(r["type"] != 302 for r in retired):
+              raise SystemExit("Incomplete classroom cutover config")
           # Pull requests validate all markers before merge; release workflow verifies live delivery.
           if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
               raise SystemExit(0)
@@ -127,6 +131,30 @@ jobs:
               if not ok:
                   failures.append(path)
                   print(f"FAIL {path}: publication marker not verified", flush=True)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          for origin in (base, "https://speaakout-portal.web.app"):
+              for rule in retired:
+                  for query in ("", "?grade=ss-3"):
+                      url = origin + rule["source"] + query
+                      ok = False
+                      for attempt in range(4):
+                          try:
+                              opener.open(urllib.request.Request(url, headers={"Cache-Control": "no-cache"}), timeout=20).close()
+                          except urllib.error.HTTPError as e:
+                              ok = e.code == 302 and urlparse(urljoin(url, e.headers.get("Location", ""))).path == "/structured-school.html"
+                          except (urllib.error.URLError, TimeoutError):
+                              pass
+                          if ok:
+                              break
+                          if attempt < 3:
+                              time.sleep(5)
+                      if ok:
+                          print("PASS redirect " + url, flush=True)
+                      else:
+                          failures.append(url)
           if failures:
               raise SystemExit("Public site publication unverified for: " + ", ".join(failures))
           PY

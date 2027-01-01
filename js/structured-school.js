@@ -56,7 +56,7 @@ async function studentWorkspace(){
  if(!app||["withdrawn","closed"].includes(app.status)){
   if(!reply.academic)form(appCard,"Request a starting class","Your chosen class is a request, not an official placement. Independent learners require an approved supervised centre and any required consent review.",[["Requested class","grade","select",grades.map(g=>[g,title(g)])]],"Submit placement request",async d=>{const requestId=crypto.randomUUID();await api("admission-request",{grade:d.grade,requestId});await studentWorkspace();status.textContent="Placement request received. It has not enrolled you or unlocked assessment credit.";});
  }else if(["requested","placement-review"].includes(app.status)){
-  add(appCard,node("p","A reviewer must verify your placement, curriculum requirements and supervised assessment arrangements. Open Learning remains available.","ss-note"),button("Withdraw request",async()=>{await api("admission-withdraw");await studentWorkspace();status.textContent="Request withdrawn."; }));
+  add(appCard,node("p","A reviewer must verify your placement, curriculum requirements and supervised assessment arrangements. You can read independently in the Community Library while your request is reviewed.","ss-note"),button("Withdraw request",async()=>{await api("admission-withdraw");await studentWorkspace();status.textContent="Request withdrawn."; }));
  }
  workspace.append(appCard);
  const academic=node("section",undefined,"ss-card");academic.append(node("h3","Academic record"));
@@ -76,7 +76,7 @@ async function studentWorkspace(){
    const locked=node("section",undefined,"ss-card");locked.append(node("h3","Class access"));
    for(const row of p.classes){const line=node("p",title(row.grade)+" · "+statusLabel(row.state));locked.append(line);}
    const revisionGrades=p.classes.filter(c=>c.state==="revision"||c.state==="current"&&p.record.term>1);
-   if(revisionGrades.length)form(locked,"Revise an unlocked class or term","Private revision is read-only. Existing Open Learning remains available even if the reviewed private version has not been published.",[["Class","grade","select",revisionGrades.map(c=>[c.grade,title(c.grade)])],["Term","term","select",[["1","Term 1"],["2","Term 2"],["3","Term 3"]]]],"Open revision resources",async d=>{
+   if(revisionGrades.length)form(locked,"Revise an unlocked class or term","Private revision is read-only. Only approved material for earlier classes or terms is available here.",[["Class","grade","select",revisionGrades.map(c=>[c.grade,title(c.grade)])],["Term","term","select",[["1","Term 1"],["2","Term 2"],["3","Term 3"]]]],"Open revision resources",async d=>{
     const term=Number(d.term),revision=await api("revision-plan",{grade:d.grade,term});const output=node("div",undefined,"ss-card"),viewer=node("div");output.dataset.revisionResult="true";output.append(node("h3",title(revision.grade)+" · Term "+revision.term),node("p","Read-only revision · no current-term credit","ss-note"));
     for(const lessonId of revision.requiredLessons){output.append(button("Read "+lessonId,async()=>{const item=await api("private-lesson",{grade:revision.grade,term:revision.term,lessonId});viewer.replaceChildren(node("h3",item.body.title));for(const sec of item.body.sections)viewer.append(node("h4",sec.heading),node("p",sec.text,"ss-lesson"));}));}
     output.append(viewer);locked.querySelector("[data-revision-result]")?.remove();locked.append(output);
@@ -84,7 +84,7 @@ async function studentWorkspace(){
    workspace.append(locked);
   }
  }else academic.append(node("p","Official promotion is not active for real learners yet. Requests are accepted; enrolment and verified progression wait for approved requirements and supervised placement.","ss-note"));
- workspace.append(link("Continue with Open Learning","community-curriculum.html"));
+ workspace.append(link("Community Library · independent reading","library-welcome.html"));
 }
 async function studyView(host,grade,term){
  const d=await api("learner-study",{grade,term}),content=node("div"),viewer=node("div",undefined,"ss-card");viewer.hidden=true;
