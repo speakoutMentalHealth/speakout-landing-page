@@ -219,6 +219,17 @@ jobs:
         run: npx wrangler deploy --config wrangler.staging.jsonc
 
 
+      - name: Authenticated academic progression synthetic acceptance
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 699 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'academic-progression-20270101'
+        env:
+          SPEAKOUT_PROGRESSION_STAGING: "1"
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node tests/staging-pr-head-guard.mjs
+          node tests/community-progression-staging.mjs
+
       - name: Install Playwright
         run: |
           npm install --no-save playwright@1.56.1

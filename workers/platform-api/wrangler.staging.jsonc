@@ -19,6 +19,7 @@
     "SPEAKOUT_EXAMS_ENABLED": "true",
     "SPEAKOUT_TALENT_ENABLED": "true",
     "FIREBASE_PROJECT_ID": "speakout-portal-staging",
+    "COMMUNITY_PROGRESSION_SYNTHETIC_PILOT": "true",
     "ACCOUNT_EMAIL_ENABLED": "false",
     "APPROVAL_ALERT_EMAIL_ENABLED": "false",
     "RESEND_FROM_EMAIL": "SpeakOut On The Move <on-the-move@speakoutmentalhealth.org>",

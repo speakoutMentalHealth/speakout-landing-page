@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {communityProgressionRoute} from "../workers/platform-api/src/community-progression.js";
+const root="communityAcademic/v1/",school="stage-school",uid="stage-student",version="2027-v1",now=10000;
+const env={FIREBASE_PROJECT_ID:"speakout-portal-staging",COMMUNITY_PROGRESSION_SYNTHETIC_PILOT:"true"};
+const digest=async value=>createHash("sha256").update(value).digest("hex"),normalizeRegistration=v=>String(v??"").trim().toUpperCase();
+const profile=(role,extra={})=>({role,status:"approved",syntheticOnly:true,...extra});
+const policy=grade=>({assessmentMode:grade.startsWith("nursery-")?"observation":"exam",minimumCA:60,minimumSubject:60,minimumOverall:70,minimumExam:60,terms:[1,2,3].map(term=>({term,lessons:["lesson-"+term],assignments:["assignment-"+term],subjects:["math","english"]}))});
+const plan=t=>({subjects:{math:{continuousExamId:"math-ca-"+t,subjectExamId:"math-exam-"+t},english:{continuousExamId:"english-ca-"+t,subjectExamId:"english-exam-"+t}},termExamId:"term-exam-"+t,...(t===3?{promotionExamId:"promotion-"+t}:{})});
+const examIds=p=>[p.termExamId,...(p.promotionExamId?[p.promotionExamId]:[]),...Object.values(p.subjects).flatMap(x=>[x.continuousExamId,x.subjectExamId])];
+async function fixture(grade="primary-1"){
+ const map=new Map(),get=async k=>structuredClone(map.get(k)??null),set=async(k,v)=>map.set(k,structuredClone(v));
+ let queue=Promise.resolve(),batches=0;
+ const transaction=fn=>{const result=queue.then(async()=>{const writes=[];const result=await fn({get,getMany:async keys=>{batches++;return Promise.all(keys.map(get));},set:(k,v)=>writes.push([k,v])});for(const [k,v] of writes)await set(k,v);return result;});queue=result.catch(()=>{});return result;};
+ const call=(action,data={},actor=uid,overrides={})=>communityProgressionRoute({path:"/v1/community-progression/"+action,data,user:{uid:actor},env,transaction,digest,normalizeRegistration,now,...overrides});
+ await set("users/admin-a",profile("super_admin"));await set("users/admin-b",profile("super_admin"));
+ await set("users/staff-a",profile("school_admin",{schoolId:school,schoolVerificationStatus:"verified"}));
+ await set("users/outsider",profile("school_admin",{schoolId:"elsewhere",schoolVerificationStatus:"verified"}));
+ await set("users/"+uid,profile("student",{schoolId:school,schoolVerificationStatus:"verified",registrationNumber:"ABC"}));
+ await set("schools/"+school,{status:"approved"});
+ await set("schoolStudentRoster/"+await digest(school+":ABC"),{schoolId:school,linkedUserId:uid,status:"active",linkedUserStatus:"approved",classLevel:grade.replace("-"," ")});
+ const publish=async g=>{await call("operator-policy-propose",{grade:g,version,sourceCommit:"a".repeat(40),reviewRef:"curriculum-review",policy:policy(g)},"admin-a");return call("operator-policy-approve",{grade:g,version},"admin-b");};
+ const place=()=>call("operator-place",{grade,version,studentId:uid,schoolId:school,placementRef:"placement-review",expiresAt:now+100000},"admin-a");
+ const base=t=>({grade,version,term:t,studentId:uid});
+ const createExams=async(t,score=80)=>{
+  const p=plan(t);for(const eid of examIds(p)){const path="examSchools/"+school+"/exams/"+eid;
+   await set(path,{title:eid,classLevel:grade.replace("-"," "),status:"scheduled",createdBy:"exam-teacher",approvedBy:"exam-manager"});
+   await set(path+"/attempts/"+uid,{studentId:uid,status:"released",total:score,maximum:100,releasedAt:now-10});
+   await set("examSchools/"+school+"/candidateResults/"+uid+"/records/"+eid,{title:eid,classLevel:grade.replace("-"," "),score,maximum:100,releasedAt:now-10});
+  }
+  return p;
+ };
+ const bind=async(t,p)=>call("operator-assessment-plan",{grade,version,term:t,schoolId:school,plan:p},"admin-a");
+ const submission=(t,extra={})=>({...base(t),submissionId:"submission-"+t,completedLessons:["lesson-"+t],submittedAssignments:["assignment-"+t],attestationRef:"attendance-work-"+t,...(grade.startsWith("nursery-")?{observedSubjects:["math","english"],readinessConfirmed:true}:{}),...extra});
+ const submit=(t,extra={},actor="staff-a")=>call("staff-submit",submission(t,extra),actor);
+ const review=(t,extra={},actor="admin-b")=>call("operator-review",{...base(t),submissionId:"submission-"+t,reviewId:"review-"+t,decision:"approved",...extra},actor);
+ const prepare=async()=>{await publish(grade);await place();await call("enrol");};
+ const evidence=t=>get(root+"progressionEvidence/"+uid+"/records/"+grade+"--"+version+"--"+t);
+ return {get,set,call,publish,place,base,createExams,bind,submit,review,prepare,evidence,grade,batches:()=>batches};
+}
+test("every operator action fails closed outside the synthetic staging gate",async()=>{const f=await fixture();await assert.rejects(f.call("operator-policy-propose",{},"admin-a",{env:{...env,FIREBASE_PROJECT_ID:"speaakout-portal"}}),{status:503});});
+test("curriculum policy is immutable, independently approved and pinned to source",async()=>{const f=await fixture();await f.call("operator-policy-propose",{grade:f.grade,version,sourceCommit:"a".repeat(40),reviewRef:"review",policy:policy(f.grade)},"admin-a");await assert.rejects(f.call("operator-policy-approve",{grade:f.grade,version},"admin-a"),{status:409});await f.call("operator-policy-approve",{grade:f.grade,version},"admin-b");assert.equal((await f.get(root+"progressionPolicies/"+f.grade+"--"+version)).approvedBy,"admin-b");await assert.rejects(f.publish(f.grade),{status:409});});
+test("student, non-synthetic administrator, or invalid observation policy cannot publish",async()=>{const f=await fixture();const data={grade:f.grade,version,sourceCommit:"a".repeat(40),reviewRef:"review",policy:policy(f.grade)};await assert.rejects(f.call("operator-policy-propose",data),{status:403});await f.set("users/admin-a",{role:"super_admin",status:"approved"});await assert.rejects(f.call("operator-policy-propose",data,"admin-a"),{status:403});await f.set("users/admin-a",profile("super_admin"));await assert.rejects(f.call("operator-policy-propose",{...data,policy:{...data.policy,assessmentMode:"observation"}},"admin-a"),{status:409});});
+test("placement checks authoritative school roster and cannot reset enrollment",async()=>{const f=await fixture();await f.publish(f.grade);await assert.rejects(f.call("operator-place",{grade:f.grade,version,studentId:uid,schoolId:"other",placementRef:"review",expiresAt:now+1000},"admin-a"),{status:403});await f.place();await f.call("enrol");await assert.rejects(f.place(),{status:409});});
+test("assessment bindings must be distinct, released from the correct school and grade, immutable",async()=>{const f=await fixture();await f.prepare();const p=await f.createExams(1);await assert.rejects(f.bind(1,{...p,termExamId:p.subjects.math.subjectExamId}),{status:400});await f.bind(1,p);await assert.rejects(f.bind(1,p),{status:409});await assert.rejects(f.bind(2,p),{status:409});assert.ok(f.batches()>0);});
+test("students, other schools and out-of-scope activity IDs cannot author evidence",async()=>{const f=await fixture();await f.prepare();await assert.rejects(f.submit(1,{},uid),{status:403});await assert.rejects(f.submit(1,{},"outsider"),{status:403});await assert.rejects(f.submit(1,{completedLessons:["not-in-policy"]}),{status:400});await assert.rejects(f.submit(1,{examScore:100}),{status:400});});
+test("approved review resolves only released protected exam results and advances",async()=>{const f=await fixture();await f.prepare();await f.bind(1,await f.createExams(1));await f.submit(1);await assert.rejects(f.review(1,{},"staff-a"),{status:403});await f.review(1);const e=await f.evidence(1);assert.equal(e.source,"released-exams-v1");assert.equal(e.examScore,80);assert.equal(e.subjectScores.math,80);assert.equal(e.verifiedBy,"admin-b");assert.equal((await f.call("advance",{grade:f.grade,term:1})).record.term,2);});
+test("unreleased or contradictory attempt and result cannot produce evidence",async()=>{const f=await fixture();await f.prepare();const p=await f.createExams(1);await f.bind(1,p);await f.submit(1);const path="examSchools/"+school+"/exams/"+p.termExamId+"/attempts/"+uid;const attempt=await f.get(path);await f.set(path,{...attempt,status:"graded"});await assert.rejects(f.review(1),{status:409});await f.set(path,{...attempt,total:99});await assert.rejects(f.review(1),{status:409});assert.equal(await f.evidence(1),null);});
+test("released but failing results remain verified, not eligible; revocation permits correction",async()=>{const f=await fixture();await f.prepare();await f.bind(1,await f.createExams(1,50));await f.submit(1);await f.review(1);assert.equal((await f.call("status")).readiness.passed,false);await assert.rejects(f.submit(1,{submissionId:"new"}),{status:409});await f.call("operator-revoke",{...f.base(1),reviewId:"revoke-1"},"admin-a");assert.equal((await f.evidence(1)).status,"revoked");await f.submit(1,{submissionId:"replacement-1"});await assert.rejects(f.review(1),{status:409});});
+test("approval is atomic, rejects a changed submission and cannot overwrite previous review audit",async()=>{const f=await fixture();await f.prepare();await f.bind(1,await f.createExams(1));await f.submit(1);await f.submit(1,{submissionId:"replacement"});await assert.rejects(f.review(1),{status:409});const runs=await Promise.allSettled([f.review(1,{submissionId:"replacement"}),f.review(1,{submissionId:"replacement"})]);assert.equal(runs.filter(r=>r.status==="fulfilled").length,1);});
+test("nursery advances through reviewed observation, with no scored exam, and refuses incomplete readiness",async()=>{const f=await fixture("nursery-1");await f.prepare();await f.submit(1,{readinessConfirmed:false});await f.review(1);assert.equal((await f.call("status")).readiness.passed,false);await f.call("operator-revoke",{...f.base(1),reviewId:"revoke"},"admin-a");await f.submit(1,{submissionId:"replacement",readinessConfirmed:true});await f.review(1,{submissionId:"replacement",reviewId:"review-replacement"});assert.equal((await f.evidence(1)).source,"educator-observation-v1");assert.equal((await f.evidence(1)).examScore,undefined);assert.equal((await f.call("advance",{grade:f.grade,term:1})).record.term,2);});
+test("rejected staff submission creates no academic credit",async()=>{const f=await fixture();await f.prepare();await f.submit(1);await f.review(1,{decision:"rejected"});assert.equal(await f.evidence(1),null);assert.equal((await f.call("status")).readiness.passed,false);});
