@@ -32,8 +32,10 @@ try{
   try{return route.fulfill({contentType:types[extname(url.pathname)]||"application/octet-stream",body:await readFile(resolve(root,url.pathname.slice(1)))});}catch{return route.fulfill({status:404});}
  });
  await page.goto(origin+"/structured-school.html");
- await page.getByRole("heading",{name:"Open Learning",exact:true}).waitFor();
- assert.equal(await page.getByRole("link",{name:"Explore learning resources"}).getAttribute("href"),"community-curriculum.html");
+ await page.getByRole("heading",{name:"Begin your school journey",exact:true}).waitFor();
+ assert.equal(await page.getByRole("heading",{name:"Open Learning",exact:true}).count(),0);
+ assert.equal(await page.getByRole("link",{name:"Community Library",exact:true}).getAttribute("href"),"library-welcome.html");
+ assert.equal(await page.locator("a[href='community-curriculum.html']").count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await page.locator("#ss-account").isVisible(),false);
  await page.getByRole("button",{name:"Open my school account"}).click();
  await page.getByRole("link",{name:"Sign in / create account"}).waitFor();
@@ -52,7 +54,7 @@ try{
  await page.getByText("Private records cleared. Reconnect to resume.",{exact:true}).waitFor();
  assert.equal(await page.locator("#ss-workspace").innerText(),"");
  assert.equal(await page.evaluate(()=>localStorage.length),0);
- console.log("PASS: dual learning routes, responsive layout, placement request, cancellation, account isolation and offline clearing at "+width+"px");
+ console.log("PASS: single structured academic route and separate library, responsive layout, placement request, cancellation, account isolation and offline clearing at "+width+"px");
  await ctx.close();
  }
  assert.ok(calls.some(c=>c.action==="admission-request"));

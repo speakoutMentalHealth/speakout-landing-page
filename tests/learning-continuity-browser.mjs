@@ -18,7 +18,14 @@ try{
   assert.equal(await nav().getByRole('link',{name:'School campus',exact:true}).getAttribute('aria-current'),'page');
   assert.equal(await nav().getByRole('link',{name:'Curriculum',exact:true}).count(),0);
   await campus().getByRole('link',{name:'Classrooms',exact:true}).click();
-  await page.waitForURL('**/community-curriculum.html');
+  await page.waitForURL('**/structured-school.html');
+  await page.getByRole('heading',{name:'Begin your school journey',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Open my school account',exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'Open Learning',exact:true}).count(),0);
+  assert.equal(await page.getByRole('link',{name:'Community Library',exact:true}).getAttribute('href'),'library-welcome.html');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'school admission overflow at '+width);
+  // Validate the retained legacy renderer independently until the cutover retires it.
+  await open('community-curriculum.html');
   await page.locator('#guided-entry').waitFor({state:'visible'});
   assert.equal(await page.locator('.school-wing-grid a').count(),4);
   assert.equal(await page.locator('#catalogue').isVisible(),false);

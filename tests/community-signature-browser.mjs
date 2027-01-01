@@ -20,7 +20,11 @@ try{
   assert.equal(await page.locator('.feature').count(),4);await check();
   if([390,1440].includes(width))await page.screenshot({path:pictures+'/signature-community-'+width+'.png'});
   await page.locator('.feature[href="school-without-walls.html"]').click();await page.waitForURL('**/school-without-walls.html');await check();
-  await page.locator('.campus-destination.campus-classroom').click();await page.waitForURL('**/community-curriculum.html');await check();
+  await page.locator('.campus-destination.campus-classroom').click();await page.waitForURL('**/structured-school.html');await check();
+  assert.equal(await page.getByRole('heading',{name:'Begin your school journey',exact:true}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'Open Learning',exact:true}).count(),0);
+  // The historical source renderer still receives curriculum integrity regression coverage independently of the new entry route.
+  await visit('community-curriculum.html');
   await page.locator('[data-community-entry="senior"][data-entry-session="approved"]').click();await page.waitForURL('**/community-school-senior.html');await check();
   await page.locator('[data-community-entry="ss-1"][data-entry-session="approved"]').click();await page.waitForURL('**/community-classroom.html#ss-1');
   await page.getByRole('heading',{name:'Welcome to SS 1!'}).waitFor();await check();
