@@ -15,6 +15,8 @@
     "public": ".",
     "ignore": [
       "firebase.json",
+      "_config.yml",
+      "school-cutover-redirect.html",
       ".firebaserc",
       ".git/**",
       ".gitignore",
