@@ -12,6 +12,8 @@ const SHELL_PATHS = Object.freeze([
   'images/pwa/icon-192.png','images/pwa/icon-512.png','images/pwa/icon-maskable-512.png','images/pwa/apple-touch-icon.png'
 ]);
 // Optional photography is available after an explicit offline download, not automatic shell installation.
+// The school door policy imports the public editorial webinar catalogue. Include that static file only,
+// never live registration, meeting or member records.
 const LEARNING_PATHS = Object.freeze([
   'js/community-reviewed-lessons-013.js',
   'js/community-reviewed-013/017.js',
@@ -97,8 +99,6 @@ const LEARNING_PATHS = Object.freeze([
   'js/community-reviewed-013/736.js',
   'js/community-reviewed-013/738.js',
   'images/community.webp','images/teen-learning.webp','images/student-resources.webp','images/school-club.webp','images/radio-interview.webp',
-  // The school door policy statically imports the public editorial webinar catalogue.
-  // Include this static file only, never live registration, meeting or member records.
   'js/community-entry-links.js','js/community-entry-policy.js','js/profile-approval.js','js/speakout-live-catalogue.js','community-curriculum.html','community-classroom.html','community-school-nursery.html','community-school-primary.html','community-school-junior.html','community-school-senior.html','images/speakout-school-corridor.webp','images/speakout-classroom-interiors.webp','css/pages/campus-journey.css','css/pages/community-journey-system.css','css/pages/community-classroom.css','js/community-classroom-entry.js','js/community-classroom.js','guided-study-studio.html','virtual-labs.html','virtual-lab-activity.html','community-learning-centre.html','community-access.html',
   'early-years-counting-pack.html','primary-home-learning-packs.html','upper-primary-home-learning-packs.html','junior-secondary-home-learning-packs.html','senior-secondary-home-learning-packs.html',
   'primary-science-home-learning-packs.html','secondary-science-home-learning-packs.html','social-civic-home-learning-packs.html',
