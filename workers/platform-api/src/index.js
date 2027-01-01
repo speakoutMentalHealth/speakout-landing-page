@@ -511,6 +511,27 @@ async function getDocument(env, path, transaction = "") {
   return doc ? { id: doc.name.split("/").pop(), ...decodeFields(doc.fields) } : null;
 }
 
+// Progression assessments can require multiple protected result records. Batch
+// within the same transaction to avoid exhausting Worker outbound request limits.
+async function batchGetDocuments(env, paths, transaction) {
+  if (!Array.isArray(paths) || !paths.length || paths.length > 200 || new Set(paths).size !== paths.length) throw new Error("Invalid document batch.");
+  const prefix = databaseName(env) + "/documents/";
+  const names = paths.map(path => prefix + path);
+  const rows = await firestoreRequest(env, databaseUrl(env) + "/documents:batchGet", {
+    method: "POST", body: JSON.stringify({documents:names, transaction})
+  });
+  if (!Array.isArray(rows)) throw new Error("Invalid document batch response.");
+  const found = new Map();
+  for (const row of rows) {
+    const name = row.found?.name || row.missing;
+    if (!name) continue; // readTime/transaction-only stream envelope
+    if (!names.includes(name) || found.has(name)) throw new Error("Invalid document batch member.");
+    found.set(name,row.found ? {id:name.split("/").pop(),...decodeFields(row.found.fields)} : null);
+  }
+  if (found.size !== names.length) throw new Error("Incomplete document batch response.");
+  return names.map(name=>found.get(name));
+}
+
 async function listDocuments(env, collectionPath, limit = 1000, cursor = null) {
   const documents = [];
   let pageToken = cursor || "";
@@ -628,6 +649,7 @@ async function runTransaction(env, operation, maxAttempts = 4) {
     try {
       const result = await operation({
         get: path => getDocument(env, path, transaction),
+        getMany: paths => batchGetDocuments(env, paths, transaction),
         set: (path, data) => enqueue(path, documentWrite(env, path, data)),
         patch: (path, data) => enqueue(path, documentPatch(env, path, data)),
         delete: path => enqueue(path, documentDelete(env, path))
@@ -4778,7 +4800,7 @@ async function route(request, env, path, data, ctx) {
       return json({error:status===429?"Database capacity temporarily unavailable.":status===400?"Invalid preview request.":"Synthetic preview unavailable or not assigned."},status,{...privateHeaders,...(capacity?{"retry-after":"300"}:{})});
     }
   }
-  if (path.startsWith("/v1/community-progression/")) return communityProgressionRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn)});
+  if (path.startsWith("/v1/community-progression/")) return communityProgressionRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key,normalizeRegistration:normalizedRegistrationNumber});
   if (path.startsWith("/v1/community-enrolment/")) return communityEnrolmentRoute({path,data,user,env,transaction:fn=>runTransaction(env,fn),digest:sha256Key});
   if (path.startsWith("/v1/programme-materials/")) {
     return programmeMaterialsRoute({path, data, user, env, getDocument, queryDocumentsByField, transactionalSet, runTransaction, sha1Hex, sha1Base64Url});
@@ -5974,7 +5996,8 @@ export default {
     if(path==="/v1/learning/dashboard")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path.startsWith("/v1/admin/approval-alerts/"))Object.assign(headers,{"cache-control":"private, no-store, max-age=0","pragma":"no-cache","vary":"Authorization, Origin"});
     if(path==="/v1/mindcheck/community-status")Object.assign(headers,{"cache-control":"private, no-store"});
-    if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-progression/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
+    if(path.startsWith("/v1/community-progression/"))Object.assign(headers,{"cache-control":"private, no-store"});
+    if (path.startsWith("/v1/parent-membership-pilot/") || path.startsWith("/v1/community-enrolment/") || path.startsWith("/v1/bookstore/") || path.startsWith("/v1/student-volunteering/") || path === "/v1/public/assessment-availability" || path === "/v1/public/student-opportunities" || path.startsWith("/v1/admin/student-opportunities/") || path.startsWith("/v1/talent/") || path.startsWith("/v1/exams/") || path.startsWith("/v1/onboarding/student-affiliation") || [ "/v1/mindcheck/status", "/v1/mindcheck/token", "/v1/admin/mindcheck/access", "/v1/admin/traffic/summary", "/v1/auth/sign-in", "/v1/auth/approval-check", "/v1/onboarding/account-email", "/v1/admin/users/account-email", "/v1/roles/school/users/status"].includes(path)) Object.assign(headers, { "cache-control": "private, no-store" });
     if(path==="/v1/community/news"){
       Object.assign(headers,{"cache-control":"no-store","x-content-type-options":"nosniff"});
       if(!isCommunityNewsRequest(request))return json({error:"Only an anonymous GET without parameters is supported."},request.method==="GET"?400:405,headers);

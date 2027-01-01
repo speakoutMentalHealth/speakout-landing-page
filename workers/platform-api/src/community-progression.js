@@ -1,9 +1,10 @@
 // Academic progression is distinct from unreviewed personal practice.
 // All placement, curriculum policy and assessment evidence are server-owned records.
 import {isApprovedProfile} from "../../../js/profile-approval.js";
+import {progressionOperator} from "./community-progression-operator.js";
 export const LEVELS=Object.freeze([...Array.from({length:3},(_,i)=>"nursery-"+(i+1)),...Array.from({length:6},(_,i)=>"primary-"+(i+1)),...Array.from({length:3},(_,i)=>"jss-"+(i+1)),...Array.from({length:3},(_,i)=>"ss-"+(i+1))]);
 const root="communityAcademic/v1/";
-const validId=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
+const validId=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v)&&!/^__.*__$/.test(v)&&!["constructor","prototype"].includes(v);
 const number=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=100;
 const term=v=>Number.isInteger(v)&&v>=1&&v<=3;
 const check=(ok,status,message)=>{if(!ok)throw Object.assign(new Error(message),{status});};
@@ -20,9 +21,9 @@ function validRecord(record,uid){
  return record;
 }
 function validatePolicy(p,grade,version){
- check(p?.approved===true&&p.grade===grade&&p.version===version&&number(p.minimumCA)&&number(p.minimumSubject)&&number(p.minimumOverall)&&number(p.minimumExam)&&Array.isArray(p.terms)&&p.terms.length===3,409,"Approved curriculum policy is not available.");
+ check(p?.approved===true&&p.grade===grade&&p.version===version&&(grade.startsWith("nursery-")?p.assessmentMode==="observation":p.assessmentMode==="exam")&&number(p.minimumCA)&&number(p.minimumSubject)&&number(p.minimumOverall)&&number(p.minimumExam)&&Array.isArray(p.terms)&&p.terms.length===3,409,"Approved curriculum policy is not available.");
  for(const [i,t] of p.terms.entries()){
-  check(t.term===i+1&&unique(t.lessons)&&unique(t.assignments)&&unique(t.subjects),409,"Curriculum requirements are incomplete.");
+  check(t.term===i+1&&unique(t.lessons)&&unique(t.assignments)&&unique(t.subjects)&&t.subjects.length<=30,409,"Curriculum requirements are incomplete.");
  }
  return p;
 }
@@ -35,6 +36,10 @@ function evaluate(p,t,e,uid){
  const complete=(expected,actual)=>Array.isArray(actual)&&actual.length<=1000&&expected.every(id=>actual.includes(id));
  if(!complete(req.lessons,e.completedLessons))missing.push("Required lessons");
  if(!complete(req.assignments,e.submittedAssignments))missing.push("Required assignments");
+ if(p.assessmentMode==="observation"){
+  if(e.source!=="educator-observation-v1"||e.readinessConfirmed!==true||!complete(req.subjects,e.observedSubjects))missing.push("Reviewed educator readiness observations");
+  return {passed:missing.length===0,missing};
+ }
  if(!e.subjectScores||typeof e.subjectScores!=="object"||Array.isArray(e.subjectScores)||req.subjects.some(id=>!Object.hasOwn(e.subjectScores,id)||!number(e.subjectScores[id])||e.subjectScores[id]<p.minimumSubject))missing.push("Subject performance");
  if(!e.continuousScores||typeof e.continuousScores!=="object"||Array.isArray(e.continuousScores)||req.subjects.some(id=>!Object.hasOwn(e.continuousScores,id)||!number(e.continuousScores[id])||e.continuousScores[id]<p.minimumCA))missing.push("Continuous assessments");
  const scores=req.subjects.map(id=>e.subjectScores?.[id]);
@@ -57,8 +62,12 @@ function publicState(record,grant,ready){
  return {enabled:true,placement:grant.initialGrade,record:record?{grade:record.grade,term:record.term,graduated:record.graduated}:null,
   readiness:ready??{passed:false,missing:[]},classes:LEVELS.map(grade=>({grade,state:!record?"placement":record.graduated||LEVELS.indexOf(grade)<LEVELS.indexOf(record.grade)?"revision":grade===record.grade?"current":"locked"}))};
 }
-export async function communityProgressionRoute({path,data,user,env,transaction,now=Date.now()}){
+export async function communityProgressionRoute({path,data,user,env,transaction,digest,normalizeRegistration,now=Date.now()}){
  const action=path.slice("/v1/community-progression/".length);
+ if(["operator-policy-propose","operator-policy-approve","operator-place","operator-assessment-plan","staff-submit","operator-review","operator-revoke"].includes(action)){
+  check(enabled(env),503,"Academic progression is not enabled.");
+  return progressionOperator({action,data,user,transaction,digest,normalizeRegistration,now,levels:LEVELS,validatePolicy});
+ }
  check(["status","enrol","access","advance"].includes(action),404,"Unknown progression action.");
  const fields=action==="access"||action==="advance"?["grade","term"]:[];
  check(keys(data,fields),400,"Invalid academic request.");
@@ -84,7 +93,7 @@ export async function communityProgressionRoute({path,data,user,env,transaction,
   check(LEVELS.includes(data.grade)&&term(data.term),400,"Invalid class or term.");
   if(action==="access"){
    check(allowed(record,data.grade,data.term),403,"Complete your current academic requirements to unlock this class or term.");
-   return {allowed:true,grade:data.grade,maximumTerm:record.graduated||data.grade!==record.grade?3:record.term};
+   return {allowed:true,grade:data.grade,maximumTerm:record.graduated||data.grade!==record.grade?3:record.term,currentTerm:data.grade===record.grade?record.term:1};
   }
   check(!record.graduated&&record.grade===data.grade&&record.term===data.term,409,"Your academic record has changed. Refresh before continuing.");
   const ready=await readiness(tx,record);

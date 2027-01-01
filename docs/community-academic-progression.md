@@ -1,31 +1,39 @@
-# SpeakOut Academic Progression System — restricted synthetic pilot
+# SpeakOut Academic Progression System — controlled rollout
 
-This implementation is an additive, fail-closed progression service for the existing School Campus member classroom, reachable through the existing Passport classroom link. It does not change the curriculum uploads, billing plan, other departments, student account records or existing supervised exam policies. The public resource library remains public; it does not grant academic credit. The new endpoint is not a general content-access control for files already served publicly.
+This additive service integrates the School Campus member classroom and its existing Passport entry point. It deliberately separates academic credit from unreviewed public practice markers, does not change other departments, does not modify curriculum uploads and does not require Firebase Blaze. Public supplementary curriculum assets remain public; these gates control the private academic journey and progression, not files already published on a public site or repository.
 
-## Release conditions
+## Safety and release gates
 
-This branch is intentionally disabled by default and hard-restricted to the staging Firebase project. Only separately provisioned synthetic student grants can activate it. Do not set the staging flag until the synthetic policy, placement, and evidence fixtures have been provisioned and verified against the actual deployed Worker and Firestore emulator/staging rules. Do not transfer real children or real examination data into this pilot. There is no automatic production release.
+Only the staging Firebase project can enable the service; synthetic student, verified school staff and independent central operator accounts are required for new grants and review actions. The production Worker is fail-closed. The staging configuration enables the guarded pilot, but ordinary accounts without a grant do not participate. Never use real children, real exam marks, or production credentials in this pilot. The automated hosted staging test creates uniquely scoped synthetic records/authentication accounts and removes them in cleanup.
 
-## Protected records
+## Protected records and authority
 
-Reuse the existing deny-all client root `communityAcademic/v1` (the Firestore fallback also excludes this collection). Only the trusted Worker/admin service account may write the following records:
+All progression records are under the existing client-denied `communityAcademic/v1` root:
+- `progressionPolicyProposals/{grade}--{version}`: pinned source commit and review reference, mandatory subject/lesson/assignment IDs and thresholds. Proposed by a synthetic central operator, approved by a different synthetic central operator. Approved policies under `progressionPolicies` are immutable per version.
+- `progressionGrants/{uid}`: server-approved class placement from the verified school roster, curriculum version, school ID, expiry and synthetic marker. Established once; not inferred from self-entered profile class.
+- `progressionAssessmentPlans/{school}/records/{grade}--{version}--{term}` and `progressionExamBindings/{school}/records/{examId}`: unique, immutable approved bindings to separate scheduled CBT exams from the same school and class; no talent exams, no reused IDs across terms/subjects.
+- `progressionSubmissions/{uid}/records/{grade}--{version}--{term}`: scoped school administrator submits exact reviewed activity IDs and attestation reference. Independent central operator review is required. Submitting or correcting a mark does not automatically count as academic achievement.
+- `progressionEvidence/{uid}/records/{grade}--{version}--{term}`: verified projection only. The review reads the existing protected `examSchools/{school}/exams/{examId}`, released attempt and candidate result records. Scores are computed from released marks, never supplied by clients. Batch reads run inside a Firestore transaction, reducing network requests without altering billed document reads. Nursery policies instead require age-appropriate, reviewed educator observations and do not require scored examinations.
+- `progressionEnrollments/{uid}`: authoritative current class, term, pinned version and completion state.
+- `progressionAudits/{uid}/events/{eventId}`, `progressionReviewAudit/{uid}/events/{eventId}`: atomic enrolment, advancement, submission, review and revocation audit records.
 
-- `progressionGrants/{uid}`: approved server-assigned initial grade, pinned curriculum version, current expiry, active and syntheticOnly flags. Never take placement from a profile's self-entered class.
-- `progressionPolicies/{grade}--{version}`: approved immutable curriculum version with three terms, each containing required lesson IDs, assignments, and required subject IDs. Minimum continuous assessment/core subject 60%, overall 70%, exam 60% are proposed independent-learning defaults, not claims about school regulations. A real reviewed manifest must distinguish mandatory content from elective pathways and age-appropriate assessments.
-- `progressionEvidence/{uid}/records/{grade}--{version}--{term}`: trusted verified evidence projection with exact grade/term/version/owner; reviewer and review ID; completed lesson/assignment IDs; per-subject scores; released exam result reference and score; distinct released promotion exam for Term 3. The service recomputes eligibility. Public quiz scores and student-set practice markers must never populate this projection.
-- `progressionEnrollments/{uid}`: authoritative current grade, term, pinned version, completion state.
-- `progressionAudits/{uid}/events/{eventId}`: immutable-in-workflow enrolment/advance receipts. Atomic transaction prevents concurrent double advancement.
+## Authenticated API
 
-Actual authoritative evidence producers and placement/manifest provisioning are NOT implemented by this branch. The pilot test suite uses only synthetic, in-memory fixtures; existing released exam records do not yet flow automatically into progression. Real rollout requires server-side linkage to the current exam, approved assignment and curriculum records; explicit source IDs and review provenance; school-specific policy and placement integration; placement assessment; recovery/reassessment workflow; migration and existing-user safeguards; private delivery of content if hard content access restriction is required; authenticated native/mobile parity. Keep these gates distinct from informal practice.
+Use `POST /v1/community-progression/{action}`; private/no-store. All actor authorization is verified against current server records. Exact request field definitions are in `community-progression-operator.js`.
 
-## Endpoints
+- Student: `status`, `enrol`, `access`, `advance`. Previous classes are revision, the current unlocked term is available, future classes/terms denied. Every advancement recomputes readiness from all relevant term evidence. Promotion requires all three terms, the separate released promotion exam for Primary–SS3, and an approved policy for the next grade. SS3 completion is final.
+- Central operator: `operator-policy-propose`, `operator-policy-approve`, `operator-place`, `operator-assessment-plan`, `operator-review`, `operator-revoke`.
+- Verified school administrator: `staff-submit`. School scope, roster, grant, class, policy and approved learner are checked; independent reviewer can reject, approve, or revoke evidence. Corrected evidence preserves audit history. Existing self-reported practice is never a source of verified marks.
 
-All actions are authenticated POSTs with private/no-store responses. On a disabled/nonparticipating account, status returns enabled:false; mutation/access calls fail. On a participating account, only current approved students with a nonexpired grant can use progression.
-- `status` — read class states and outstanding requirements.
-- `enrol` — confirm the server-approved placement once.
-- `access` — request grade and term; previous grades are revision, current unlocked terms are open, future classes/terms denied.
-- `advance` — requires current grade and term to prevent replay/skips. Transaction rechecks all completed terms, promotion exam, next class approved policy, and writes audit. SS3 ends in completion.
+## Remaining production admission requirements
+
+This is a controlled institutional pilot, not a claim that all 15 classes already have independently approved curriculum policies. Obtain actual reviewed required subject/lesson/assignment manifests per grade and selected pathways, genuine approved assessment plans, supervised placement and guardian/school authorization as appropriate. School authorities retain their existing official roster promotion workflow; progression does not silently rewrite school enrolment. The non-school independent learner placement and private supervised examination flow, school-specific operator interface, student-friendly recovery/reassessment workflow, migration, profile/grant renewal and production/mobile release still require acceptance. For hard access control over the lesson content itself, migrate gated files to private hosting/source storage (public repository assets cannot be made confidential merely by a padlock).
+
+Use the proposed defaults of 100% mandatory lesson/assignment evidence; 60% CA and subject minimum; 70% overall; 60% exam only where approved. Nursery uses guided readiness observations. These are proposed policy settings, not national requirements.
 
 ## Acceptance
 
-Run `node --test tests/phase-community-progression.test.mjs` (included in existing package test glob). Check staging browser with two synthetic student accounts including mixed grants, revoked grant, back navigation, direct deep links and term locks. Confirm Firestore client denial for each protected path, API no-store handling, and no real records changed. Existing public/other departmental journeys must remain unchanged. Keep production disabled until end-to-end acceptance and evidence ingestion complete.
+- `node --test tests/phase-community-progression*.test.mjs`
+- Existing Community member classroom browser suite now verifies the private gate with simulated status and class/term restrictions.
+- The combined shared staging release workflow runs authenticated synthetic primary promotion on approved branch PR #699. It requires existing staging secrets, checks the exact PR head, deploys the staging Worker and rules, tests all three terms and direct Firestore denial, and cleans up all synthetic records. It must pass before any production release decision.
+- Full repository CI, Worker dry run, Firestore rules, public and member UI regression checks must pass. Production activation remains deliberately disabled until real evidence and the remaining production admission requirements are completed.

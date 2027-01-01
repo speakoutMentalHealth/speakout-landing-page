@@ -74,7 +74,7 @@ async function boot(){
     history.replaceState(null,'','#'+selectedGrade);
     const active=()=>current(attempt,uid);
     const fail=()=>{if(active())clear('Practice could not be confirmed. Reopen this page to check your saved record before trying again.');};
-    dispose=startClassroom({initialIds:ids,maximumTerm:access?.maximumTerm??3,canMark:eligibleMarker,planIds:studyPlanIds,active,fail,
+    dispose=startClassroom({initialIds:ids,maximumTerm:access?.maximumTerm??3,currentTerm:access?.currentTerm??1,canMark:eligibleMarker,planIds:studyPlanIds,active,fail,
       setMarked:async(id,marked)=>{
        if(!eligibleMarker(id)||!active()||!await approved(uid)||!active())throw Error('Account unavailable');
        const result=await backend.changeMarker(uid,id,marked);

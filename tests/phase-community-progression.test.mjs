@@ -5,7 +5,7 @@ import {communityProgressionRoute,LEVELS} from "../workers/platform-api/src/comm
 const root="communityAcademic/v1/",uid="learner-a",version="2027-v1";
 const env={FIREBASE_PROJECT_ID:"speakout-portal-staging",COMMUNITY_PROGRESSION_SYNTHETIC_PILOT:"true"};
 const now=1000;
-function policy(grade){return {approved:true,grade,version,minimumCA:60,minimumSubject:60,minimumOverall:70,minimumExam:60,
+function policy(grade){return {approved:true,grade,version,assessmentMode:grade.startsWith("nursery-")?"observation":"exam",minimumCA:60,minimumSubject:60,minimumOverall:70,minimumExam:60,
  terms:[1,2,3].map(term=>({term,lessons:["math-"+term,"english-"+term],assignments:["assignment-"+term],subjects:["math","english"]}))};}
 function evidence(grade,term){return {uid,grade,version,term,status:"verified",syntheticOnly:true,reviewId:"review-"+term,verifiedBy:"reviewer-a",
  completedLessons:["math-"+term,"english-"+term],submittedAssignments:["assignment-"+term],subjectScores:{math:80,english:75},continuousScores:{math:75,english:70},
