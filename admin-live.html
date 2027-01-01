@@ -43,6 +43,14 @@
     <label class="field" id="membership-draft-field" hidden>Private invitation draft (copy only; not sent)<textarea id="membership-draft" readonly rows="6"></textarea></label>
     </div>
   </section>
+  <section class="section panel" aria-labelledby="live-auto-heading"><h2 id="live-auto-heading">Automatic email &amp; seating policy</h2>
+<p class="muted">Automation is off until provider and notice approval. Only separately consenting participants receive emails. Existing events remain manual for seat confirmation.</p>
+<div class="actions"><button class="button secondary" id="live-auto-status" type="button">Check automation status</button></div>
+<label class="check"><input id="live-auto-seat" type="checkbox"><span>Enable automatic seats before this event has ever been published (optional, Meet only; room capacity confirmed by host)</span></label>
+<label class="field">Maximum interactive seats (1–90)<input id="live-auto-capacity" type="number" min="1" max="90" value="4"></label>
+<div class="actions"><button class="button" type="button" id="live-auto-arm">Enable selected event</button><button class="button secondary" type="button" id="live-auto-stop">Stop selected event automation</button></div>
+<p id="live-auto-result" class="notice" role="status">No automation status loaded.</p>
+<p class="muted">Provider accepted is not delivered. Uncertain submissions are not retried automatically. Continue the manual workflow when disabled. WhatsApp remains inactive.</p></section>
   <section class="section panel"><h2>Run your webinar</h2><ol class="steps"><li><strong>Before the session</strong><span>Review requests, remind confirmed attendees to return to the public event page, and test the microphone and camera.</span></li><li><strong>At the scheduled time</strong><span>Open your private Meet link from your own Google Calendar. Admit attendees as appropriate and keep the discussion respectful. Participants use their confirmed join button.</span></li><li><strong>After the session</strong><span>Close registration, verify attendance independently, mark the session completed after the scheduled end, and issue certificates only to eligible consenting attendees.</span></li></ol><p class="muted">Manual reminders through your authorised email or social channels; no paid messaging infrastructure. Request permission before recording anyone. Publish only an approved replay.</p></section>
  </div><footer class="footer"><a href="admin-dashboard.html">Return to Admin Command Center</a><a href="speakout-live.html">Public webinar centre</a></footer>
 </main></body></html>

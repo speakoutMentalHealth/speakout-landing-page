@@ -62,7 +62,20 @@
        <div class="actions"><button class="button" type="submit" id="membership-save">Save membership choices</button><button class="button secondary" type="button" id="membership-leave" hidden>Leave membership / stop invitations</button></div>
       </form>
       <button class="button secondary" type="button" id="membership-refresh" hidden>Refresh membership status</button>
-      </section>
+      <section class="registered-box" aria-labelledby="automatic-email-title">
+       <h3 id="automatic-email-title">Optional automatic emails</h3>
+       <p class="muted">These are separate choices from membership and seat requests. Settings are available when automatic email is activated. No WhatsApp automation is active.</p>
+       <button class="button secondary" type="button" id="live-email-load">Load my email choices</button>
+       <div id="live-email-options" hidden>
+       <label class="check"><input type="checkbox" id="live-future-consent"><span>I choose automatic future webinar invitations and a welcome email to my verified address. I can stop them at any time.</span></label>
+       <button class="button" type="button" id="live-future-save">Save future email choice</button>
+       <label class="check"><input type="checkbox" id="live-event-consent"><span>I choose emails for this selected webinar only: confirmation, timely reminders, a thank-you after verified attendance and a certificate notice if already issued with my consent.</span></label>
+       <button class="button" type="button" id="live-event-save">Save this event email choice</button>
+       </div>
+       <div class="actions"><button class="button secondary" type="button" id="live-future-stop">Stop future automatic emails</button><button class="button secondary" type="button" id="live-event-stop">Stop emails for this event</button></div>
+       <p class="notice" id="live-email-status" role="status">Sign in to manage your choices. No automatic mail is implied by registration.</p>
+       </section>
+</section>
       <div class="share-box"><div><h3>Invite someone</h3><p class="muted">Invite a friend who could benefit. Share this public event link, not a private meeting link. They can select “A friend or community invitation” when requesting a seat.</p></div><div class="actions"><button class="button secondary" id="share" type="button">Copy event link</button><a class="button secondary" id="share-whatsapp" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a></div><input id="share-url" class="share-url" aria-label="Public event link" readonly hidden><p id="share-status" class="muted" role="status"></p></div>
     </div>
     <aside class="panel join-guide"><h2>How it works</h2><ol class="steps"><li><strong>Choose a conversation</strong><span>Browse topics and save the date. All times are Nigerian time (WAT).</span></li><li><strong>Request a free place</strong><span>When registration opens, sign in, submit your request and wait for host confirmation.</span></li><li><strong>Come back here to join</strong><span>Sign in with the same account. Confirmed attendees see their private meeting link here.</span></li></ol><div class="guide-note">These are educational conversations, not individual clinical consultations. Keep sensitive personal and health details private.</div></aside>

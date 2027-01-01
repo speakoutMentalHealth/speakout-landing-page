@@ -194,3 +194,22 @@ async function memberDraft(memberUid){
 }
 
 updateSetup();
+
+let autoSequence=0;
+async function automationAction(action){
+ const current=selection,who=actor,seq=++autoSequence,out=$('live-auto-result');if(!who)return;
+ const autoApproval=$('live-auto-seat').checked,capacity=Number($('live-auto-capacity').value);
+ if(action!=='admin-status'&&!confirm(action==='admin-arm'?'Enable the selected event policy only?':'Stop automatic emails and seat approvals for this event?'))return;
+ try{
+  const {platformRequest}=await import('./platform-api.js');
+  const result=await platformRequest('/v1/live-automation',{action,eventId:current.id,confirm:true,autoApproval,capacity});
+  if(seq!==autoSequence||who!==actor||current!==selection)return;
+  if(action==='admin-status'){
+   const m=result.metrics||{},c=result.campaign;
+   out.textContent=(result.enabled?'Email enabled':'Email disabled')+' · '+(c?.phase||'No active event policy')+' · '+(c?.autoApproval?'Automatic seats '+c.confirmedSeats+'/'+c.capacity:'Manual seats')+' · Accepted '+(m.accepted||0)+' · Rejected '+(m.rejected||0)+' · Uncertain '+(m.unknown||0)+' · Suppressed '+(m.suppressed||0)+' · Expired '+(m.expired||0)+' · Blocked '+(m.blocked||0)+' · Daily attempts '+(result.todayAttempts||0)+'/'+result.dailyCap;
+  }else out.textContent=result.ok?'Policy change recorded. Check status to verify.':'No change confirmed.';
+ }catch{if(seq===autoSequence&&who===actor&&current===selection)out.textContent='Automation unavailable or policy not permitted. No change confirmed.';}
+}
+$('live-auto-status').onclick=()=>void automationAction('admin-status');
+$('live-auto-arm').onclick=()=>void automationAction('admin-arm');
+$('live-auto-stop').onclick=()=>void automationAction('admin-disable');

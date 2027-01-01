@@ -1,3 +1,5 @@
+import {LIVE_AUTOMATION_CRON,liveAutomationRoute,runLiveAutomationCycle,unsubscribeLive} from "./live-automation.js";
+import {sendLiveEmail} from "./live-automation-mailers.js";
 import { schoolCommercialRoute } from "./school-commercial.js";
 import { signedBookstoreWebhook, reconcileTestRefund } from "./bookstore-reconciliation.js";
 import { playgroundPilotRoute } from "./playground-pilot-route.js";
@@ -4517,7 +4519,48 @@ async function accountEmail(env,uid,kind,options={}){
   return {status:"unavailable"};
  }
 }
+let liveIdentityTokenCache;
+async function liveLookupAuth(env,uid){
+  // Separate token/cache and narrow permission required, never read credentials from browser.
+  if(env.LIVE_AUTH_LOOKUP_APPROVED!=="true")throw new Error("Live identity lookup disabled.");
+  let token=liveIdentityTokenCache;
+  if(!token||token.email!==env.FIREBASE_CLIENT_EMAIL||token.expiresAt<Date.now()+60000){
+    const key=await importPKCS8(String(env.FIREBASE_PRIVATE_KEY).replace(/\\n/g,"\n"),"RS256");
+    const now=Math.floor(Date.now()/1000);
+    const assertion=await new SignJWT({scope:"https://www.googleapis.com/auth/identitytoolkit"})
+      .setProtectedHeader({alg:"RS256",typ:"JWT"}).setIssuer(env.FIREBASE_CLIENT_EMAIL)
+      .setSubject(env.FIREBASE_CLIENT_EMAIL).setAudience("https://oauth2.googleapis.com/token")
+      .setIssuedAt(now).setExpirationTime(now+3500).sign(key);
+    const response=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion})});
+    const result=await response.json();if(!response.ok||!result.access_token)throw new Error("Live lookup unavailable.");
+    token=liveIdentityTokenCache={email:env.FIREBASE_CLIENT_EMAIL,accessToken:result.access_token,expiresAt:Date.now()+3000000};
+  }
+  const response=await fetch("https://identitytoolkit.googleapis.com/v1/projects/"+encodeURIComponent(env.FIREBASE_PROJECT_ID)+"/accounts:lookup",{method:"POST",headers:{"authorization":"Bearer "+token.accessToken,"content-type":"application/json"},body:JSON.stringify({localId:[uid]})});
+  if(!response.ok)throw new Error("Live identity lookup temporarily unavailable.");
+  const data=await response.json(),u=data.users?.find(x=>x.localId===uid);
+  return u&&!u.disabled?{uid,email:u.email,emailVerified:u.emailVerified===true}:null;
+}
+async function liveDue(env,collectionId,t,limit){
+  const rows=await firestoreRequest(env,databaseUrl(env)+"/documents:runQuery",{method:"POST",body:JSON.stringify({structuredQuery:{from:[{collectionId}],where:{fieldFilter:{field:{fieldPath:"dueAt"},op:"LESS_THAN_OR_EQUAL",value:toFirestore(t)}},orderBy:[{field:{fieldPath:"dueAt"},direction:"ASCENDING"}],limit}})});
+  return rows.flatMap(row=>row.document?[{id:row.document.name.split("/").pop(),...decodeFields(row.document.fields)}]:[]);
+}
+async function runLiveQueue(env){
+  return runLiveAutomationCycle({env,get:p=>getDocument(env,p),readMany:p=>batchGetDocuments(env,p),transaction:op=>runTransaction(env,op),
+    dueCampaigns:(t,n)=>liveDue(env,"liveAutomationCampaigns",t,n),dueJobs:(t,n)=>liveDue(env,"liveAutomationJobs",t,n),
+    listPreferences:(cursor,n)=>listDocuments(env,"liveAutomationPreferences",n,cursor),
+    requestedRegistrations:(id,cursor,n)=>listDocuments(env,"liveEvents/"+id+"/registrations",n,cursor),
+    lookupAuth:uid=>liveLookupAuth(env,uid),send:message=>sendLiveEmail(env,message),now:Date.now});
+}
+
 async function route(request, env, path, data, ctx) {
+  if(path==="/v1/live-automation"){
+    const identity=await verifiedIdentity(request,env);
+    const admin=String(data.action||"").startsWith("admin-");
+    if(admin&&(data.__supportSchoolId||data.__supportSchoolCode))throw Object.assign(new Error("Central role required."),{status:403});
+    const user=admin?await authenticatedUser(request,env):identity;
+    return liveAutomationRoute({env,action:data.action,user,data,get:p=>getDocument(env,p),transaction:op=>runTransaction(env,op)});
+  }
+
   if(path==="/v1/school-commercial"){
     const enabled=env.FIREBASE_PROJECT_ID==="speakout-portal-staging"||env.SCHOOL_COMMERCIAL_ENABLED==="true";
     if(!enabled)return schoolCommercialRoute({enabled:false,data});
@@ -5972,6 +6015,7 @@ async function route(request, env, path, data, ctx) {
 
 export default {
   async scheduled(controller, env, ctx) {
+    if(controller.cron===LIVE_AUTOMATION_CRON){ctx.waitUntil(runLiveQueue(env).catch(()=>console.error("Live automation temporarily unavailable.")));return;}
     if(controller.cron===APPROVAL_ALERT_CHECK_CRON){
       ctx.waitUntil(runApprovalAlertDigest({
         env,get:path=>getDocument(env,path),query:structuredQuery=>approvalAlertIdentifiers(env,structuredQuery),
@@ -5990,6 +6034,7 @@ export default {
     const headers = corsHeaders(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const path = new URL(request.url).pathname;
+    if(path.startsWith("/v1/live-automation"))Object.assign(headers,{"cache-control":"private, no-store","referrer-policy":"no-referrer"});
     if(path==="/v1/student-workspace/page"||path==="/v1/academy-workspace/page"||path==="/v1/academy-workspace/native")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/library/native")Object.assign(headers,{"cache-control":"private, no-store"});
     if(path==="/v1/school-commercial")Object.assign(headers,{"cache-control":"private, no-store, no-cache, max-age=0, must-revalidate","pragma":"no-cache","expires":"0","vary":"Authorization, Origin"});
@@ -6033,6 +6078,17 @@ export default {
           transaction:fn=>runTransaction(env,fn),provider:makePaystackTestClient(env.BOOKSTORE_PAYSTACK_SECRET)});
         return json(result,200,headers);
       }
+      if(path==="/v1/live-automation/unsubscribe"){
+        if(env.FIREBASE_PROJECT_ID!=="speaakout-portal")return json({ok:false},503,headers);
+        const url=new URL(request.url),type=request.headers.get("content-type")||"";
+        let token="";
+        if(type.includes("application/json"))token=(await request.json()).token;
+        else if(type.includes("application/x-www-form-urlencoded")||type.includes("multipart/form-data")){
+          const form=await request.formData();if(form.get("List-Unsubscribe")==="One-Click")token=url.searchParams.get("t");
+        }
+        const result=await unsubscribeLive({env,token,transaction:op=>runTransaction(env,op)});
+        return json(result,result.ok?200:400,headers);
+      }
       const type = request.headers.get("content-type") || "";
       let data = {};
       if (type.includes("application/json")) data = await request.json();
@@ -6058,6 +6114,10 @@ export default {
           429,
           { ...headers, "retry-after": "300", "cache-control": "no-store" }
         );
+      }
+      if(path.startsWith("/v1/live-automation")){
+        const status=error.liveAutomationError?error.status:[401,403].includes(error.status)?error.status:503;
+        return json({error:error.liveAutomationError?error.message:"Live email service unavailable. No change confirmed."},status,headers);
       }
       if(path==="/v1/school-commercial"){
         const status=[400,401,403,404,409,429,503].includes(error.status)?error.status:503;
