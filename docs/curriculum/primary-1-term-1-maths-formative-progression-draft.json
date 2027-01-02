@@ -1,0 +1,795 @@
+{
+  "schema": "speakout-formative-draft-v1",
+  "status": "draft; requires educator review of this exact new edition before web release",
+  "source": "PR #692 / js/community-reviewed-013/046.js",
+  "class": "Primary 1",
+  "subject": "Mathematics",
+  "term": 1,
+  "notes": "This is newly authored learner-facing formative feedback, not an official exam or a secure question bank. It complements the existing reviewed Learn, Example, Guided Practice, Independent Practice and Homework sections without modifying or double-counting their IDs. Offer two different three-question forms; reveal explanations only after a response. Do not use a self-reported or client-graded attempt for official grades or promotion. Keep this draft outside learner hosting until reviewed.",
+  "lessons": [
+    {
+      "lessonId": "weekly-p1-t1-m-w2",
+      "lessonTitle": "Match numerals to quantities",
+      "learningObjective": "Choose the correct numeral for a pictured group of up to twenty objects and prove the choice by counting.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w2-a1",
+              "prompt": "A tray shows ten pawpaw seeds and four loose seeds. Which card says how many?",
+              "options": [
+                "4",
+                "14",
+                "10"
+              ],
+              "correctIndex": 1,
+              "explanation": "Ten and four more make fourteen. The numeral is 14."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w2-a2",
+              "prompt": "Count these marks: ●●●●● ●●●●● ●●●●● ●●. Which numeral matches?",
+              "options": [
+                "15",
+                "12",
+                "17"
+              ],
+              "correctIndex": 2,
+              "explanation": "Three groups of five make fifteen. Two more make seventeen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w2-a3",
+              "prompt": "A child puts the card 6 next to a group of sixteen beads. What has the child left out?",
+              "options": [
+                "A whole ten",
+                "One bead",
+                "Two whole tens"
+              ],
+              "correctIndex": 0,
+              "explanation": "Sixteen is ten and six. The card 6 counts only the six ones."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w2-b1",
+              "prompt": "Ten beans are in a bag and three are drawn beside it. Which numeral matches all the beans?",
+              "options": [
+                "13",
+                "3",
+                "10"
+              ],
+              "correctIndex": 0,
+              "explanation": "Start at ten and count on three: eleven, twelve, thirteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w2-b2",
+              "prompt": "Which group matches 19?",
+              "options": [
+                "One ten and nine ones",
+                "Nine ones only",
+                "One ten and one one"
+              ],
+              "correctIndex": 0,
+              "explanation": "19 has one ten and nine ones. Count them together."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w2-b3",
+              "prompt": "A row has five dots, another five dots, and another six dots. How many dots?",
+              "options": [
+                "11",
+                "16",
+                "15"
+              ],
+              "correctIndex": 1,
+              "explanation": "Five plus five is ten; six more gives sixteen."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "For your two picture cards, count both groups once. The second should show ten more marks than the first; ring exactly those ten."
+    },
+    {
+      "lessonId": "weekly-p1-t1-m-w3",
+      "lessonTitle": "Build numbers with tens",
+      "learningObjective": "Build a number from one or two groups of ten and separate ones, then write it in digits.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w3-a1",
+              "prompt": "One bundle of ten chalks and five loose chalks make which number?",
+              "options": [
+                "51",
+                "15",
+                "105"
+              ],
+              "correctIndex": 1,
+              "explanation": "There is one ten and five ones, so write 15."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w3-a2",
+              "prompt": "How many loose ones remain after you circle two full tens in a drawing of twenty?",
+              "options": [
+                "2",
+                "10",
+                "0"
+              ],
+              "correctIndex": 2,
+              "explanation": "Two tens are twenty. Nothing remains outside the bundles."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w3-a3",
+              "prompt": "A friend writes 108 for one ten and eight ones. Which is the correct numeral?",
+              "options": [
+                "18",
+                "80",
+                "10"
+              ],
+              "correctIndex": 0,
+              "explanation": "Write the count of tens (1) followed by the count of ones (8)."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w3-b1",
+              "prompt": "What number is one full ten and two loose shells?",
+              "options": [
+                "21",
+                "12",
+                "2"
+              ],
+              "correctIndex": 1,
+              "explanation": "One ten and two ones mean twelve."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w3-b2",
+              "prompt": "Nineteen means one ten and how many loose ones?",
+              "options": [
+                "1",
+                "9",
+                "0"
+              ],
+              "correctIndex": 1,
+              "explanation": "Ten plus nine is nineteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w3-b3",
+              "prompt": "You have one ten and nine loose marks. Add one loose mark and make another bundle. What do you now have?",
+              "options": [
+                "Two tens, no loose ones",
+                "One ten, nine loose ones",
+                "One ten, one loose one"
+              ],
+              "correctIndex": 0,
+              "explanation": "The ten loose ones become a second bundle. There are no loose ones."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "Your pictures for 12 and 15 must each have one group of ten; the loose marks should change from two to five. Explain why the tens digit stays 1."
+    },
+    {
+      "lessonId": "weekly-p1-t1-m-w4",
+      "lessonTitle": "Compare two-digit numbers",
+      "learningObjective": "Compare two two-digit numbers within twenty using tens first, then ones if needed.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w4-a1",
+              "prompt": "Which number is greater: 16 or 13?",
+              "options": [
+                "13",
+                "16",
+                "They are equal"
+              ],
+              "correctIndex": 1,
+              "explanation": "Both numbers have one ten; six ones are more than three ones."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w4-a2",
+              "prompt": "Choose the sign: 19 □ 20.",
+              "options": [
+                ">",
+                "=",
+                "<"
+              ],
+              "correctIndex": 2,
+              "explanation": "19 has one ten and nine ones; 20 has two full tens. 19 < 20."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w4-a3",
+              "prompt": "There are 15 pencils on one desk and 11 on another. How many more on the first?",
+              "options": [
+                "4",
+                "5",
+                "26"
+              ],
+              "correctIndex": 0,
+              "explanation": "Pair the eleven pencils with eleven on the first desk. Four remain."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w4-b1",
+              "prompt": "Which pair shows equal amounts?",
+              "options": [
+                "18 and 17",
+                "12 and 12",
+                "20 and 19"
+              ],
+              "correctIndex": 1,
+              "explanation": "Both groups of twelve can be paired exactly."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w4-b2",
+              "prompt": "Choose the sign: 18 □ 14.",
+              "options": [
+                "<",
+                ">",
+                "="
+              ],
+              "correctIndex": 1,
+              "explanation": "One ten each; eight is greater than four. 18 > 14."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w4-b3",
+              "prompt": "Two trays have 16 and 19 cups. How many extra cups in the larger tray?",
+              "options": [
+                "3",
+                "5",
+                "35"
+              ],
+              "correctIndex": 0,
+              "explanation": "Match sixteen cups with sixteen. Three cups remain."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "Draw three extra cups for the larger tray from the original homework. Pair the first eleven in both trays before counting what remains."
+    },
+    {
+      "lessonId": "weekly-p1-t1-m-w5",
+      "lessonTitle": "Order numbers within twenty",
+      "learningObjective": "Order three numbers from least to greatest and reverse the order without changing the numbers.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w5-a1",
+              "prompt": "Put 12, 5 and 18 in order from least to greatest.",
+              "options": [
+                "5, 18, 12",
+                "5, 12, 18",
+                "18, 12, 5"
+              ],
+              "correctIndex": 1,
+              "explanation": "On a number track, five comes before twelve, and twelve comes before eighteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w5-a2",
+              "prompt": "Put 13, 20 and 8 in order from greatest to least.",
+              "options": [
+                "8, 13, 20",
+                "20, 8, 13",
+                "20, 13, 8"
+              ],
+              "correctIndex": 2,
+              "explanation": "Start with twenty, then thirteen, then eight."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w5-a3",
+              "prompt": "Which number sits in the middle when 10, 17 and 15 are ordered?",
+              "options": [
+                "15",
+                "10",
+                "17"
+              ],
+              "correctIndex": 0,
+              "explanation": "The order is 10, 15, 17. Fifteen comes between the other two."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w5-b1",
+              "prompt": "Arrange 16, 6 and 11 from least to greatest.",
+              "options": [
+                "6, 11, 16",
+                "11, 6, 16",
+                "16, 11, 6"
+              ],
+              "correctIndex": 0,
+              "explanation": "Six is the smallest, eleven is next and sixteen is the greatest."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w5-b2",
+              "prompt": "Which list goes down from greatest to least?",
+              "options": [
+                "9, 12, 18",
+                "18, 9, 12",
+                "18, 12, 9"
+              ],
+              "correctIndex": 2,
+              "explanation": "Every number must be smaller than the number just before it."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w5-b3",
+              "prompt": "Order 14, 19, 9. Which comes first in increasing order?",
+              "options": [
+                "19",
+                "9",
+                "14"
+              ],
+              "correctIndex": 1,
+              "explanation": "Nine comes earlier than fourteen and nineteen on the number track."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "Your homework arrows should run 7 → 12 → 15. Reading backwards gives 15, 12, 7. Show why each neighbour is in order."
+    },
+    {
+      "lessonId": "weekly-p1-t1-m-w6",
+      "lessonTitle": "Identify the number before or after",
+      "learningObjective": "Find the number immediately before or after a stated number and explain a one-step change.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w6-a1",
+              "prompt": "Which number comes immediately before 16?",
+              "options": [
+                "17",
+                "15",
+                "14"
+              ],
+              "correctIndex": 1,
+              "explanation": "Move one place back from sixteen to fifteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w6-a2",
+              "prompt": "What comes immediately after 9?",
+              "options": [
+                "8",
+                "11",
+                "10"
+              ],
+              "correctIndex": 2,
+              "explanation": "One step forward from nine is ten, even when the tens digit changes."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w6-a3",
+              "prompt": "Fill in the blank: 17, □, 19.",
+              "options": [
+                "18",
+                "20",
+                "16"
+              ],
+              "correctIndex": 0,
+              "explanation": "One after seventeen and one before nineteen are both eighteen."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w6-b1",
+              "prompt": "Which number is one before 20?",
+              "options": [
+                "18",
+                "19",
+                "21"
+              ],
+              "correctIndex": 1,
+              "explanation": "Count one step backwards from twenty to nineteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w6-b2",
+              "prompt": "What is immediately after 13?",
+              "options": [
+                "12",
+                "15",
+                "14"
+              ],
+              "correctIndex": 2,
+              "explanation": "Move one space forward to fourteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w6-b3",
+              "prompt": "Fill in the blank: 8, □, 10.",
+              "options": [
+                "9",
+                "11",
+                "7"
+              ],
+              "correctIndex": 0,
+              "explanation": "One after eight and one before ten give nine."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "Your five-place path is 14, 15, 16, 17, 18. Any interior number you hide must have neighbours differing by one from it."
+    },
+    {
+      "lessonId": "weekly-p1-t1-m-w7",
+      "lessonTitle": "Count in twos within twenty",
+      "learningObjective": "Count in twos to twenty and explain how many objects are in a given number of pairs.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w7-a1",
+              "prompt": "Continue: 2, 4, 6, □.",
+              "options": [
+                "7",
+                "8",
+                "9"
+              ],
+              "correctIndex": 1,
+              "explanation": "Add two to six. The next landing is eight."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w7-a2",
+              "prompt": "Six bicycles each have two wheels. How many wheels?",
+              "options": [
+                "6",
+                "10",
+                "12"
+              ],
+              "correctIndex": 2,
+              "explanation": "Count the six pairs: 2, 4, 6, 8, 10, 12."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w7-a3",
+              "prompt": "If you pair thirteen buttons, how many buttons are left without a partner?",
+              "options": [
+                "1",
+                "0",
+                "2"
+              ],
+              "correctIndex": 0,
+              "explanation": "Six pairs use twelve buttons; one is left."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w7-b1",
+              "prompt": "Count in twos: 10, 12, 14, □.",
+              "options": [
+                "16",
+                "15",
+                "18"
+              ],
+              "correctIndex": 0,
+              "explanation": "Add two to fourteen to reach sixteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w7-b2",
+              "prompt": "Five pairs of slippers contain how many individual slippers?",
+              "options": [
+                "5",
+                "10",
+                "7"
+              ],
+              "correctIndex": 1,
+              "explanation": "Five pairs of two contain ten slippers."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w7-b3",
+              "prompt": "Can eighteen counters be split into exact pairs?",
+              "options": [
+                "No; two remain",
+                "No; one remains",
+                "Yes; nine pairs"
+              ],
+              "correctIndex": 2,
+              "explanation": "Counting nine jumps of two reaches eighteen with nothing left."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "For sixteen wheels, draw eight pairs and write eight bicycles. Count both the pairs and the separate wheels."
+    },
+    {
+      "lessonId": "weekly-p1-t1-m-w8",
+      "lessonTitle": "Compose numbers using five and ten",
+      "learningObjective": "Show the same number within twenty using groups of five, ten and loose ones.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w8-a1",
+              "prompt": "Which picture makes 14?",
+              "options": [
+                "10 + 3",
+                "10 + 4",
+                "5 + 5 + 5"
+              ],
+              "correctIndex": 1,
+              "explanation": "One ten and four more make fourteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w8-a2",
+              "prompt": "Two full packets of five have the same total as what?",
+              "options": [
+                "5",
+                "20",
+                "One packet of ten"
+              ],
+              "correctIndex": 2,
+              "explanation": "Five and five make ten. Regrouping does not change the total."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w8-a3",
+              "prompt": "Fill the missing number: 10 + □ = 17.",
+              "options": [
+                "7",
+                "17",
+                "10"
+              ],
+              "correctIndex": 0,
+              "explanation": "Count on from ten to seventeen. There are seven more."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w8-b1",
+              "prompt": "Make 13 using full groups of five and loose ones. Which works?",
+              "options": [
+                "5 + 5 + 3",
+                "5 + 5 + 5",
+                "10 + 10 + 3"
+              ],
+              "correctIndex": 0,
+              "explanation": "Two fives make ten, and three ones make thirteen."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w8-b2",
+              "prompt": "Which two sums give the same amount?",
+              "options": [
+                "10 + 2 and 5 + 5 + 3",
+                "10 + 5 and 5 + 5 + 5",
+                "5 + 5 and 10 + 5"
+              ],
+              "correctIndex": 1,
+              "explanation": "Both sums are fifteen; regroup the two fives into one ten."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w8-b3",
+              "prompt": "How many loose marks are needed after three groups of five to make eighteen?",
+              "options": [
+                "2",
+                "8",
+                "3"
+              ],
+              "correctIndex": 2,
+              "explanation": "Three fives make fifteen, so three more are needed."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "For fifteen, three equal packets can be 5 + 5 + 5. Two unequal packets can be 10 + 5. Exchange two packets of five for a packet of ten."
+    },
+    {
+      "lessonId": "weekly-p1-t1-m-w9",
+      "lessonTitle": "Read ordinal numbers to fifth",
+      "learningObjective": "Identify first through fifth in a line and explain how the starting end affects position.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w9-a1",
+              "prompt": "From the front, four children stand A, B, C, D. Which child is second?",
+              "options": [
+                "C",
+                "B",
+                "D"
+              ],
+              "correctIndex": 1,
+              "explanation": "Start counting at A as first, then B is second."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w9-a2",
+              "prompt": "In a line from left to right — circle, triangle, square, star, diamond — the star is which place from the left?",
+              "options": [
+                "Third",
+                "Fifth",
+                "Fourth"
+              ],
+              "correctIndex": 2,
+              "explanation": "Count circle, triangle, square, star. The star is fourth."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w9-a3",
+              "prompt": "Five shapes are arranged from left to right: circle, triangle, square, star, diamond. If you start counting from the right, which is first?",
+              "options": [
+                "Diamond",
+                "Circle",
+                "Star"
+              ],
+              "correctIndex": 0,
+              "explanation": "The diamond is at the right-hand end. The starting end determines first."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w9-b1",
+              "prompt": "In a line of five baskets labelled P, Q, R, S, T, P is first. Which basket is fifth?",
+              "options": [
+                "T",
+                "S",
+                "Q"
+              ],
+              "correctIndex": 0,
+              "explanation": "Count P, Q, R, S, T; T is the fifth basket."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w9-b2",
+              "prompt": "On a drawn track, the order from the front is 4, 7, 2, 5. Which number is third?",
+              "options": [
+                "7",
+                "2",
+                "5"
+              ],
+              "correctIndex": 1,
+              "explanation": "The number 2 is in the third position; the written value is not its position."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w9-b3",
+              "prompt": "In the line A, B, C, D, E, E is the new front. Which is second?",
+              "options": [
+                "B",
+                "A",
+                "D"
+              ],
+              "correctIndex": 2,
+              "explanation": "Start at E, then D is second."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "Check the front arrow first. The hat must be on the first person from that end, and the bag on the fourth."
+    },
+    {
+      "lessonId": "weekly-p1-t1-m-w10",
+      "lessonTitle": "Solve picture counting questions",
+      "learningObjective": "Solve a picture-counting problem by grouping, checking and giving an answer with a label.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w10-a1",
+              "prompt": "A drawing shows two rows of five mangoes and three cups. How many mangoes?",
+              "options": [
+                "13",
+                "10",
+                "5"
+              ],
+              "correctIndex": 1,
+              "explanation": "Only count the mangoes: five plus five is ten."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w10-a2",
+              "prompt": "There are eight stars and four circles in a picture. How many shapes altogether?",
+              "options": [
+                "8",
+                "4",
+                "12"
+              ],
+              "correctIndex": 2,
+              "explanation": "Altogether means both kinds: eight plus four is twelve."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w10-a3",
+              "prompt": "Three rows each have three dots. Which total checks the picture?",
+              "options": [
+                "9 dots",
+                "6 dots",
+                "3 dots"
+              ],
+              "correctIndex": 0,
+              "explanation": "Count three, six, nine. Counting the three columns of three also gives nine."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "questionId": "weekly-p1-t1-m-w10-b1",
+              "prompt": "A drawing has six birds and two nests. How many birds?",
+              "options": [
+                "6",
+                "8",
+                "2"
+              ],
+              "correctIndex": 0,
+              "explanation": "The question asks about birds only, not nests."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w10-b2",
+              "prompt": "Four cups are in one row and four cups in another. Two more cups are on the ground. How many cups?",
+              "options": [
+                "8",
+                "10",
+                "6"
+              ],
+              "correctIndex": 1,
+              "explanation": "Four and four make eight; two more makes ten."
+            },
+            {
+              "questionId": "weekly-p1-t1-m-w10-b3",
+              "prompt": "A picture has three rows of two flowers, plus four leaves. How many things are drawn altogether?",
+              "options": [
+                "6",
+                "8",
+                "10"
+              ],
+              "correctIndex": 2,
+              "explanation": "Three groups of two make six flowers. Add four leaves to get ten."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "Your first question must ask about balls only (eight). The other should ask for balls and bags together (ten). Label each answer."
+    }
+  ],
+  "sourceRef": "d273677d23bef77376262fc1dc31256ed47cf275",
+  "sourceBlob": "967d7094feb9c81e3353443533c5e30b92944c50",
+  "integrationAcceptance": {
+    "studentJourney": [
+      "Open a class; see a clear continue-learning action, current term/subject, and full-screen class with Exit class.",
+      "Learn: objective, prior knowledge and readable topic-specific teaching text; show safety/accessibility adaptations for nursery and primary.",
+      "Work together: Nigerian worked examples, diagrams, and common errors; guided practice must be distinct from independent work.",
+      "Try independently: complete exercises before seeing formative feedback; select or enter an answer, then reveal feedback for that question alone.",
+      "Check understanding: offer an initial and alternate formative set; present a clear score, explain errors, and recommend reviewing the relevant lesson before retrying. Educator-configured mastery criteria; no score inferred from simply clicking Finish.",
+      "Homework: clear task, example-free response opportunity, self-check rubric or facilitator feedback; age-appropriate oral, drawn or written response.",
+      "Continue within a subject and term when the approved formative policy is satisfied; learners retain access to revision and earlier content. Free exploration is never confused with formal completion.",
+      "At term end, complete separate school-authorized assessment. The exam format, pass requirements, weightings, retake and accommodation policy belong to educators and the institution.",
+      "After all required subjects/terms meet the approved academic and exam rules, record a server-authorized progression decision and show eligible next class. Never infer school accreditation or grade promotion from self-study alone."
+    ],
+    "permissions": [
+      "Preserve existing student/account/guardian boundaries. Do not save personal notes, answers or identity in public browser storage.",
+      "Public formative items are practice only. Never reuse supervised exam items, keys or predicted paper content in the public lesson/player.",
+      "Secure exam scoring, results, school approval, status transition and audited revision must remain server authorized; no client-writable pass or promotion. Never expose other learners' records.",
+      "Teacher-only review materials and actual exam keys remain excluded from both preview and live Hosting. This draft is in docs/, an existing Firebase ignore path."
+    ],
+    "publishing": [
+      "Reconcile exact reviewed lesson IDs and edition fingerprints before publishing; this is an additional formative draft, not a replacement of the 735 published lessons and not nine newly completed curriculum lessons.",
+      "Require educational review of item wording, accessibility, answer correctness and scoring criteria. Do not reuse a previous approval for this new attachment.",
+      "Load only the active lesson's data through existing selected-course shards; keep Spark, no new background Firestore listeners or bulk writes. Account progress and eventual promotion must conserve reads and use verified backend paths.",
+      "Verify guest, approved account, shared device sign-out, age-appropriate UI, keyboard and screen reader response, intentionally wrong answers, retry, homework, low-data mode, device reconnect, and no unauthorized promotion. If the source lesson changes, recheck alignment before use."
+    ],
+    "proposedFormativePolicy": "Recommend each answer receives immediate explanatory feedback, but provide a second form only after the learner reviews the specific missed concept. The learner sees a readiness indication only; this draft intentionally does not impose a numerical school passing threshold or write an official grade."
+  }
+}

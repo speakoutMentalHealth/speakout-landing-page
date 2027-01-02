@@ -1,0 +1,227 @@
+{
+  "schema": "speakout-cross-band-formative-draft-v1",
+  "status": "Draft; new items need educator review, not approved for deployment.",
+  "sourceRef": "d273677d23bef77376262fc1dc31256ed47cf275",
+  "scope": "Complementary learner-facing assessment examples for Nursery 2, JSS 1 and SS 3. These illustrate age-appropriate alternatives to a single fixed exam style, not new lessons or school grades. Teacher-only assessment and actual exam keys remain separate.",
+  "examples": [
+    {
+      "shard": "017",
+      "lessonId": "weekly-n2-t1-l-w1",
+      "grade": "Nursery 2",
+      "mode": "Adult-supported oral/observational activity. Not a graded test. Offer pointing, gesture, AAC or quiet observation; no speech requirement or time pressure.",
+      "forms": [
+        {
+          "form": "A",
+          "activities": [
+            {
+              "promptWhenReadAloud": "Listen: sun. Which starts with the same sound: sand or cup?",
+              "expectedResponse": "Sand; begins with /s/.",
+              "feedback": "Say sun and sand slowly. Both start with the same smooth sound."
+            },
+            {
+              "promptWhenReadAloud": "Which begins like sun: mat or seal?",
+              "expectedResponse": "Seal; begins with /s/.",
+              "feedback": "Compare the beginning of seal with sun. Both have the same hiss."
+            },
+            {
+              "promptWhenReadAloud": "Say two words: sock and rain. Do both begin like sun?",
+              "expectedResponse": "No. Sock begins with /s/; rain begins with /r/.",
+              "feedback": "The first sound matters, not the size, shape or meaning of the object."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "activities": [
+            {
+              "promptWhenReadAloud": "Listen: sun, soup, bag. Which of the last two starts like sun?",
+              "expectedResponse": "Soup.",
+              "feedback": "Sun and soup start with the same /s/ sound."
+            },
+            {
+              "promptWhenReadAloud": "Which starts like sun: seed or pen?",
+              "expectedResponse": "Seed.",
+              "feedback": "Listen for the soft /s/ before the rest of seed."
+            },
+            {
+              "promptWhenReadAloud": "Listen to sun, sit and dog. Which two have the same starting sound?",
+              "expectedResponse": "Sun and sit.",
+              "feedback": "Stretch their first sound and compare with dog."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "Say the two names in the original homework out loud; seat starts like sun, bed does not. Invite the child to point. If they prefer to listen without choosing, note participation as observation rather than failure.",
+      "successEvidence": "The learner reliably indicates words beginning with /s/ when choices are orally presented in varied order; an adult may record observed learning privately under approved school policy, never a timed auto-promotion.",
+      "sourceBlob": "b3cff9f9b686d2647342a6e2571b5992334e394c",
+      "lessonTitle": "Recognise the initial sound of sun",
+      "learningObjective": "Hear the opening /s/ in sun and select another word with that sound."
+    },
+    {
+      "shard": "309",
+      "lessonId": "course-jss-1-intermediate-science-t1-w1",
+      "grade": "JSS 1",
+      "mode": "Written independent formative feedback; fictional readings only, no laboratory or physical trials required.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "prompt": "A student asks which of two paper spinners is better. Which is a measurable scientific comparison?",
+              "options": [
+                "Which looks nicer?",
+                "How does the blade length affect fall time from 1 m?",
+                "Which spinner is the best forever?"
+              ],
+              "correctIndex": 1,
+              "explanation": "Change blade length, measure time and keep the drop height fixed. 'Better' alone does not identify evidence."
+            },
+            {
+              "prompt": "Two paper spinners have different blade lengths. Which pair correctly identifies independent and dependent variables?",
+              "options": [
+                "Blade length; fall time",
+                "Fall time; blade length",
+                "Drop height; paper colour"
+              ],
+              "correctIndex": 0,
+              "explanation": "Blade length is changed deliberately; fall time is measured in response."
+            },
+            {
+              "prompt": "Setting A produces 1.2, 1.3 and 1.4 seconds; B produces 1.5, 1.6 and 1.7 seconds. How much larger is B's mean?",
+              "options": [
+                "0.9 s",
+                "0.1 s",
+                "0.3 s"
+              ],
+              "correctIndex": 2,
+              "explanation": "A: 3.9/3=1.3 s. B: 4.8/3=1.6 s. Difference =0.3 s. This compares only the recorded conditions."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "prompt": "One team drops design A from 1 m and design B from 2 m to measure fall time. Why is this unfair?",
+              "options": [
+                "The stopwatch cannot measure seconds.",
+                "Both design and drop height change.",
+                "There is no measured variable."
+              ],
+              "correctIndex": 1,
+              "explanation": "Different starting heights may affect fall times, independently of design."
+            },
+            {
+              "prompt": "Which procedure reduces variation in a paper test without pretending to fix an unfair design?",
+              "options": [
+                "One trial per design",
+                "Repeat each condition and keep the starting height/release method equal",
+                "Use a different starting height for every trial"
+              ],
+              "correctIndex": 1,
+              "explanation": "Repeats show variation; keeping relevant factors constant protects the comparison."
+            },
+            {
+              "prompt": "Two matched designs have observed mean fall times 1.8 s and 1.2 s from the same height. Which statement is justified?",
+              "options": [
+                "The first took 0.6 s longer on average in this test",
+                "The first always falls more slowly everywhere",
+                "The first falls faster because the time is larger"
+              ],
+              "correctIndex": 0,
+              "explanation": "1.8−1.2=0.6 s. The conclusion is limited to the measurements and conditions."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "An acceptable paper-bridge answer names fold shape as changed variable, the number of identical counters supported as measured outcome, two controls such as paper dimensions and support gap, and a repeatable stopping rule such as first collapse. Require a measurable question, not a claim that a design is globally best.",
+      "writtenApplication": "On paper, propose a comparison of paper parachutes with canopy widths of 10 and 20 cm. State an independent and dependent variable, two controls, a repeat plan, and one limitation. A good answer names width as changed, time as measured, matching paper/load/drop height and timing rule, repeats for each design, and possible reaction-time variation. No live drops required.",
+      "sourceBlob": "2380ed53326a953bd594ffc99c6b37852e4e6d3a",
+      "lessonTitle": "Scientific questions and fair tests",
+      "learningObjective": "Rewrite a vague question as a measurable comparison, name the changed and measured variables, and specify two controls and a reason to repeat."
+    },
+    {
+      "shard": "738",
+      "lessonId": "course-ss-3-digital-technologies-t1-w1",
+      "grade": "SS 3",
+      "mode": "Paper-only algorithm reasoning and calculation; general digital technologies curriculum, not a 2027 WAEC examination.",
+      "forms": [
+        {
+          "form": "A",
+          "items": [
+            {
+              "prompt": "A school catalogue has 8 fictional records. A scan touches each once; a full ordered pair includes every record with itself. How many visits respectively?",
+              "options": [
+                "8 and 28",
+                "8 and 64",
+                "64 and 8"
+              ],
+              "correctIndex": 1,
+              "explanation": "A scan gives n=8; ordered pairs give n²=64, because each first record has eight possible second records."
+            },
+            {
+              "prompt": "When input size changes from n=5 to n=10, by what factors do n and n² grow?",
+              "options": [
+                "2 and 4",
+                "4 and 2",
+                "2 and 2"
+              ],
+              "correctIndex": 0,
+              "explanation": "10/5=2. 100/25=4. Quadratic work grows more quickly when the input doubles."
+            },
+            {
+              "prompt": "A device needs 200 visits. Can Big O alone tell how many seconds it takes?",
+              "options": [
+                "Yes, precisely",
+                "Yes, if the count is even",
+                "No"
+              ],
+              "correctIndex": 2,
+              "explanation": "Operation counts describe growth. Time also depends on operation cost, hardware and implementation."
+            }
+          ]
+        },
+        {
+          "form": "B",
+          "items": [
+            {
+              "prompt": "A full ordered-pair loop visits all pairs of 6 icons including the diagonal. A new brief excludes only self-pairs. How many visits remain?",
+              "options": [
+                "15",
+                "30",
+                "36"
+              ],
+              "correctIndex": 1,
+              "explanation": "There are 6²=36 ordered pairs. Remove six diagonal cells to get 30. AB and BA still differ."
+            },
+            {
+              "prompt": "A scan touches each record three times and performs two setup operations. As n grows, what is a tight familiar growth description of 3n+2?",
+              "options": [
+                "O(n)",
+                "O(n²)",
+                "Constant O(1)"
+              ],
+              "correctIndex": 0,
+              "explanation": "Multiplication by a fixed constant and addition of a fixed term preserve linear growth."
+            },
+            {
+              "prompt": "With a visit budget of 81, what is the largest integer input for a full ordered-pair loop including self-pairs?",
+              "options": [
+                "8",
+                "81",
+                "9"
+              ],
+              "correctIndex": 2,
+              "explanation": "9²=81 fits; 10²=100 exceeds the budget."
+            }
+          ]
+        }
+      ],
+      "homeworkFeedback": "Check the plotted pairs (1,1), (2,4), (3,9), (4,16), (5,25) and the linear counts (1,1), (2,2), (3,3), (4,4), (5,5). The first quadratic point with 16 visits is (4,16). The axes are input size and visits, not seconds.",
+      "writtenApplication": "A fictional Abuja resource catalogue has n books. Compare a scan with all ordered book pairs and a variant excluding self-pairs. For n=4, 8, 12 compute n, n² and n(n−1). Expected: (4,16,12), (8,64,56), (12,144,132). Explain why unordered pairs would require different counting and why Big O is not an elapsed-time measurement.",
+      "sourceBlob": "e24d3c5c216eb7c528cb1947f4f98f628e79dc35",
+      "lessonTitle": "Computational complexity introduction",
+      "learningObjective": "Count visits for a full scan and a full ordered-pair loop, classify their growth and distinguish an operation count from elapsed time."
+    }
+  ]
+}
