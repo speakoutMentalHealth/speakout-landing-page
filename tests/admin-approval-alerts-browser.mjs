@@ -54,7 +54,8 @@ try{
           return structuredClone(globalThis.alertFixture.preference);
         }
         throw Error("unexpected fixture route");
-      }`);
+      }
+      export const adminApi={};`);
     if(["/js/account-controls.js","/production-ready.js","/portal-ui.js"].includes(url.pathname))return module("");
     return route.continue();
    }
