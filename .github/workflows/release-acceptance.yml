@@ -239,6 +239,7 @@ jobs:
         run: |
           node tests/structured-curriculum-audit.mjs
           node tests/structured-school-browser.mjs
+          node tests/digital-school-journey-browser.mjs
 
       - name: Start local portal
         shell: bash

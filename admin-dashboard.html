@@ -97,6 +97,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 </style>
 <link href="css/portal-ui.css" rel="stylesheet"/>
 <link href="css/production-ready.css" rel="stylesheet"/><script defer="True" src="production-ready.js"></script><meta content="#123f91" name="theme-color"/><link rel="stylesheet" href="css/pages/community-surface-system.css" data-community-design>
+<link rel="stylesheet" href="css/pages/admin-academics.css?v=20270101-1">
+<link rel="stylesheet" href="css/pages/school-records.css?v=20270102-1">
 </head>
 <body data-community-surface="admin"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
@@ -111,6 +113,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 <nav class="links" aria-label="Admin destinations">
 <a class="btn dark" href="admin-dashboard.html" aria-current="page">Dashboard</a>
 <a class="btn soft" href="#approval-alerts" id="approval-alerts-nav" hidden>Approval alerts</a>
+<a class="btn soft" href="#academic-admissions" id="academic-admissions-nav" hidden>Student admissions</a>
 <a class="btn soft" href="#education-workspace">Education</a>
 <a class="btn soft" href="admin-schools.html">Schools</a>
 <a class="btn soft" href="facilitator-materials.html">Programme Materials</a>
@@ -139,6 +142,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #166cc5;outline-offset:3p
 <section>
 <div class="container">
 <div class="notice" id="statusBox" role="status" aria-live="polite">Checking admin access...</div>
+<section id="academic-admissions" aria-labelledby="aa-heading" hidden>
+<div class="aa-shell"><div class="aa-hero"><div><h2 id="aa-heading">Student admissions &amp; progression</h2><p>Approve student accounts, confirm starting classes and review academic progress in one place.</p></div><button type="button" id="aa-refresh" class="aa-button">Refresh records</button></div>
+<div class="aa-body"><div class="aa-tabs" role="group" aria-label="Academic workspace"><button type="button" data-academic-tab="accounts" aria-pressed="false">Student accounts</button><button type="button" data-academic-tab="placements" aria-pressed="true">Class placement</button><button type="button" data-academic-tab="progression" aria-pressed="false">Progression</button></div><p id="aa-status" class="aa-status" role="status" aria-live="polite"></p><div id="aa-content"></div></div></div>
+</section>
 <section id="approval-alerts" aria-labelledby="approval-alerts-heading" hidden>
 <div class="panel approval-alert-box">
   <div class="approval-alert-top"><div><span class="label">Review inbox</span><h2 id="approval-alerts-heading">Approval alerts</h2><p><strong class="approval-alert-total" id="approval-alerts-total">—</strong> items waiting for review (monitored central queues)</p></div><button type="button" class="btn primary" id="approval-alerts-refresh">Refresh alerts</button></div>
@@ -298,6 +305,8 @@ import {
 import {
   collection,
   getDocs,
+  getDocsFromServer,
+  startAfter,
   getCountFromServer,
   query,
   where,
@@ -308,7 +317,9 @@ import {
 import { requireRoles } from "./launch-role-guard.js";
 import { mountApprovalAlerts } from "./js/admin-approval-alerts.js";
 import { platformRequest } from "./js/platform-api.js";
-let stopApprovalAlerts=()=>{};
+import { mountAdminAcademics } from "./js/admin-academics.js?v=20270102-1";
+import { approveAccount } from "./js/forum-account-approval.js";
+let stopApprovalAlerts=()=>{}, stopAdminAcademics=()=>{};
 
 const PREVIEW_LIMIT = 8;
 
@@ -527,6 +538,18 @@ requireAdmin(async (user, profile) => {
   stopApprovalAlerts=mountApprovalAlerts({
     root:document.getElementById("approval-alerts"),user,profile,request:platformRequest,
     isCurrent:()=>{try{return auth.currentUser?.uid===user.uid&&!localStorage.getItem("speakoutSupportSchoolId")&&!localStorage.getItem("speakoutSupportSchoolCode")}catch{return false}}
+  });
+
+  stopAdminAcademics();
+  stopAdminAcademics=mountAdminAcademics({
+    root:document.getElementById("academic-admissions"),user,profile,request:platformRequest,auth,observeAuth:onAuthStateChanged,
+    isCurrent:()=>{try{return auth.currentUser?.uid===user.uid&&!localStorage.getItem("speakoutSupportSchoolId")&&!localStorage.getItem("speakoutSupportSchoolCode")}catch{return false}},
+    listAccounts:async cursor=>{
+      const q=query(collection(db,"users"),where("role","==","student"),where("status","==","pending"),...(cursor?[startAfter(cursor)]:[]),limit(25));
+      const snapshot=await getDocsFromServer(q);
+      return {items:snapshot.docs.map(d=>({...d.data(),id:d.id})),nextCursor:snapshot.size===25?snapshot.docs.at(-1):null};
+    },
+    approveAccount:uid=>approveAccount(uid,user.uid,false,{studentOnly:true})
   });
 
   const workspace = document.getElementById("education-workspace");

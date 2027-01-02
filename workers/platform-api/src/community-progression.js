@@ -1,5 +1,6 @@
 // Academic progression is distinct from unreviewed personal practice.
 // All placement, curriculum policy and assessment evidence are server-owned records.
+import {WELLBEING_SUBJECT_ID,wellbeingMeta,wellbeingGradeLabel} from "../../../js/wellbeing-strand.js";
 import {isApprovedProfile} from "../../../js/profile-approval.js";
 import {structuredSchool,STRUCTURED_ACTIONS} from "./community-structured-school.js";
 import {progressionOperator} from "./community-progression-operator.js";
@@ -25,6 +26,11 @@ function validatePolicy(p,grade,version){
  check(p?.approved===true&&p.grade===grade&&p.version===version&&(grade.startsWith("nursery-")?p.assessmentMode==="observation":p.assessmentMode==="exam")&&number(p.minimumCA)&&number(p.minimumSubject)&&number(p.minimumOverall)&&number(p.minimumExam)&&Array.isArray(p.terms)&&p.terms.length===3,409,"Approved curriculum policy is not available.");
  for(const [i,t] of p.terms.entries()){
   check(t.term===i+1&&unique(t.lessons)&&unique(t.assignments)&&unique(t.subjects)&&t.subjects.length<=30,409,"Curriculum requirements are incomplete.");
+  const wellbeing=t.lessons.filter(id=>id.startsWith("wb-"));
+  if(t.subjects.includes(WELLBEING_SUBJECT_ID)){
+   const required=Array.from({length:10},(_,w)=>wellbeingMeta(wellbeingGradeLabel(grade),i+1,w+1)?.id);
+   check(wellbeing.length===10&&required.every(id=>wellbeing.includes(id)),409,"The wellbeing strand requires all ten pinned lessons for this class and term.");
+  }else check(wellbeing.length===0,409,"Wellbeing lesson IDs require their reviewed subject binding.");
  }
  return p;
 }
@@ -59,13 +65,34 @@ async function readiness(tx,record){
  const missing=checks.flatMap((c,i)=>c.missing.map(m=>"Term "+(i+1)+": "+m));
  return {passed:missing.length===0,missing};
 }
+async function synchronizeRoster(tx,profile,grant,record,next,digest,normalizeRegistration,now){
+ // Only actual operator placements have a verified roster; synthetic unit fixtures
+ // without operator placement references do not participate in institutional sync.
+ if(!grant.placementRef||next.grade===record.grade)return;
+ check(profile.syntheticOnly===true&&profile.schoolId===grant.schoolId&&profile.schoolVerificationStatus==="verified"&&validId(grant.schoolId)&&typeof digest==="function"&&typeof normalizeRegistration==="function",403,"Verified school placement required for promotion.");
+ const registration=normalizeRegistration(profile.registrationNumber||profile.admissionNumber);
+ check(typeof registration==="string"&&registration.length>0&&registration.length<=100,403,"Verified roster registration required.");
+ const path="schoolStudentRoster/"+await digest(grant.schoolId+":"+registration);
+ const [roster,school]=await Promise.all([tx.get(path),tx.get("schools/"+grant.schoolId)]);
+ check(["active","approved"].includes(school?.status)&&roster?.schoolId===grant.schoolId&&roster.linkedUserId===record.uid&&roster.status==="active"&&roster.linkedUserStatus==="approved"&&String(roster.classLevel).trim().toLowerCase().replace(/\s+/g,"-")===record.grade,409,"Current institution roster class requires review before promotion.");
+ const classLevel=next.grade.replace(/^(nursery|primary|jss|ss)-/,(_,g)=>(g.length<=3?g.toUpperCase():g[0].toUpperCase()+g.slice(1))+" ");
+ const gradeEvent={uid:record.uid,schoolId:grant.schoolId,fromGrade:record.grade,toGrade:next.grade,at:now,syntheticOnly:true};
+ if(typeof tx.patch==="function"){
+  tx.patch(path,{classLevel,updatedAt:now});
+  tx.patch("users/"+record.uid,{classLevel,level:classLevel});
+ }else{
+  tx.set(path,{...roster,classLevel,updatedAt:now});
+  tx.set("users/"+record.uid,{...profile,classLevel,level:classLevel});
+ }
+ tx.set(root+"progressionRosterAudits/"+record.uid+"/events/"+record.grade,gradeEvent);
+}
 function publicState(record,grant,ready){
  return {enabled:true,placement:grant.initialGrade,record:record?{grade:record.grade,term:record.term,graduated:record.graduated}:null,
   readiness:ready??{passed:false,missing:[]},classes:LEVELS.map(grade=>({grade,state:!record?"placement":record.graduated||LEVELS.indexOf(grade)<LEVELS.indexOf(record.grade)?"revision":grade===record.grade?"current":"locked"}))};
 }
 export async function communityProgressionRoute({path,data,user,env,transaction,digest,normalizeRegistration,listApplications,now=Date.now()}){
  const action=path.slice("/v1/community-progression/".length);
- if(STRUCTURED_ACTIONS.includes(action))return structuredSchool({action,data,user,env,transaction,digest,listApplications,now,levels:LEVELS,validatePolicy,stage:enabled(env)});
+ if(STRUCTURED_ACTIONS.includes(action))return structuredSchool({action,data,user,env,transaction,digest,listApplications,now,levels:LEVELS,validatePolicy,evaluate,stage:enabled(env)});
  if(["operator-policy-propose","operator-policy-approve","operator-place","operator-assessment-plan","staff-submit","operator-review","operator-revoke","operator-reassessment-plan"].includes(action)){
   check(enabled(env),503,"Academic progression is not enabled.");
   return progressionOperator({action,data,user,transaction,digest,normalizeRegistration,now,levels:LEVELS,validatePolicy});
@@ -107,6 +134,7 @@ export async function communityProgressionRoute({path,data,user,env,transaction,
    next.grade=LEVELS[LEVELS.indexOf(record.grade)+1];next.term=1;
    validatePolicy(await tx.get(policyPath(next.grade,record.version)),next.grade,record.version);
   }
+  await synchronizeRoster(tx,profile,grant,record,next,digest,normalizeRegistration,now);
   tx.set(enrollmentPath(uid),next);
   tx.set(root+"progressionAudits/"+uid+"/events/"+record.grade+"--"+record.term,{uid,action:"advance",fromGrade:record.grade,fromTerm:record.term,toGrade:next.grade,toTerm:next.term,graduated:next.graduated,version:record.version,at:now});
   return publicState(next,grant,{passed:false,missing:next.graduated?[]:["Refresh for current requirements"]});
