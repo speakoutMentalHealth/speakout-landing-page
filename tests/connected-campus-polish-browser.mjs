@@ -43,6 +43,14 @@ try{
     assert.ok(await page.getByRole('link',{name:'Mental Health Awareness',exact:true}).isVisible());
     await page.locator('#course-pathways summary').click();
    }
+   if(path==='education-pathways.html'){
+    assert.equal(await page.locator('.app-route-grid article').count(),12);
+    assert.equal(await page.locator('.app-route-grid a').count(),0);
+    assert.equal(await page.locator('#england-pathway').getAttribute('open'),null);
+    await page.locator('#england-pathway summary').click();
+    assert.ok(await page.locator('#en-ks1').isVisible());
+    await page.locator('#england-pathway summary').click();
+   }
    if(path==='talent-school-start.html'){
     assert.equal(await page.getByRole('link',{name:'Start free practice →'}).getAttribute('href'),'talent-study.html');
     assert.ok(await page.locator('#national-pathway').isVisible());
@@ -55,6 +63,22 @@ try{
   await page.locator('.lab-entry-link').first().click();
   await page.waitForURL('**/virtual-lab-activity.html?lab=fractions');
   assert.ok(await page.locator('#workspace').isVisible(),'virtual lab still opens');
+  await page.goto(base+'/education-vision.html',{waitUntil:'domcontentloaded'});
+  await page.getByRole('link',{name:'Explore primary',exact:true}).click();
+  await page.waitForURL('**/education-pathways.html#ng-primary');
+  assert.ok(await page.locator('#ng-primary').isVisible());
+  await page.getByRole('link',{name:'Read the Nigerian curriculum guide →'}).click();
+  await page.waitForURL('**/national-curriculum.html#nationalGroups');
+  await page.locator('#nationalGroups article').first().waitFor();
+  assert.equal(await page.locator('#nationalGroups article').count(),4);
+  await page.getByRole('link',{name:'Enter the Digital School — request your starting class'}).click();
+  await page.waitForURL('**/structured-school.html');
+  await page.getByRole('heading',{name:'Begin your school journey',exact:true}).waitFor();
+  await page.goto(base+'/education-pathways.html#en-ks2',{waitUntil:'domcontentloaded'});
+  await page.locator('#england-pathway[open]').waitFor();
+  await page.getByRole('link',{name:'Explore further-study resources →'}).click();
+  await page.waitForURL('**/campus-tertiary.html#programmes');
+  assert.ok(await page.locator('#programmes').isVisible());
   await ctx.close();console.log('Passed '+pages.length+' public routes at '+width+'px');
  }
 }finally{await browser.close();}

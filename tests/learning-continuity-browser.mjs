@@ -56,7 +56,12 @@ try{
   await page.goto(root+'/digital-school.html#ng-primary',{waitUntil:'domcontentloaded'});
   await page.waitForURL('**/digital-classroom.html?framework=ng&stage=ng-primary');
   await open('education-pathways.html');
-  assert.equal(await page.locator('.app-route-grid a').count(),12);
+  assert.equal(await page.locator('.app-route-grid article').count(),12);
+  assert.equal(await page.locator('.app-route-grid a').count(),0);
+  await page.getByRole('link',{name:'Read the Nigerian curriculum guide →'}).click();
+  await page.waitForURL('**/national-curriculum.html#nationalGroups');
+  await page.locator('#nationalGroups article').first().waitFor();
+  assert.equal(await page.locator('#nationalGroups article').count(),4);
   await page.close();
   console.log('PASS learning hub, curriculum, campus, Academy, resource shelf at '+width);
  }

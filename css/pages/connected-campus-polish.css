@@ -129,3 +129,8 @@ body[data-connected-campus-polish="campus"] .so-safety-note>p{margin:0}
 }
 body[data-connected-campus-polish="campus"] .app-workspace-head .app-workspace-copy>p a{color:#ffe1ac!important;text-decoration:underline;text-underline-offset:3px}
 body[data-connected-campus-polish="campus"][data-education-page="campus"] .so-path{width:min(76rem,calc(100% - 28px))}
+
+body[data-connected-campus-polish] article.app-route-card{cursor:default;padding-right:18px;scroll-margin-top:18px}
+body[data-connected-campus-polish] article.app-route-card:hover{background:#fff;border-color:#dce4ef}
+body[data-connected-campus-polish] .so-pathway-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+body[data-connected-campus-polish] .so-pathway-actions a{min-height:44px;align-items:center;display:inline-flex}
