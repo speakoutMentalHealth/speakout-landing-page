@@ -31,7 +31,7 @@ test('ten differentiated static public entrances and preserved directory service
  assert.equal(titles.size,10);assert.equal(images.size,10);
  assert.equal((directory.match(/data-department="/g)||[]).length,10);
  assert.match(home,/href="community-departments.html"/);assert.match(home,/href="school-without-walls.html"/);assert.doesNotMatch(home,/href="community-curriculum.html"/);
- assert.match(read('school-without-walls.html'),/href="community-curriculum.html"/);
+ assert.match(read('school-without-walls.html'),/href="structured-school.html"/);
 });
 test('original content and public supplementary packs have valid, nonduplicate IDs, no approval claims and meaningful independent practice',()=>{
  assert.equal(GRADES.length,15);assert.equal(GRADE_GROUPS.length,5);
@@ -72,8 +72,8 @@ test('curriculum studio stays public, explicit about its limits, and isolated fr
  assert.match(page,/Nursery levels are flexible readiness groupings/);
  assert.match(js,/textContent/);assert.match(js,/reveal after practice/);
  assert.doesNotMatch(js+model,/innerHTML|localStorage|sessionStorage|indexedDB|document\.cookie|fetch\(|firebase|Authorization/);
- for(const path of ['community-curriculum.html','css/pages/community-curriculum.css','css/pages/community-entrance.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js'])assert.ok(worker.includes("'"+path+"'"),path);
- assert.match(read('community-offline.html'),/href="community-curriculum.html"/);
+ for(const path of ['css/pages/community-curriculum.css','css/pages/community-entrance.css','js/community-curriculum.js','js/community-curriculum-model.js','js/community-curriculum-data.js','js/community-weekly-data.js','js/community-teaching-visuals.js'])assert.ok(worker.includes("'"+path+"'"),path);
+ assert.doesNotMatch(read('community-offline.html'),/href="community-curriculum.html"/);assert.match(read('community-offline.html'),/href="structured-school.html"/);assert.ok(!worker.includes("'community-curriculum.html'"));
 });
 
 test('45 proposed core term plans are complete as plans, with explicit extended lesson links and no false review claims',()=>{

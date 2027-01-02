@@ -25,7 +25,7 @@
     availabilityUnknown=false;
     remove.hidden=!saved;
     save.textContent=saved?'Refresh offline collection':'Save offline collection';
-    offlineStatus.textContent=saved?'Public learning collection saved on this browser.':'Not saved. Save while connected before using the learning tools offline.';
+    offlineStatus.textContent=saved?'Public learning collection saved on this browser.':'Not saved. Save while connected. If an app update replaced a previous download, save the current collection again.';
     updateNetwork();
   }
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();prompt=event;updateInstall();});

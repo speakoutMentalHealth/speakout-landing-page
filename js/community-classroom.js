@@ -17,7 +17,8 @@ const visitPathways=new Set();
 const visitNotes=new Map();
 const visitOnly=item=>Boolean(item.pathway||(account&&!account.canMark(item.id)));
 const hasPractised=item=>(visitOnly(item)?visitPathways:practised).has(item.id);
-let state={screen:'home',subject:null,pathway:null,term:1,index:0,step:0},sequence=0;
+const firstTerm=[1,2,3].includes(account?.currentTerm)&&account.currentTerm<=(account.maximumTerm??3)?account.currentTerm:1;
+let state={screen:'home',subject:null,pathway:null,term:firstTerm,index:0,step:0},sequence=0;
 const historyViews=new Map();
 const canSpeak=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance==='function';
 let utterance=null;
@@ -38,7 +39,7 @@ function nextIndex(s){const units=getUnits(s);const i=units.findIndex(u=>!hasPra
 function stopSpeaking(){if(canSpeak&&utterance){window.speechSynthesis.cancel();utterance=null;}}
 function focusView(){q('classroom-heading')?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 function go(screen,changes={}){
-  if(account&&!account.active())return;
+  if(account&&(!account.active()||(changes.term??state.term)>(account.maximumTerm??3)))return;
   stopSpeaking();state={...state,...changes,screen};
   historyViews.set(++sequence,{...state});
   // URL/history contain a public class and generic screen name only. Subject or faith choice
@@ -50,13 +51,13 @@ function backButton(text,screen,changes={}){return action('← '+text,()=>go(scr
 function progress(items,label){const n=items.filter(hasPractised).length;const wrap=el('div','','learner-progress');const line=el('div','','learner-progress-label');line.append(el('strong',label),el('span',n+' of '+items.length+' practised'));const bar=el('progress');bar.max=Math.max(1,items.length);bar.value=n;bar.setAttribute('aria-label',label);wrap.append(line,bar);return wrap;}
 function resourceHint(){return el('p','For worksheets, practice papers and teacher resources, use Exit class and browse the school resources.','learner-small');}
 function home(){
-  const initial={subject:core[0],pathway:null,term:1},units=getUnits(initial),next=units[nextIndex(initial)];
+  const initial={subject:core[0],pathway:null,term:firstTerm},units=getUnits(initial),next=units[nextIndex(initial)];
   const hero=el('section','','learner-class-hero school-classroom-hero');const copy=el('div');copy.append(el('p','YOUR CLASSROOM','learner-kicker'),heading('Welcome to '+grade+'!','Take your time. Every small step counts.'));
   if(grade.startsWith('Nursery'))copy.append(el('p','Learn together with a parent, caregiver or teacher.','learner-adult'));
   const room=el('div','','school-room-photo');room.dataset.wing=wing;room.setAttribute('aria-hidden','true');
   hero.append(copy,room);view.append(hero);
-  if(next){const nextCard=el('section','','learner-start');const text=el('div');text.append(el('p',units.some(hasPractised)?'KEEP GOING':'START HERE','learner-kicker'),el('h2',next.title),el('p',next.subject+' · Term 1 · Week '+next.week));nextCard.append(text,action(units.some(hasPractised)?'Continue learning →':'Start my first lesson →',()=>go('lesson',{...initial,index:nextIndex(initial),step:0})));view.append(nextCard,progress(units,'Your first-term practice'));}
-  view.append(card('Choose a subject','Explore maths, language, science and other subjects for your class.',action('Choose a subject →',()=>go('subjects',{subject:null,pathway:null,term:1,step:0}))));
+  if(next){const nextCard=el('section','','learner-start');const text=el('div');text.append(el('p',units.some(hasPractised)?'KEEP GOING':'START HERE','learner-kicker'),el('h2',next.title),el('p',next.subject+' · Term '+firstTerm+' · Week '+next.week));nextCard.append(text,action(units.some(hasPractised)?'Continue learning →':'Start my first lesson →',()=>go('lesson',{...initial,index:nextIndex(initial),step:0})));view.append(nextCard,progress(units,'Your term '+firstTerm+' practice'));}
+  view.append(card('Choose a subject','Explore maths, language, science and other subjects for your class.',action('Choose a subject →',()=>go('subjects',{subject:null,pathway:null,term:firstTerm,step:0}))));
   const groups=subjectGroups();
   if(groups[0])view.append(subjectShelf(groups[0]));
   for(const group of groups.slice(1)){
@@ -88,7 +89,7 @@ function subjectType(subject){
 function subjectShelf(group,showHeading=true){
   const section=el('section','','learner-subject-group signature-shelf'),grid=el('div','','learner-subject-grid signature-books');
   for(const {subject,choices,total} of group.subjects){
-    const b=action('',()=>go(choices.length?'pathways':'term',{subject,pathway:null,term:1,index:0,step:0}),'learner-subject signature-book');
+    const b=action('',()=>go(choices.length?'pathways':'term',{subject,pathway:null,term:firstTerm,index:0,step:0}),'learner-subject signature-book');
     const [type,mark]=subjectType(subject);b.dataset.subjectType=type;
     const cover=el('span','','signature-book-cover');cover.setAttribute('aria-hidden','true');
     cover.append(el('span',grade,'signature-book-grade'),el('span',mark,'learner-symbol'),el('span','SpeakOut','signature-book-imprint'));
@@ -105,13 +106,13 @@ function subjects(){
 function pathways(){
   view.append(backButton('Subjects','subjects'),heading('Choose your learning pathway','Choose only the option your school uses. Nothing is selected automatically.'));
   const grid=el('div','','learner-subject-grid');
-  for(const item of getSubjectPathways(grade,state.subject))grid.append(action(item.label+' →',()=>go('term',{pathway:item.id,term:1,index:0,step:0}),'learner-subject'));
+  for(const item of getSubjectPathways(grade,state.subject))grid.append(action(item.label+' →',()=>go('term',{pathway:item.id,term:firstTerm,index:0,step:0}),'learner-subject'));
   view.append(grid,el('p','Your pathway choice and its practice remain in this visit only.','learner-small'));
 }
 function term(){
   view.append(backButton('Subjects','subjects'),heading(labelOf(state),'Choose a term, then a lesson. Start anywhere you feel comfortable.'));
   const tabs=el('div','','learner-term-tabs');tabs.setAttribute('aria-label','Select school term');
-  for(const value of [1,2,3]){const count=getUnits({...state,term:value}).length;const b=action('Term '+value,()=>go('term',{term:value,index:0,step:0}),'learner-term');b.title=count+' available weekly lessons';b.setAttribute('aria-pressed',String(state.term===value));tabs.append(b);}
+  for(const value of [1,2,3]){const count=getUnits({...state,term:value}).length;const b=action('Term '+value,()=>go('term',{term:value,index:0,step:0}),'learner-term');b.title=count+' available weekly lessons';b.setAttribute('aria-pressed',String(state.term===value));if(value>(account?.maximumTerm??3)){b.disabled=true;b.textContent='Term '+value+' · Locked';b.title='Complete your current term to unlock';}tabs.append(b);}
   view.append(tabs);
   const units=getUnits(state);
   if(!units.length){view.append(el('p','No linked weekly lessons for this selection.'),resourceHint());return;}
@@ -522,6 +523,7 @@ async function saveAccountMarker(item){
 }
 function render(){
  if(lifecycle.signal.aborted||(account&&!account.active()))return;
+ if(state.term>(account?.maximumTerm??3)){state={screen:'home',subject:null,pathway:null,term:firstTerm,index:0,step:0};}
  stopSpeaking();view.replaceChildren();document.body.dataset.schoolWing=wing;document.body.dataset.classroomScreen=state.screen;q('classroom-crumb').textContent=grade;
  document.body.dataset.classroomActive='true';q('classroom-focus-title').textContent=grade+' classroom';
  const exit=q('classroom-exit');exit.href=account?'community-member-classroom.html':'community-school-'+wing+'.html';
@@ -539,7 +541,7 @@ if(!grade){
  window.addEventListener('popstate',event=>{
    const current=location.hash.slice(1).split('/')[0];
    if(current!==gradeSlug(grade)){location.reload();return;}
-   state={...(historyViews.get(event.state?.speakoutClassroom)||{screen:'home',subject:null,pathway:null,term:1,index:0,step:0})};render();focusView();
+   state={...(historyViews.get(event.state?.speakoutClassroom)||{screen:'home',subject:null,pathway:null,term:firstTerm,index:0,step:0})};render();focusView();
  },{signal:lifecycle.signal});
  if(!account){
  q('classroom-remember').addEventListener('change',e=>{

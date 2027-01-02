@@ -15,6 +15,8 @@
     "public": ".",
     "ignore": [
       "firebase.json",
+      "_config.yml",
+      "school-cutover-redirect.html",
       ".firebaserc",
       ".git/**",
       ".gitignore",
@@ -59,9 +61,46 @@
       "cleanup-books.js",
       "firestore-seed/drafts/**",
       "firestore-seed/*-review*.json",
-      "firestore-seed/kiddies-course-completion-review-*.json"
+      "firestore-seed/kiddies-course-completion-review-*.json",
+      "community-curriculum.html",
+      "community-classroom.html",
+      "community-school-nursery.html",
+      "community-school-primary.html",
+      "community-school-junior.html",
+      "community-school-senior.html",
+      "community-member-classroom.html",
+      "community-member-curriculum.html",
+      "digital-school.html",
+      "digital-classroom.html",
+      "digital-subject.html",
+      "pages/primary-learning-home.html",
+      "pages/primary-learning-preview.html",
+      "pages/primary-1-english-guided-lesson.html",
+      "pages/primary-1-maths-guided-lesson.html",
+      "pages/primary-english-guided-lessons.html",
+      "pages/academy-native-catalogue.html",
+      "pages/academy-native-lessons.html"
     ],
     "redirects": [
+      {"source": "/community-curriculum.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/community-classroom.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/community-school-nursery.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/community-school-primary.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/community-school-junior.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/community-school-senior.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/community-member-classroom.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/community-member-curriculum.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/digital-school.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/digital-classroom.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/digital-subject.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/pages/primary-learning-home.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/pages/primary-learning-preview.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/pages/primary-1-english-guided-lesson.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/pages/primary-1-maths-guided-lesson.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/pages/primary-english-guided-lessons.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/pages/academy-native-catalogue.html", "destination": "/structured-school.html", "type": 302},
+      {"source": "/pages/academy-native-lessons.html", "destination": "/structured-school.html", "type": 302},
+
       {
         "source": "/portal/courses/**",
         "destination": "/my-courses.html",
@@ -89,6 +128,7 @@
       }
     ],
     "headers": [
+      {"source": "/structured-school.html", "headers": [{"key": "Cache-Control", "value": "private, no-store"}]},
       {
         "source": "/images/mobile/*.webp",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]

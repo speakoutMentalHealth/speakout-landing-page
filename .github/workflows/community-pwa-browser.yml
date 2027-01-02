@@ -53,13 +53,23 @@ jobs:
         with:
           node-version: '24'
       - name: Verify manifest and safe public offline contract
-        run: node --test tests/phase-speakout-community-pwa.test.mjs tests/phase-speakout-community-identity.test.mjs tests/phase-speakout-native-learning.test.mjs
+        run: node --test tests/phase-speakout-community-pwa.test.mjs tests/phase-speakout-community-identity.test.mjs tests/phase-speakout-native-learning.test.mjs tests/phase-offline-operation-recovery.test.mjs
       - name: Install browser test tooling
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Exercise installability and public tools offline
         run: node tests/community-pwa-browser.mjs
+      - name: Check out exact pre-cutover public PWA fixture
+        uses: actions/checkout@v4
+        with:
+          ref: 63551b9adc5fbf74bbf620ad4f3ce3af0050405f
+          path: .pwa-v34-fixture
+          persist-credentials: false
+      - name: Verify existing v34 download upgrade and delayed save recovery
+        env:
+          PWA_PREVIOUS_ROOT: ${{ github.workspace }}/.pwa-v34-fixture
+        run: node tests/community-pwa-upgrade-browser.mjs
       - name: Exercise approved role UI with isolated synthetic accounts
         run: node tests/community-identity-browser.mjs
       - uses: actions/upload-artifact@v4

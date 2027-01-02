@@ -1,3 +1,5 @@
+plugins:
+  - jekyll-redirect-from
 # Temporary GitHub Pages containment while the static site moves to Firebase Hosting.
 # This does not make secrets in a public Git repository private; assessment keys
 # must still be migrated and rotated before launch.
@@ -55,3 +57,23 @@ exclude:
   - DEPLOYMENT.md
   - SPEAKHUB-V5-DEPLOYMENT.txt
   - firestore-rules.txt
+
+# Retired academic routes: keep source in Git for historical evidence, never serve it.
+  - community-curriculum.html
+  - community-classroom.html
+  - community-school-nursery.html
+  - community-school-primary.html
+  - community-school-junior.html
+  - community-school-senior.html
+  - community-member-classroom.html
+  - community-member-curriculum.html
+  - digital-school.html
+  - digital-classroom.html
+  - digital-subject.html
+  - pages/primary-learning-home.html
+  - pages/primary-learning-preview.html
+  - pages/primary-1-english-guided-lesson.html
+  - pages/primary-1-maths-guided-lesson.html
+  - pages/primary-english-guided-lessons.html
+  - pages/academy-native-catalogue.html
+  - pages/academy-native-lessons.html

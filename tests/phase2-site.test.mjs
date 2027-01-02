@@ -61,7 +61,12 @@ test("deployable HTML has basic document metadata", async () => {
   const failures = [];
   for (const file of htmlFiles) {
     const source = await readFile(path.join(root, file), "utf8");
-    if (!/^\s*<!doctype html>/i.test(source)) failures.push(`${webPath(file)}: missing doctype`);
+    // GitHub Pages strips the source-only YAML front matter before publishing
+    // this redirect page. Require its generated HTML to satisfy the same checks.
+    const html = webPath(file) === "school-cutover-redirect.html"
+      ? source.replace(/^---\r?\nlayout: null\r?\npermalink: \/school-cutover-redirect\.html\r?\nredirect_from:\r?\n(?:  - \/[^\r\n]+\r?\n)+---\r?\n/, "")
+      : source;
+    if (!/^\s*<!doctype html>/i.test(html)) failures.push(`${webPath(file)}: missing doctype`);
     if (!/<html[^>]+lang=["'][^"']+["']/i.test(source)) failures.push(`${webPath(file)}: missing lang`);
     if (!/<meta[^>]+name=["']viewport["']/i.test(source)) failures.push(`${webPath(file)}: missing viewport`);
     if (!/<title>\s*[^<]+\s*<\/title>/i.test(source)) failures.push(`${webPath(file)}: missing title`);
