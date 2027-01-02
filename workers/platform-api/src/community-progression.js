@@ -1,5 +1,6 @@
 // Academic progression is distinct from unreviewed personal practice.
 // All placement, curriculum policy and assessment evidence are server-owned records.
+import {WELLBEING_SUBJECT_ID,wellbeingMeta,wellbeingGradeLabel} from "../../../js/wellbeing-strand.js";
 import {isApprovedProfile} from "../../../js/profile-approval.js";
 import {structuredSchool,STRUCTURED_ACTIONS} from "./community-structured-school.js";
 import {progressionOperator} from "./community-progression-operator.js";
@@ -25,6 +26,11 @@ function validatePolicy(p,grade,version){
  check(p?.approved===true&&p.grade===grade&&p.version===version&&(grade.startsWith("nursery-")?p.assessmentMode==="observation":p.assessmentMode==="exam")&&number(p.minimumCA)&&number(p.minimumSubject)&&number(p.minimumOverall)&&number(p.minimumExam)&&Array.isArray(p.terms)&&p.terms.length===3,409,"Approved curriculum policy is not available.");
  for(const [i,t] of p.terms.entries()){
   check(t.term===i+1&&unique(t.lessons)&&unique(t.assignments)&&unique(t.subjects)&&t.subjects.length<=30,409,"Curriculum requirements are incomplete.");
+  const wellbeing=t.lessons.filter(id=>id.startsWith("wb-"));
+  if(t.subjects.includes(WELLBEING_SUBJECT_ID)){
+   const required=Array.from({length:10},(_,w)=>wellbeingMeta(wellbeingGradeLabel(grade),i+1,w+1)?.id);
+   check(wellbeing.length===10&&required.every(id=>wellbeing.includes(id)),409,"The wellbeing strand requires all ten pinned lessons for this class and term.");
+  }else check(wellbeing.length===0,409,"Wellbeing lesson IDs require their reviewed subject binding.");
  }
  return p;
 }

@@ -161,3 +161,39 @@ test("main admin dashboard owns direct account and class admission, not duplicat
  assert.doesNotMatch(school,/Send to placement review/);
  assert.match(read("js/forum-account-approval.js"),/Student account approval never grants adult forum access/);
 });
+
+test("wellbeing draft is scoped to current central reviewers, read only even in production",async()=>{
+ const f=await fixture(prod),lessonId="wb-primary-1-t1-w01",n=f.writes();
+ await assert.rejects(f.call("wellbeing-draft",{lessonId}),{status:403});
+ await assert.rejects(f.call("wellbeing-draft",{lessonId},"staff-a"),{status:403});
+ await assert.rejects(f.call("wellbeing-draft",{lessonId,studentId:uid},"admin-a"),{status:400});
+ await assert.rejects(f.call("wellbeing-draft",{lessonId:"wb-primary-9-t1-w01"},"admin-a"),{status:400});
+ const r=await f.call("wellbeing-draft",{lessonId},"admin-a");assert.equal(r.status,"educator-review-pending");assert.equal(r.lesson.id,lessonId);assert.match(r.lesson.facilitator,/Do not ask about trauma/);assert.equal(f.writes(),n);
+});
+test("attendance is school-scoped, explicit, idempotent and never academic credit",async()=>{
+ const f=await fixture();await f.place();const data={grade,term:1},mark={...data,studentId:uid,week:1,state:"present"};
+ await assert.rejects(f.call("school-attendance-mark",mark),{status:400});
+ await assert.rejects(f.call("school-attendance-mark",mark,"staff-b"),{status:403});
+ await assert.rejects(f.call("school-attendance-mark",mark,"admin-a"),{status:403});
+ await assert.rejects(f.call("school-attendance-mark",{...mark,reason:"private"},"staff-a"),{status:400});
+ await assert.rejects(f.call("school-attendance-mark",{...mark,term:2},"staff-a"),{status:403});
+ await assert.rejects(f.call("school-attendance",{...data,studentId:uid},"parent-a"),{status:403});
+ const before=f.writes();const r=await f.call("school-attendance-mark",mark,"staff-a");assert.equal(r.present,1);assert.equal(r.recorded,1);assert.equal(r.academicCredit,false);
+ await f.call("school-attendance-mark",mark,"staff-a");assert.equal(f.writes(),before+1);
+ assert.equal((await f.call("school-attendance",data)).weeks[0].state,"present");
+ assert.equal((await f.call("school-attendance-mark",{...mark,state:"excused"},"staff-a")).present,0);
+ assert.equal((await f.call("school-attendance",{...data,studentId:uid},"admin-a")).recorded,1);
+ await assert.rejects(f.call("advance",data),{status:409});
+ await assert.rejects(f.call("school-attendance",data,uid,{env:prod}),{status:503});
+});
+
+test("wellbeing policy binds all ten exact grade/term IDs, never a partial or future strand",async()=>{
+ const f=await fixture(),v="wellbeing-policy";
+ const full={assessmentMode:"exam",minimumCA:60,minimumSubject:60,minimumOverall:70,minimumExam:60,terms:[1,2,3].map(term=>({term,lessons:["academic-"+term,...Array.from({length:10},(_,w)=>"wb-primary-1-t"+term+"-w"+String(w+1).padStart(2,"0"))],assignments:["a"+term],subjects:["math","wellbeing-and-personal-development"]}))};
+ const data={grade,version:v,sourceCommit:commit,reviewRef:"review-wb",policy:full};
+ const bad=structuredClone(data);bad.policy.terms[0].lessons.pop();await assert.rejects(f.call("operator-policy-propose",bad,"admin-a"),{status:409});
+ const wrong=structuredClone(data);wrong.policy.terms[0].lessons[1]="wb-primary-2-t1-w01";await assert.rejects(f.call("operator-policy-propose",wrong,"admin-a"),{status:409});
+ const unbound=structuredClone(data);unbound.policy.terms[0].subjects=["math"];await assert.rejects(f.call("operator-policy-propose",unbound,"admin-a"),{status:409});
+ await f.call("operator-policy-propose",data,"admin-a");await f.call("operator-policy-approve",{grade,version:v},"admin-b");
+ assert.ok((await f.get(root+"progressionPolicies/"+grade+"--"+v)).approved);
+});

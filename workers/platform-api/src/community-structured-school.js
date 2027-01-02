@@ -1,7 +1,9 @@
-// Structured School admission and protected study workspace. Open Learning is unaffected.
+// Structured School admission and protected study workspace. Library is separate.
 // Direct class admission is distinct from formal academic release. Official tracking/content remain isolated to the
 // synthetic progression environment until reviewed curriculum and release admission.
 import {isApprovedProfile} from "../../../js/profile-approval.js";
+import {buildWellbeingLesson} from "./wellbeing-curriculum.js";
+import {wellbeingMetaById} from "../../../js/wellbeing-strand.js";
 import {academicRecords,RECORD_ACTIONS} from "./community-academic-records.js";
 const root="communityAcademic/v1/";
 const id=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v)&&!/^__.*__$/.test(v)&&!["constructor","prototype"].includes(v);
@@ -25,7 +27,7 @@ const ageBands=["adult","minor","unspecified"];
 const safeApplication=a=>a?{grade:a.grade,mode:a.mode,status:a.status,requestId:a.requestId,ageBand:a.ageBand||"unspecified",createdAt:a.createdAt,updatedAt:a.updatedAt,...(a.status==="admitted"?{admittedAt:a.admittedAt,initialGrade:a.grade,term:1}: {})}:null;
 const classesFor=(levels,a,academic=null)=>academic?levels.map(grade=>({grade,state:academic.graduated||levels.indexOf(grade)<levels.indexOf(academic.grade)?"revision":grade===academic.grade?"current":"locked"})):a?.status==="admitted"?levels.map(grade=>({grade,state:grade===a.grade?"admitted":levels.indexOf(grade)<levels.indexOf(a.grade)?"revision-pending":"locked"})):[];
 const liveProject=e=>["speaakout-portal","speakout-portal-staging"].includes(e?.FIREBASE_PROJECT_ID);
-export const STRUCTURED_ACTIONS=Object.freeze([...RECORD_ACTIONS,"school-status","admission-request","admission-withdraw","admission-review","admission-approve","school-record","school-queue","learner-study","learner-mark","revision-plan","private-lesson","private-lesson-propose","private-lesson-approve"]);
+export const STRUCTURED_ACTIONS=Object.freeze([...RECORD_ACTIONS,"wellbeing-draft","school-attendance","school-attendance-mark","school-status","admission-request","admission-withdraw","admission-review","admission-approve","school-record","school-queue","learner-study","learner-mark","revision-plan","private-lesson","private-lesson-propose","private-lesson-approve"]);
 function scopeRecord(grant,record,uid,now,levels){
  return grant?.uid===uid&&grant.active===true&&grant.syntheticOnly===true&&grant.expiresAt>now&&record?.uid===uid&&record.syntheticOnly===true&&levels.includes(record.grade)&&id(record.version)&&record.version===grant.version&&validTerm(record.term);
 }
@@ -82,6 +84,35 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
  return transaction(async tx=>{
   const profile=await tx.get("users/"+actor);
   check(isApprovedProfile(profile)&&!profile.supportMode,403,"Current approved account required.");
+  if(action==="wellbeing-draft"){
+   check(central(profile),403,"Central curriculum reviewer required.");
+   const meta=wellbeingMetaById(data.lessonId);
+   check(exact(data,["lessonId"])&&meta,400,"Choose a valid linked wellbeing lesson.");
+   return {status:"educator-review-pending",lesson:buildWellbeingLesson(meta.grade,meta.term,meta.week)};
+  }
+  if(action==="school-attendance"||action==="school-attendance-mark"){
+   const mark=action==="school-attendance-mark",self=student(profile);
+   check(stage,503,"Verified school attendance awaits programme release.");
+   const fields=mark?["studentId","grade","term","week","state"]:self?["grade","term"]:["studentId","grade","term"];
+   check(exact(data,fields)&&levels.includes(data.grade)&&validTerm(data.term)&&(!self||!mark)&& (self||id(data.studentId)),400,"Valid scoped attendance request required.");
+   if(mark)check(staff(profile)&&profile.syntheticOnly===true&&Number.isInteger(data.week)&&data.week>=1&&data.week<=10&&["present","absent","excused","unrecorded"].includes(data.state),403,"Verified school administrator required to record attendance.");
+   const uid=self?actor:data.studentId,target=self?profile:await scopedReader(tx,profile,actor,uid,digest);
+   const [grant,record]=await Promise.all([tx.get(grantPath(uid)),tx.get(enrolPath(uid))]);
+   check(target.syntheticOnly===true&&scopeRecord(grant,record,uid,now,levels),403,"Current verified synthetic placement required.");
+   check(self||central(profile)||grant.schoolId===target.schoolId,403,"Attendance is limited to the current verified school scope.");
+   const g=levels.indexOf(data.grade),first=levels.indexOf(grant.initialGrade),current=levels.indexOf(record.grade);
+   check(g>=first&&g<=current&&(g<current||data.term<=record.term),403,"Attendance is limited to enrolled terms.");
+   if(mark)check(grant.schoolId===profile.schoolId&&target.schoolId===profile.schoolId&&target.schoolVerificationStatus==="verified"&&g===current&&data.term===record.term&&!record.graduated,403,"Only the current enrolled term at your school may be recorded.");
+   const path=root+"structuredAttendance/"+termKey(uid,data.grade,record.version,data.term),prior=await tx.get(path);
+   check(!prior||(prior.uid===uid&&prior.grade===data.grade&&prior.term===data.term&&prior.version===record.version&&prior.schoolId===grant.schoolId&&prior.syntheticOnly===true),409,"Attendance record requires review.");
+   const validStates=["present","absent","excused"];const entries={};
+   for(let i=1;i<=10;i++){const value=prior?.entries?.[i];if(validStates.includes(value))entries[i]=value;}
+   if(mark&&(entries[data.week]||"unrecorded")!==data.state){
+    if(data.state==="unrecorded")delete entries[data.week];else entries[data.week]=data.state;
+    tx.set(path,{uid,grade:data.grade,term:data.term,version:record.version,schoolId:grant.schoolId,entries,updatedBy:actor,updatedAt:now,syntheticOnly:true});
+   }
+   return {grade:data.grade,term:data.term,weeks:Array.from({length:10},(_,i)=>({week:i+1,state:entries[i+1]||"unrecorded"})),recorded:Object.keys(entries).length,present:Object.values(entries).filter(state=>state==="present").length,syntheticOnly:true,academicCredit:false};
+  }
   if(RECORD_ACTIONS.includes(action)){
    const report=action==="school-results",self=student(profile);
    const fields=[...(self?[]:["studentId"]),...(report?["grade"]:[])];

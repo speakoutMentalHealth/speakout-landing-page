@@ -1,3 +1,4 @@
+import {mountAttendance} from "./school-attendance-ui.js";
 import {mountAcademicRecords} from "./school-records-ui.js";
 /* Single central inbox. All authorization and progression decisions are server-side. */
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -62,7 +63,7 @@ export function mountAdminAcademics({root,user,profile,isCurrent,request,listAcc
   if(record.officialProgressionAvailable&&academic){
    const grades=[...Array.from({length:3},(_,i)=>"nursery-"+(i+1)),...Array.from({length:6},(_,i)=>"primary-"+(i+1)),...Array.from({length:3},(_,i)=>"jss-"+(i+1)),...Array.from({length:3},(_,i)=>"ss-"+(i+1))];
    const first=grades.indexOf(academic.initialGrade),last=grades.indexOf(academic.grade);
-   if(first>=0&&last>=first)mountAcademicRecords(card,{request:api,studentId,grades:grades.slice(first,last+1),currentGrade:academic.grade,isCurrent:()=>valid(e)});
+   if(first>=0&&last>=first){mountAcademicRecords(card,{request:api,studentId,grades:grades.slice(first,last+1),currentGrade:academic.grade,isCurrent:()=>valid(e)});mountAttendance(card,{request:api,studentId,grade:academic.grade,term:academic.term,isCurrent:()=>valid(e)});}
   }
   return card;
  }
@@ -83,7 +84,8 @@ export function mountAdminAcademics({root,user,profile,isCurrent,request,listAcc
     for(const a of page.items){const card=nameCard(a.fullName||a.displayName||a.name||"Student "+a.id.slice(0,8),a.email||"Student account","Pending");if(a.schoolVerificationStatus==="pending"||a.schoolId&&a.schoolVerificationStatus!=="verified")card.append(link("Review school affiliation","admin-users.html"));else card.append(button("Approve student account",()=>void execute(()=>approveAccount(a.id),"Student account approved. They can now request a starting class."),"aa-button aa-primary"));cards.append(card);}
     if(!page.items.length)cards.append(el("p","No pending student accounts on this page.","aa-empty"));content.append(cards);pagination(page.nextCursor);state(page.items.length+" pending student accounts on this page.");
    }else{
-    heading("Academic progression","Review learner status, verified completion and class access. Promotion requires verified evidence and assessment results.");
+    heading("Academic progression","Review learner status, verified completion, attendance and class access. Promotion requires verified evidence and assessment results.");
+    content.append(link("Curriculum & wellbeing review","structured-school.html?account=1"));
     const form=el("form",undefined,"aa-form"),label=el("label","Learner account reference"),input=el("input"),submit=el("button","Find learner","aa-button aa-primary"),output=el("div");input.required=true;input.maxLength=128;label.append(input);submit.type="submit";form.append(label,submit);content.append(form,output,link("Curriculum coverage and review tools","structured-school.html?account=1#ss-account"));
     form.addEventListener("submit",async ev=>{ev.preventDefault();if(!authorized()||busy)return;busy=true;submit.disabled=true;output.replaceChildren();state("Retrieving verified record…");try{const studentId=input.value.trim(),record=await api("school-record",{studentId});if(valid(e)){output.replaceChildren(recordView(record,studentId,e));state("Current record retrieved.");}}catch(err){if(valid(e))state(err?.message||"Record unavailable.");}finally{if(valid(e)){submit.disabled=false;busy=false;}}});state("Enter a learner reference from a placement record.");
    }

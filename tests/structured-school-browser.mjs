@@ -109,9 +109,14 @@ try{
   const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"}),page=await ctx.newPage();
   await ctx.route("**/*",async route=>{
    const url=new URL(route.request().url());if(url.origin!==origin)return route.abort();
-   if(url.pathname==="/fixture-records")return route.fulfill({contentType:"text/html",body:`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/pages/structured-school.css"><link rel="stylesheet" href="/css/pages/school-records.css"><main class="ss-main"><section id="records" class="ss-card"><h3>Academic records</h3></section><section id="review" class="ss-card"></section></main><script type="module">
+   if(url.pathname==="/fixture-records")return route.fulfill({contentType:"text/html",body:`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/css/pages/structured-school.css"><link rel="stylesheet" href="/css/pages/school-records.css"><main class="ss-main"><section id="records" class="ss-card"><h3>Academic records</h3></section><section id="review" class="ss-card"></section><section id="attendance" class="ss-card"></section></main><script type="module">
     import {mountAcademicRecords} from "/js/school-records-ui.js";
     import {mountCurriculumReview} from "/js/structured-curriculum-review.js";
+    import {withWellbeingCurriculum} from "/js/wellbeing-strand.js";
+    import {buildWellbeingLesson} from "/workers/platform-api/src/wellbeing-curriculum.js";
+    import {mountAttendance} from "/js/school-attendance-ui.js";
+    const attendance=new Map();
+    mountAttendance(document.querySelector("#attendance"),{grade:"primary-1",term:1,studentId:"synthetic-pilot",canMark:true,request:async(action,data)=>{window.calls.push({action,data});if(action==="school-attendance-mark")attendance.set(data.week,data.state);return {grade:data.grade,term:data.term,syntheticOnly:true,academicCredit:false,recorded:attendance.size,present:[...attendance.values()].filter(x=>x==="present").length,weeks:Array.from({length:10},(_,i)=>({week:i+1,state:attendance.get(i+1)||"unrecorded"}))};}});
     const base={syntheticOnly:true,learnerName:"Synthetic learner",version:"pilot-v1",initialGrade:"ss-1",currentGrade:"ss-3",graduated:true};
     const term={term:1,status:"completed",completed:true,lessons:{required:10,verified:10},assignments:{required:1,verified:1},assessmentMode:"exam",subjects:[{subject:"mathematics",continuous:85,assessment:92}],termExamination:88,verifiedAt:1700000000000};
     const report={grade:"ss-3",completed:true,terms:[term,{...term,term:2},{...term,term:3,promotionExamination:90}]};
@@ -119,7 +124,7 @@ try{
     mountAcademicRecords(document.querySelector("#records"),{grades:["ss-1","ss-2","ss-3"],currentGrade:"ss-3",canIssue:true,request:async(action,data)=>{window.calls.push({action,data});if(action==="school-results")return {...base,report:{...report,grade:data.grade}};if(action==="school-transcript")return {...base,reports:["ss-1","ss-2","ss-3"].map(grade=>({...report,grade}))};if(action==="school-completion")return {...base,eligible:true,status:"ready-to-issue"};return {...base,eligible:true,status:"issued",statement:{reference:"SO-PILOT-EXAMPLE",initialGrade:"ss-1",finalGrade:"ss-3",graduatedAt:1700000000000,issuedAt:1700000000000,completedTerms:9,syntheticOnly:true}};}});
     const lessons=new Map(),make=(g,t,w,s,p=null)=>{const item={id:"lesson-"+s.replaceAll(" ","-")+"-"+t+"-"+w,grade:g,term:t,week:w,subject:s,pathway:p,title:s+" week "+w,explanation:"Reviewed teaching notes",example:"Worked example",practice:"Practice exercise",answer:"Practice explanation",activity:"Independent activity"};lessons.set(item.id,item);return item;};
     const model={GRADES:["Primary 1"],offerings:()=>[{name:"Core subject framework",subjects:["Mathematics","English Studies"]},{name:"Optional offerings",subjects:["French"]}],getSubjectPathways:()=>[],getWeeklyLesson:(g,t,w,s)=>make(g,t,w,s==="M"?"Mathematics":"English Studies"),getSubjectWeeklyLesson:(g,s,t,w,p)=>make(g,t,w,s,p),getIndependentAssessment:()=>null,getLesson:id=>lessons.get(id)};
-    mountCurriculumReview(document.querySelector("#review"),model);
+    mountCurriculumReview(document.querySelector("#review"),withWellbeingCurriculum(model),{requestDraft:async lessonId=>{window.calls.push({action:"wellbeing-draft",lessonId});return {status:"educator-review-pending",lesson:buildWellbeingLesson("Primary 1",1,1)};}});
    </script>`});
    try{return route.fulfill({contentType:types[extname(url.pathname)]||"application/octet-stream",body:await readFile(resolve(root,url.pathname.slice(1)))});}catch{return route.fulfill({status:404});}
   });
@@ -135,12 +140,20 @@ try{
   await page.getByLabel("Independent educator review reference").fill("educator-review");
   for(const t of [1,2,3])await page.getByLabel("Term "+t+" reviewed assignment identifiers (one per line)").fill("assignment-"+t);
   await page.getByRole("button",{name:"Validate curriculum review draft"}).click();
-  const value=JSON.parse(await page.getByRole("textbox",{name:"Generated curriculum policy draft"}).inputValue());assert.equal(value.policy.terms[0].lessons.length,20);assert.equal(value.policy.approved,undefined);
+  const value=JSON.parse(await page.getByRole("textbox",{name:"Generated curriculum policy draft"}).inputValue());assert.equal(value.policy.terms[0].lessons.length,30);assert.ok(value.policy.terms[0].subjects.includes("wellbeing-and-personal-development"));assert.equal(value.policy.approved,undefined);
   await page.getByLabel("Lesson educator review reference").fill("lesson-review");
   await page.getByRole("button",{name:"Prepare selected private lesson proposal"}).click();
   const lesson=JSON.parse(await page.getByRole("textbox",{name:"Generated private lesson proposal"}).inputValue());assert.equal(lesson.body.sections.length,5);assert.equal(lesson.sourceCommit,"a".repeat(40));
+  await page.getByLabel("Linked lesson").selectOption("wb-primary-1-t1-w01");
+  await page.getByRole("button",{name:"Prepare selected private lesson proposal"}).click();
+  await page.getByRole("heading",{name:"Recognising feelings",exact:true}).waitFor();
+  const wb=JSON.parse(await page.getByRole("textbox",{name:"Generated private lesson proposal"}).inputValue());assert.equal(wb.body.sections.length,10);
+  assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.action==="wellbeing-draft").length),1);
+  assert.equal(await page.evaluate(()=>window.calls.filter(c=>c.action==="school-attendance").length),0);
+  await page.getByRole("button",{name:"View attendance"}).click();await page.getByText("0 present · 0 recorded of 10 weekly sessions").waitFor();
+  await page.getByLabel("Attendance week 1",{exact:true}).selectOption("present");await page.locator("#attendance .ss-attendance-week").first().getByRole("button",{name:"Save"}).click();await page.getByText("1 present · 1 recorded of 10 weekly sessions").waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(process.env.SCHOOL_QA_SCREENSHOT&&width===390){await page.locator("#records").screenshot({path:process.env.SCHOOL_QA_SCREENSHOT});}
-  console.log("PASS: report, transcript, pilot completion, reviewed curriculum wizard and lesson proposal at "+width+"px");await ctx.close();
+  console.log("PASS: report, transcript, pilot completion, reviewed curriculum, protected wellbeing proposal and scoped attendance at "+width+"px");await ctx.close();
  }
 }finally{await browser.close();}

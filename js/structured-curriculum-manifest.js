@@ -1,3 +1,4 @@
+import {WELLBEING_SUBJECT,wellbeingMetaById} from "./wellbeing-strand.js";
 // Builds REVIEW DRAFTS only from the existing curriculum model; no inferred
 // national requirements, approved marks, assignments or educator sign-off.
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -55,7 +56,9 @@ export function buildLessonProposal(model,draft,term,lessonId,lessonReviewRef){
  if(draft?.status!=="draft-review-required"||!id(draft.version)||!id(lessonReviewRef)||!/^[a-f0-9]{40}$/.test(draft.sourceCommit)||![1,2,3].includes(term)||!id(lessonId)||!draft.policy?.terms?.[term-1]?.lessons?.includes(lessonId))throw Error("Choose a pinned lesson from the selected curriculum draft.");
  const lesson=model.getLesson?.(lessonId);
  if(!lesson||lesson.id!==lessonId||slug(lesson.grade)!==draft.grade||lesson.term!==term||typeof lesson.title!=="string"||!lesson.title.trim()||lesson.title.length>160)throw Error("The linked lesson is missing or mismatched.");
- const fields=[["Learning notes","explanation"],["Worked example","example"],["Practice activity","practice"],["Practice explanation","answer"],["Independent learning activity","activity"]];
+ const wellbeing=wellbeingMetaById(lessonId);
+ const fields=wellbeing?[["Learning objectives","objectives"],["Learning notes","explanation"],["Worked fictional example","example"],["Common misconception","mistakes"],["Practice activity","practice"],["Practice explanation","answer"],["Independent learning activity","activity"],["Revision and home practice","revision"],["Facilitator guidance","facilitator"],["Knowledge and skills assessment","assessment"]]:[["Learning notes","explanation"],["Worked example","example"],["Practice activity","practice"],["Practice explanation","answer"],["Independent learning activity","activity"]];
+ if(wellbeing&&(lesson.subject!==WELLBEING_SUBJECT||lesson.week!==wellbeing.week||lesson.reviewStatus!=="educator-review-pending"))throw Error("Select the protected, source-linked wellbeing draft.");
  const sections=fields.map(([heading,k])=>{const text=lesson[k];if(typeof text!=="string"||!text.trim()||text.length>4000)throw Error("The linked lesson requires educator editing before publication: "+heading+".");return {heading,text};});
  const body={title:lesson.title,sections};
  if(JSON.stringify(body).length>32000)throw Error("The lesson exceeds the protected lesson format.");

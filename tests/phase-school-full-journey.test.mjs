@@ -1,14 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
+import {WELLBEING_SUBJECT_ID,wellbeingMeta,wellbeingGradeLabel} from "../js/wellbeing-strand.js";
+import {wellbeingLessonSections} from "../workers/platform-api/src/wellbeing-curriculum.js";
 import {communityProgressionRoute} from "../workers/platform-api/src/community-progression.js";
 const root="communityAcademic/v1/",uid="synthetic-learner",school="synthetic-centre",version="pilot-2027",now=100000,commit="a".repeat(40),env={FIREBASE_PROJECT_ID:"speakout-portal-staging",COMMUNITY_PROGRESSION_SYNTHETIC_PILOT:"true"};
 const digest=async x=>createHash("sha256").update(x).digest("hex"),normalizeRegistration=x=>String(x||"").trim().toUpperCase();
 const profile=(role,extra={})=>({role,status:"approved",syntheticOnly:true,...extra});
 const examRoot="examSchools/"+school;
 const gradeLabel=g=>g.replace("-"," ");
-const policy=g=>({assessmentMode:"exam",minimumCA:60,minimumSubject:60,minimumOverall:70,minimumExam:60,terms:[1,2,3].map(term=>({term,lessons:[g+"-l"+term],assignments:[g+"-a"+term],subjects:["math","english"]}))});
-const plan=(g,t)=>({subjects:{math:{continuousExamId:g+"-math-ca-"+t,subjectExamId:g+"-math-exam-"+t},english:{continuousExamId:g+"-english-ca-"+t,subjectExamId:g+"-english-exam-"+t}},termExamId:g+"-term-"+t,...(t===3?{promotionExamId:g+"-promotion"}:{})});
+const wbIds=(g,t)=>Array.from({length:10},(_,w)=>wellbeingMeta(wellbeingGradeLabel(g),t,w+1).id);
+const policy=g=>({assessmentMode:"exam",minimumCA:60,minimumSubject:60,minimumOverall:70,minimumExam:60,terms:[1,2,3].map(term=>({term,lessons:[g+"-l"+term,...wbIds(g,term)],assignments:[g+"-a"+term],subjects:["math","english",WELLBEING_SUBJECT_ID]}))});
+const plan=(g,t)=>({subjects:{math:{continuousExamId:g+"-math-ca-"+t,subjectExamId:g+"-math-exam-"+t},english:{continuousExamId:g+"-english-ca-"+t,subjectExamId:g+"-english-exam-"+t},[WELLBEING_SUBJECT_ID]:{continuousExamId:g+"-wb-ca-"+t,subjectExamId:g+"-wb-exam-"+t}},termExamId:g+"-term-"+t,...(t===3?{promotionExamId:g+"-promotion"}:{})});
 const examIds=p=>[p.termExamId,...(p.promotionExamId?[p.promotionExamId]:[]),...Object.values(p.subjects).flatMap(x=>[x.continuousExamId,x.subjectExamId])];
 async function scenario(){
  const db=new Map(),get=async k=>structuredClone(db.get(k)??null),set=async(k,v)=>db.set(k,structuredClone(v));let serial=Promise.resolve(),maxBatch=0,writes=0;
@@ -31,8 +34,15 @@ async function scenario(){
   await call("private-lesson-approve",{grade:g,version,term:t,lessonId},"admin-b");
   assert.equal((await call("private-lesson",{grade:g,term:t,lessonId})).body.title,body.title);
   await call("learner-mark",{grade:g,term:t,kind:"lesson",activityId:lessonId,marked:true});
+  for(const id of wbIds(g,t)){
+   const draft=await call("wellbeing-draft",{lessonId:id},"admin-a");const body={title:draft.lesson.title,sections:wellbeingLessonSections(draft.lesson)};
+   await call("private-lesson-propose",{grade:g,version,term:t,lessonId:id,sourceCommit:commit,reviewRef:"fixture-"+id,body},"admin-a");
+   await call("private-lesson-approve",{grade:g,version,term:t,lessonId:id},"admin-b");
+   assert.equal((await call("private-lesson",{grade:g,term:t,lessonId:id})).body.sections.length,10);
+   await call("learner-mark",{grade:g,term:t,kind:"lesson",activityId:id,marked:true});
+  }
   await call("learner-mark",{grade:g,term:t,kind:"assignment",activityId:g+"-a"+t,marked:true});
-  const base={grade:g,version,term:t,studentId:uid},submission=(n)=>({...base,submissionId:g+"-sub-"+t+"-"+n,completedLessons:[lessonId],submittedAssignments:[g+"-a"+t],attestationRef:g+"-work-"+t+"-"+n});
+  const base={grade:g,version,term:t,studentId:uid},submission=(n)=>({...base,submissionId:g+"-sub-"+t+"-"+n,completedLessons:[lessonId,...wbIds(g,t)],submittedAssignments:[g+"-a"+t],attestationRef:g+"-work-"+t+"-"+n});
   const review=(n)=>call("operator-review",{...base,submissionId:submission(n).submissionId,reviewId:g+"-review-"+t+"-"+n,decision:"approved"},"admin-b");
   await call("staff-submit",submission(1),"staff-a");await review(1);
   if(fail){
@@ -55,7 +65,7 @@ test("full synthetic SS1-to-SS3 journey: direct admission, secure content, term 
  await assert.rejects(f.call("school-results",{grade:g1}),{status:409});
  for(const grade of ["ss-1","ss-2","ss-3"])await f.publish(grade);
  await f.call("operator-place",{grade:g1,version,studentId:uid,schoolId:school,placementRef:"checked-placement",expiresAt:now+100000},"admin-a");await f.call("enrol");
- await assert.rejects(f.call("access",{grade:"ss-2",term:1}),{status:403});await assert.rejects(f.call("school-results",{grade:"jss-3"}),{status:403});
+ await assert.rejects(f.call("access",{grade:"ss-2",term:1}),{status:403});await assert.rejects(f.call("private-lesson",{grade:"ss-2",term:1,lessonId:wbIds("ss-2",1)[0]}),{status:403});await assert.rejects(f.call("school-results",{grade:"jss-3"}),{status:403});
  await assert.rejects(f.call("school-results",{grade:"ss-2"}),{status:403});
  await assert.rejects(f.call("school-completion-issue"),{status:409});
  await assert.rejects(f.call("school-results",{studentId:uid,grade:g1},"staff-b"),{status:403});
