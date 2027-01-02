@@ -2,6 +2,15 @@
 
 The [master specification](https://docs.google.com/document/d/13iwU1B31OmlNBKNdOc8REu6rQKoQ5qh8vz5GKDroieo/edit) remains the programme's approval record. This pilot is stacked on the unmerged SpeakOut Exams implementation.
 
+## Revised 2027 planning calendar (not confirmed sittings)
+
+- January: prepare approved resources, alternative CBT forms, school registration guidance, publicity and supervisor training.
+- 8–26 February: awareness and registration, subject to actual school reopening and partner approval; provide free practice resources.
+- 1–12 March: flexible preparation and mock assessments, allowing for Ramadan and Eid.
+- 15–19 March (WAT): proposed supervised school-stage exam; an admin may fill this draft window with an inclusive 19 March and exclusive midnight closing on 20 March, but must explicitly agree the appeals deadline.
+- 22–24 March: target for results verification and qualification review. Release results and advance eligible top two per category per school only after appeals close and all reviews/eligibility checks pass; defer release if required.
+- Before confirming dates, obtain school calendars, venue/ICT readiness, invigilator appointments, partner/centre signoff, permissions and approved operating rules. No pilot or admission is authorized by this calendar alone.
+
 ## Run the supervised pilot
 
 1. Deploy the Firestore rules and both Worker features to isolated staging. Enable both `SPEAKOUT_EXAMS_ENABLED` and `SPEAKOUT_TALENT_ENABLED` only there. Confirm the production feature switches are off. Super Admins may prepare the programme, school grants, invigilator assignments and study materials while delivery is off. Students and staff gain no programme access from those draft settings until delivery is enabled and the stage is scheduled.
