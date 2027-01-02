@@ -19,9 +19,17 @@ test('learning pages use one consistent SpeakOut brand and mobile navigation', (
   for (const page of pages) {
     const html = readFileSync(resolve(root, page), 'utf8');
     assert.match(html, /css\/learning-shared-theme\.css/, page);
-    assert.match(html, /class="learning-site-header"/, page);
-    assert.match(html, /class="learning-menu-toggle"/, page);
-    assert.match(html, /aria-expanded="false"/, page);
+    if (page === 'learning-hub.html') {
+      assert.match(html, /class="so-connected-header"/);
+      assert.match(html, /data-account-slot/);
+      assert.match(html, /<details class="so-campus-menu"><summary>More<\/summary>/);
+      assert.match(html, /href="structured-school.html"/);
+      assert.match(html, /href="library-welcome.html"/);
+    } else {
+      assert.match(html, /class="learning-site-header"/, page);
+      assert.match(html, /class="learning-menu-toggle"/, page);
+      assert.match(html, /aria-expanded="false"/, page);
+    }
     assert.match(html, /href="learning-hub\.html"/, page);
     assert.match(html, /href="home-learning\.html"/, page);
     assert.match(html, /href="images\/logo\.png"/, page);

@@ -1,0 +1,131 @@
+/* Opt-in public campus surfaces. No changes to auth, assessment, role gates or learning state. */
+body[data-connected-campus-polish]{
+  --cp-forest:#143e3c;--cp-ink:#173b39;--cp-muted:#49635d;--cp-paper:#fffdfa;
+  --cp-edge:#cbdad2;--cp-wash:#eef4ef;--cp-gold:#e7c78d;--cp-focus:#0c6757;
+}
+body[data-connected-campus-polish] .so-visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-connected-campus-polish] .so-skip{position:absolute;top:-100px;left:12px;padding:12px;background:#fff;color:#143e3c;z-index:10}
+body[data-connected-campus-polish] .so-skip:focus{top:10px}
+body[data-connected-campus-polish] :is(a,summary,button,input,select):focus-visible{outline:3px solid #b48431;outline-offset:3px}
+/* Keep the breadcrumb as the single return path: a compact, accessible trail. */
+body[data-connected-campus-polish] .so-path{
+  width:min(100%,76rem);margin:.45rem auto;padding:0 .65rem;box-shadow:none;border-radius:10px;
+  font-size:.8rem;gap:0 .3rem;max-width:100%; 
+}
+body[data-connected-campus-polish] .so-path > :is(a,span){padding:.32rem .05rem}
+body[data-connected-campus-polish] .so-path > a{min-height:44px}
+body[data-connected-campus-polish] .so-path > :is(a,span):not(:first-child)::before{margin-right:.3rem}
+body[data-connected-campus-polish] .so-secondary-details{
+  margin:12px 0;border:1px solid var(--cp-edge);border-radius:14px;background:var(--cp-paper);color:var(--cp-ink);padding:0 16px
+}
+body[data-connected-campus-polish] .so-secondary-details>summary{
+  min-height:48px;display:list-item;padding:13px 0;font-weight:750;cursor:pointer;color:var(--cp-forest);line-height:1.35
+}
+body[data-connected-campus-polish] .so-secondary-details[open]>summary{border-bottom:1px solid var(--cp-edge)}
+body[data-connected-campus-polish] .so-connected-header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  padding:10px max(4%,env(safe-area-inset-left));background:var(--cp-forest);
+  color:#fff;border-bottom:1px solid #245954;max-width:none
+}
+body[data-connected-campus-polish] .so-connected-brand{display:flex;align-items:center;min-width:0;gap:9px;color:#fff;text-decoration:none;padding:0}
+.so-connected-brand img{object-fit:contain;border-radius:10px;background:#fff;flex:none}
+body[data-connected-campus-polish] .so-connected-brand strong{display:block;font-size:1.1rem;line-height:1.2;color:#fff}
+body[data-connected-campus-polish] .so-connected-brand small{display:block;font-size:.72rem;color:#dbebdf;line-height:1.35}
+body[data-connected-campus-polish] .so-connected-account{margin-inline-start:auto}
+body[data-connected-campus-polish] .so-connected-account .speakout-account{background:transparent;border:0;padding:0;gap:5px;width:auto}
+body[data-connected-campus-polish] .so-connected-account .speakout-account-action{border-radius:10px;padding:8px 12px;min-height:44px}
+body[data-connected-campus-polish] .so-connected-account .speakout-account-status{font-size:.75rem;color:#fff;max-width:135px}
+body[data-connected-campus-polish] .so-connected-header select.learner-appearance{flex:none;min-height:44px;padding:6px;width:auto;margin:0}
+body[data-connected-campus-polish="campus"] .edu-top{gap:8px}
+body[data-connected-campus-polish="campus"] .edu-brand small{letter-spacing:0}
+body[data-connected-campus-polish="campus"] .edu-account{gap:6px}
+body[data-connected-campus-polish="campus"] .edu-account .edu-portal{padding:7px 9px}
+body[data-connected-campus-polish="campus"] .app-workspace-head{
+  background:#143e3c!important;color:white;border:1px solid #28534f!important;
+  border-radius:18px!important;padding:18px 20px;margin-top:8px!important;
+}
+body[data-connected-campus-polish="campus"] .app-workspace-head h1{color:#fff!important;letter-spacing:-.025em;font-size:clamp(1.65rem,4vw,2.65rem)}
+body[data-connected-campus-polish="campus"] .app-workspace-head .app-workspace-copy>p{color:#e8f2e8!important;line-height:1.45}
+body[data-connected-campus-polish="campus"] .app-workspace-head .app-status{color:#23423b;background:#e4efe1}
+body[data-connected-campus-polish="campus"] .app-workspace-head .app-go{background:#e7c78d;color:#173b39}
+body[data-connected-campus-polish="campus"] .app-workspace-head .app-workspace-symbol{background:#285952;color:#f2d8a5}
+body[data-connected-campus-polish="campus"] .so-safety-note{margin:10px 0!important;padding:10px 13px!important;box-shadow:none}
+.so-safety-note p{margin:5px 0;line-height:1.45}
+.so-safety-note summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:750}
+body[data-connected-campus-polish="campus"] #choose{margin:18px 0}
+body[data-connected-campus-polish="campus"] #choose h2{font-size:clamp(1.35rem,3vw,1.8rem);margin:0 0 10px}
+body[data-connected-campus-polish="campus"] .edu-lab-card-art{background:linear-gradient(135deg,#143e3c,#28675b);color:#f8ddb1}
+body[data-connected-campus-polish="campus"] .lab-entry-link{background:#165a4e;color:#fff!important}
+body[data-connected-campus-polish="campus"] .department-section{background:transparent}
+body[data-connected-campus-polish="campus"] .department-section .section{padding-top:12px}
+body[data-connected-campus-polish="campus"] .department-title-link{color:#145c50!important}
+body[data-connected-campus-polish="campus"] .department h3{margin-bottom:8px}
+body[data-connected-campus-polish="campus"] .edu-department-detail .module-links{margin-top:10px}
+body[data-connected-campus-polish="hub"] main{padding-bottom:2rem}
+body[data-connected-campus-polish="hub"] .so-connected-hero{
+  border-radius:18px;background:#143e3c;color:white;padding:20px 24px;
+  margin:10px 0 14px
+}
+body[data-connected-campus-polish="hub"] .so-connected-hero h1{font-size:clamp(1.75rem,5vw,2.8rem);line-height:1.12;margin:6px 0;color:#fff}
+body[data-connected-campus-polish="hub"] .so-connected-hero p{color:#e2eee7;margin:0;line-height:1.4}
+body[data-connected-campus-polish="hub"] .so-connected-hero .so-kicker{font-size:.78rem;color:#f2d8a5;text-transform:uppercase;letter-spacing:.08em;font-weight:750}
+body[data-connected-campus-polish="hub"] .so-primary-destinations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+body[data-connected-campus-polish="hub"] .so-primary-destinations a{
+  display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px;border-radius:15px;
+  border:1px solid var(--cp-edge);background:var(--cp-paper);color:var(--cp-ink);text-decoration:none;min-height:170px
+}
+body[data-connected-campus-polish="hub"] .so-primary-destinations strong{font-size:1.02rem;line-height:1.25;color:#173b39}
+body[data-connected-campus-polish="hub"] .so-primary-destinations span:not(.so-destination-icon){font-size:.82rem;line-height:1.4;color:#49635d}
+body[data-connected-campus-polish="hub"] .so-primary-destinations b{margin-top:auto;font-size:.83rem;color:#145c50}
+body[data-connected-campus-polish="hub"] .so-destination-icon{width:32px;height:32px;display:grid;place-items:center;background:#e3efe5;color:#20584b;border-radius:8px;font-size:.83rem;font-weight:750}
+body[data-connected-campus-polish="talent"] main{margin-top:8px}
+body[data-connected-campus-polish="talent"] .talent-hero{background:#143e3c;color:#fff;border-radius:18px;padding:20px 24px;margin-top:8px}
+body[data-connected-campus-polish="talent"] .talent-hero h1{font-size:clamp(1.75rem,5vw,2.8rem);line-height:1.12;color:white;margin:7px 0 9px}
+body[data-connected-campus-polish="talent"] .talent-hero p{color:#e5f1e9;margin:0 0 10px;line-height:1.45}
+body[data-connected-campus-polish="talent"] .talent-hero .talent-eyebrow{color:#f2d8a5;font-size:.73rem}
+body[data-connected-campus-polish="talent"] .so-talent-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+body[data-connected-campus-polish="talent"] .talent-hero .talent-journey-link{background:#e7c78d;color:#173b39;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+body[data-connected-campus-polish="talent"] .talent-hero .so-talent-secondary{background:#285952;color:#fff;border:1px solid #92b2a3}
+body[data-connected-campus-polish="talent"] .talent-journey{margin:14px 0!important}
+html[data-learner-appearance="dark"] body[data-connected-campus-polish="talent"] .so-secondary-details{--cp-paper:#1d2b40;--cp-ink:#edf4ff;--cp-forest:#c5e9db;--cp-edge:#506780}
+@media(max-width:720px){
+ body[data-connected-campus-polish="campus"] .edu-top{min-height:54px;padding:5px 0}
+ body[data-connected-campus-polish="campus"] .edu-brand img{width:31px;height:31px}
+ body[data-connected-campus-polish="campus"] .edu-brand strong{font-size:1rem}
+ body[data-connected-campus-polish="campus"] .edu-brand small{font-size:.65rem}
+ body[data-connected-campus-polish="campus"] .edu-account .edu-portal{display:none} /* Account portal is in global More. */
+ body[data-connected-campus-polish="campus"] .app-workspace-head{padding:14px 16px}
+ body[data-connected-campus-polish="hub"] .so-primary-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-connected-campus-polish="hub"] .so-connected-hero,body[data-connected-campus-polish="talent"] .talent-hero{padding:15px 16px}
+ body[data-connected-campus-polish="campus"] .so-campus-nav-inner{padding-block:0}
+ body[data-connected-campus-polish="campus"] :is(.so-campus-global,.so-campus-local) :is(a,summary){font-size:.77rem;padding:5px 7px}
+}
+@media(max-width:360px){
+ body[data-connected-campus-polish="hub"] .so-primary-destinations a{padding:11px;min-height:160px}
+ body[data-connected-campus-polish="talent"] .so-connected-header{gap:5px;padding:8px 10px}
+ body[data-connected-campus-polish="talent"] .so-connected-brand{gap:6px}
+ body[data-connected-campus-polish="talent"] .so-connected-brand img{width:31px;height:31px}
+ body[data-connected-campus-polish="talent"] .so-connected-brand strong{font-size:.95rem}
+ body[data-connected-campus-polish="talent"] .so-connected-brand small{font-size:.65rem}
+ body[data-connected-campus-polish="talent"] .so-connected-account .speakout-account-action{padding:7px 8px}
+}
+@media(forced-colors:active){body[data-connected-campus-polish] :is(.so-connected-header,.so-connected-hero,.talent-hero,.so-primary-destinations a,.app-workspace-head){border:1px solid CanvasText}}
+@media print{body[data-connected-campus-polish] .so-connected-header{display:none}}
+body[data-connected-campus-polish] .so-account-fallback{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #b6c8bf;border-radius:10px;background:#fff;color:#143e3c;text-decoration:none;font-size:.86rem;font-weight:700}
+body[data-connected-campus-polish] .so-connected-account:has(.speakout-account) .so-account-fallback{display:none}
+body[data-connected-campus-polish] .so-connected-brand{margin:0;justify-self:start;border:0;background:transparent;justify-content:flex-start}
+body[data-connected-campus-polish] .so-connected-header .so-connected-brand img{width:38px;height:38px}
+body[data-connected-campus-polish] .so-connected-header .so-connected-brand strong,body[data-connected-campus-polish] .so-connected-header .so-connected-brand small{text-align:left}
+body[data-connected-campus-polish="campus"] .so-safety-note>p{margin:0}
+@media(max-width:720px){
+ body[data-connected-campus-polish="campus"] .edu-account:not(:has(.speakout-account)) .edu-portal{display:inline-flex}
+}
+@media(min-width:375px) and (max-width:720px){
+ body[data-connected-campus-polish="campus"][data-education-page=labs] .catalogue{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-connected-campus-polish="campus"][data-education-page=labs] .lab-card{padding:10px}
+ body[data-connected-campus-polish="campus"][data-education-page=labs] .edu-lab-card-art{height:60px;font-size:1.6rem;margin-bottom:8px}
+ body[data-connected-campus-polish="campus"][data-education-page=labs] .lab-card h3{font-size:1.02rem}
+ body[data-connected-campus-polish="campus"][data-education-page=labs] .lab-card p{font-size:.83rem;line-height:1.4}
+}
+body[data-connected-campus-polish="campus"] .app-workspace-head .app-workspace-copy>p a{color:#ffe1ac!important;text-decoration:underline;text-underline-offset:3px}
+body[data-connected-campus-polish="campus"][data-education-page="campus"] .so-path{width:min(76rem,calc(100% - 28px))}
