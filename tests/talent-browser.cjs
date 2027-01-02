@@ -23,9 +23,9 @@ async function run() {
         await publicPath.locator('.feature[href="school-without-walls.html"]').click();
         await publicPath.waitForURL("**/school-without-walls.html");
       }
-      if(path==="school-without-walls.html") await publicPath.locator("summary", {hasText:"More learning services"}).click();
+      if(path==="community.html"||path==="school-without-walls.html") await publicPath.locator("summary", {hasText:"More learning services"}).click();
       const link=publicPath.getByRole("link",{name:/National Talent Discovery/});
-      assert.equal(await link.count(),1);
+      assert.equal(await link.count(),1,path);
       await link.click();
       await publicPath.waitForURL("**/talent-school-start.html#national-pathway");
       const pathway=publicPath.locator("#national-pathway");
