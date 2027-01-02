@@ -15,6 +15,19 @@ test('valid meeting and YouTube URLs normalize; deceptive and unsafe URLs denied
  for(const u of ['javascript:alert(1)','https://meet.google.com.evil.test/abc-defg-hij','https://evil.test/?v=abcdefghijk','https://youtube.com@evil.test/watch?v=abcdefghijk','http://youtube.com/watch?v=abcdefghijk','https://www.youtube.com:444/watch?v=abcdefghijk'])assert.equal(allowedVideoURL(u,'youtube'),'');
  assert.equal(allowedVideoURL('https://meet.google.com/abc','meet'),'');
 });
+test('X Spaces public links normalize and reject unsafe or wrong-provider inputs',()=>{
+ const expected='https://x.com/i/spaces/1ZkKzYwVJjvJv';
+ for(const input of [expected,expected+'?s=20',expected+'/',expected.replace('x.com','twitter.com')])assert.equal(allowedVideoURL(input,'spaces'),expected);
+ for(const bad of ['https://x.com.evil.test/i/spaces/1ZkKzYwVJjvJv','https://x.com@evil.test/i/spaces/1ZkKzYwVJjvJv','http://x.com/i/spaces/1ZkKzYwVJjvJv','https://x.com:444/i/spaces/1ZkKzYwVJjvJv','https://x.com/i/spaces/a','https://x.com/i/spaces/1ZkKzYwVJjvJv/extra','https://x.com/other','https://youtu.be/abcdefghijk','javascript:alert(1)'])assert.equal(allowedVideoURL(bad,'spaces'),'',bad);
+ assert.equal(allowedVideoURL('https://youtu.be/abcdefghijk','wrong'),'');
+ const p=read('speakout-live.html'),a=read('admin-live.html'),j=read('js/speakout-live.js'),admin=read('js/admin-live.js'),rules=read('firebase/firestore.rules');
+ assert.match(p,/id="spaces" class="button secondary" hidden/);
+ assert.match(a,/id="spaces" type="url"/);
+ assert.match(j,/link\('spaces',\['open','closed'\].includes\(d.state\)&&now<end/);
+ assert.match(admin,/spacesUrl:spaces/);
+ assert.ok(rules.includes("!('spacesUrl' in d)"));
+ assert.ok(rules.includes("https://x[.]com/i/spaces/[A-Za-z0-9]{8,40}"));
+});
 test('calendar uses UTC equivalent of WAT and one-hour duration',()=>{
  const ics=calendarText(sessions[0]);assert.match(ics,/DTSTART:20270101T180000Z/);assert.match(ics,/DTEND:20270101T190000Z/);assert.match(ics,/BEGIN:VEVENT/);assert.match(ics,/END:VCALENDAR\r\n$/);
 });
