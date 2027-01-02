@@ -15,3 +15,13 @@ html[data-low-data=true] .hero-visual>img{display:none}
 /* Founder-led identity; keep the event-specific host independently editable. */
 .host-portrait>img{object-position:71% 48%;transform:scale(1.16);transform-origin:71% 48%}.host-portrait:after{background:linear-gradient(180deg,transparent 48%,#091e1b40 62%,#091e1bf2 100%)}.host-portrait .hero-photo-caption{padding:28px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.host-kicker{color:#d7f2a6;font-size:.73rem;font-weight:750;letter-spacing:.045em;text-transform:uppercase}.host-portrait .host-name{font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:800;line-height:1.05;margin:3px 0;color:white}.host-role{font-size:.88rem;font-weight:600;color:#e7f1ed;line-height:1.35}.host-portrait .track{margin-top:10px}
 @media(max-width:720px){.hero .host-portrait{grid-row:1;min-height:265px;max-height:none}.host-portrait>img{object-position:71% 46%}.host-portrait .hero-photo-caption{padding:16px 14px 16px 18px;right:auto;width:58%}.host-portrait .host-name{font-size:1.5rem}.host-role{font-size:.79rem}.host-portrait .track{margin-top:5px}.host-portrait:after{background:linear-gradient(90deg,#091e1bea 0%,#091e1ba6 38%,transparent 73%),linear-gradient(180deg,transparent 55%,#091e1b99 100%)}}
+
+/* Consent and campaign controls use the existing accessible Live design system. */
+.membership-box{margin:20px 0;padding:18px;background:#f1f7f0;border:1px solid #d1e2d7;border-radius:13px;overflow-wrap:anywhere;scroll-margin-top:120px}
+.membership-box h3{margin:0 0 9px}.membership-box .field{margin:12px 0}.membership-box .actions{margin-top:14px}.membership-box .notice{margin:10px 0}
+.growth-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:16px 0}
+.growth-metrics:not([hidden])>.growth-metric{padding:15px;border:1px solid var(--edge);border-radius:12px;background:#f8fbf8}
+.growth-metric strong{display:block;font-size:1.6rem;color:var(--teal-dark);line-height:1.2}.growth-metric span{font-size:.8rem;color:var(--muted);font-weight:650}
+#membership-draft{width:100%;font:inherit;line-height:1.5;padding:12px;border:1px solid #b9cac6;border-radius:8px;resize:vertical;margin-top:8px}
+#membership-roster caption{text-align:left;padding:8px 0}.membership-box .actions>*{max-width:100%}
+@media(max-width:720px){.membership-box{padding:13px}.growth-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.growth-metric{overflow-wrap:anywhere}.membership-box .actions{display:grid;grid-template-columns:1fr}}
