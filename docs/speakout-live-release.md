@@ -17,3 +17,6 @@ The proposed public launch is Friday, 1 January 2027, 7 PM WAT. Everyday-life, h
 - CI: existing Node tests and Firestore emulator suite plus `tests/live-rules.emulator.test.mjs`. Do not merge until CI completes, rules compile and regression suites pass.
 - Hosted acceptance with synthetic accounts: public browse/no sign-in, verified sign-in/request, cross-account access denied, admin roster, confirmation/withdrawal, private join link, replay, completion/attendance certificate, public verification no list, revocation.
 - The platform does not host a video server, create provider links, send email automatically, automatically record attendance, enforce a seat capacity transactionally, or certify clinical/professional competence. These are intentionally manual, free-tier-first operations.
+
+## Multi-platform broadcast extension
+See [free broadcast operations](speakout-live-broadcast.md). The Host Studio accepts an optional public X Spaces URL in addition to existing Meet and YouTube links. Deploy updated Firestore rules before updated Hosting/site code, then verify legacy events, private Meet access, public Space visibility and external device routing. This is a provider-link and operator-workflow integration, not a server-side simulcast. Do not publish untested links or claim the providers are connected until a live rehearsal passes.

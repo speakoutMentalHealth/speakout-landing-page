@@ -125,6 +125,11 @@ export function allowedVideoURL(value,kind){
  if(!value)return '';
  try{const u=new URL(value); if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
  if(kind==='meet')return u.origin==='https://meet.google.com'&&/^\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(u.pathname)?u.origin+u.pathname:'';
+ if(kind==='spaces'){
+   const m=/^\/i\/spaces\/([A-Za-z0-9]{8,40})\/?$/.exec(u.pathname);
+   return ['https://x.com','https://www.x.com','https://twitter.com','https://www.twitter.com'].includes(u.origin)&&m?'https://x.com/i/spaces/'+m[1]:'';
+ }
+ if(kind!=='youtube')return '';
  if(['https://www.youtube.com','https://youtube.com','https://youtu.be'].includes(u.origin)){
    const id=u.hostname==='youtu.be'?u.pathname.slice(1):u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.startsWith('/live/')?u.pathname.slice(6):'';
    if(/^[A-Za-z0-9_-]{11}$/.test(id||''))return 'https://www.youtube.com/watch?v='+id;

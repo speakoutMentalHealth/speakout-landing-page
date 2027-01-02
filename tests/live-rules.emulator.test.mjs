@@ -17,6 +17,15 @@ test('published event can be read, private registrations and verified attendance
  const future=Date.now()+3600000; const conf={title:'Example event',track:'Education',host:'Host',state:'open',startAt:Timestamp.fromMillis(future),endAt:Timestamp.fromMillis(future+3600000),watchUrl:'',replayUrl:'',updatedAt:serverTimestamp()};
  await assertFails(setDoc(doc(a,base),conf));
  await assertSucceeds(setDoc(doc(admin,base),conf));
+ const spacesUrl='https://x.com/i/spaces/1ZkKzYwVJjvJv';
+ await assertFails(updateDoc(doc(a,base),{spacesUrl,updatedAt:serverTimestamp()}));
+ for(const bad of ['https://x.com.evil.test/i/spaces/1ZkKzYwVJjvJv','https://x.com/i/spaces/short','http://x.com/i/spaces/1ZkKzYwVJjvJv','https://x.com/i/spaces/1ZkKzYwVJjvJv?s=20',123]){
+  await assertFails(updateDoc(doc(admin,base),{spacesUrl:bad,updatedAt:serverTimestamp()}));
+ }
+ await assertSucceeds(updateDoc(doc(admin,base),{spacesUrl,updatedAt:serverTimestamp()}));
+ const withSpace=await assertSucceeds(getDoc(doc(publicDb,base)));
+ if(withSpace.data().spacesUrl!==spacesUrl)throw new Error('Public X URL not saved');
+ await assertSucceeds(setDoc(doc(admin,base),conf)); // legacy/blank-space data still valid
  await assertSucceeds(setDoc(doc(admin,base+'/private/meeting'),{meetUrl:'https://meet.google.com/abc-defg-hij'}));
  await assertSucceeds(getDoc(doc(publicDb,base)));await assertFails(getDocs(collection(publicDb,'liveEvents')));
  await assertFails(getDoc(doc(publicDb,base+'/private/meeting')));

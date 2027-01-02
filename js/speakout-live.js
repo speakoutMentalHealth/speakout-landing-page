@@ -47,7 +47,7 @@ $('clear').onclick=()=>{for(const id of ['query','month','track'])$(id).value=''
 $('more').onclick=()=>{visible+=8;refreshCards();};
 window.addEventListener('popstate',()=>{selected=getSession(new URLSearchParams(location.search).get('event'))||sessions[0];refreshCards();void refresh();});
 renderSelection();refreshCards();
-function resetPrivate(){registration=null;event=null;for(const id of ['register','registered','certificate','cancel','verification-help'])$(id).hidden=true;$('name').value='';$('adult').checked=false;$('cert-consent').checked=false;for(const id of ['account-email','registered-message','cert-name','cert-title','cert-code','cert-date'])$(id).textContent='';for(const id of ['meet','watch','replay'])link(id,'');}
+function resetPrivate(){registration=null;event=null;for(const id of ['register','registered','certificate','cancel','verification-help'])$(id).hidden=true;$('name').value='';$('adult').checked=false;$('cert-consent').checked=false;for(const id of ['account-email','registered-message','cert-name','cert-title','cert-code','cert-date'])$(id).textContent='';for(const id of ['meet','watch','replay','spaces'])link(id,'');}
 async function refresh(){
  const token=++generation,s=selected,u=user;resetPrivate();
  renderSelection();eventState('Checking availability');
@@ -59,7 +59,7 @@ async function refresh(){
  const available=d.state==='open'&&now<start;
  const message=d.state==='cancelled'?'This webinar has been cancelled.':d.state==='completed'?'The webinar has ended. Approved replay and certificates will appear when available.':available?'Registration is open. Request a free place.':'Registration is closed. Check the viewing options below.';
  eventState(d.state==='cancelled'?'Cancelled':d.state==='completed'?'Session ended':available?'Registration open':'Registration closed',available?'Request a free place':d.state==='completed'?'Replay & certificate':'Registration & joining',available?'open':'closed');
- status(message);link('watch',['open','closed'].includes(d.state)&&now<end?allowedVideoURL(d.watchUrl,'youtube'):'');link('replay',d.state==='completed'?allowedVideoURL(d.replayUrl,'youtube'):'');
+ status(message);link('watch',['open','closed'].includes(d.state)&&now<end?allowedVideoURL(d.watchUrl,'youtube'):'');link('spaces',['open','closed'].includes(d.state)&&now<end?allowedVideoURL(d.spacesUrl,'spaces'):'');link('replay',d.state==='completed'?allowedVideoURL(d.replayUrl,'youtube'):'');
  if(u){const rs=await getDoc(regRef(s.id,u.uid));if(token!==generation)return;registration=rs.exists()?rs.data():null;}
  if(registration){
   const r=registration;$('registered').hidden=false;if(['open','closed'].includes(d.state)&&now<end){const label=r.status==='confirmed'?'Seat confirmed':r.status==='requested'?'Request submitted':r.status==='declined'?'Request not confirmed':'Attendance recorded';eventState(label,'Open your registration',r.status==='confirmed'?'confirmed':'draft');}$('registered-message').textContent=({requested:'Request received. A Google Meet seat is not yet confirmed. Return here for the host’s decision.',confirmed:'Your Meet seat is confirmed. The join link appears here when the host provides it.',attended:'Attendance verified by the host.',declined:'Your request was not confirmed. Public viewing may still be available.'})[r.status]||'Registration recorded.';

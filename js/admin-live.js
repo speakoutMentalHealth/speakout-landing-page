@@ -18,6 +18,10 @@ function updateSetup(){
   const q=new URLSearchParams({action:'TEMPLATE',text:title,dates:fmt(start)+'/'+fmt(new Date(start.getTime()+3600000)),ctz:'Africa/Lagos',details:'SpeakOut Live. Add Google Meet video conferencing using the authorised host account. Public event: '+url});
   $('create-meet').href='https://calendar.google.com/calendar/render?'+q.toString();
  }else $('create-meet').href='https://calendar.google.com/calendar/';
+ for(const [target,input,kind] of [['launch-meet','meet','meet'],['launch-watch','watch','youtube'],['launch-spaces','spaces','spaces']]){
+  const url=actor&&loaded?allowedVideoURL($(input).value.trim(),kind):'';
+  $(target).hidden=!url;if(url)$(target).href=url;else $(target).removeAttribute('href');
+ }
  const hasLink=!!(allowedVideoURL($('meet').value.trim(),'meet')||allowedVideoURL($('watch').value.trim(),'youtube'));
  const future=Number.isFinite(start.getTime())&&start.getTime()>Date.now()&&$('start').value.startsWith('2027-');
  const ready=!!(actor&&loaded&&!busy&&hasLink&&future&&$('ready').checked&&$('title').value.trim()&&$('host').value.trim());
@@ -26,15 +30,15 @@ function updateSetup(){
 }
 function refs(id=selection.id){return [doc(db,'liveEvents',id),doc(db,'liveEvents',id,'private','meeting')];}
 function clearRoster(){records=[];last=null;$('rows').replaceChildren();$('roster-status').textContent='';$('next').hidden=true;$('csv').disabled=true;}
-function lock(){actor=null;generation++;loaded=false;$('workspace').hidden=true;clearRoster();for(const id of ['title','host','start','watch','meet','replay'])$(id).value='';showSavedState(null);updateSetup();}
+function lock(){actor=null;generation++;loaded=false;$('workspace').hidden=true;clearRoster();for(const id of ['title','host','start','watch','meet','replay','spaces'])$(id).value='';showSavedState(null);updateSetup();}
 function localWAT(value){return new Date(new Date(value).getTime()+3600000).toISOString().slice(0,16);}
 for(const s of sessions)$('session').append(new Option(dateLabel(s.start)+' — '+s.title,s.id));
 $('session').value=selection.id;
 async function loadSession(){
  const gen=++generation,s=selection;loaded=false;$('save').disabled=true;clearRoster();showSavedState(null);
- $('title').value=s.title;$('host').value='Jerry Offorka';$('event-track').value=s.track;$('start').value=localWAT(s.start);$('state').value='draft';$('ready').checked=false;for(const id of ['watch','meet','replay'])$(id).value='';$('copy-status').textContent='';updateSetup();
+ $('title').value=s.title;$('host').value='Jerry Offorka';$('event-track').value=s.track;$('start').value=localWAT(s.start);$('state').value='draft';$('ready').checked=false;for(const id of ['watch','meet','replay','spaces'])$(id).value='';$('copy-status').textContent='';updateSetup();
  try{const [event,meeting]=await Promise.all(refs(s.id).map(p=>getDoc(p)));if(gen!==generation)return;
- if(event.exists()){const d=event.data();$('title').value=d.title;$('host').value=d.host;$('event-track').value=d.track;$('start').value=localWAT(d.startAt.toDate());$('state').value=d.state;$('watch').value=d.watchUrl;$('replay').value=d.replayUrl;}
+ if(event.exists()){const d=event.data();$('title').value=d.title;$('host').value=d.host;$('event-track').value=d.track;$('start').value=localWAT(d.startAt.toDate());$('state').value=d.state;$('watch').value=d.watchUrl;$('replay').value=d.replayUrl;$('spaces').value=d.spacesUrl||'';}
  if(meeting.exists())$('meet').value=meeting.data().meetUrl;loaded=true;$('save').disabled=false;showSavedState(event.exists()?event.data().state:null);updateSetup();
  status('Session loaded. '+(event.exists()?'Review and update its current settings.':'No public session has been published.'));
  }catch{if(gen===generation)status('Could not read session configuration. Do not overwrite unknown data. Retry by selecting the session again.',true);}
@@ -47,16 +51,16 @@ requireRoles(['admin','super_admin'],async (u,profile)=>{
  actor=u;$('workspace').hidden=false;await loadSession();
 });
 $('session').onchange=()=>{selection=getSession($('session').value);if(actor)void loadSession();};
-for(const id of ['title','host','start','meet','watch','ready','state'])$(id).addEventListener(['ready','state'].includes(id)?'change':'input',updateSetup);
+for(const id of ['title','host','start','meet','watch','spaces','ready','state'])$(id).addEventListener(['ready','state'].includes(id)?'change':'input',updateSetup);
 $('publish').onsubmit=async e=>{e.preventDefault();if(!actor||busy||!loaded)return;
  const s=selection,input=$('start').value,state=e.submitter?.id==='open-registration'?'open':$('state').value,title=$('title').value.trim(),host=$('host').value.trim(),start=new Date(input+'+01:00');
- const watch=allowedVideoURL($('watch').value.trim(),'youtube'),meet=allowedVideoURL($('meet').value.trim(),'meet'),replay=allowedVideoURL($('replay').value.trim(),'youtube');
+ const watch=allowedVideoURL($('watch').value.trim(),'youtube'),meet=allowedVideoURL($('meet').value.trim(),'meet'),replay=allowedVideoURL($('replay').value.trim(),'youtube'),spaces=allowedVideoURL($('spaces').value.trim(),'spaces');
  if(!title||!host||!Number.isFinite(start.getTime())||!input.startsWith('2027-'))return status('Enter the title, host and a valid 2027 time.',true);
- if([['watch',watch],['meet',meet],['replay',replay]].some(([id,value])=>$(id).value.trim()&&!value))return status('Enter valid Google Meet or YouTube video links. No other URL is accepted.',true);
+ if([['watch',watch],['meet',meet],['replay',replay],['spaces',spaces]].some(([id,value])=>$(id).value.trim()&&!value))return status('Enter valid Google Meet, YouTube or X Spaces links in their respective fields.',true);
  if(state==='open'&&(!$('ready').checked||start.getTime()<=Date.now()||(!meet&&!watch)))return status('Before opening registration, confirm arrangements, a future start time, and at least one genuine meeting or viewing link.',true);
  if(state==='completed'&&Date.now()<start.getTime()+3600000)return status('Cannot mark the session completed before its scheduled end.',true);
  busy=true;$('save').disabled=true;updateSetup();
- try{const batch=writeBatch(db),[eventRef,meetRef]=refs(s.id);batch.set(eventRef,{title,host,track:$('event-track').value,state,startAt:Timestamp.fromDate(start),endAt:Timestamp.fromMillis(start.getTime()+3600000),watchUrl:watch,replayUrl:replay,updatedAt:serverTimestamp()});batch.set(meetRef,{meetUrl:meet});await batch.commit();if(s===selection){$('state').value=state;showSavedState(state);status(state==='open'?'Registration is open. Preview the public event, then share the public invitation link.':'Session settings saved. Public availability reflects the selected state.');$('ready').checked=false;}}
+ try{const batch=writeBatch(db),[eventRef,meetRef]=refs(s.id);batch.set(eventRef,{title,host,track:$('event-track').value,state,startAt:Timestamp.fromDate(start),endAt:Timestamp.fromMillis(start.getTime()+3600000),watchUrl:watch,replayUrl:replay,...(spaces?{spacesUrl:spaces}:{}),updatedAt:serverTimestamp()});batch.set(meetRef,{meetUrl:meet});await batch.commit();if(s===selection){$('state').value=state;showSavedState(state);status(state==='open'?'Registration is open. Preview the public event, then share the public invitation link.':'Session settings saved. Public availability reflects the selected state.');$('ready').checked=false;}}
  catch{if(s===selection)status('Settings were not confirmed. Check permissions and connectivity; reload before retrying.',true);}finally{busy=false;$('save').disabled=!loaded;updateSetup();}
 };
 function button(label,click){const b=node('button',label,'button secondary');b.type='button';b.onclick=click;return b;}
