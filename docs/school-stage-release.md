@@ -14,7 +14,7 @@ Separate from national progression and Hall of Fame development.
 - [ ] Verify invigilator, ICT devices, two attempts, accommodations, reconnect and submission.
 - [ ] Verify grading, results, appeals and release.
 - [ ] Obtain school approval of actual sitting schedule.
-February 2027 is a planning window, not automatic admission. Public preparation can be accessed without an account. Do not publish real question banks or student records in GitHub.
+The revised 2027 Keffi school-stage calendar is provisional: January preparation; 8–26 February school awareness, registration and practice; 1–12 March flexible preparation/mocks around Ramadan and Eid; 15–19 March supervised examination window; 22–24 March target for verified results and qualification review. Confirm local school calendars, school/centre approval and supervised sittings before publishing firm dates. Results and advancement may occur only once appeals close and reviews are complete; if the target conflicts with the approved appeal deadline, release later. This is a planning window, not automatic admission. Public preparation can be accessed without an account. Do not publish real question banks or student records in GitHub.
 
 ## Rolling delivery strategy
 Approved direction: complete and verify the school level first. Release onboarding as soon as its independent gate passes, then complete the school examination gate. Prioritize school-level delivery over higher-level implementation. Once the school level is complete, develop and verify LGA while school participants prepare and compete; repeat for state, regional and national levels. Each successor must be ready before its participants advance. Foundation remains school-only. Higher-level work must not block school release.

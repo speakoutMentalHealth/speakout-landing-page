@@ -15,6 +15,9 @@ async function run() {
       if(path.endsWith(".html") || path.endsWith(".css")) {
         return route.fulfill({contentType:path.endsWith(".html")?"text/html":"text/css",body:await readFile(resolve("."+path),"utf8")});
       }
+      if (["/js/connected-campus-polish.js","/js/talent-season-countdown.js"].includes(path)) {
+        return route.fulfill({contentType:"text/javascript",body:await readFile(resolve("."+path),"utf8")});
+      }
       return route.abort();
     });
     for (const path of ["community.html","school-without-walls.html","community-school-partners.html"]) {
@@ -32,14 +35,48 @@ async function run() {
       assert.deepEqual(await pathway.locator("ol li strong").allTextContents(),["School","Local government (LGA)","State","Regional","National grand finale"]);
       assert.match(await pathway.textContent(),/top two eligible candidates per entered category/);
       assert.match(await pathway.textContent(),/Later rounds.*require programme approval/);
+      const calendar=publicPath.locator("#pilot-calendar");
+      assert.equal(await calendar.getAttribute("open"),null);
+      assert.match(await publicPath.locator(".talent-hero").textContent(),/15–19 March 2027.*provisional/);
+      await calendar.locator("summary").click();
+      for (const expected of ["8–26 February","1–12 March","15–19 March","22–24 March","appeals close"]) {
+        assert.ok((await calendar.textContent()).includes(expected),expected);
+      }
+      assert.ok(await calendar.getByText(/not confirmed sittings/).isVisible());
+      assert.ok(await calendar.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await calendar.locator("summary").click();
       assert.equal(await pathway.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
       for(const width of [390,768,320]){
         await publicPath.setViewportSize({width,height:844});
         assert.equal(await pathway.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
       }
     }
+    await publicPath.goto(origin+"/talent-school-start.html#pilot-calendar");
+    await publicPath.locator("#pilot-calendar[open]").waitFor();
+    assert.ok(await publicPath.getByText(/not confirmed sittings/).isVisible());
+    // The public planning display must never behave like approved programme dates.
+    // Test exact WAT boundaries and a selected synthetic stage, without any API.
+    for (const [now,title,hidden] of [
+      ["2027-03-14T23:59:59+01:00","Provisional school-stage calendar",false],
+      ["2027-03-15T00:00:00+01:00","Proposed school-stage examination window",false],
+      ["2027-03-19T23:59:59+01:00","Proposed school-stage examination window",false],
+      ["2027-03-20T00:00:00+01:00","Proposed school-stage dates elapsed",true]
+    ]) {
+      await publicPath.clock.setFixedTime(new Date(now));
+      await publicPath.goto(origin+"/talent.html");
+      await publicPath.getByRole("heading",{name:title,exact:true}).waitFor();
+      assert.equal(await publicPath.locator("#season-countdown").isHidden(),hidden);
+      assert.match(await publicPath.locator("#season-note").textContent(),/planning only.*does not authorize exams/);
+    }
+    await publicPath.evaluate(()=>document.dispatchEvent(new CustomEvent("talent:programme-schedule",{detail:{opensAt:Date.parse("2027-04-01T00:00:00+01:00"),closesAt:Date.parse("2027-04-02T00:00:00+01:00"),status:"draft"}})));
+    await publicPath.getByRole("heading",{name:"Selected programme schedule",exact:true}).waitFor();
+    assert.match(await publicPath.locator("#season-dates").textContent(),/Selected programme:.*Status: draft/);
+    assert.match(await publicPath.locator("#season-note").textContent(),/Dates alone do not authorize exams/);
+    await publicPath.evaluate(()=>document.dispatchEvent(new CustomEvent("talent:programme-schedule",{detail:null})));
+    await publicPath.getByRole("heading",{name:"Proposed school-stage dates elapsed",exact:true}).waitFor();
+    assert.equal(await publicPath.locator("#season-dates time").count(),2);
     await publicPath.close();
-    console.log("PASS public competition links, five-round pathway, qualification status and responsive layout.");
+    console.log("PASS public competition links, provisional WAT calendar, school qualification safeguards and responsive layout.");
     const page = await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
     const registration = await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
     await registration.route("**/*",route=>route.abort());
@@ -283,6 +320,7 @@ async function run() {
     await dock.getByRole("link",{name:"Talent",exact:true}).click();
     await page.waitForURL("**/pages/student-talent.html");
     assert.equal(await dock.locator("[aria-current=page]").textContent(),"Talent");
+    assert.match(await page.locator(".sa-talent-feature").textContent(),/Proposed 15–19 March 2027.*March is provisional/);
     assert.equal(await page.locator("[data-plan]").count(),0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     for(const href of ["../talent-study.html","../talent-school-start.html","../talent.html","../exams.html","../hall-of-fame.html"]){
@@ -340,6 +378,9 @@ async function run() {
 
 
     await page.goto(origin + "/talent.html");
+    assert.match(await page.locator("#season-dates").textContent(),/15–19 March 2027.*subject to school and programme approval/);
+    assert.equal(await page.locator("#season-dates").getAttribute("data-planning-closes"),"2027-03-20T00:00:00+01:00");
+    assert.match(await page.locator("#season-note").textContent(),/does not authorize exams/);
     await page.getByLabel("Edition identifier").fill("synthetic");
     await page.getByLabel("Stage identifier").fill("round");
     await page.getByRole("button",{name:"Open programme workspace"}).click();
@@ -387,6 +428,7 @@ async function run() {
     console.log("PASS automatic school programme discovery, study links, three-month defaults and admin school/invigilator selection.");
 
     newWorkspace = true;
+    await page.clock.setFixedTime(new Date("2027-01-02T12:00:00+01:00"));
     await page.reload();
     await page.getByLabel("Edition identifier").fill("new-edition");
     await page.getByLabel("Stage identifier").fill("new-stage");
@@ -397,6 +439,11 @@ async function run() {
     await page.getByLabel("Edition reference").fill("draft-setup");
     await page.getByRole("button",{name:"Save draft edition"}).click();
     await page.getByLabel("Programme title",{exact:true}).fill("New school qualifier");
+    await page.getByRole("button",{name:"Fill proposed 15–19 March 2027 dates",exact:true}).click();
+    assert.equal(await page.getByLabel("Opens in WAT").inputValue(),"2027-03-15T00:00");
+    assert.equal(await page.getByLabel("Closes in WAT").inputValue(),"2027-03-20T00:00");
+    assert.equal(await page.getByLabel("Appeals close in WAT").inputValue(),"");
+    assert.equal(savedStage,null);
     await page.getByLabel("Opens in WAT").fill("2030-01-31T09:00");
     assert.equal(await page.getByLabel("Closes in WAT").inputValue(),"2030-04-30T09:00");
     assert.equal(await page.getByLabel("Appeals close in WAT").inputValue(),"2030-05-14T09:00");

@@ -415,15 +415,16 @@ function stageSetup(panel,stage,fresh) {
     appeals.max = addDays(end.value,30);
     if (!appeals.value || appeals.value < appeals.min || appeals.value > appeals.max) appeals.value = addDays(end.value,14);
   }
-  if (fresh && Date.now() < Date.parse("2027-02-01T00:00:00+01:00")) {
-    const preset = node("button","Use February 2027 Keffi pilot dates",{type:"button",class:"secondary"});
+  if (fresh && Date.now() < Date.parse("2027-03-15T00:00:00+01:00")) {
+    const preset = node("button","Fill proposed 15–19 March 2027 dates",{type:"button",class:"secondary"});
     preset.addEventListener("click",() => {
-      start.value = "2027-02-01T00:00";
-      end.value = "2027-03-01T00:00";
+      start.value = "2027-03-15T00:00";
+      end.value = "2027-03-20T00:00";
       for (const field of [start,end,appeals]) field.setCustomValidity("");
       setAppeals();
+      appeals.value = "";
     });
-    form.append(preset,node("p","Pilot preset fills dates only. Review the appeal deadline, consent, rules and qualifying score before saving."));
+    form.append(preset,node("p","Provisional Keffi planning dates only, not an approved sitting. Closing at midnight on 20 March includes all of 19 March. Verify school calendars, centre and supervisor approval, then enter an agreed appeals deadline, consent, rules and qualifying score before saving."));
   }
   end.addEventListener("change",setAppeals);
   if (end.value) setAppeals();
