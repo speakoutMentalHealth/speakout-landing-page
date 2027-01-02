@@ -16,6 +16,18 @@ on:
       - 'pages/contact.html'
       - 'community-sw.js'
       - 'tests/community-public-readability-browser.mjs'
+      - 'tests/connected-campus-polish-browser.mjs'
+      - 'css/pages/connected-campus-polish.css'
+      - 'js/connected-campus-polish.js'
+      - 'virtual-labs.html'
+      - 'education-departments.html'
+      - 'education-pathways.html'
+      - 'education-vision.html'
+      - 'guided-study-studio.html'
+      - 'community-learning-centre.html'
+      - 'used-books-sharing.html'
+      - 'learning-hub.html'
+      - 'talent-school-start.html'
       - 'tests/community-public-accessibility-browser.mjs'
       - 'js/account-controls.js'
       - 'css/account-controls.css'
@@ -115,6 +127,7 @@ jobs:
           done
           node tests/independent-navigation-browser.mjs
           node tests/community-ui-browser.mjs
+          node tests/connected-campus-polish-browser.mjs
           node tests/community-public-readability-browser.mjs
           node tests/community-public-accessibility-browser.mjs
           node tests/tv-first-load-browser.mjs
