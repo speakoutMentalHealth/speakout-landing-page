@@ -47,7 +47,7 @@ function cardSummary(target,data){
  const grid=node("div",undefined,"ss-grid");
  for(const [label,count] of [["Lessons",data.lessons],["Assignments",data.assignments]]){
   const box=node("article",undefined,"ss-card"),p=node("progress");p.max=Math.max(1,count.total);p.value=count.verified;p.setAttribute("aria-label",label+" verified");
-  add(box,node("h3",label),node("p",count.verified+" of "+count.total+" verified"),p,node("p",count.reported+" learner-reported","ss-note"));grid.append(box);
+  add(box,node("h3",label),node("p",count.verified+" of "+count.total+" verified"),p,node("p",data.academicMode==="independent-automation-v1"?"Server-marked checkpoint credit":count.reported+" learner-reported","ss-note"));grid.append(box);
  }
  const timeline=node("div",undefined,"ss-term-track");
  for(let i=1;i<=3;i++){const term=node("div",undefined,"ss-term");term.dataset.state=data.graduated||i<data.term?"completed":i===data.term?"current":"locked";term.append(node("strong","Term "+i),node("span",data.graduated?"Completed":i<data.term?"Revision":i===data.term?"Current":"Locked"));timeline.append(term);}
@@ -56,10 +56,10 @@ function cardSummary(target,data){
 async function studentWorkspace(){
  const reply=await api("school-status");workspace.replaceChildren();
  const app=reply.application,appCard=node("article",undefined,"ss-card ss-placement ss-placement-card");
- const approved=app?.status==="admitted";
+ const approved=["admitted","placed"].includes(app?.status);
  const top=node("div",undefined,"ss-placement-head");
  top.append(node("div",approved?"Class admission confirmed":app&&["requested","placement-review"].includes(app.status)?"Awaiting approval":"Choose your starting class","ss-eyebrow"),node("h3",app?title(app.grade):"No current placement request."));
- if(app)top.append(node("span",approved?"Admitted · Term 1":statusLabel(app.status),"ss-state "+(approved?"ss-state-approved":"")));
+ if(app)top.append(node("span",approved?(app.status==="placed"?"Placement verified":"Admitted · Term 1"):statusLabel(app.status),"ss-state "+(approved?"ss-state-approved":"")));
  appCard.append(top);
  if(!app||["withdrawn","closed"].includes(app.status)){
   if(!reply.academic)form(appCard,"Request a starting class","Choose the level that fits your learning needs, regardless of your age. Your chosen class becomes your starting point after approval.",[["Requested class","grade","select",[["","Choose your class"],...grades.map(g=>[g,title(g)])],schoolGradeFromSearch(location.search)],["Age band","ageBand","select",[["","Select your age band"],["adult","18 years or older"],["minor","Under 18"],["unspecified","Discuss privately with an administrator"]]]],"Submit placement request",async d=>{const requestId=crypto.randomUUID();await api("admission-request",{grade:d.grade,ageBand:d.ageBand,requestId});await studentWorkspace();status.textContent="Placement request received. It has not enrolled you or unlocked assessment credit.";});
@@ -77,6 +77,12 @@ async function studentWorkspace(){
    for(const c of reply.classes.filter(c=>c.grade.startsWith(group+"-"))){const row=node("div",undefined,"ss-grade ss-grade-"+c.state);row.append(node("strong",title(c.grade)),node("small",c.state==="admitted"?"Your class":c.state==="revision-pending"?"Revision pending":"Locked"));groupCard.append(row);}
    grid.append(groupCard);
   }path.append(grid);workspace.append(path);
+ }
+ if(reply.officialProgressionAvailable&&reply.academic?.academicMode==="independent-automation-v1"){
+  const g=generation,uid=user?.uid,automated=await api("auto-status");
+  if(automated.enabled){const {mountAutomatedAcademics}=await import("./digital-school-assessments.js?v=20270101-1");if(!active(g,uid))return;mountAutomatedAcademics(workspace,automated,{api,work,status,onRefresh:studentWorkspace});}
+  else workspace.append(node("p","Automated assessments are currently unavailable. Your verified academic record is preserved.","ss-note"));
+  workspace.append(link("Community Library · independent reading","library-welcome.html"));return;
  }
  const academic=node("section",undefined,"ss-card ss-academic-card");academic.append(node("h3","Academic record"));
  cardSummary(academic,reply.academic);workspace.append(academic);
@@ -146,8 +152,9 @@ async function recordLookup(host,role){
  form(host,role==="parent"?"Linked learner":"Learner record",role==="parent"?"Enter the identifier of a learner whose link has been verified by their school.":"Retrieve an exact learner within your authorised school or central scope.",[["Learner account identifier","studentId"]],"View record",async d=>{
   const record=await api("school-record",d);const target=node("section",undefined,"ss-card");
   target.append(node("p",record.application?title(record.application.grade)+" · "+statusLabel(record.application.status):"No class placement request."));cardSummary(target,record.academic);
-  if(record.officialProgressionAvailable&&record.academic){const first=grades.indexOf(record.academic.initialGrade),last=grades.indexOf(record.academic.grade),owner=user.uid,epoch=generation;if(first>=0&&last>=first)mountAcademicRecords(target,{request:api,studentId:d.studentId,grades:grades.slice(first,last+1),currentGrade:record.academic.grade,isCurrent:()=>active(epoch,owner)});}
-  if(record.officialProgressionAvailable&&record.academic){const owner=user.uid,epoch=generation;mountAttendance(target,{request:api,studentId:d.studentId,grade:record.academic.grade,term:record.academic.term,canMark:role==="school_admin"&&!record.academic.graduated,isCurrent:()=>active(epoch,owner)});}
+  if(record.officialProgressionAvailable&&record.academic&&record.academic.academicMode!=="independent-automation-v1"){const first=grades.indexOf(record.academic.initialGrade),last=grades.indexOf(record.academic.grade),owner=user.uid,epoch=generation;if(first>=0&&last>=first)mountAcademicRecords(target,{request:api,studentId:d.studentId,grades:grades.slice(first,last+1),currentGrade:record.academic.grade,isCurrent:()=>active(epoch,owner)});}
+  if(record.officialProgressionAvailable&&record.academic&&record.academic.academicMode!=="independent-automation-v1"){const owner=user.uid,epoch=generation;mountAttendance(target,{request:api,studentId:d.studentId,grade:record.academic.grade,term:record.academic.term,canMark:role==="school_admin"&&!record.academic.graduated,isCurrent:()=>active(epoch,owner)});}
+  if(record.academic?.academicMode==="independent-automation-v1")target.append(node("p","Server-marked independent results are separate from institutional reports and completion statements.","ss-note"));
   const old=host.querySelector("[data-lookup-result]");if(old)old.remove();target.dataset.lookupResult="true";host.append(target);
  });
 }
@@ -155,11 +162,11 @@ const parse=v=>JSON.parse(v);
 function stageOperations(host,role){
  const stage=location.hostname.startsWith("speakout-portal-staging.");
  if(!stage){host.append(node("p","Academic policy approval, supervised placement, assessment review and private content publication are not released for real accounts. Direct class admission is available in the main admin dashboard.","ss-note"));return;}
- const choice=role==="school_admin"?[["staff-submit","Submit reviewed activity evidence"]]:[["operator-policy-propose","Propose pinned curriculum policy"],["operator-policy-approve","Approve curriculum policy"],["operator-place","Verify placement"],["operator-assessment-plan","Bind scheduled approved CBT exams"],["operator-review","Review released assessment evidence"],["operator-revoke","Revoke evidence for correction"],["operator-reassessment-plan","Assign new exam for failed slots"],["private-lesson-propose","Propose private lesson"],["private-lesson-approve","Approve private lesson"]];
+ const choice=role==="school_admin"?[["staff-submit","Submit reviewed activity evidence"]]:[["operator-policy-propose","Propose pinned curriculum policy"],["operator-policy-approve","Approve curriculum policy"],["operator-place","Verify placement"],["operator-assessment-plan","Bind scheduled approved CBT exams"],["operator-review","Review released assessment evidence"],["operator-revoke","Revoke evidence for correction"],["operator-reassessment-plan","Assign new exam for failed slots"],["private-lesson-propose","Propose private lesson"],["private-lesson-approve","Approve private lesson"],["auto-plan-propose","Propose automated term plan"],["auto-plan-approve","Independently approve automated term plan"],["auto-bank-propose","Propose distinct assessment forms"],["auto-bank-approve","Independently approve question bank"],["auto-admit","Approve independent learner automation"],["auto-plan-suspend","Suspend an automated term plan"],["auto-admission-revoke","Revoke automation admission"]];
  const operationForm=node("form",undefined,"ss-form");operationForm.append(node("h3","Verified academic operations"),node("p","Isolated staging operations require an authorised synthetic account. Reviewers remain independent; raw client scores are never accepted.","ss-note"));
  const op=labeled(operationForm,"Operation","action","select",choice),body=labeled(operationForm,"Structured request (reviewed identifiers and fields, JSON)","payload","textarea");body.rows=9;
  const common={grade:"primary-1",version:"2027-reviewed-v1"},term={...common,term:1},learner={...term,studentId:""};
- const templates={"operator-policy-propose":{...common,sourceCommit:"",reviewRef:"",policy:{assessmentMode:"exam",minimumCA:60,minimumSubject:60,minimumOverall:70,minimumExam:60,terms:[]}},"operator-policy-approve":common,"operator-place":{...common,studentId:"",schoolId:"",placementRef:"",expiresAt:0},"operator-assessment-plan":{...term,schoolId:"",plan:{subjects:{},termExamId:""}},"staff-submit":{...learner,submissionId:"",completedLessons:[],submittedAssignments:[],attestationRef:""},"operator-review":{...learner,submissionId:"",reviewId:"",decision:"approved"},"operator-revoke":{...learner,reviewId:""},"operator-reassessment-plan":{...learner,reviewId:"",replacements:{}},"private-lesson-propose":{...term,lessonId:"",sourceCommit:"",reviewRef:"",body:{title:"",sections:[]}},"private-lesson-approve":{...term,lessonId:""}};
+ const templates={"operator-policy-propose":{...common,sourceCommit:"",reviewRef:"",policy:{assessmentMode:"exam",minimumCA:60,minimumSubject:60,minimumOverall:70,minimumExam:60,terms:[]}},"operator-policy-approve":common,"operator-place":{...common,studentId:"",schoolId:"",placementRef:"",expiresAt:0},"operator-assessment-plan":{...term,schoolId:"",plan:{subjects:{},termExamId:""}},"staff-submit":{...learner,submissionId:"",completedLessons:[],submittedAssignments:[],attestationRef:""},"operator-review":{...learner,submissionId:"",reviewId:"",decision:"approved"},"operator-revoke":{...learner,reviewId:""},"operator-reassessment-plan":{...learner,reviewId:"",replacements:{}},"private-lesson-propose":{...term,lessonId:"",sourceCommit:"",reviewRef:"",body:{title:"",sections:[]}},"private-lesson-approve":{...term,lessonId:""},"auto-plan-propose":{...term,reviewRef:""},"auto-plan-approve":term,"auto-bank-propose":{...term,slot:"lesson:REVIEWED_ID",reviewRef:"",bank:{durationMinutes:15,forms:[]}},"auto-bank-approve":{...term,slot:"lesson:REVIEWED_ID"},"auto-admit":{studentId:"",reviewRef:""},"auto-plan-suspend":{...term,reviewRef:""},"auto-admission-revoke":{studentId:"",reviewRef:""}};
  const update=()=>{body.value=JSON.stringify(templates[op.value],null,2);};op.addEventListener("change",update);update();
  const submit=node("button","Submit for verification","ss-primary");submit.type="submit";operationForm.append(submit);operationForm.addEventListener("submit",event=>{event.preventDefault();void work(async()=>{const result=await api(op.value,parse(body.value));status.textContent="Confirmed: "+statusLabel(result.status);},submit);});host.append(operationForm);
 }

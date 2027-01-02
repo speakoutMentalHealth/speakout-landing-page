@@ -1,0 +1,48 @@
+name: Digital School automated assessments (hermetic)
+on:
+  pull_request:
+    paths:
+      - 'js/digital-school-assessments.js'
+      - 'js/structured-school.js'
+      - 'css/pages/digital-school-assessments.css'
+      - 'workers/platform-api/src/community-automated-academics.js'
+      - 'tests/automated-academics-mobile-browser.mjs'
+      - 'tests/phase-community-automated-academics.test.mjs'
+      - 'tests/automated-academics-*.mjs'
+      - 'tests/automated-school-journey-browser.mjs'
+      - 'workers/platform-api/src/community-progression.js'
+      - 'workers/platform-api/src/community-structured-school.js'
+      - 'workers/platform-api/src/community-academic-records.js'
+      - '.github/workflows/automated-academics-mobile.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/phase-community-automated-academics.test.mjs tests/phase-community-progression.test.mjs tests/phase-community-progression-operator.test.mjs tests/phase-structured-school.test.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: node tests/automated-academics-mobile-browser.mjs
+      - name: Actual isolated mobile learner journey and demo capture
+        env:
+          SCHOOL_CAPTURE_DIR: artifacts/automated-school-mobile
+        run: node tests/automated-school-journey-browser.mjs
+      - name: Preserve accepted mobile screens for demo production
+        uses: actions/upload-artifact@v4
+        with:
+          name: automated-school-mobile-captures
+          path: artifacts/automated-school-mobile
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx --yes firebase-tools@14 emulators:exec --project demo-speakout-rules --only firestore "node --test tests/automated-academics-transactions.emulator.test.mjs"

@@ -5,6 +5,7 @@ import {isApprovedProfile} from "../../../js/profile-approval.js";
 import {buildWellbeingLesson} from "./wellbeing-curriculum.js";
 import {wellbeingMetaById} from "../../../js/wellbeing-strand.js";
 import {academicRecords,RECORD_ACTIONS} from "./community-academic-records.js";
+import {assertAutomationAccess} from "./community-automated-academics.js";
 const root="communityAcademic/v1/";
 const id=v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(v)&&!/^__.*__$/.test(v)&&!["constructor","prototype"].includes(v);
 const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
@@ -38,6 +39,13 @@ async function academicSummary(tx,uid,now,levels,validatePolicy,stage){
  if(!scopeRecord(grant,record,uid,now,levels))return null;
  const policy=validatePolicy(await tx.get(policyPath(record.grade,record.version)),record.grade,record.version);
  const req=policy.terms[record.term-1];
+ if(record.academicMode==="independent-automation-v1"){
+  const key=record.grade+"--"+record.version+"--"+record.term;
+  const [state,plan,admission]=await Promise.all([tx.get(root+"automationStates/"+uid+"/terms/"+key),tx.get(root+"automationPlans/"+key),tx.get(root+"automationAdmissions/"+uid)]);
+  const valid=state?.uid===uid&&state?.grade===record.grade&&state?.version===record.version&&state?.term===record.term&&state?.syntheticOnly===true&&plan?.status==="approved"&&plan.sourceCommit===policy.sourceCommit&&admission?.status==="approved";
+  const counts=(ids,prefix)=>({total:ids.length,reported:0,verified:valid?ids.filter(activity=>typeof state.slots?.[prefix+":"+activity]?.best==="number"&&state.slots[prefix+":"+activity].best>=policy.minimumCA).length:0});
+  return {grade:record.grade,initialGrade:grant.initialGrade,term:record.term,graduated:record.graduated===true,version:record.version,academicMode:record.academicMode,lessons:counts(req.lessons,"lesson"),assignments:counts(req.assignments,"assignment"),reviewStatus:admission?.status||"not-admitted",evidenceStatus:valid?"server-marked":"not-verified"};
+ }
  const [study,evidence,submission]=await Promise.all([tx.get(studyPath(uid,record.grade,record.version,record.term)),tx.get(evidencePath(uid,record.grade,record.version,record.term)),tx.get(submissionPath(uid,record.grade,record.version,record.term))]);
  return {grade:record.grade,initialGrade:grant.initialGrade,term:record.term,graduated:record.graduated===true,version:record.version,lessons:{total:req.lessons.length,reported:safeSet(study?.lessons,req.lessons).length,verified:evidence?.status==="verified"?safeSet(evidence.completedLessons,req.lessons).length:0},assignments:{total:req.assignments.length,reported:safeSet(study?.assignments,req.assignments).length,verified:evidence?.status==="verified"?safeSet(evidence.submittedAssignments,req.assignments).length:0},reviewStatus:submission?.status||"not-submitted",evidenceStatus:evidence?.status||"not-verified"};
 }
@@ -61,7 +69,7 @@ function validateBody(body){
  check(exact(body,["title","sections"])&&typeof body.title==="string"&&body.title.trim().length>0&&body.title.length<=160&&Array.isArray(body.sections)&&body.sections.length>0&&body.sections.length<=16,400,"Approved lesson text required.");
  check(body.sections.every(s=>exact(s,["heading","text"])&&typeof s.heading==="string"&&s.heading.trim().length>0&&s.heading.length<=160&&typeof s.text==="string"&&s.text.trim().length>0&&s.text.length<=4000)&&JSON.stringify(body).length<=32000,400,"Private lesson content exceeds the allowed format.");
 }
-export async function structuredSchool({action,data,user,env,transaction,listApplications,digest,now,levels,validatePolicy,evaluate,stage}){
+export async function structuredSchool({action,data,user,env,transaction,listApplications,digest,normalizeRegistration,now,levels,validatePolicy,evaluate,stage}){
  check(liveProject(env)&&id(user?.uid)&&!user?.supportMode&&!user?.profile?.supportMode&&obj(data),403,"Approved academic account required.");
  const actor=user.uid;
  if(action==="school-queue"){
@@ -210,6 +218,10 @@ export async function structuredSchool({action,data,user,env,transaction,listApp
   check(stage,503,"Official learning is not yet admitted for this account.");
   const [grant,record]=await Promise.all([tx.get(grantPath(actor)),tx.get(enrolPath(actor))]);
   check(scopeRecord(grant,record,actor,now,levels)&&profile.syntheticOnly===true,403,"Current synthetic placement required.");
+  if(record.academicMode==="independent-automation-v1"){
+   check(["private-lesson","revision-plan"].includes(action),409,"Independent automation uses server-marked checkpoints instead of learner-reported credit.");
+   await assertAutomationAccess({tx,uid:actor,env,now,digest,normalizeRegistration,levels});
+  }
   const {grade,term}=data,version=record.version;
   check(levels.includes(grade)&&validTerm(term),400,"Class and term required.");
   const current=grade===record.grade&&term===record.term&&!record.graduated;

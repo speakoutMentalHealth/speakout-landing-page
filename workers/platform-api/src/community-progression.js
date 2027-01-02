@@ -3,6 +3,7 @@
 import {WELLBEING_SUBJECT_ID,wellbeingMeta,wellbeingGradeLabel} from "../../../js/wellbeing-strand.js";
 import {isApprovedProfile} from "../../../js/profile-approval.js";
 import {structuredSchool,STRUCTURED_ACTIONS} from "./community-structured-school.js";
+import {automatedAcademics,AUTOMATION_ACTIONS,assertAutomationAccess} from "./community-automated-academics.js";
 import {progressionOperator} from "./community-progression-operator.js";
 export const LEVELS=Object.freeze([...Array.from({length:3},(_,i)=>"nursery-"+(i+1)),...Array.from({length:6},(_,i)=>"primary-"+(i+1)),...Array.from({length:3},(_,i)=>"jss-"+(i+1)),...Array.from({length:3},(_,i)=>"ss-"+(i+1))]);
 const root="communityAcademic/v1/";
@@ -92,7 +93,8 @@ function publicState(record,grant,ready){
 }
 export async function communityProgressionRoute({path,data,user,env,transaction,digest,normalizeRegistration,listApplications,now=Date.now()}){
  const action=path.slice("/v1/community-progression/".length);
- if(STRUCTURED_ACTIONS.includes(action))return structuredSchool({action,data,user,env,transaction,digest,listApplications,now,levels:LEVELS,validatePolicy,evaluate,stage:enabled(env)});
+ if(AUTOMATION_ACTIONS.has(action))return automatedAcademics({action,data,user,env,transaction,digest,normalizeRegistration,now,levels:LEVELS,validatePolicy});
+ if(STRUCTURED_ACTIONS.includes(action))return structuredSchool({action,data,user,env,transaction,digest,normalizeRegistration,listApplications,now,levels:LEVELS,validatePolicy,evaluate,stage:enabled(env)});
  if(["operator-policy-propose","operator-policy-approve","operator-place","operator-assessment-plan","staff-submit","operator-review","operator-revoke","operator-reassessment-plan"].includes(action)){
   check(enabled(env),503,"Academic progression is not enabled.");
   return progressionOperator({action,data,user,transaction,digest,normalizeRegistration,now,levels:LEVELS,validatePolicy});
@@ -121,10 +123,12 @@ export async function communityProgressionRoute({path,data,user,env,transaction,
   check(record,409,"Complete your approved enrolment first.");
   check(LEVELS.includes(data.grade)&&term(data.term),400,"Invalid class or term.");
   if(action==="access"){
+   if(record.academicMode==="independent-automation-v1")await assertAutomationAccess({tx,uid,env,now,digest,normalizeRegistration,levels:LEVELS});
    check(allowed(record,data.grade,data.term),403,"Complete your current academic requirements to unlock this class or term.");
    return {allowed:true,grade:data.grade,maximumTerm:record.graduated||data.grade!==record.grade?3:record.term,currentTerm:data.grade===record.grade?record.term:1};
   }
-  check(!record.graduated&&record.grade===data.grade&&record.term===data.term,409,"Your academic record has changed. Refresh before continuing.");
+  check(record.academicMode!=="independent-automation-v1",409,"Independent automation advances only from server-marked assessments.");
+ check(!record.graduated&&record.grade===data.grade&&record.term===data.term,409,"Your academic record has changed. Refresh before continuing.");
   const ready=await readiness(tx,record);
   check(ready.passed,409,"Complete the outstanding verified academic requirements first.");
   let next={...record,updatedAt:now};

@@ -115,6 +115,7 @@ export async function progressionOperator({action,data,user,transaction,digest,n
   }
   check(id(data.studentId),400,"Student identifier required.");
   const uid=data.studentId,{grant,record}=await enrolment(tx,uid,grade,version,t,now);
+  check(record.academicMode!=="independent-automation-v1",409,"Use independent automation oversight for this learner; institutional marks cannot be mixed.");
   const schoolId=staff?profile.schoolId:grant.schoolId;
   check(id(schoolId)&&grant.schoolId===schoolId,403,"Assigned institution required.");
   await currentStudent(tx,uid,schoolId,digest,normalizeRegistration,grade);

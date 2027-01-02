@@ -39,6 +39,7 @@ export async function academicRecords({action,data,tx,uid,profile,levels,now,val
  check(profile?.syntheticOnly===true,403,"Approved synthetic learner required.");
  const [grant,record]=await getMany(tx,[root+"progressionGrants/"+uid,root+"progressionEnrollments/"+uid]);
  check(grant?.uid===uid&&grant.active===true&&grant.syntheticOnly===true&&Number.isSafeInteger(grant.expiresAt)&&grant.expiresAt>now&&levels.includes(grant.initialGrade)&&id(grant.version)&&record?.uid===uid&&record.syntheticOnly===true&&record.version===grant.version&&levels.includes(record.grade)&&Number.isInteger(record.term)&&record.term>=1&&record.term<=3&&typeof record.graduated==="boolean"&&(!record.graduated||record.grade==="ss-3"&&record.term===3)&&levels.indexOf(record.grade)>=levels.indexOf(grant.initialGrade),409,"Current verified academic placement required.");
+ check(record.academicMode!=="independent-automation-v1",409,"Independent automated results are kept separate from institutional reports and completion statements.");
  const gradeList=levels.slice(levels.indexOf(grant.initialGrade),levels.indexOf(record.grade)+1);
  const report=action==="school-results";
  if(report)check(gradeList.includes(data.grade),403,"Only classes actually enrolled in may have academic reports.");

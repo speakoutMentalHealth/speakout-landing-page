@@ -60,7 +60,8 @@ export function mountAdminAcademics({root,user,profile,isCurrent,request,listAcc
   if(academic){for(const [key,v] of [["Lessons",academic.lessons],["Assignments",academic.assignments]]){const line=el("p",key+": "+v.verified+" of "+v.total+" verified");const progress=el("progress");progress.max=Math.max(1,v.total);progress.value=v.verified;progress.setAttribute("aria-label",key+" verified");card.append(line,progress);}card.append(el("p","Evidence: "+readable(academic.evidenceStatus)+" · Review: "+readable(academic.reviewStatus)));}
   else card.append(el("p","No verified learning record yet. Admission does not create passing grades, assessment credit or promotion.","aa-note"));
   if(record.classes?.length){const grid=el("div",undefined,"aa-class-grid");for(const c of record.classes){const item=el("div",undefined,"aa-class aa-"+c.state);item.append(el("strong",labelGrade(c.grade)),el("small",c.state==="revision-pending"?"Revision pending":c.state==="admitted"?"Admitted":readable(c.state)));grid.append(item);}card.append(grid);}
-  if(record.officialProgressionAvailable&&academic){
+  if(academic?.academicMode==="independent-automation-v1")card.append(el("p","Independent server-marked results are separate from institutional reports and completion statements."));
+  if(record.officialProgressionAvailable&&academic&&academic.academicMode!=="independent-automation-v1"){
    const grades=[...Array.from({length:3},(_,i)=>"nursery-"+(i+1)),...Array.from({length:6},(_,i)=>"primary-"+(i+1)),...Array.from({length:3},(_,i)=>"jss-"+(i+1)),...Array.from({length:3},(_,i)=>"ss-"+(i+1))];
    const first=grades.indexOf(academic.initialGrade),last=grades.indexOf(academic.grade);
    if(first>=0&&last>=first){mountAcademicRecords(card,{request:api,studentId,grades:grades.slice(first,last+1),currentGrade:academic.grade,isCurrent:()=>valid(e)});mountAttendance(card,{request:api,studentId,grade:academic.grade,term:academic.term,isCurrent:()=>valid(e)});}
