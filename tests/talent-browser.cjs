@@ -23,6 +23,7 @@ async function run() {
         await publicPath.locator('.feature[href="school-without-walls.html"]').click();
         await publicPath.waitForURL("**/school-without-walls.html");
       }
+      if(path==="school-without-walls.html") await publicPath.locator("summary", {hasText:"More learning services"}).click();
       const link=publicPath.getByRole("link",{name:/National Talent Discovery/});
       assert.equal(await link.count(),1);
       await link.click();
