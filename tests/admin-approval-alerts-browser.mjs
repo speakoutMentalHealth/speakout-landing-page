@@ -54,12 +54,13 @@ try{
           return structuredClone(globalThis.alertFixture.preference);
         }
         throw Error("unexpected fixture route");
-      }`);
+      }
+      export const adminApi={};`);
     if(["/js/account-controls.js","/production-ready.js","/portal-ui.js"].includes(url.pathname))return module("");
     return route.continue();
    }
    if(url.hostname==="www.gstatic.com"&&url.pathname.endsWith("firebase-auth.js"))return module('export async function signOut(){};export function onAuthStateChanged(){};');
-   if(url.hostname==="www.gstatic.com"&&url.pathname.endsWith("firebase-firestore.js"))return module('export const collection=()=>({}),query=()=>({}),where=()=>({}),doc=()=>({}),limit=()=>({});export async function getDocs(){return {forEach(){}}};export async function getCountFromServer(){return {data:()=>({count:0})}};export async function getDoc(){return {exists:()=>false}};');
+   if(url.hostname==="www.gstatic.com"&&url.pathname.endsWith("firebase-firestore.js"))return module('export const collection=()=>({}),query=()=>({}),where=()=>({}),doc=()=>({}),limit=()=>({}),startAfter=()=>({});export async function getDocs(){return {forEach(){}}};export async function getDocsFromServer(){return {docs:[],size:0,forEach(){}}};export async function getCountFromServer(){return {data:()=>({count:0})}};export async function getDoc(){return {exists:()=>false}};export async function runTransaction(){return undefined};export const serverTimestamp=()=>({});');
    return route.abort();
   });
   const page=await context.newPage(),errors=[];

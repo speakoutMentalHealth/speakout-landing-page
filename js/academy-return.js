@@ -1,3 +1,4 @@
+import {schoolAccountTarget} from "./digital-school-intent.js";
 import {isApprovedProfile} from "./profile-approval.js";
 import {academyWorkspaceTarget} from "./academy-workspace-policy.js";
 const plain=new Set(["/speakhub.html","/my-learning.html","/pages/primary-learning-home.html","/pages/primary-learning-preview.html","/community-member-curriculum.html","/community-member-classroom.html"]);
@@ -7,7 +8,7 @@ export function academyDestination(raw){
  const native=academyWorkspaceTarget(raw);if(native)return native.slice(1);
  const [path,query=""]=raw.split("?");
  if(raw.split("?").length>2)return "";
- if(path==="/structured-school.html")return query==="account=1"?"structured-school.html?account=1":query?"":"structured-school.html";
+ if(path==="/structured-school.html")return schoolAccountTarget(raw);
  if(plain.has(path))return query?"":path.slice(1);
  if(!course.has(path))return "";
  const params=new URLSearchParams(query),id=params.get("id");

@@ -37,3 +37,15 @@ test('Library and school account remain separate, while offline access is refere
  assert.ok(config.headers.some(rule=>rule.source==='/structured-school.html'&&rule.headers.some(h=>h.key==='Cache-Control'&&h.value==='private, no-store')));
  assert.match(read('community-passport.html'),/href="structured-school.html\?account=1"/);
 });
+
+test('GitHub Pages custom domain excludes every archived HTML and emits redirect aliases',()=>{
+ const pages=read('_config.yml'),stub=read('school-cutover-redirect.html');
+ assert.match(pages,/jekyll-redirect-from/);
+ for(const path of former){
+  assert.ok(pages.includes('  - '+path+'\n'),path+' must not be copied by Jekyll');
+  assert.ok(stub.includes('  - /'+path+'\n'),path+' must have a static redirect alias');
+ }
+ assert.match(stub,/content="0; url=\/structured-school.html"/);
+ assert.ok(config.ignore.includes('school-cutover-redirect.html'));
+ assert.ok(!pages.includes('  - library-welcome.html\n'));
+});

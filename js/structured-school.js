@@ -1,8 +1,10 @@
+import {SCHOOL_GRADES as grades,schoolGradeLabel as title,schoolGradeFromSearch} from "./digital-school-intent.js";
 import {passportAPI} from "./community-passport-model.js";
+import {withWellbeingCurriculum,wellbeingMetaById} from "./wellbeing-strand.js";
+import {mountAttendance} from "./school-attendance-ui.js";
+import {mountAcademicRecords} from "./school-records-ui.js";
 const $=id=>document.getElementById(id),workspace=$("ss-workspace"),status=$("ss-status"),panel=$("ss-account"),entry=$("ss-enter"),refreshButton=$("ss-refresh"),login=$("ss-login");
 const endpoint=passportAPI(location.hostname)?.replace("/v1/learning/dashboard","/v1/community-progression/");
-const grades=[...Array.from({length:3},(_,i)=>"nursery-"+(i+1)),...Array.from({length:6},(_,i)=>"primary-"+(i+1)),...Array.from({length:3},(_,i)=>"jss-"+(i+1)),...Array.from({length:3},(_,i)=>"ss-"+(i+1))];
-const title=g=>g?.replace(/^(nursery|primary|jss|ss)-/i,(_,v)=>(v.length<=3?v.toUpperCase():v[0].toUpperCase()+v.slice(1))+" ")||"Not assigned";
 const statusLabel=s=>String(s||"not submitted").replaceAll("-"," ");
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
 const button=(label,run,primary=false)=>{const el=node("button",label,primary?"ss-primary":"ss-secondary");el.type="button";el.addEventListener("click",()=>void work(run,el));return el;};
@@ -10,7 +12,7 @@ const link=(label,href)=>{const el=node("a",label,"ss-secondary");el.href=href;r
 const add=(host,...children)=>host.append(...children);
 let auth=null,profile=null,user=null,generation=0,started=false,busy=false;
 const active=(g,uid)=>g===generation&&user?.uid===uid&&auth?.currentUser?.uid===uid&&navigator.onLine!==false&&document.visibilityState==="visible";
-const clear=message=>{generation++;profile=null;workspace.replaceChildren();refreshButton.hidden=true;status.textContent=message;login.hidden=true;};
+const clear=message=>{delete document.body.dataset.schoolAccount;generation++;profile=null;workspace.replaceChildren();refreshButton.hidden=true;status.textContent=message;login.hidden=true;};
 async function api(action,payload={}){
  const owner=user,g=generation;if(!owner||!endpoint||!active(g,owner.uid))throw Error("Reconnect to your approved account.");
  const token=await owner.getIdToken();if(!active(g,owner.uid))throw Error("Account changed.");
@@ -41,40 +43,62 @@ function form(host,heading,description,fields,submitLabel,submit){
 }
 function cardSummary(target,data){
  if(!data){target.append(node("p","No verified structured-school enrolment is available for this account.","ss-muted"));return;}
- target.append(node("h3",title(data.grade)+" · Term "+data.term),node("p","Curriculum version: "+data.version+(data.graduated?" · Journey completed":"")));
+ target.append(node("h3",title(data.grade)+" · Term "+data.term,"ss-current-grade"),node("p","Curriculum version: "+data.version+(data.graduated?" · Journey completed":"")));
  const grid=node("div",undefined,"ss-grid");
  for(const [label,count] of [["Lessons",data.lessons],["Assignments",data.assignments]]){
   const box=node("article",undefined,"ss-card"),p=node("progress");p.max=Math.max(1,count.total);p.value=count.verified;p.setAttribute("aria-label",label+" verified");
   add(box,node("h3",label),node("p",count.verified+" of "+count.total+" verified"),p,node("p",count.reported+" learner-reported","ss-note"));grid.append(box);
  }
- add(target,grid,node("p","Review: "+statusLabel(data.reviewStatus)+" · Evidence: "+statusLabel(data.evidenceStatus),"ss-status"));
+ const timeline=node("div",undefined,"ss-term-track");
+ for(let i=1;i<=3;i++){const term=node("div",undefined,"ss-term");term.dataset.state=data.graduated||i<data.term?"completed":i===data.term?"current":"locked";term.append(node("strong","Term "+i),node("span",data.graduated?"Completed":i<data.term?"Revision":i===data.term?"Current":"Locked"));timeline.append(term);}
+ add(target,timeline,grid,node("p","Review: "+statusLabel(data.reviewStatus)+" · Evidence: "+statusLabel(data.evidenceStatus),"ss-status"));
 }
 async function studentWorkspace(){
  const reply=await api("school-status");workspace.replaceChildren();
- const app=reply.application,appCard=node("article",undefined,"ss-card");
- add(appCard,node("h3","Class placement"),node("p",app?title(app.grade)+" · "+statusLabel(app.mode)+" · "+statusLabel(app.status):"No current placement request."));
+ const app=reply.application,appCard=node("article",undefined,"ss-card ss-placement ss-placement-card");
+ const approved=app?.status==="admitted";
+ const top=node("div",undefined,"ss-placement-head");
+ top.append(node("div",approved?"Class admission confirmed":app&&["requested","placement-review"].includes(app.status)?"Awaiting approval":"Choose your starting class","ss-eyebrow"),node("h3",app?title(app.grade):"No current placement request."));
+ if(app)top.append(node("span",approved?"Admitted · Term 1":statusLabel(app.status),"ss-state "+(approved?"ss-state-approved":"")));
+ appCard.append(top);
  if(!app||["withdrawn","closed"].includes(app.status)){
-  if(!reply.academic)form(appCard,"Request a starting class","Your chosen class is a request, not an official placement. Independent learners require an approved supervised centre and any required consent review.",[["Requested class","grade","select",grades.map(g=>[g,title(g)])]],"Submit placement request",async d=>{const requestId=crypto.randomUUID();await api("admission-request",{grade:d.grade,requestId});await studentWorkspace();status.textContent="Placement request received. It has not enrolled you or unlocked assessment credit.";});
+  if(!reply.academic)form(appCard,"Request a starting class","Choose the level that fits your learning needs, regardless of your age. Your chosen class becomes your starting point after approval.",[["Requested class","grade","select",[["","Choose your class"],...grades.map(g=>[g,title(g)])],schoolGradeFromSearch(location.search)],["Age band","ageBand","select",[["","Select your age band"],["adult","18 years or older"],["minor","Under 18"],["unspecified","Discuss privately with an administrator"]]]],"Submit placement request",async d=>{const requestId=crypto.randomUUID();await api("admission-request",{grade:d.grade,ageBand:d.ageBand,requestId});await studentWorkspace();status.textContent="Placement request received. It has not enrolled you or unlocked assessment credit.";});
  }else if(["requested","placement-review"].includes(app.status)){
-  add(appCard,node("p","A reviewer must verify your placement, curriculum requirements and supervised assessment arrangements. You can read independently in the Community Library while your request is reviewed.","ss-note"),button("Withdraw request",async()=>{await api("admission-withdraw");await studentWorkspace();status.textContent="Request withdrawn."; }));
+  add(appCard,node("p","Your request is with the central admissions team. They will verify adult status or guardian consent and confirm your chosen class. You can read books in the Community Library while you wait.","ss-note"),button("Withdraw request",async()=>{await api("admission-withdraw");await studentWorkspace();status.textContent="Request withdrawn."; }));
+ }else if(approved){
+  add(appCard,node("p","Your starting class is fixed. Higher classes stay locked until you complete the required work and pass verified assessments. Earlier classes are for revision when reviewed resources become available.","ss-note"),node("p",reply.academic?"Continue your verified academic record below.":"Your class has been approved. Reviewed lessons and assessed learning will open when the academic release is ready.","ss-release"));
  }
  workspace.append(appCard);
- const academic=node("section",undefined,"ss-card");academic.append(node("h3","Academic record"));
+ if(approved&&!reply.academic&&reply.classes?.length){
+  const path=node("section",undefined,"ss-card ss-class-path");path.append(node("h3","Your class pathway"),node("p","Your starting class is reserved. Future classes cannot be opened by changing a link or submitting a new application.","ss-note"));
+  const grid=node("div",undefined,"ss-class-grid");
+  for(const group of ["nursery","primary","jss","ss"]){
+   const groupCard=node("div",undefined,"ss-class-group");groupCard.append(node("h4",({nursery:"Nursery",primary:"Primary",jss:"Junior secondary",ss:"Senior secondary"})[group]));
+   for(const c of reply.classes.filter(c=>c.grade.startsWith(group+"-"))){const row=node("div",undefined,"ss-grade ss-grade-"+c.state);row.append(node("strong",title(c.grade)),node("small",c.state==="admitted"?"Your class":c.state==="revision-pending"?"Revision pending":"Locked"));groupCard.append(row);}
+   grid.append(groupCard);
+  }path.append(grid);workspace.append(path);
+ }
+ const academic=node("section",undefined,"ss-card ss-academic-card");academic.append(node("h3","Academic record"));
  cardSummary(academic,reply.academic);workspace.append(academic);
  if(reply.officialProgressionAvailable){
   const p=await api("status");
-  if(p.enabled&&!p.record)academic.append(button("Confirm approved enrolment",async()=>{await api("enrol");await studentWorkspace();},true));
+  if(p.enabled&&!p.record)academic.append(node("p","Placement verified. Your approved enrollment begins at "+title(p.placement)+", Term 1.","ss-status"),button("Confirm approved enrolment",async()=>{await api("enrol");await studentWorkspace();},true));
   if(p.record&&!p.record.graduated){
-   const blockers=p.readiness?.missing||[],section=node("div");
+   const blockers=p.readiness?.missing||[],section=node("div",undefined,"ss-assessment-result");
+   section.dataset.ready=String(p.readiness.passed===true);section.append(node("h3","Term "+p.record.term+" · Assessment & progression"),node("p",p.readiness.passed?"Verified requirements met. You are eligible to advance.":"Complete the required work and supervised assessments. Your school must verify the evidence before advancement.","ss-note"));
    if(blockers.length){const list=node("ul");for(const b of blockers)list.append(node("li",b));section.append(node("h3","What remains"),list);}
    const promote=button("Advance when verified",async()=>{await api("advance",{grade:p.record.grade,term:p.record.term});await studentWorkspace();},true);promote.disabled=!p.readiness.passed;section.append(promote);academic.append(section);
    // Official study is kept separate from ordinary public practice.
    const study=node("section",undefined,"ss-card");study.append(node("h3","Current term study"),node("p","Report work completed for facilitator review. A self-report is not a verified result.","ss-note"));workspace.append(study);
    await studyView(study,p.record.grade,p.record.term);
+   const owner=user.uid,epoch=generation;const attendance=node("section",undefined,"ss-card");mountAttendance(attendance,{request:api,grade:p.record.grade,term:p.record.term,isCurrent:()=>active(epoch,owner)});workspace.append(attendance);
   }
   if(p.record){
+   const reportHost=node("section",undefined,"ss-card");reportHost.append(node("h3","Report cards, transcript and completion"));
+   const first=grades.indexOf(p.placement),last=grades.indexOf(p.record.grade),owner=user.uid,epoch=generation;
+   if(first>=0&&last>=first){mountAcademicRecords(reportHost,{request:api,grades:grades.slice(first,last+1),currentGrade:p.record.grade,canIssue:true,isCurrent:()=>active(epoch,owner)});workspace.append(reportHost);}
    const locked=node("section",undefined,"ss-card");locked.append(node("h3","Class access"));
-   for(const row of p.classes){const line=node("p",title(row.grade)+" · "+statusLabel(row.state));locked.append(line);}
+   const ladder=node("div",undefined,"ss-class-ladder");for(const row of p.classes){const line=node("div",undefined,"ss-class-item");line.dataset.state=row.state;line.append(node("strong",title(row.grade)),node("span",statusLabel(row.state)));ladder.append(line);}locked.append(ladder);
    const revisionGrades=p.classes.filter(c=>c.state==="revision"||c.state==="current"&&p.record.term>1);
    if(revisionGrades.length)form(locked,"Revise an unlocked class or term","Private revision is read-only. Only approved material for earlier classes or terms is available here.",[["Class","grade","select",revisionGrades.map(c=>[c.grade,title(c.grade)])],["Term","term","select",[["1","Term 1"],["2","Term 2"],["3","Term 3"]]]],"Open revision resources",async d=>{
     const term=Number(d.term),revision=await api("revision-plan",{grade:d.grade,term});const output=node("div",undefined,"ss-card"),viewer=node("div");output.dataset.revisionResult="true";output.append(node("h3",title(revision.grade)+" · Term "+revision.term),node("p","Read-only revision · no current-term credit","ss-note"));
@@ -83,52 +107,54 @@ async function studentWorkspace(){
    });
    workspace.append(locked);
   }
- }else academic.append(node("p","Official promotion is not active for real learners yet. Requests are accepted; enrolment and verified progression wait for approved requirements and supervised placement.","ss-note"));
+ }else academic.append(node("p","Official learning and promotion require released curriculum, verified completion and assessment arrangements. Admission alone does not unlock lessons or assessment credit.","ss-note"),node("p","Verified report cards, transcripts and completion statements will appear after academic release.","ss-note"));
  workspace.append(link("Community Library · independent reading","library-welcome.html"));
 }
 async function studyView(host,grade,term){
- const d=await api("learner-study",{grade,term}),content=node("div"),viewer=node("div",undefined,"ss-card");viewer.hidden=true;
+ const d=await api("learner-study",{grade,term}),content=node("div"),controls=node("div",undefined,"ss-study-controls"),search=node("input"),filter=node("select"),viewer=node("dialog",undefined,"ss-classroom");
+ search.type="search";search.placeholder="Find a lesson or assignment";search.setAttribute("aria-label","Find learning activities");
+ for(const [value,label] of [["all","All activities"],["wellbeing","Wellbeing & personal development"],["academic","Other academic activities"],["remaining","Not yet reported"]]){const option=node("option",label);option.value=value;filter.append(option);}
+ filter.setAttribute("aria-label","Filter learning activities");controls.append(search,filter);
+ const toolbar=node("div",undefined,"ss-classroom-bar"),heading=node("h2","Private lesson"),exit=node("button","Exit class","ss-secondary");exit.type="button";toolbar.append(heading,exit);
+ const lessonBody=node("article",undefined,"ss-classroom-body");viewer.append(toolbar,lessonBody);viewer.setAttribute("aria-label","Private lesson classroom");exit.addEventListener("click",()=>viewer.close());viewer.addEventListener("close",()=>{lessonBody.replaceChildren();heading.textContent="Private lesson";});
+ let latest=d,limits={lesson:15,assignment:15};
+ const labelFor=id=>{const meta=wellbeingMetaById(id);return meta?"Week "+meta.week+" · "+meta.title:id.replaceAll("-"," ").replaceAll("_"," ");};
+ async function open(id){const lesson=await api("private-lesson",{grade,term,lessonId:id});if(!host.isConnected)return;heading.textContent=lesson.body.title;lessonBody.replaceChildren(node("p",title(grade)+" · Term "+term+" · Reviewed private lesson","ss-classroom-meta"));
+  for(const sec of lesson.body.sections){const block=node("section",undefined,"ss-classroom-section");block.append(node("h3",sec.heading),node("p",sec.text,"ss-lesson"));lessonBody.append(block);}
+  const end=node("button","Exit class","ss-secondary");end.type="button";end.addEventListener("click",()=>viewer.close());lessonBody.append(end);if(!viewer.open)viewer.showModal();viewer.scrollTop=0;
+ }
  const render=record=>{
-  content.replaceChildren();
+  latest=record;content.replaceChildren();
   for(const [label,kind,ids,done] of [["Required lessons","lesson",record.requiredLessons,record.reportedLessons],["Required assignments","assignment",record.requiredAssignments,record.reportedAssignments]]){
-   content.append(node("h3",label+" · "+done.length+"/"+ids.length+" reported"));
-   for(const id of ids){
-    const row=node("div",undefined,"ss-row"),lab=node("label",undefined,"ss-check"),check=node("input");check.type="checkbox";check.checked=done.includes(id);check.setAttribute("aria-label","Report "+id);
+   const heading=node("h3",label+" · "+done.length+"/"+ids.length+" reported");content.append(heading);
+   const progress=node("progress");progress.max=Math.max(1,ids.length);progress.value=done.length;progress.setAttribute("aria-label",label+" reported, not verified");content.append(progress);
+   const q=search.value.trim().toLowerCase(),matches=ids.filter(id=>{const wb=!!wellbeingMetaById(id);return (!q||labelFor(id).toLowerCase().includes(q)||id.includes(q))&&(filter.value==="all"||filter.value==="wellbeing"&&wb||filter.value==="academic"&&!wb||filter.value==="remaining"&&!done.includes(id));});
+   if(!matches.length)content.append(node("p","No matching "+label.toLowerCase()+".","ss-note"));
+   for(const id of matches.slice(0,limits[kind])){
+    const row=node("div",undefined,"ss-row ss-activity-row"),lab=node("label",undefined,"ss-check"),check=node("input");check.type="checkbox";check.checked=done.includes(id);check.setAttribute("aria-label","Report "+id);
     check.addEventListener("change",()=>void work(async()=>{const next=await api("learner-mark",{grade,term,kind,activityId:id,marked:check.checked});render(next);status.textContent="Learner report saved; independent verification is still required.";},check).finally(()=>{if(check.isConnected)check.checked=done.includes(id);}));
-    lab.append(check,node("span",id));row.append(lab);
-    if(kind==="lesson")row.append(button("Open private lesson",async()=>{const lesson=await api("private-lesson",{grade,term,lessonId:id});viewer.replaceChildren(node("h3",lesson.body.title));for(const sec of lesson.body.sections)viewer.append(node("h4",sec.heading),node("p",sec.text,"ss-lesson"));viewer.hidden=false;viewer.scrollIntoView({block:"nearest"});}));
-    content.append(row);
+    const identity=node("span",undefined,"ss-activity-name");identity.append(node("strong",labelFor(id)));if(wellbeingMetaById(id))identity.append(node("small","Wellbeing & personal development"));lab.append(check,identity);row.append(lab);
+    if(kind==="lesson")row.append(button("Open private lesson",()=>open(id)));content.append(row);
    }
+   if(matches.length>limits[kind])content.append(button("Show more "+label.toLowerCase()+" ("+(matches.length-limits[kind])+" remaining)",()=>{limits[kind]+=15;render(latest);}));
   }
  };
- render(d);host.append(content,viewer);
+ const reset=()=>{limits={lesson:15,assignment:15};render(latest);};search.addEventListener("input",reset);filter.addEventListener("change",reset);
+ render(d);host.append(controls,content,viewer);
 }
 async function recordLookup(host,role){
  form(host,role==="parent"?"Linked learner":"Learner record",role==="parent"?"Enter the identifier of a learner whose link has been verified by their school.":"Retrieve an exact learner within your authorised school or central scope.",[["Learner account identifier","studentId"]],"View record",async d=>{
   const record=await api("school-record",d);const target=node("section",undefined,"ss-card");
-  target.append(node("p",record.application?title(record.application.grade)+" · "+statusLabel(record.application.status):"No class placement request."));cardSummary(target,record.academic);const old=host.querySelector("[data-lookup-result]");if(old)old.remove();target.dataset.lookupResult="true";host.append(target);
+  target.append(node("p",record.application?title(record.application.grade)+" · "+statusLabel(record.application.status):"No class placement request."));cardSummary(target,record.academic);
+  if(record.officialProgressionAvailable&&record.academic){const first=grades.indexOf(record.academic.initialGrade),last=grades.indexOf(record.academic.grade),owner=user.uid,epoch=generation;if(first>=0&&last>=first)mountAcademicRecords(target,{request:api,studentId:d.studentId,grades:grades.slice(first,last+1),currentGrade:record.academic.grade,isCurrent:()=>active(epoch,owner)});}
+  if(record.officialProgressionAvailable&&record.academic){const owner=user.uid,epoch=generation;mountAttendance(target,{request:api,studentId:d.studentId,grade:record.academic.grade,term:record.academic.term,canMark:role==="school_admin"&&!record.academic.graduated,isCurrent:()=>active(epoch,owner)});}
+  const old=host.querySelector("[data-lookup-result]");if(old)old.remove();target.dataset.lookupResult="true";host.append(target);
  });
-}
-async function queue(host,cursor=""){
- const result=await api("school-queue",{cursor});host.replaceChildren(node("h3","Placement requests"));
- if(!result.items.length)host.append(node("p","No records in this page."));
- for(const x of result.items){
-  const card=node("article",undefined,"ss-card");add(card,node("h3",title(x.grade)+" · "+statusLabel(x.mode)),node("p","Account: "+x.studentId),node("p","Status: "+statusLabel(x.status)));
-  if(["requested","placement-review"].includes(x.status)){
-   const actions=node("div",undefined,"ss-row");
-   if(x.status==="requested")actions.append(button("Send to placement review",async()=>{await api("admission-review",{studentId:x.studentId,decision:"placement-review"});await queue(host,cursor);}));
-   actions.append(button("Close request",async()=>{await api("admission-review",{studentId:x.studentId,decision:"closed"});await queue(host,cursor);}));
-   card.append(actions);
-  }
-  host.append(card);
- }
- if(result.nextCursor)host.append(button("Next page",()=>queue(host,result.nextCursor)));
- if(cursor)host.append(button("First page",()=>queue(host)));
 }
 const parse=v=>JSON.parse(v);
 function stageOperations(host,role){
  const stage=location.hostname.startsWith("speakout-portal-staging.");
- if(!stage){host.append(node("p","Academic policy approval, supervised placement, assessment review and private content publication are not released for real accounts. The placement-review queue is available.","ss-note"));return;}
+ if(!stage){host.append(node("p","Academic policy approval, supervised placement, assessment review and private content publication are not released for real accounts. Direct class admission is available in the main admin dashboard.","ss-note"));return;}
  const choice=role==="school_admin"?[["staff-submit","Submit reviewed activity evidence"]]:[["operator-policy-propose","Propose pinned curriculum policy"],["operator-policy-approve","Approve curriculum policy"],["operator-place","Verify placement"],["operator-assessment-plan","Bind scheduled approved CBT exams"],["operator-review","Review released assessment evidence"],["operator-revoke","Revoke evidence for correction"],["operator-reassessment-plan","Assign new exam for failed slots"],["private-lesson-propose","Propose private lesson"],["private-lesson-approve","Approve private lesson"]];
  const operationForm=node("form",undefined,"ss-form");operationForm.append(node("h3","Verified academic operations"),node("p","Isolated staging operations require an authorised synthetic account. Reviewers remain independent; raw client scores are never accepted.","ss-note"));
  const op=labeled(operationForm,"Operation","action","select",choice),body=labeled(operationForm,"Structured request (reviewed identifiers and fields, JSON)","payload","textarea");body.rows=9;
@@ -138,23 +164,22 @@ function stageOperations(host,role){
  const submit=node("button","Submit for verification","ss-primary");submit.type="submit";operationForm.append(submit);operationForm.addEventListener("submit",event=>{event.preventDefault();void work(async()=>{const result=await api(op.value,parse(body.value));status.textContent="Confirmed: "+statusLabel(result.status);},submit);});host.append(operationForm);
 }
 async function curriculumReview(host){
- const [model,manifest]=await Promise.all([import("./community-curriculum-model.js?v=20261225-pathways1"),import("./structured-curriculum-manifest.js?v=20270101-1")]);
- const coverage=manifest.curriculumCoverage(model);const table=node("table",undefined,"ss-table"),head=node("thead"),tr=node("tr");for(const x of ["Class","Linked variants (10 weeks × 3 terms)","Admission"])tr.append(node("th",x));head.append(tr);const tbody=node("tbody");
- for(const c of coverage){const row=node("tr");for(const x of [c.grade,c.completeLinkedVariants+" / "+c.offeringVariants,"Review required"])row.append(node("td",x));tbody.append(row);}
- table.append(head,tbody);const scroll=node("div",undefined,"ss-scroll");scroll.append(table);host.replaceChildren(node("h3","Curriculum coverage — not approval"),scroll,node("p","Generate a draft using explicitly selected compulsory subjects and real reviewed assignment IDs. The source commit and independent educator review must be genuine.","ss-note"));
- form(host,"Build reviewed-policy draft","Enter JSON selections [{subject, pathway}] and assignment IDs by term: {\"1\":[...],\"2\":[...],\"3\":[...]}. Use null for subjects with no pathway. The output still needs independent approval.",[["Class","grade","select",model.GRADES],["Curriculum version","version"],["Source commit (40 hexadecimal characters)","sourceCommit"],["Educator review reference","reviewRef"],["Required subjects and pathway choices","subjects","textarea"],["Reviewed assignment identifiers by term","assignments","textarea"]],"Validate and generate draft",async d=>{const x=manifest.buildPolicyDraft(model,{...d,subjects:parse(d.subjects),assignments:parse(d.assignments)});const output=node("textarea");output.readOnly=true;output.rows=12;output.setAttribute("aria-label","Generated curriculum review draft");const {status:_,...proposal}=x;output.value=JSON.stringify(proposal,null,2);host.append(output);status.textContent="Draft validated against linked content. No approval or publication was performed."; });
+ const [model,review]=await Promise.all([import("./community-curriculum-model.js?v=20261225-pathways1"),import("./structured-curriculum-review.js?v=20270102-1")]);
+ if(!host.isConnected)return;review.mountCurriculumReview(host,withWellbeingCurriculum(model),{requestDraft:lessonId=>api("wellbeing-draft",{lessonId})});
 }
+
 async function renderUser(){
  if(!user)return;const g=generation,uid=user.uid;
  if(!profile||!active(g,uid))return;
  workspace.replaceChildren();refreshButton.hidden=false;
  if(profile.role==="student")await studentWorkspace();
  else if(["parent","school_admin","super_admin"].includes(profile.role)){
-  if(profile.role==="super_admin"){const q=node("section",undefined,"ss-card");workspace.append(q);await queue(q);const curriculum=node("section",undefined,"ss-card");curriculum.append(button("Review curriculum coverage",()=>curriculumReview(curriculum),true));workspace.append(curriculum);}
+  if(profile.role==="super_admin"){const q=node("section",undefined,"ss-card ss-placement ss-placement-card");q.append(node("h3","Student admissions"),node("p","Approve accounts and class placements directly in the main admin dashboard."),link("Open student admissions","admin-dashboard.html#academic-admissions"));workspace.append(q);const curriculum=node("section",undefined,"ss-card");curriculum.append(button("Review curriculum coverage",()=>curriculumReview(curriculum),true));workspace.append(curriculum);}
   await recordLookup(workspace,profile.role);
   if(profile.role!=="parent")stageOperations(workspace,profile.role);
+  const tools=node("section",undefined,"ss-card");tools.append(node("h3","School services"),profile.role==="parent"?link("Parent dashboard","parent-dashboard.html"):profile.role==="school_admin"?link("School management dashboard","school-dashboard.html"):link("Central administration","admin-dashboard.html"));workspace.append(tools);
  }else workspace.append(node("p","Structured School currently supports approved learner, verified parent, school administrator and central administrator accounts."));
- if(active(g,uid))status.textContent="Account verified. Academic records are private and current.";
+ if(active(g,uid)){document.body.dataset.schoolAccount="verified";status.textContent="Account verified. Academic records are private and current.";}
 }
 async function boot(){
  if(started){panel.hidden=false;return;}started=true;panel.hidden=false;entry.hidden=true;

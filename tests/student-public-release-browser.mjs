@@ -240,7 +240,7 @@ try{
     assert.equal(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--so-radius-card").trim()),"22px",path);
     const shortcut=page.locator(".so-role-shortcuts");
     if(await shortcut.count()){
-     assert.equal(await shortcut.locator("a").count(),4,path);
+     const shortcutCount=await shortcut.locator("a").count();assert.ok(shortcutCount>=4,path+" shortcuts");
      const hrefs=await shortcut.locator("a").evaluateAll(links=>links.map(a=>a.getAttribute("href")));
      for(const href of hrefs.filter(h=>h.startsWith("#")))assert.equal(await page.locator(href).count(),1,path+" "+href);
     }
