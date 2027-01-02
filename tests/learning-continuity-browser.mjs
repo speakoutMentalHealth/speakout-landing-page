@@ -14,10 +14,12 @@ try{
   const campus=()=>page.getByRole('navigation',{name:'Education campus navigation'});
   await nav().getByRole('link',{name:'School campus',exact:true}).click();
   await page.waitForURL('**/school-without-walls.html');
-  assert.equal(await page.locator('.campus-destinations a').count(),6);
-  assert.equal(await nav().getByRole('link',{name:'School campus',exact:true}).getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('.school-resources a').count(),2);
+  assert.ok(await page.getByRole('link',{name:'Enroll as a student'}).isVisible());
+  assert.ok(await page.getByRole('link',{name:'Sign in as a student'}).isVisible());
+  assert.equal(await page.locator('.so-campus-global a[href="school-without-walls.html"]').getAttribute('aria-current'),'page');
   assert.equal(await nav().getByRole('link',{name:'Curriculum',exact:true}).count(),0);
-  await campus().getByRole('link',{name:'Classrooms',exact:true}).click();
+  await campus().getByRole('link',{name:'My school',exact:true}).click();
   await page.waitForURL('**/structured-school.html');
   await page.getByRole('heading',{name:'Begin your school journey',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Open my school account',exact:true}).count(),1);
