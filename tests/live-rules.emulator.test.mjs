@@ -105,3 +105,24 @@ test('invitation membership requires separate explicit owner consent; private co
  await assertSucceeds(deleteDoc(ref(admin)));
  assert.equal((await assertSucceeds(getDoc(ref(owner)))).exists(),false);
 });
+
+test('automatic lifecycle private collections cannot be read or authored by clients, including super admin',async()=>{
+ const admin=ctx('liveadmin'),member=ctx('member'),guest=env.unauthenticatedContext().firestore();
+ const collections=['liveAutomationPreferences','liveAutomationEventConsents','liveAutomationJobs','liveAutomationCampaigns','liveAutomationTokens','liveAutomationSuppressions','liveAutomationMetrics','liveAutomationBudgets'];
+ for(const name of collections){
+  await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),name+'/synthetic'),{state:'private'}));
+  for(const db of [admin,member,guest]){
+   await assertFails(getDoc(doc(db,name+'/synthetic')));
+   await assertFails(setDoc(doc(db,name+'/other'),{state:'forged'}));
+   await assertFails(updateDoc(doc(db,name+'/synthetic'),{state:'forged'}));
+   await assertFails(deleteDoc(doc(db,name+'/synthetic')));
+  }
+ }
+});
+test('armed capacity policy blocks direct confirmation until trusted server disables it',async()=>{
+ const admin=ctx('liveadmin'),future=Date.now()+3600000;
+ await env.withSecurityRulesDisabled(async c=>{const db=c.firestore();await setDoc(doc(db,base),{title:'Synthetic session',track:'Education',host:'Host',state:'open',startAt:Timestamp.fromMillis(future),endAt:Timestamp.fromMillis(future+3600000),watchUrl:'',replayUrl:'',updatedAt:serverTimestamp()});await setDoc(doc(db,base+'/registrations/synthetic-seat'),reg('synthetic-seat'));await setDoc(doc(db,'liveAutomationCampaigns/'+id),{enabled:true,autoApproval:true});});
+ await assertFails(updateDoc(doc(admin,base+'/registrations/synthetic-seat'),{status:'confirmed'}));
+ await env.withSecurityRulesDisabled(async c=>updateDoc(doc(c.firestore(),'liveAutomationCampaigns/'+id),{enabled:false,autoApproval:false}));
+ await assertSucceeds(updateDoc(doc(admin,base+'/registrations/synthetic-seat'),{status:'confirmed'}));
+});

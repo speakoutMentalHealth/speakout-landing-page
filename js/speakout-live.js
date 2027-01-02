@@ -21,6 +21,7 @@ function updateShare(){
  $('member-sign-in').href=$('membership-sign-in').href='auth.html?communityEntry=live&liveEvent='+encodeURIComponent(selected.id)+'#login';
 }
 function renderSelection(){
+ if($('live-email-options')){$('live-email-options').hidden=true;$('live-future-consent').checked=false;$('live-event-consent').checked=false;}
  $('event-title').textContent=selected.title;$('event-date').textContent=dateLabel(selected.start);
  $('event-track').textContent=trackLabel(selected.track);$('event-track').className='track'+(selected.track==='Wellbeing'?' well':'');
  $('event-host').textContent='Proposed host: Jerry Offorka';
@@ -162,7 +163,30 @@ void (async()=>{
  try{
   const [config,a,f]=await Promise.all([import('./firebase-config.js'),import('https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js')]);
   ({auth,db}=config);({onAuthStateChanged,signInWithPopup,GoogleAuthProvider}=a);({doc,getDoc,getDocFromServer,setDoc,deleteDoc,serverTimestamp}=f);
-  onAuthStateChanged(auth,u=>{user=u;void refreshMembership();void refresh();},()=>{user=null;void refreshMembership();void refresh();});
+  onAuthStateChanged(auth,u=>{$('live-email-options').hidden=true;$('live-future-consent').checked=false;$('live-event-consent').checked=false;user=u;void refreshMembership();void refresh();},()=>{user=null;void refreshMembership();void refresh();});
  }catch{void refreshMembership();void refresh();}
 })();
 
+
+// Explicit on-demand controls; no hidden enrollment or background status reads.
+let emailActionSequence=0;
+async function emailChoice(action,consent=false){
+ const seq=++emailActionSequence,u=user,eventId=selected.id,out=$('live-email-status');if(!u){out.textContent='Sign in first to manage your emails.';return;}
+ $('live-email-options').hidden=true;
+ try{
+  const {platformRequest}=await import('./platform-api.js');
+  const result=await platformRequest('/v1/live-automation',{action,eventId,consent,version:'live-automatic-notices-v1'});
+  if(seq!==emailActionSequence||u!==user||eventId!==selected.id)return;
+  if(action==='status'){
+   $('live-email-options').hidden=!result.enabled;$('live-future-consent').checked=result.future===true;$('live-event-consent').checked=result.event===true;
+   $('live-future-consent').disabled=!result.marketing;$('live-future-save').disabled=!result.marketing;
+   $('live-event-consent').disabled=!result.eventAvailable;$('live-event-save').disabled=!result.eventAvailable;
+   out.textContent=result.enabled?'Choose and save each preference separately. Provider acceptance is not proof of delivery.':'Automatic email is not active. You can still withdraw a previous choice.';
+  }else out.textContent=result.ok?'Your email choice was recorded. Load choices to review.':'No change was confirmed.';
+ }catch{if(seq===emailActionSequence&&u===user&&eventId===selected.id)out.textContent='Email settings are unavailable. No change was confirmed.';}
+}
+$('live-email-load').onclick=()=>void emailChoice('status');
+$('live-future-save').onclick=()=>void emailChoice($('live-future-consent').checked?'opt-future':'revoke-future',$('live-future-consent').checked);
+$('live-event-save').onclick=()=>void emailChoice($('live-event-consent').checked?'opt-event':'revoke-event',$('live-event-consent').checked);
+$('live-future-stop').onclick=()=>void emailChoice('revoke-future');
+$('live-event-stop').onclick=()=>void emailChoice('revoke-event');
