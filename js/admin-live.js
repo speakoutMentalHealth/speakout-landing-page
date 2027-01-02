@@ -1,10 +1,11 @@
 import {auth,db} from './firebase-config.js';
 import {requireRoles} from '../launch-role-guard.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js';
-import {doc,getDoc,setDoc,getDocs,collection,query,orderBy,documentId,limit,startAfter,updateDoc,runTransaction,writeBatch,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js';
+import {doc,getDoc,getDocFromServer,setDoc,getDocs,getDocsFromServer,collection,query,orderBy,documentId,limit,startAfter,updateDoc,runTransaction,writeBatch,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js';
 import {sessions,getSession,dateLabel,allowedVideoURL,csvCell} from './speakout-live-catalogue.js';
+import {summarizeGrowth,invitationDraft} from './speakout-live-growth.js';
 const $=id=>document.getElementById(id),node=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value||'';if(cls)e.className=cls;return e;};
-let actor=null,selection=sessions[0],generation=0,records=[],last=null,busy=false,loaded=false,savedState=null;
+let actor=null,selection=sessions[0],generation=0,records=[],last=null,busy=false,loaded=false,savedState=null,savedEvent=null,growthSequence=0,memberListSequence=0,draftSequence=0,memberLast=null;
 function status(t,bad=false){$('status').textContent=t;$('status').className='notice'+(bad?' error':'');}
 function stateLabel(state){return ({draft:'Draft — registration closed',open:'Registration open',closed:'Registration closed',completed:'Completed',cancelled:'Cancelled'})[state]||'Not published';}
 function publicURL(s=selection){return 'https://speakoutmentalhealth.org/speakout-live.html?event='+encodeURIComponent(s.id)+'#event';}
@@ -21,20 +22,23 @@ function updateSetup(){
  const hasLink=!!(allowedVideoURL($('meet').value.trim(),'meet')||allowedVideoURL($('watch').value.trim(),'youtube'));
  const future=Number.isFinite(start.getTime())&&start.getTime()>Date.now()&&$('start').value.startsWith('2027-');
  const ready=!!(actor&&loaded&&!busy&&hasLink&&future&&$('ready').checked&&$('title').value.trim()&&$('host').value.trim());
- $('open-registration').disabled=!ready||savedState==='open';$('copy-public').disabled=!loaded;$('reminder').disabled=!loaded;
+ $('open-registration').disabled=!ready||savedState==='open';$('copy-public').disabled=!loaded;
+ const inviteReady=!!(actor&&loaded&&savedEvent&&savedState==='open'&&savedEvent.startAt.toMillis()>Date.now());
+ $('reminder').disabled=!inviteReady;$('copy-invite').disabled=!inviteReady;$('copy-hour').disabled=!inviteReady;
+ $('copy-thank').disabled=!(actor&&loaded&&savedEvent&&savedEvent.endAt.toMillis()<=Date.now()&&['open','closed','completed'].includes(savedState));
  $('publish-hint').textContent=!loaded?'Load the selected session first.':savedState==='open'?'Registration is already open. Share the public link; use Save to change the state.':!hasLink?'Add a valid Meet or YouTube viewing link.':!future?'Choose a future date and time in 2027.':!$('ready').checked?'Confirm the meeting arrangements using the checkbox.':!$('title').value.trim()||!$('host').value.trim()?'Enter a title and host.':'Ready to open registration. Click Open registration.';
 }
 function refs(id=selection.id){return [doc(db,'liveEvents',id),doc(db,'liveEvents',id,'private','meeting')];}
 function clearRoster(){records=[];last=null;$('rows').replaceChildren();$('roster-status').textContent='';$('next').hidden=true;$('csv').disabled=true;}
-function lock(){actor=null;generation++;loaded=false;$('workspace').hidden=true;clearRoster();for(const id of ['title','host','start','watch','meet','replay'])$(id).value='';showSavedState(null);updateSetup();}
+function lock(){actor=null;generation++;loaded=false;$('workspace').hidden=true;clearRoster();clearGrowth();savedEvent=null;for(const id of ['title','host','start','watch','meet','replay'])$(id).value='';showSavedState(null);updateSetup();}
 function localWAT(value){return new Date(new Date(value).getTime()+3600000).toISOString().slice(0,16);}
 for(const s of sessions)$('session').append(new Option(dateLabel(s.start)+' — '+s.title,s.id));
 $('session').value=selection.id;
 async function loadSession(){
- const gen=++generation,s=selection;loaded=false;$('save').disabled=true;clearRoster();showSavedState(null);
+ const gen=++generation,s=selection;loaded=false;$('save').disabled=true;clearRoster();clearGrowth();savedEvent=null;showSavedState(null);
  $('title').value=s.title;$('host').value='Jerry Offorka';$('event-track').value=s.track;$('start').value=localWAT(s.start);$('state').value='draft';$('ready').checked=false;for(const id of ['watch','meet','replay'])$(id).value='';$('copy-status').textContent='';updateSetup();
  try{const [event,meeting]=await Promise.all(refs(s.id).map(p=>getDoc(p)));if(gen!==generation)return;
- if(event.exists()){const d=event.data();$('title').value=d.title;$('host').value=d.host;$('event-track').value=d.track;$('start').value=localWAT(d.startAt.toDate());$('state').value=d.state;$('watch').value=d.watchUrl;$('replay').value=d.replayUrl;}
+ if(event.exists()){const d=event.data();savedEvent=d;$('title').value=d.title;$('host').value=d.host;$('event-track').value=d.track;$('start').value=localWAT(d.startAt.toDate());$('state').value=d.state;$('watch').value=d.watchUrl;$('replay').value=d.replayUrl;}
  if(meeting.exists())$('meet').value=meeting.data().meetUrl;loaded=true;$('save').disabled=false;showSavedState(event.exists()?event.data().state:null);updateSetup();
  status('Session loaded. '+(event.exists()?'Review and update its current settings.':'No public session has been published.'));
  }catch{if(gen===generation)status('Could not read session configuration. Do not overwrite unknown data. Retry by selecting the session again.',true);}
@@ -56,7 +60,7 @@ $('publish').onsubmit=async e=>{e.preventDefault();if(!actor||busy||!loaded)retu
  if(state==='open'&&(!$('ready').checked||start.getTime()<=Date.now()||(!meet&&!watch)))return status('Before opening registration, confirm arrangements, a future start time, and at least one genuine meeting or viewing link.',true);
  if(state==='completed'&&Date.now()<start.getTime()+3600000)return status('Cannot mark the session completed before its scheduled end.',true);
  busy=true;$('save').disabled=true;updateSetup();
- try{const batch=writeBatch(db),[eventRef,meetRef]=refs(s.id);batch.set(eventRef,{title,host,track:$('event-track').value,state,startAt:Timestamp.fromDate(start),endAt:Timestamp.fromMillis(start.getTime()+3600000),watchUrl:watch,replayUrl:replay,updatedAt:serverTimestamp()});batch.set(meetRef,{meetUrl:meet});await batch.commit();if(s===selection){$('state').value=state;showSavedState(state);status(state==='open'?'Registration is open. Preview the public event, then share the public invitation link.':'Session settings saved. Public availability reflects the selected state.');$('ready').checked=false;}}
+ try{const batch=writeBatch(db),[eventRef,meetRef]=refs(s.id);batch.set(eventRef,{title,host,track:$('event-track').value,state,startAt:Timestamp.fromDate(start),endAt:Timestamp.fromMillis(start.getTime()+3600000),watchUrl:watch,replayUrl:replay,updatedAt:serverTimestamp()});batch.set(meetRef,{meetUrl:meet});await batch.commit();if(s===selection){savedEvent={title,host,track:$('event-track').value,state,startAt:Timestamp.fromDate(start),endAt:Timestamp.fromMillis(start.getTime()+3600000)};$('state').value=state;showSavedState(state);status(state==='open'?'Registration is open. Preview the public event, then share the public invitation link.':'Session settings saved. Public availability reflects the selected state.');$('ready').checked=false;}}
  catch{if(s===selection)status('Settings were not confirmed. Check permissions and connectivity; reload before retrying.',true);}finally{busy=false;$('save').disabled=!loaded;updateSetup();}
 };
 function button(label,click){const b=node('button',label,'button secondary');b.type='button';b.onclick=click;return b;}
@@ -80,6 +84,113 @@ async function revoke(s,r){if(!actor||busy||!confirm('Revoke this certificate? V
 $('reload').onclick=()=>void loadRoster();$('next').onclick=()=>void loadRoster(true);
 $('csv').onclick=()=>{if(!actor||!records.length)return;const data=[['Name','Email','Status','Certificate code'],...records.map(r=>[r.name,r.email,r.status,r.certificateCode||''])].map(row=>row.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='private-speakout-live-'+selection.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('copy-public').onclick=async()=>{if(!actor||!loaded)return;const url=publicURL();try{await navigator.clipboard.writeText(url);$('copy-status').textContent='Public event link copied.';}catch{$('public-url').select();$('copy-status').textContent='Select and copy the public event link above.';}};
-$('reminder').onclick=async()=>{if(!actor||!loaded)return;const message='Reminder: '+$('title').value+' — '+dateLabel($('start').value+'+01:00')+'. Visit '+publicURL(selection)+' to confirm status and access the session. Please do not share private meeting links.';try{await navigator.clipboard.writeText(message);$('copy-status').textContent='Reminder copied. Send through your authorised mailbox or announcement channel.';}catch{$('copy-status').textContent=message;}};
+function inviteReady(){return !!(actor&&loaded&&savedEvent&&savedState==='open'&&savedEvent.startAt.toMillis()>Date.now());}
+function currentDraft(kind,name=''){
+ const url=kind==='thank'?publicURL(selection).replace('#event','#membership'):publicURL(selection);
+ return invitationDraft({title:savedEvent.title,date:dateLabel(savedEvent.startAt.toDate()),url,kind,name});
+}
+async function copyDraft(kind){
+ if(kind==='thank'){if($('copy-thank').disabled||!actor||!savedEvent)return;}else if(!inviteReady())return;
+ const message=currentDraft(kind),out=kind==='thank'?$('growth-status'):$('copy-status');
+ try{await navigator.clipboard.writeText(message);out.textContent='Draft copied. Nothing was sent. Check consent and recipient before sending through your authorised channel.';}catch{out.textContent=message;}
+}
+$('reminder').onclick=()=>void copyDraft('24h');
+$('copy-invite').onclick=()=>void copyDraft('invite');
+$('copy-hour').onclick=()=>void copyDraft('1h');
+$('copy-thank').onclick=()=>void copyDraft('thank');
+
+function clearGrowth(){
+ growthSequence++;memberListSequence++;draftSequence++;memberLast=null;
+ $('growth-metrics').replaceChildren();$('growth-metrics').hidden=true;$('growth-note').hidden=true;
+ $('growth-status').textContent='Select a session and load the report. No totals have been loaded.';
+ $('growth-load').disabled=false;$('membership-load').disabled=false;$('membership-next').hidden=true;
+ $('membership-rows').replaceChildren();$('membership-roster').hidden=true;$('membership-admin-status').textContent='';
+ $('membership-draft-field').hidden=true;$('membership-draft').value='';
+}
+function snapshotRows(snap){return snap.docs.map(x=>({uid:x.id,...x.data()}));}
+const PAGE_SIZE=100,MAX_REPORT_ROWS=500;
+async function boundedRows(path){
+ const col=collection(db,...path),rows=[];let cursor=null;
+ for(;;){
+  const remaining=MAX_REPORT_ROWS-rows.length;
+  const count=Math.min(PAGE_SIZE,remaining||1);
+  const constraints=[orderBy(documentId())];if(cursor)constraints.push(startAfter(cursor));constraints.push(limit(count));
+  const snap=await getDocsFromServer(query(col,...constraints));
+  if(!remaining){if(snap.size)throw Error('report-limit');return rows;}
+  rows.push(...snapshotRows(snap));if(snap.size<count)return rows;cursor=snap.docs.at(-1);
+ }
+}
+function showMetric(label,value){
+ const box=node('div','','growth-metric');box.append(node('strong',value===null?'—':String(value)),node('span',label));return box;
+}
+$('growth-load').onclick=async()=>{
+ if(!actor||!loaded||busy)return;
+ const s=selection,gen=generation,uid=actor.uid,run=++growthSequence;
+ const current=()=>generation===gen&&growthSequence===run&&actor?.uid===uid&&selection===s;
+ $('growth-load').disabled=true;$('growth-metrics').replaceChildren();$('growth-metrics').hidden=true;$('growth-note').hidden=true;
+ $('growth-status').textContent='Reading current recorded event and opt-in totals…';
+ try{
+  const previous=sessions[sessions.indexOf(s)-1];
+  const [rows,members,priorEvent]=await Promise.all([boundedRows(['liveEvents',s.id,'registrations']),boundedRows(['liveMembers']),previous?getDocFromServer(refs(previous.id)[0]):Promise.resolve(null)]);
+  if(!current())return;
+  // Match only the immediately preceding scheduled session. Missing/cancelled
+  // sessions are not zero; label the comparison by date and recorded attendance.
+  const hasPrior=!!(priorEvent?.exists()&&['open','closed','completed'].includes(priorEvent.data().state)&&priorEvent.data().endAt.toMillis()<=Date.now());
+  const prior=hasPrior?await boundedRows(['liveEvents',previous.id,'registrations']):null;
+  if(!current())return;
+  const m=summarizeGrowth(rows,prior,members);
+  const percent=(num,den)=>den>0?Math.round(100*num/den)+'%':null;
+  const cells=[['Current seat records',m.requests],['Awaiting decision',m.pending],['Confirmed or attended',m.confirmed],['Verified attendance',m.attended],['Confirmation share of stored requests',percent(m.confirmed,m.requests)],['Attendance share of confirmed records',percent(m.attended,m.confirmed)],['Declined',m.declined],['Returning from previous session',m.returning],['Referred by friend',m.referrals],['Social media',m.social],['Partner / organisation',m.partners],['SpeakOut website',m.website],['Other source',m.other],['No source reported',m.unknownSource],['Active opt-in members',m.members],['Email opt-ins',m.email],['WhatsApp opt-ins',m.whatsapp]];
+  $('growth-metrics').replaceChildren(...cells.map(([label,value])=>showMetric(label,value)));$('growth-metrics').hidden=false;
+  $('growth-note').textContent='Snapshot of current stored records, including retained cancellations/declines only where present. Withdrawn/deleted records and impressions are not counted. '+(hasPrior?'Returning = verified attendees in both this session and '+previous.id+'. Mark actual attendance in the host roster before interpreting this measure.':'No previous comparable session record; return count unavailable.')+' Invitation sources are voluntary self-reports. One member can choose both channels; refresh for the latest consent.';
+  $('growth-note').hidden=false;
+  $('growth-status').textContent='Fresh report loaded from recorded data. It is not a live count of people currently in Meet.';
+ }catch(error){if(current())$('growth-status').textContent=error.message==='report-limit'?'Report unavailable: one population exceeds 500 records. Use a reviewed larger-cohort report rather than claiming partial totals.':'Could not confirm the complete report from the server. No totals are shown.';}
+ finally{if(current())$('growth-load').disabled=false;}
+};
+function renderMembers(rows){
+ $('membership-rows').replaceChildren(...rows.map(r=>{
+  const tr=node('tr'),name=node('td',r.name),channel=node('td'),actions=node('td');
+  if(r.emailOptIn===true)channel.append(node('div','Email: '+r.email));
+  if(r.whatsappOptIn===true)channel.append(node('div','WhatsApp (member-declared): '+r.whatsapp));
+  if(inviteReady())actions.append(button('Prepare invite draft',()=>void memberDraft(r.uid)));
+  else actions.append(node('span','Open a future session to prepare invitations.','muted'));
+  tr.append(name,channel,actions);return tr;
+ }));$('membership-roster').hidden=false;
+}
+async function loadMemberPage(next=false){
+ if(!actor||!loaded||busy)return;
+ draftSequence++;
+ const gen=generation,uid=actor.uid,run=++memberListSequence,current=()=>generation===gen&&actor?.uid===uid&&memberListSequence===run;
+ $('membership-load').disabled=true;$('membership-next').disabled=true;$('membership-roster').hidden=true;$('membership-rows').replaceChildren();$('membership-draft-field').hidden=true;$('membership-draft').value='';
+ if(!next)memberLast=null;
+ try{
+  const constraints=[orderBy(documentId())];if(next&&memberLast)constraints.push(startAfter(memberLast));constraints.push(limit(PAGE_SIZE));
+  const snap=await getDocsFromServer(query(collection(db,'liveMembers'),...constraints));if(!current())return;
+  const rows=snapshotRows(snap);memberLast=snap.docs.at(-1)||null;$('membership-next').hidden=snap.size<PAGE_SIZE;renderMembers(rows);
+  $('membership-admin-status').textContent=rows.length+' opted-in contact(s) on this page only. Refresh before contacting anyone.';
+ }catch{if(current()){$('membership-next').hidden=true;$('membership-admin-status').textContent='Could not confirm current consent from the server. No contacts are shown.';}}
+ finally{if(current()){$('membership-load').disabled=false;$('membership-next').disabled=false;}}
+}
+$('membership-load').onclick=()=>void loadMemberPage();
+$('membership-next').onclick=()=>void loadMemberPage(true);
+async function memberDraft(memberUid){
+ if(!inviteReady())return;
+ const gen=generation,uid=actor.uid,run=memberListSequence,draftRun=++draftSequence;
+ const current=()=>generation===gen&&actor?.uid===uid&&memberListSequence===run&&draftSequence===draftRun&&inviteReady();
+ $('membership-draft-field').hidden=true;$('membership-draft').value='';
+ try{
+  const snap=await getDocFromServer(doc(db,'liveMembers',memberUid));if(!current())return;
+  const member=snap.exists()?snap.data():null;
+  if(!member||(!member.emailOptIn&&!member.whatsappOptIn)){
+   // Do not leave a known revoked contact visible in the earlier list snapshot.
+   $('membership-rows').replaceChildren();$('membership-roster').hidden=true;$('membership-next').hidden=true;
+   $('membership-admin-status').textContent='Membership is no longer active; do not send an invitation. Refresh the list.';return;
+  }
+  const channels=[member.emailOptIn?'Email: '+member.email:'',member.whatsappOptIn?'WhatsApp (verify channel ownership): '+member.whatsapp:''].filter(Boolean);
+  $('membership-draft').value=channels.join('\n')+'\n\n'+currentDraft('invite',member.name);
+  $('membership-draft-field').hidden=false;$('membership-admin-status').textContent='Recorded consent checked. Draft prepared privately; nothing was sent. Verify channel ownership and current consent before sending.';
+ }catch{if(current()){$('membership-rows').replaceChildren();$('membership-roster').hidden=true;$('membership-next').hidden=true;$('membership-admin-status').textContent='Unable to verify current consent; invitation draft not prepared. Refresh the list.';}}
+}
 
 updateSetup();

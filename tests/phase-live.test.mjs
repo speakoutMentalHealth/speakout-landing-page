@@ -26,7 +26,7 @@ test('community and administrator entry points and no wildcard security fallback
  assert.match(read('admin-dashboard.html'),/href="admin-live.html"/);
  const rules=read('firebase/firestore.rules');assert.match(rules,/match \/liveEvents\/\{eventId\}/);assert.match(rules,/match \/liveCertificateChecks\/\{code\}/);
  const fallback=rules.slice(rules.indexOf('match /{collection}/{document=**}'));
- assert.equal((fallback.match(/!\(collection in \["liveEvents", "liveCertificateChecks", "liveCertificateClaims"\]\)/g)||[]).length,4);
+ assert.equal((fallback.match(/!\(collection in \["liveEvents", "liveCertificateChecks", "liveCertificateClaims", "liveMembers"\]\)/g)||[]).length,4);
  assert.match(rules,/request.auth.token.email_verified == true/);assert.match(rules,/allow list: if isSuperAdmin\(\) && request.query.limit != null && request.query.limit <= 100/);
 });
 test('public and admin pages refer to present controls and scripts',()=>{
@@ -63,4 +63,26 @@ test('registration, sharing and hosting controls preserve public/private link se
  assert.match(admin,/!\$\('ready'\)\.checked\|\|start\.getTime\(\)<=Date\.now\(\)\|\|\(!meet&&!watch\)/);
  assert.match(admin,/function publicURL\(s=selection\)/);
  assert.ok(readFileSync(new URL('../images/speakout-live-conversation.webp',import.meta.url)).length<160000);
+});
+
+test('invitation consent is independent of per-event registration and reports only aggregate counts',async()=>{
+ const {membershipData,summarizeGrowth,sourceValue,invitationDraft}=await import('../js/speakout-live-growth.js');
+ const time={stamp:1};
+ const data=membershipData({name:' Example ',email:'example@example.test',emailOptIn:true,whatsappOptIn:false,whatsapp:'+2341234567890',adult:true,createdAt:time,updatedAt:time});
+ assert.deepEqual(data,{name:'Example',email:'example@example.test',emailOptIn:true,whatsappOptIn:false,whatsapp:'',adult:true,consentVersion:'live-invitations-v1',createdAt:time,updatedAt:time});
+ assert.equal(membershipData({name:'Example',email:'ignored@example.test',emailOptIn:false,whatsappOptIn:true,whatsapp:'+234 123 456 7890',adult:true,createdAt:time,updatedAt:time}).email,'');
+ for(const patch of [{adult:false},{emailOptIn:false},{whatsappOptIn:true,whatsapp:'0812345678'},{name:''}])assert.throws(()=>membershipData({...data,...patch}));
+ assert.equal(sourceValue('friend'),'friend');assert.equal(sourceValue('private health story'),'');
+ const rows=[{uid:'01',status:'attended',source:'friend',name:'private',email:'private@example.test'},{uid:'02',status:'confirmed',source:'social'},{uid:'03',status:'requested'},{uid:'04',status:'declined',source:'partner'}];
+ const result=summarizeGrowth(rows,[{uid:'01',status:'attended'},{uid:'02',status:'attended'}],[{uid:'01',emailOptIn:true,whatsappOptIn:true,email:'private@example.test'}]);
+ assert.deepEqual(result,{requests:4,pending:1,confirmed:2,attended:1,declined:1,returning:1,referrals:1,social:1,partners:1,website:0,other:0,unknownSource:1,members:1,email:1,whatsapp:1});
+ assert.equal(summarizeGrowth(rows,null,[]).returning,null);
+ assert.ok(!JSON.stringify(result).includes('private'));
+ const url='https://speakoutmentalhealth.org/speakout-live.html?event=2027-01-06#event';
+ assert.match(invitationDraft({title:'Example topic',date:'Jan 6 7 PM WAT',url}),/Request your free seat/);
+ assert.ok(invitationDraft({title:'Example topic',date:'Jan 6 7 PM WAT',url,kind:'thank'}).includes('No need to join'));
+ const p=read('speakout-live.html'),j=read('js/speakout-live.js'),admin=read('js/admin-live.js');
+ assert.match(p,/id="membership-leave"/);assert.match(p,/I am 18 or older and choose to receive future SpeakOut Live invitations/);
+ assert.match(p,/id="quick-seat"/);assert.match(j,/setDoc\(membershipRef\(u.uid\),data\)/);assert.match(j,/deleteDoc\(membershipRef\(u.uid\)\)/);
+ assert.match(admin,/getDocFromServer\(doc\(db,'liveMembers',memberUid\)\)/);assert.match(admin,/MAX_REPORT_ROWS=500/);
 });
